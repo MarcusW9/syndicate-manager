@@ -783,9 +783,9 @@ test('the medic\'s aura: the most hurt standing runner gets a pip back a round, 
 });
 
 test('the medic\'s aura stops at full HP, and its line says what it really gave (2026-12-22)', () => {
-  for (const [hp, gave] of [[35, 5], [30, 10], [20, 10]]) {
+  for (const [hp, gave, suture = 0] of [[35, 5], [30, 10], [20, 10], [20, 15, 5], [35, 5, 5]]) { // a suture perk: 5 more, never past full either (slice 3)
     const b = fixture('holdHack', [ids.static, ids.jax, ids.stitch], { risk: 'committed' });
-    Object.assign(R(b, 'jax'), { hp, max: 40 });
+    Object.assign(R(b, 'jax'), { hp, max: 40, suture });
     draw(b, []);
     F.setOrder(b, 'mei', { duty: 'hold', target: null, fallback: null }); // no patch: only the aura
     const l = F.playRound(b, always(0.5)).lines.find((x) => x.key === 'aura');
@@ -1406,4 +1406,5 @@ test('the odds key tells a kit from a medic\'s bare hands, on the crew and on th
   const base = key(() => {});
   assert.notEqual(key((b) => { R(b, 'jax').medkit = true; }), base);
   assert.notEqual(key((b) => { b.reinforce[0].runner.medkit = true; }), base);
+  assert.notEqual(key((b) => { R(b, 'jax').suture = 5; }), base, 'nor may a suture perk share a read');
 });

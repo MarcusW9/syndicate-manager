@@ -7,7 +7,7 @@
 // any that would). Each perk has one effect key:
 //   bonus: { stat: n }  a roll bonus in a different stat (named in the roll breakdown, like traits)
 //   serious: n          takes this off the share of HP a serious wound starts at after a fight (0.1: below 15%, not 25%)
-//   patch: n            a healer's patch gives the wearer FIGHT.sutureHeal HP more a point; it does not make a healer of anyone
+//   patch: n            a healer's patch and a medic's aura give the wearer FIGHT.sutureHeal HP more a point; it does not make a healer of anyone
 //                       (in the old fights, HP more from the wearer's own patches)
 //   armour: n           flat soak in a fight, taken off every hit (a worn weave; a vest stays the vest)
 //   pierce: n           armour points the wielder's hits ignore

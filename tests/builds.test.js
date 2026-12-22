@@ -387,9 +387,10 @@ test('the medic\'s hands on the way out: a healer standing steadies the runner t
   assert.equal(m.r.lines.filter((l) => l.key === 'stabiliseWayOut').length, 1, 'the one the round left alone');
   assert.ok(m.r.lines.some((l) => l.key === 'wayOutPatch'));
   assert.ok(m.hurt.hp > m.hurtBefore + 10, 'a hurt runner who was up is healed by the aura and patched on the way out');
-  // A suture perk (2026-12-22): 5 HP more from the same patch, and the line says what each runner got.
+  // A suture perk (2026-12-22): 5 HP more from the same patch and 5 more from the round's aura (the owner's rule, slice 3 of drafts/PLAN-healing.md), and the lines say what each runner got.
   const p = run(true, 5);
-  assert.equal(p.hurt.hp, m.hurt.hp + 5);
+  assert.equal(p.hurt.hp, m.hurt.hp + 10);
+  assert.equal(p.r.lines.find((l) => l.key === 'aura' && l.targetId === p.hurt.id).heal, 15);
   assert.equal(p.r.lines.find((l) => l.key === 'wayOutPatch').heals[p.hurt.id], 15);
   assert.equal(m.r.lines.find((l) => l.key === 'wayOutPatch').heals, undefined, 'nobody with the perk: one number for all');
   // A trauma kit on someone who is no medic (2026-12-22): both steadied without a roll, whatever their Medical.

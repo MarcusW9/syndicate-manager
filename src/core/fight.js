@@ -203,14 +203,14 @@ export function runnerOf(op, approach, seat = 0) {
     build, used: {}, misses: 0, // { moves, payload, passives } from data/builds.js or null (op.build, save v127); `used`: each move's uses spent this fight, by id
     jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk does not
     medkit: patchBonus(op, { perks: false }) > 0, // a trauma kit carried (2026-12-22): they patch and stabilise without a roll. Undefined in a fight saved before: rolls, and Protect patches any scratch, as it did
-    guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch; a fight saved before has neither
+    guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch and the medic's aura; a fight saved before has neither
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
     stats,
   };
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
-/** The HP a healer's patch gives this runner: the base, and more with a suture perk. */
+/** The HP a healer's patch or a medic's aura gives this runner: the base, and more with a suture perk (the aura since slice 3 of drafts/PLAN-healing.md, 2026-12-22). */
 const healOf = (r, base) => base + (r.suture ?? 0);
 /**
  * Lone Wolf (a born trait, 2026-12-09): is this runner the only one in the fight? Then `r.lone` adds to their attack roll and their Nerve
@@ -2314,12 +2314,12 @@ export function playRound(b, rng) {
   }
 
   // The medic's aura: while a medic stands in the fight, the most hurt standing runner regains medicAura.heal HP a
-  // round (never past their most; the line says what was given) and downed teammates don't bleed. Always on, whatever the medic does; no action.
+  // round (more with a suture perk, never past their most; the line says what was given) and downed teammates don't bleed. Always on, whatever the medic does; no action.
   const aura = b.runners.some((r) => r.medic && present(r));
   if (aura) {
     const hurt = firstBy(standing(b).filter((r) => r.hp < r.max), (x, y) => x.hp / x.max - y.hp / y.max || bySeat(x, y));
     const medic = b.runners.find((r) => r.medic && present(r));
-    if (hurt) { const heal = Math.min(FIGHT.medicAura.heal, hurt.max - hurt.hp); hurt.hp += heal; say('aura', 'aura', { who: medic.handle, target: hurt.handle }, { actor: medic.id, target: hurt.id, targetId: hurt.id, left: hurt.hp, max: hurt.max, heal }); } // targetId, left and max are what the stage draws (the medic's glow, the orb, the pip filling)
+    if (hurt) { const heal = Math.min(healOf(hurt, FIGHT.medicAura.heal), hurt.max - hurt.hp); hurt.hp += heal; say('aura', 'aura', { who: medic.handle, target: hurt.handle }, { actor: medic.id, target: hurt.id, targetId: hurt.id, left: hurt.hp, max: hurt.max, heal }); } // targetId, left and max are what the stage draws (the medic's glow, the orb, the pip filling)
   }
   // Bleeding out: only on committed (or a runner pushed on by hand); from the second round after going down.
   if (!aura) {
@@ -2570,13 +2570,13 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.medkit ?? null, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.medkit ?? null, r.suture ?? 0, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
-    (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.medkit ?? null, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
+    (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
     b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs]); // the shotgun's cone reads the map (2026-12-16)
 }
 

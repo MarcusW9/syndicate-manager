@@ -78,7 +78,7 @@ export const FIGHT = {
   // A hit is strong on this margin over the roll's need, the same for every weapon (owner, 2026-11-18, Q1: damage sets the hit's
   // size, not its odds; 12 is the old margin at damage 2, what every starting runner carries, so a new crew's fights are unchanged).
   strongMargin: 12,
-  patchHeal: 10, sutureHeal: 5, // sutureHeal: HP more from a healer's patch, in a round or on the way out, for a runner with a suture perk (2026-12-22)
+  patchHeal: 10, sutureHeal: 5, // sutureHeal: HP more from a healer's patch, in a round or on the way out, and from the medic's aura, for a runner with a suture perk (2026-12-22)
   patchBelow: 0.5, // on the crew's own orders, a healer on Protect patches only a teammate below this share of their HP (2026-12-22)
   medicAura: { heal: 10, stopsBleeding: true }, // while a medic stands in the fight: the most hurt standing runner +heal a round
   // Targeting: the chance a shot goes at the protected runner, then at the lowest-HP runner.
