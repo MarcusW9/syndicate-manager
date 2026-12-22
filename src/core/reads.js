@@ -78,13 +78,24 @@ export function cityRanks(state) {
 /**
  * Our scout's letter for a name (S to D): how good they are right now against every runner in the city, by the share of the
  * city above them (SCOUT_GRADE.cuts). Only for a name we have scouted (a read in effect at level 1 or more); the read shows
- * true stats from level 1 (dossier.js readFor), so the letter is exact. null otherwise. Never for one of ours (they have no card).
+ * true stats from level 1 (dossier.js readFor), so the letter is exact. null otherwise. One of ours: ownGrade.
  */
 export function scoutGrade(state, card, city = null) {
   if (!card || levelInEffect(state, card) < 1) return null;
-  const c = city ?? cityRanks(state);
-  const share = c.above(cardRating(card)) / Math.max(1, c.ratings.length);
+  return gradeIn(city ?? cityRanks(state), cardRating(card));
+}
+/** The letter for a rating against the city: by the share of the city above it (SCOUT_GRADE.cuts). */
+function gradeIn(city, rating) {
+  const share = city.above(rating) / Math.max(1, city.ratings.length);
   return SCOUT_GRADE.grades.find((g) => SCOUT_GRADE.cuts[g] === undefined || share < SCOUT_GRADE.cuts[g]);
+}
+/**
+ * The same letter for a runner of ours (2026-12-22): the same scale, the whole city, and always known, since we need no scout for
+ * our own. null for hired help (they are not in the count) and the dead.
+ */
+export function ownGrade(state, op, city = null) {
+  if (!op || op.freelance || op.condition?.injury === 'dead') return null;
+  return gradeIn(city ?? cityRanks(state), ratingOf(op));
 }
 
 // --- The list against what we know (rule 7) ---

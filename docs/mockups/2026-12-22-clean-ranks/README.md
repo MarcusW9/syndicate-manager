@@ -16,5 +16,5 @@ All three use calmer colours from the redesign: S gold, A teal, B pale, C copper
 Recommended: **B**. It reads fastest down a list, leaves the face clear, and the dash shows there is something to scout. Its cost is width:
 on a phone more of the tong names on the Anchor's list wrap to a second line.
 
-**Not decided: letters on our own runners.** The game gives them none (decision of 2026-12-13); the letters on Roster in these pictures are
+**Built 2026-12-22: B, with real letters on our own runners** (the same scale, the whole city). When these were drawn the game gave them none; the letters on Roster in these pictures are
 samples. Measured over 40 new games, all 200 starting runners would be a D, since the letter compares with the whole city.
