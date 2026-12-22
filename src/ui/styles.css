@@ -5258,7 +5258,10 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-name__head p { margin: 0 0 6px; color: #d2cbcf; }
 .cx-name__head .linkbtn { padding: 0; min-height: 32px; font: 600 0.68rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #f2d541; }
 .cx-name .cx-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 560px) { .cx-name .cx-reads { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* six readouts: grade, the list, role, age, standing, tong (2026-12-22): two across on a phone and beside the file, three between */
+.cx-name .cx-reads .cx-read { border-left: 1px solid var(--dsp-hair); border-top: 0; } .cx-name .cx-reads .cx-read:nth-child(odd) { border-left: 0; } .cx-name .cx-reads .cx-read:nth-child(n + 3) { border-top: 1px solid var(--dsp-hair); }
+@media (min-width: 560px) and (max-width: 899px) { .cx-name .cx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cx-name .cx-reads .cx-read:nth-child(n) { border-left: 1px solid var(--dsp-hair); } .cx-name .cx-reads .cx-read:nth-child(3n + 1) { border-left: 0; } .cx-name .cx-reads .cx-read:nth-child(3) { border-top: 0; } }
 .cx-name .cx-file__body h2 { margin: 4px 0 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
 .cx-know .nameknow h2 { margin: 6px 0 0; font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dsp-teal); }
 .cx-know .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 0; }
@@ -5294,9 +5297,9 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-name__seal { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border: 2px solid var(--t); color: var(--t); font: 700 0.8rem var(--display); letter-spacing: 0.06em;
   background: color-mix(in srgb, var(--t) 12%, #0f0e12); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
 .cx-name__bar { height: 3px; margin: 2px 0 8px; width: 70%; background: linear-gradient(90deg, var(--t), transparent); }
-.cx-name .cx-read:nth-child(1) .cx-read__v { color: var(--dsp-teal); }
-.cx-name .cx-read:nth-child(3) .cx-read__v { color: #f2d541; }
-.cx-name .cx-read:nth-child(4) .cx-read__v { color: var(--t); }
+.cx-name .cx-read:nth-child(3) .cx-read__v { color: var(--dsp-teal); }
+.cx-name .cx-read:nth-child(5) .cx-read__v { color: #f2d541; }
+.cx-name .cx-read:nth-child(6) .cx-read__v { color: var(--t); }
 .cx-name .cx-file__body h2 { color: var(--t); }
 .cx-know .stats > div { border-color: color-mix(in srgb, var(--h) 45%, #3a373f); background: linear-gradient(180deg, color-mix(in srgb, var(--h) 12%, #1e1c21), #151418); }
 .cx-know .stats > div.stat--unknown { border-color: color-mix(in srgb, var(--h) 25%, #3a373f); background: linear-gradient(180deg, color-mix(in srgb, var(--h) 5%, #1e1c21), #151418); }
@@ -5948,26 +5951,25 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .siteplan--art .sp-label--hi { fill: #e9eef2; }
 .hallpage__plan .siteplan--art ~ .bgrid .bpart__name, .bplan .siteplan--art ~ .bgrid .bpart__name { paint-order: stroke; stroke: rgba(5, 6, 10, 0.85); stroke-width: 3px; stroke-linejoin: round; }
 
-/* --- Our scout's letter and the Anchor's top fifty (2026-12-13; docs/mockups/2026-12-10-assess-grades, rounds 15-23) --- */
-/* The letter: bare, straight, each grade its own colour, tucked into a face's bottom-right corner. A to D carry thick scanlines
-   and a narrow diagonal cut; S keeps the scanlines with no cut, so it doesn't read as "$" at 44 px. */
-.face--graded { position: relative; }
-.sgl { position: absolute; right: 1px; bottom: -2px; display: block; padding: 0; margin: 0; background: none; border: 0; line-height: 1; pointer-events: none;
-  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000); }
-.sgl b { display: block; font: 700 1.1rem/1 var(--display, 'Rajdhani', sans-serif); color: var(--sg);
-  -webkit-mask: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 3.9px); mask: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 3.9px); }
-.sgl--cut b { -webkit-mask: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4.2px), linear-gradient(65deg, #000 0 48%, transparent 48% 54%, #000 54%);
-  -webkit-mask-composite: source-in; mask: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4.2px), linear-gradient(65deg, #000 0 48%, transparent 48% 54%, #000 54%); mask-composite: intersect; }
-.sgl--sm b { font-size: 0.9rem; }
-.sgl--lg b { font-size: 1.9rem; }
-.sgl--S { --sg: #ffd23f; } .sgl--A { --sg: #5fe0a5; } .sgl--B { --sg: #b8c0cf; } .sgl--C { --sg: #ff7a3d; } .sgl--D { --sg: #ff4a4a; }
-/* On a name's page the letter opens the key: a 44 px tap area over the face's corner. */
-.sgl--tap { pointer-events: auto; cursor: pointer; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: end end; padding: 0 3px 0 0; }
+/* --- A runner's grade and the Anchor's top fifty (2026-12-13; the letter beside the face since 2026-12-22, B of docs/mockups/2026-12-22-clean-ranks) --- */
+/* The grade: a plain letter in its own place beside the face, each grade its colour (red is kept for trouble); a dash when not scouted. */
+.rgrade { display: inline-grid; place-items: center; flex: none; width: 26px; font: 700 1.7rem/1 var(--display, 'Rajdhani', sans-serif); letter-spacing: 0; color: var(--gc); }
+.rgrade--S { --gc: #f2d541; } .rgrade--A { --gc: #6fb8b0; } .rgrade--B { --gc: #c9d2dc; } .rgrade--C { --gc: #d08f58; } .rgrade--D { --gc: #8a93a0; } .rgrade--none { --gc: #6d6873; font-size: 1.1rem; }
+.facegrade { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.facebtn .facegrade, .streetname__face .facegrade { gap: 2px; }
+.facebtn .rgrade, .streetname__face .rgrade { width: 18px; font-size: 1.2rem; }
+.move .facegrade { gap: 2px; } .move .rgrade { width: 20px; font-size: 1.3rem; }
+.rx-who--graded { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; } .rx-who--graded > .rgrade { grid-row: 1 / 3; align-self: center; }
+/* a tap on the grade opens the key: on a name's page a readout, on a runner's page a tag */
+.cx-read--tap { appearance: none; background: none; border: 0; border-left: 1px solid var(--dsp-hair); color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+.cx-read--tap:hover, .cx-read--tap:focus-visible { background: rgba(111, 184, 176, 0.06); }
+.cx-read--tap .cx-read__v { align-items: baseline; } .cx-read--tap .rgrade { width: auto; } .cx-read--tap small { font: 400 0.84rem var(--body, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.cx-read__n { font: 700 1.7rem/1 var(--display); color: #e9eef2; }
+.gradetag { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 0; background: none; border: 0; color: var(--muted); font: 600 0.82rem var(--display); letter-spacing: 0.06em; cursor: pointer; }
+.gradetag .rgrade { width: auto; }
 .scoutkey__rows li { display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--dsp-hair, var(--line)); }
 .scoutkey__rows li:last-child { border-bottom: 0; }
-.scoutkey__g { position: relative; width: 28px; height: 32px; flex: none; }
-.scoutkey__g .sgl { right: auto; left: 2px; bottom: 2px; }
-.scoutkey__g .sgl b { font-size: 1.6rem; }
+.scoutkey__g { width: 28px; flex: none; }
 
 /* The list: bands of ten; a row is the rank, the face, the name, role and tong, our read's mark, and the move. */
 .rband { border-top: 1px solid var(--dsp-hair, var(--line)); margin-top: 8px; }
