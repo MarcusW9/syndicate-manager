@@ -18,6 +18,7 @@ import { money, cashLines } from '../core/money.js';
 import { runBattle } from '../core/mission.js';
 import { takeFightChange } from './fightscreen.js';
 import { autoStep } from '../core/autorun.js';
+import { withBackupRead } from './backupread.js';
 import { fitGearArt, fitSlots } from './board.js';
 import { isWatching, syncWatch, justFinished, stopWatch, mountWatch, leavingStop, fadeOutStop } from './watch.js';
 import { saveGame, unreadableSave, backupDue, saveTrouble, getPref } from '../save/save.js';
@@ -219,7 +220,7 @@ export function render() {
     ${cashSheet()}
     ${scoutKeySheet(V.scoutKeyOpen)}
   `;
-  if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => setState(autoStep(state)), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
+  if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
   fitTopbar(root); // the top bar's right end lines up with the page's, however wide the window
   fitReader(root); // the open message fits the window from where it starts

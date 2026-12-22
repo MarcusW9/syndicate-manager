@@ -61,7 +61,7 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, wayOutHelpers } from './runfight.js';
+import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, backupRead, addBackupRead } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
@@ -684,8 +684,19 @@ export function runIncident(prev) {
   return state;
 }
 
-/** The decision a run is stopped for (max alert, a serious injury), for the UI and the orders. */
-export function describePending(state) {
+/** The backup call's whole read for this state (the way-out call only): what the worker plays (ui/boardWorker.js). */
+export const wayOutRead = (state) => describePending(state).backup;
+/** Keep that read, so describePending finds it here (ui/backupread.js). */
+export function keepBackupRead(state, read) {
+  const am = state.activeMission;
+  addBackupRead(state, am, templateById(am.templateId), actors(state, am), read);
+}
+
+/**
+ * The decision a run is stopped for (max alert, a serious injury), for the UI and the orders. `risks: false` (the way out only) doesn't
+ * play the fights ahead: `reading` says the risks are still to come.
+ */
+export function describePending(state, { risks = true } = {}) {
   const am = state.activeMission;
   if (!am?.pending) return null;
   if (am.pending.kind === 'dilemma') return describeFightPending(state); // engine 2's authored call-ins (core/runfight.js)
@@ -693,9 +704,13 @@ export function describePending(state) {
   const engine2 = am.battle?.engine === 2; // its standby rides with the van, so no "send standby in"
   if (am.pending.kind === 'wayout') {
     const tpl = templateById(am.templateId);
-    const helpers = wayOutHelpers(state, am, tpl).map(({ op, delay }) => ({ handle: op.handle, delay }));
-    const choices = decisionChoices(am.pending, { helpers, ride: tpl.pickup ?? 'van' }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null }));
-    return { kind: 'wayout', text: fill(incidentIn('breakout', tpl.district).text, state, am), choices, standby: null, fight: null, helpers };
+    const able = actors(state, am);
+    // The backup call (2026-12-22): the dig-in played ahead alone and with each runner who could come (core/runfight.js backupRead).
+    const backup = backupRead(state, am, tpl, incidentDifficulty(tpl, am, incidentById('breakout')), able, { risks });
+    const ride = backup.floor ? 'lift' : tpl.pickup ?? 'van';
+    const choices = decisionChoices(am.pending, { backup, crewNames: able.map((o) => o.handle), ride }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : c.risk ?? null }));
+    const line = backup.floor ? lineText('wayout.inside', { floor: backup.floor, foes: backup.foes }) : incidentIn('breakout', tpl.district).text.replace('{foes}', backup.foes);
+    return { kind: 'wayout', text: fill(line, state, am), choices, standby: null, fight: null, backup, reading: !!backup.reading, crew: able.map((o) => o.id) };
   }
   const text = am.pending.kind === 'alert'
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
@@ -725,7 +740,7 @@ export function queueBreakout(am) {
 
 /** Answer the way-out call-in (2026-12-19): start the fight the way the player picked, or slip out (an exit: no pay, everyone home). */
 function resolveWayOut(prev, optionId) {
-  const view = describePending(prev);
+  const view = describePending(prev, { risks: false }); // the answer doesn't depend on them
   const choice = view?.choices.find((c) => c.id === optionId);
   if (!choice) return prev;
   const state = copyStepState(prev);
@@ -736,7 +751,8 @@ function resolveWayOut(prev, optionId) {
     exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They gave up the job and slipped out quietly before the fighting started.' });
     return state;
   }
-  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : `They dug in and sent for ${view.helpers.map((h) => h.handle).join(' and ')}.`;
+  const helper = choice.opId ? opById(state, choice.opId) : null;
+  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : helper ? `They dug in and sent for ${helper.handle}.` : 'They dug in without calling anyone.';
   record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
   am.report = [...(am.report ?? []), report];
   am.log.push({ kind: 'choice', text: choice.label });
@@ -744,7 +760,7 @@ function resolveWayOut(prev, optionId) {
   const able = actors(state, am);
   if (!able.length) { exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' }); return state; }
   const inc = incidentById('breakout');
-  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id });
+  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id === 'run' ? 'run' : 'hold', helperId: choice.opId ?? null });
   return state;
 }
 

@@ -24,6 +24,7 @@ import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
+import { withBackupRead } from './backupread.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
@@ -551,11 +552,12 @@ export function onClick(e) {
       V.plan = null;
       return setState(next);
     }
-    case 'step': return setState(autoStep(state)); // the next thing the crew does on its own (core/autorun.js)
+    case 'step': return withBackupRead(state, () => state, () => setState(autoStep(state))); // the next thing the crew does on its own (core/autorun.js)
     case 'watch-pause': return togglePause(state);
     case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
     case 'pending': return setState(resolvePending(state, id));
+    case 'backup-pick': V.backup = { ...(V.backup ?? {}), pick: id }; render(); return; // the backup call's pick, a draft until its key (ui/jobscreen.js renderWayOut)
     // Command fights (ui/fightorders.js): pick, target and order are the player's draft; the rest play the round.
     case 'fight-sel': case 'fight-edit': case 'fight-target': case 'fight-clear': case 'fight-order': case 'fight-pull-ask': case 'fight-pull-no': case 'fight-rules': case 'fight-more': case 'fight-log':
       fightTap(state.activeMission, action, { id, kind: t.dataset.kind, target: t.dataset.target });
@@ -589,7 +591,9 @@ export function onClick(e) {
       return setState(markRaidCallSeen(plan === 'later' ? state : setRaidPlan(state, rid, plan)));
     }
     // The heat chip and Today's priority line: the raid's card, on City › Map.
-    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id; break;
+    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id;
+      // Its card is the warning's own page: seen there, the warning stops waiting on Today (ui/nav.js raidWarningWaiting).
+      return setState(markRead(state, state.inbox.find((m) => m.kind === 'raid-warning' && m.payload?.district === id && !m.read)?.id));
     case 'raid-pay': return setState(payOffRaid(state, id)); // pay the police off before the day (core/raids.js)
     // A raid at the door, answered from Ops: its call is a message on Today.
     case 'raid-answer': { remember(action, id); V.screen = homeOf('message'); V.openMessageId = id; return setState(markRead(state, id)); }
