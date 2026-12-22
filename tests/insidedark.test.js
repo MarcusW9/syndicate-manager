@@ -3,7 +3,7 @@
 // tokens; the floor tag names the floor and the room; the route's numbered stops are not drawn. Picture only (ui/siteplan.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { frameFight, fightSpan, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, TOKEN_REACH } from '../src/ui/siteplan.js';
+import { frameFight, fightSpan, darkSvg, floorTag, sitePlanSvg, placeLabels, labelBox, perchBox, TOKEN_REACH } from '../src/ui/siteplan.js';
 import { towerFloor } from '../src/core/towerfloor.js';
 import { fightSpots } from '../src/core/fightspots.js';
 import { TOWERS, TOWER_W, TOWER_H } from '../src/data/towers.js';
@@ -48,6 +48,23 @@ test('the band under the pills is kept clear: the ground and the tokens sit belo
       assert.ok(holds(below, [g.x, g.y]) && holds(below, [g.x + g.w, g.y + g.h]), `${site.tower} ${site.floor} ar ${ar}: the ground below the pills`);
       for (const p of pts) assert.ok(holds(below, p, TOKEN_REACH), `${site.tower} ${site.floor} ar ${ar}: ${p} below the pills`);
       assert.ok(shaped(box, ar, top), `${site.tower} ${site.floor} ar ${ar}: the map's shape`);
+    }
+  }
+});
+
+test('the sniper\'s window in the next tower and its label are whole in the shot, past the floor\'s edge, clear of the bars (2026-12-21)', () => {
+  const laid = Object.keys(TOWERS).flatMap((t) => FLOORS.map((f) => towerFloor(t, f, 'server', 4)));
+  for (const site of laid) {
+    const keep = perchBox(site); const g = site.fight.ground;
+    assert.ok(keep, `${site.tower} ${site.floor}: a perch to keep`);
+    const pts = [site.points.perch, spotsOf(site).at(-1)];
+    for (const ar of [0.76, 1.85]) {
+      for (const [top, bottom] of [[0, 0], [0.14, 0], [0.18, 0.18]]) {
+        const box = frameFight(pts, ar, TOWER_H, { ground: g, top, bottom, keep });
+        const open = [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bottom)];
+        assert.ok(holds(open, [keep[0], keep[1]]) && holds(open, [keep[2], keep[3]]), `${site.tower} ${site.floor} ar ${ar} ${top}/${bottom}: ${keep.map(Math.round)} in ${open.map(Math.round)}`);
+        for (const p of pts) assert.ok(holds(open, p), `${site.tower} ${site.floor} ar ${ar}: ${p} framed`);
+      }
     }
   }
 });

@@ -341,7 +341,8 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const drone = l.kit === 'drone'; const owMs = drone ? MS.droneOw : MS.rifleOw;
       // On a job's floor (lay 3) the sniper is in the next tower (stage.glass, the pane): the camera takes in the perch for the shot only.
       const across = !drone && !!stage.glass && units[enemyId(l.guard)];
-      if (across) push({ do: 'camera', focus: ['perch', enemyId(l.guard)] });
+      // A headshot drops the letterbox bars over the map: the camera leaves room for them, so the window is never behind one.
+      if (across) push({ do: 'camera', focus: ['perch', enemyId(l.guard)], bars: !!l.sniper && !!l.strong && !!l.success && (l.damage ?? 0) > 0 });
       push({ do: 'fire', from: 'perch', to: enemyId(l.guard), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, kit: l.kit ?? null, sniper: !!l.sniper, uses: l.owLeft ?? null, of: l.owUses ?? null, hitAt: ms(owMs * (drone ? 0.62 : 0.96)), dur: ms(owMs) });
       adv(owMs + MS.gap);
       if (across) push({ do: 'camera', focus: null });
@@ -728,10 +729,10 @@ export function createStage(svg, deps) {
     }, AMBIENT_MS * (deps.pace() === 'fast' ? PACE_K.fast : 1));
   }
   // The camera: the whole fight, or pushed in on a few (a spotlight, a special move).
-  function look(ids, { close = false } = {}) {
+  function look(ids, { close = false, bars = false } = {}) {
     const list = ids ? ids.map((id) => pos(id)).filter(Boolean) : Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at);
     // Under the letterbox bars, leave room above and below so nobody the camera is about sits behind a bar.
-    if (list.length) deps.frame(barred(list), { tight: !!ids, close });
+    if (list.length) deps.frame(barred(list), { tight: !!ids, close, bars, perch: !!ids?.includes('perch') }); // perch: its window and label stay whole
   }
   /** Under letterbox bars (a spotlight's, or a whole run's), room above and below so nobody the camera is about sits behind a bar. */
   function barred(list) {
@@ -1598,7 +1599,7 @@ export function createStage(svg, deps) {
   // The perch under fire (2026-12-09, FIGHT.sniper). The perch is off the map's top edge: its tower, a red tracer up from the guard, then a spark
   // (MISSED), a red ring and the HP lost, or the sniper knocked off it (the tower tips and goes dark).
   // The perch is a point of the site's plan (data/sites.js points.perch); the camera turns to it for these beats.
-  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + 30] : null; }; // just below the ledge, clear of the map's header chips
+  const perchAt = () => { const p = pos('perch'); return p ? [p[0], p[1] + (points?.glass ? 0 : 30)] : null; }; // at the next tower's window; else just below the ledge, clear of the map's header chips
   function perchTower(a, ms) { const m = gone(node('g', { class: 'fs-perch fs-perch--sniper', transform: `translate(${a[0]} ${a[1]})` }), ms); m.append(node('circle', { class: 'fs-perch__sniper', r: 8 }), node('path', { d: 'M-11 11H11M5 11V14', class: 'fs-perch__rifle' })); return m; }
   function perchShot(a, p, s) {
     const m = perchTower(p, s.dur + 900);
@@ -2213,7 +2214,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'say': deps.say?.({ when: clockText(s.round, s.clock), tier: s.tier, text: s.key ? `${word(s.key, s.slots)} ${s.texts.join(' ')}` : s.texts.join(' ') }); break;
-      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus, { close: !!s.close }); break;
+      case 'camera': if (!deps.reduced() && deps.pace() !== 'resolve') look(s.focus, { close: !!s.close, bars: !!s.bars }); break;
       default: break;
     }
   }
