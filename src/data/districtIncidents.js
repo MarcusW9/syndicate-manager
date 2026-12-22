@@ -1,7 +1,7 @@
 // Incident text per district (PLAN-CORE-LOOP.md, slice 4; writing task 11 in drafts/writing-tasks.md).
 // Content only. Each district can replace any incident's lines; anything not given here falls back
 // to the generic text in data/incidents.js. Only these lines can change (the rules can't):
-//   text, hOk, ok, hBad, bad, comp (comp only on danger incidents: patrol, guard, backup, hold, response, blown)
+//   text, hOk, ok, hBad, bad, comp (comp only on danger incidents: patrol, guard, backup, hold, breakout, response, blown)
 // Keep {op} wherever a person is meant; {district} and {faction} work too.
 // Headlines are 3-6 words; each other line is one sentence.
 //
@@ -122,6 +122,15 @@ export const DISTRICT_INCIDENTS = {
       hBad: 'Someone moves behind the desk',
       bad: 'Someone lunges at {op} from beside the cargo desk.',
       comp: '{op} has a fight on their hands in the cramped yard office.',
+    },
+
+    breakout: {
+      text: 'The alarm is still wailing, and the way to the van at the gate is blocked by {foes}.',
+      hOk: '{op} clears the container rows',
+      ok: '{op} leads the push down the container rows to the gate.',
+      hBad: 'The gate is held',
+      bad: 'Guards are waiting behind the last stack for {op}.',
+      comp: '{op} is pinned behind a container at the gate.',
     },
 
     mark: {
@@ -245,6 +254,15 @@ export const DISTRICT_INCIDENTS = {
       comp: '{op} has a fight on their hands with barely room to turn inside the flat.',
     },
 
+    breakout: {
+      text: 'The alarm is still going, and the alley steps down to the van are filling with {foes}.',
+      hOk: '{op} clears the alley steps',
+      ok: '{op} leads the push down the steps to the van.',
+      hBad: 'The steps are held',
+      bad: 'They are waiting on the landing below for {op}.',
+      comp: '{op} is pinned on the alley steps.',
+    },
+
     mark: {
       text: 'The person with access keeps the flat\'s security chain on while listening to {op}.',
       hOk: '{op} wins the contact over',
@@ -366,6 +384,15 @@ export const DISTRICT_INCIDENTS = {
       comp: '{op} has a fight on their hands between the table and the locked cash cabinets.',
     },
 
+    breakout: {
+      text: 'The alarm is still going, and the stalls between the crew and the van are filling up with {foes}.',
+      hOk: '{op} clears the stalls',
+      ok: '{op} leads the push through the stalls to the market gate.',
+      hBad: 'The market gate is held',
+      bad: 'They are waiting at the market gate for {op}.',
+      comp: '{op} is pinned between two stalls.',
+    },
+
     mark: {
       text: 'The parlour attendant with access studies {op} over a chipped cup of milk tea.',
       hOk: '{op} wins the attendant over',
@@ -412,30 +439,30 @@ export const DISTRICT_INCIDENTS = {
     },
 
     patrol: {
-      text: 'A private security guard crosses the plaza with a torch held low beside the planters.',
+      text: 'A corporate security officer crosses the plaza with a torch held low beside the planters.',
       hOk: '{op} slips the plaza patrol',
       ok: '{op} waits behind a concrete planter until the torch passes towards the loading bay.',
       hBad: 'Spotted beside the corporate planters',
       bad: 'The torch finds {op} against the tower\'s spotless service wall.',
-      comp: 'The guard closes on {op} before they can get behind the next planter.',
+      comp: 'The officer closes on {op} before they can get behind the next planter.',
     },
 
     guard: {
-      text: 'A private security guard rounds the service entrance directly in front of {op}.',
-      hOk: '{op} drops the corporate guard',
-      ok: '{op} puts the guard down quietly and zip-ties his wrists beside the service door.',
+      text: 'A corporate security officer rounds the service entrance directly in front of {op}.',
+      hOk: '{op} drops the security officer',
+      ok: '{op} puts the officer down quietly and leaves them zip-tied beside the service door.',
       hBad: '{op} is cornered against glass',
-      bad: 'The guard forces {op} against the reinforced glass beside the entrance.',
-      comp: '{op} is trapped between the guard and the sealed service door.',
+      bad: 'The officer forces {op} against the reinforced glass beside the entrance.',
+      comp: '{op} is trapped between the officer and the sealed service door.',
     },
 
     backup: {
-      text: 'Two more private guards run across the plaza with their smartlinked weapons held ready.',
+      text: 'Two more security officers run across the plaza with their smartlinked weapons held ready.',
       hOk: '{op} stops the corporate backup',
-      ok: '{op} catches both guards in the gap between the planters and ends it fast.',
+      ok: '{op} catches both officers in the gap between the planters and ends it fast.',
       hBad: '{op} is pinned in the plaza',
-      bad: 'The guards split around the planters and one gets behind {op}.',
-      comp: '{op} is caught between two private guards on the exposed plaza.',
+      bad: 'The officers split around the planters and one gets behind {op}.',
+      comp: '{op} is caught between two security officers on the exposed plaza.',
     },
 
     checkpoint: {
@@ -485,6 +512,15 @@ export const DISTRICT_INCIDENTS = {
       hBad: 'Someone moves between the racks',
       bad: 'Someone steps out from behind a server rack and goes for {op}.',
       comp: '{op} has a fight on their hands in the narrow aisle between the racks.',
+    },
+
+    breakout: {
+      text: 'The alarm is still sounding, and the way to the loading bay is blocked by {foes}.',
+      hOk: '{op} clears the loading bay',
+      ok: '{op} leads the push across the bay to the van.',
+      hBad: 'The loading bay is held',
+      bad: 'Security is waiting behind the bay doors for {op}.',
+      comp: '{op} is pinned behind a pallet in the loading bay.',
     },
 
     mark: {
@@ -608,6 +644,15 @@ export const DISTRICT_INCIDENTS = {
       comp: '{op} has a fight on their hands between the desk and the filing cabinets.',
     },
 
+    breakout: {
+      text: 'The alarm is still going, and the way to the service gate is blocked by {foes}.',
+      hOk: '{op} clears the stable rows',
+      ok: '{op} leads the push down the stable rows to the gate.',
+      hBad: 'The service gate is held',
+      bad: 'They are waiting at the service gate for {op}.',
+      comp: '{op} is pinned at the end of the stable rows.',
+    },
+
     mark: {
       text: 'The course employee with access studies {op} over a clipboard of overnight work orders.',
       hOk: '{op} wins the employee over',
@@ -694,6 +739,15 @@ export const DISTRICT_INCIDENTS = {
       hOk: '{op} calms the landing', ok: '{op} gets everyone to back up from the edge.',
       hBad: 'Someone pushes through', bad: 'Someone shoves past the others and goes for {op}.',
       comp: 'The crowd closes around {op} at the end of the landing.',
+    },
+
+    breakout: {
+      text: 'The alarm is still going, and the walkway between the crew and the pickup is crowded with {foes}.',
+      hOk: '{op} clears the walkway',
+      ok: '{op} leads the push along the walkway to the pickup.',
+      hBad: 'The walkway is held',
+      bad: 'They are waiting at the end of the walkway for {op}.',
+      comp: '{op} is pinned on the walkway.',
     },
     mark: {
       text: 'The person with the keys wants to know who sent {op}.',

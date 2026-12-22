@@ -15,13 +15,14 @@ import { renderFightOrders } from './fightorders.js';
 import { renderFightCallIn, renderFightRound } from './fightscreen.js';
 import { ORDERS, decide, handsOffAllowed, needsPlayer, watchByDay } from '../core/autorun.js';
 import { dayDone } from '../core/away.js';
-import { OVERWATCH_KIT } from '../core/incidents.js';
-import { renderWatch } from './watch.js';
+import { OVERWATCH_KIT, canHoldAlone } from '../core/incidents.js';
+import { renderWatch, chipText } from './watch.js';
 import { renderDebrief } from './messages.js';
 import { spoilsStrip } from './gear.js';
 import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
-import { esc, riskBadge, face, pickLine, statName } from './shared.js';
+import { esc, riskBadge, riskWord, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
+import { askBackup, wayOutView } from './backupread.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
 /** Call me to watch fights (2026-12-14, core/away.js fight call): a crew sent away calls when a fight starts. On by default. */
@@ -88,10 +89,10 @@ export function renderCallIns(t, days = t.days) {
 // --- mission -----------------------------------------------------------
 function choiceButton(c, action) {
   return `
-    <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available ? '' : 'disabled'}>
+    <button class="choice" data-action="${action}" data-id="${esc(c.id)}" ${c.available && !c.wait ? '' : 'disabled'}>
       <span class="choice__label">${esc(c.label)}</span>
       ${c.available
-        ? `<span class="choice__meta">${riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
+        ? `<span class="choice__meta">${c.wait ? `<i>${esc(c.wait)}</i>` : riskBadge(c.risk)} ${esc(c.riskReason ?? '')}${c.cost ? ` <span class="choice__cost">${esc(c.cost)}</span>` : ''}</span>`
         : `<span class="choice__meta muted">${esc(c.reason)}</span>`}
     </button>`;
 }
@@ -309,10 +310,10 @@ export function renderBuzz() {
 const outsider = (id, what) => { const op = id ? state.crew.find((o) => o.id === id) : null; return op ? ` · ${esc(op.handle)} ${what}` : ''; };
 
 /** The card for whatever the crew is calling you in for, if anything (shown inline in the watch feed). */
-/** Everyone's health at a fight's call-in: the crew, then the guards still up. */
+/** Everyone's health at a fight's call-in: the crew, then the enemies still up, each by its own name. */
 function fightHealth({ runners, guards }) {
   const chip = (cls, text) => `<span class="wf-chip ${cls}">${esc(text)}</span>`;
-  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', `${r.handle} ${r.down ? 'down' : `${r.hp}/${r.max}`}`)).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', `Guard ${g.n} ${g.hp}/${g.max}`)).join('')}</p>`;
+  return `<p class="wf-hp wf-hp--callin" aria-label="Health">${runners.map((r) => chip(r.down ? 'is-down' : r.hp < r.max * 0.25 ? 'is-crit' : r.hp < r.max * 0.5 ? 'is-low' : '', chipText(r.handle, r.down ? 'down' : `${r.hp}/${r.max}`))).join('')}${guards.filter((g) => !g.out).map((g) => chip('wf-chip--guard', chipText(g.name ?? `Enemy ${g.n}`, `${g.hp}/${g.max}`))).join('')}</p>`;
 }
 
 function renderCallIn(s) {
@@ -339,11 +340,16 @@ function renderCallIn(s) {
       </div>`;
   }
   if (am.pending && am.battle?.engine === 2 && ['dilemma', 'door'].includes(am.pending.kind)) return renderFightCallIn(s, esc, (id) => { const op = s.crew.find((o) => o.id === id); return op ? face(op, 'sm') : ''; });
+  if (am.pending?.kind === 'wayout') {
+    const v = wayOutView(s);
+    if (v.reading) askBackup(s).then((ok) => fillWayOut(s, ok));
+    return renderWayOut(s, v);
+  }
   if (am.pending) {
     const v = describePending(s);
     return `
       <div class="crisis">
-        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: the guards are still standing' : 'The crew is calling in: someone is down'}</p>
+        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: the guards are still standing' : v.kind === 'wayout' ? 'The crew is calling in: the way out' : 'The crew is calling in: someone is down'}</p>
         <p>${esc(v.text)}</p>
         ${dyingLine(s) ? `<p class="warntext">${esc(dyingLine(s))}</p>` : ''}
         ${v.fight ? fightHealth(v.fight) : ''}
@@ -365,6 +371,75 @@ function renderCallIn(s) {
       </div>`;
   }
   return '';
+}
+
+/**
+ * The way out with the backup call (2026-12-22; docs/mockups/2026-12-19-day-hub 34): Run and gun, then Dig in as a sheet: the crew with
+ * their risk alone, "they handle it" picked first, then each runner from the tong who could come, with the risk with them and the round
+ * they get there. The pick is the player's draft (V.backup) until the red key; Drop it is the exit.
+ */
+function renderWayOut(s, v) {
+  const am = s.activeMission;
+  const key = `${am.jobId}:${am.step}`;
+  const holds = v.choices.filter((c) => c.group === 'backup');
+  if (V.backup?.key !== key || !holds.some((c) => c.id === V.backup.pick)) V.backup = { key, pick: null };
+  // The player's pick; until then "they handle it" when the read says they can, else nothing: a risky default is never one tap away (owner, 2026-12-22).
+  const pick = holds.find((c) => c.id === V.backup.pick) ?? (canHoldAlone(v.backup) ? holds.find((c) => c.id === 'hold') : null);
+  const opOf = (id) => s.crew.find((o) => o.id === id);
+  const crew = (v.crew ?? []).map(opOf).filter(Boolean);
+  const one = crew.length === 1;
+  const names = crew.map((o) => o.handle);
+  const crewName = one ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : 'the crew';
+  const fightStat = (op) => `${statName('combat')} ${op.stats?.combat ?? 0}`;
+  const wait = v.reading; // the risks are still being played (ui/backupread.js): what they decide waits for them, as Go does on the plan
+  const calculating = `${NAMES.partner} is calculating…`;
+  const riskDot = (r, slot) => `<span class="bk-risk bk-risk--${esc(r ?? 'none')}" data-bk="${esc(slot)}">${esc(r ? riskWord(r) : wait ? '…' : '')}</span>`;
+  const alone = holds.find((c) => c.id === 'hold');
+  const sends = holds.filter((c) => c.id !== 'hold');
+  const row = (c, inner) => `<button class="bk-row ${c === pick ? 'is-on' : ''}" data-action="backup-pick" data-id="${esc(c.id)}" aria-pressed="${c === pick}">${inner}</button>`;
+  const go = !pick ? 'Pick who handles it' : pick.id === 'hold' ? `Let ${one ? names[0] : 'them'} handle it` : pick.label;
+  const run = v.choices.find((c) => c.id === 'run');
+  const out = v.choices.find((c) => c.exit);
+  return `
+      <div class="crisis bk ${wait ? 'is-reading' : ''}" data-callin="wayout:${esc(key)}">
+        <p class="crisis__title" tabindex="-1" data-first>The crew is calling in: the way out</p>
+        <p>${esc(v.text)}</p>
+        <div class="choices" data-bk="run">${choiceButton({ ...run, riskReason: run.cost, cost: '', wait: wait ? 'Working out the risk…' : null }, 'pending')}</div>
+        <h3 class="bk__head">Or dig in. Back ${esc(crewName)} up?</h3>
+        <div class="bk-me">
+          <span class="bk-me__faces">${crew.map((o) => face(o, 'sm')).join('')}</span>
+          <span class="bk-me__t"><strong>${esc(one ? names[0] : 'The crew')}</strong><small>${esc(one ? fightStat(crew[0]) : `${statName('combat')}: ${crew.map((o) => `${o.handle} ${o.stats?.combat ?? 0}`).join(', ')}`)}</small></span>
+          <span class="bk-me__r"><small>Risk alone</small>${riskDot(alone.risk, 'me')}</span>
+        </div>
+        <div class="bk-list" role="radiogroup" aria-label="Who backs them up">
+          ${row(alone, `<span class="bk-row__pic bk-row__pic--none" aria-hidden="true">–</span><span class="bk-row__t"><strong>${esc(alone.label)}</strong><small>Nobody is sent</small></span>${riskDot(alone.risk, 'hold')}<span class="bk-row__rd"></span>`)}
+          ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
+          ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk, c.id)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
+        </div>
+        <p class="small muted bk__why" data-bk="why">${esc(pick?.cost ?? '')} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
+        <div class="bk__go" role="status">${wait ? `<button class="btn btn--key" data-bk="go" disabled aria-busy="true">${esc(calculating)}</button>` : `<button class="btn btn--key" data-bk="go" data-action="pending" data-id="${esc(pick?.id ?? '')}" ${pick ? '' : 'disabled'}>${esc(go)}</button>`}</div>
+        <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
+      </div>`;
+}
+/**
+ * The risks are in: fill the call's slots in place, so a tap in progress and the scroll are left alone. `ok` false: the worker
+ * couldn't, so they are worked out here. 'stale': a newer state was asked about, whose own answer fills the call.
+ */
+function fillWayOut(s, ok) {
+  if (ok === 'stale' || state !== s) return;
+  const calls = document.querySelectorAll('.bk.is-reading');
+  if (!calls.length) return;
+  const fresh = document.createElement('template');
+  fresh.innerHTML = renderWayOut(s, describePending(s));
+  for (const el of calls) {
+    for (const slot of fresh.content.querySelectorAll('[data-bk]')) el.querySelector(`[data-bk="${CSS.escape(slot.dataset.bk)}"]`)?.replaceWith(slot.cloneNode(true));
+    for (const row of fresh.content.querySelectorAll('.bk-row')) { // the first pick depends on the risks
+      const old = el.querySelector(`.bk-row[data-id="${CSS.escape(row.dataset.id)}"]`);
+      old?.classList.toggle('is-on', row.classList.contains('is-on'));
+      old?.setAttribute('aria-pressed', row.getAttribute('aria-pressed'));
+    }
+    el.classList.remove('is-reading');
+  }
 }
 
 /** What the watch screen borrows from here (ui/watch.js). */

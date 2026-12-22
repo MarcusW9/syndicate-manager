@@ -23,7 +23,7 @@ import { startCashDay } from './money.js';
 import { copyState } from './copy.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 131;
+export const SAVE_VERSION = 142;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -109,6 +109,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     hallOffers: [], // districts whose contact has offered us a place (introduceHalls)
     openings: {}, // each district's opening favour: { status, jobId, retryDay } (core/halls.js, save v43)
     rivals: null, // the other tongs (core/rivals.js, save v51); seeded below
+    insideSeen: false, // the first fight on a tower floor the player watched has said how the dark works (core/runfight.js, save v137)
     heists: {}, // heists taken on: { status, offeredDay, finaleDay, finaleJobId, steps } (core/heists.js, save v47)
     clients: {},
     founding: null, // { candidates } while the player picks the founders (chooseFounders)

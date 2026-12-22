@@ -300,9 +300,9 @@ export const CREW_RULES = [
   { id: 'clean-law', applies: (op, { job }) => !!bornFx(op, 'clean_record') && (job?.situations ?? []).some((s) => s === 'law' || s === 'police'), value: (op) => bornFx(op, 'clean_record').lawRoll,
     note: (op, ctx, v) => `Clean Record, the law +${v}` },
   { id: 'clean-loud', applies: (op, ctx) => !!bornFx(op, 'clean_record') && loudJob(ctx), value: (op) => bornFx(op, 'clean_record').loudRoll, note: (op, ctx, v) => `Clean Record, a loud job −${-v}` },
-  { id: 'short-handed', applies: (op, { missing }) => missing > 0, value: (op, { missing }) => -missing * SHORT_HANDED_PENALTY, note: (op, ctx, v) => `short-handed -${-v}` },
+  { id: 'short-handed', applies: (op, { missing }) => missing > 0, value: (op, { missing }) => -missing * SHORT_HANDED_PENALTY, note: (op, ctx, v) => `short-handed −${-v}` },
   // Letting high heat ride (core/heat.js): the next job's first crisis roll is made under watching eyes.
-  { id: 'watched', applies: (op, { watched }) => watched > 0, value: (op, { watched }) => -watched, note: (op, ctx, v) => `watched -${-v}` },
+  { id: 'watched', applies: (op, { watched }) => watched > 0, value: (op, { watched }) => -watched, note: (op, ctx, v) => `watched −${-v}` },
   // Intel from an info side task on this district (core/sidetasks.js): every roll a little easier for a week.
   // Earned traits that depend on the job (core/earned.js): first rolls, the district, a hurt crewmate.
   { id: 'earned-job', applies: (op, ctx) => jobMods(op, ctx).length > 0, value: (op, ctx) => jobMods(op, ctx).reduce((n, m) => n + m.value, 0), note: (op, ctx) => jobMods(op, ctx).map((m) => m.note).join(', ') },

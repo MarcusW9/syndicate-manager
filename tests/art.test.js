@@ -329,3 +329,33 @@ test('tattoos: every design draws and differs, and a runner always wears the sam
   assert.equal(tattooLook(op), tattooLook({ ...op }));
   assert.ok(TATTOO_LOOKS.includes(tattooLook(op)));
 });
+
+// Portrait detail (owner, 2026-12-22: "Detailed 2 but remove the lips you made"; ui/facedetail.js).
+test('portraits carry their small details from 44px up, and stay plain below', async () => {
+  const { DETAIL_FROM } = await import('../src/ui/facedetail.js');
+  const at = (op, size, detail) => withoutIds(portrait(op, { size, detail })).replace(/(width|height)="\d+"/, '').replace(/height="\d+"/, '');
+  for (const op of crew()) {
+    assert.notEqual(at(op, DETAIL_FROM), at(op, DETAIL_FROM, false), `${op.name} gains detail`);
+    assert.equal(at(op, 104), at(op, 48), 'the same drawing at every detailed size');
+    assert.equal(at(op, 40), at(op, 40, false), 'small portraits stay plain');
+  }
+});
+
+test('every look draws its details cleanly, the same every time, and keeps the simple mouth', () => {
+  const seen = new Set();
+  for (const { op, f } of sample(1500)) {
+    const conditions = [{}, { fatigue: 80 }, { morale: 20 }, { morale: 90 }, { neuralLoad: 85, injury: 'critical' }];
+    const who = { ...op, condition: conditions[Number(op.id.slice(1)) % conditions.length] };
+    const svg = portrait(who, { size: 104 }), plain = portrait(who, { size: 104, detail: false });
+    assert.doesNotMatch(svg, /undefined|NaN|\[object/, `${op.id} draws`);
+    assert.equal(withoutIds(svg), withoutIds(portrait(who, { size: 104 })), `${op.id}: one face, forever`);
+    const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length, 'no id twice');
+    for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref), `${ref} exists`);
+    // Detail only ever adds: every shape of the plain face is still there, mouth included, in the same order.
+    let from = 0; const full = withoutIds(svg);
+    for (const [shape] of withoutIds(plain).matchAll(/<(path|circle|ellipse|rect)[^>]*>/g)) { const k = full.indexOf(shape, from); assert.ok(k >= 0, `${op.id} keeps ${shape.slice(0, 60)}`); from = k + shape.length; }
+    seen.add(f.hair).add(f.mask).add(f.headwear).add(f.chrome).add(f.marking);
+  }
+  for (const k of ['curls', 'fiber', 'slick', 'undercut', 'goggles', 'faceplate', 'douli', 'neonhat', 'half', 'cybereye', 'tattoo', 'barcode']) assert.ok(seen.has(k), `${k} was drawn`);
+});

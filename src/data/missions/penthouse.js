@@ -145,12 +145,12 @@ export const PENTHOUSE = {
     {
       id: 'lockdown_tower',
       situations: ['escape', 'corp-tech'],
-      text: 'Tower security locks down the lobby. The only way out is the roof, or the loading dock past two guards.',
+      text: 'Tower security locks down the lobby. The only way out is the roof, or the loading dock past two security officers.',
       focusRole: 'driver',
       choices: [
         { id: 'dock', label: '{driver} rams the loading dock gate', kind: 'push', stat: 'piloting', difficulty: 13, cost: { heat: 2 },
-          success: 'The gate folds like paper. You\'re on the flyover before the guards reach their radios.', failure: 'The van takes the gate badly. Glass everywhere.', failureInjury: 'serious',
-          report: { success: '{driver} smashed through the loading-dock gate and reached the flyover before the guards reacted. Heat +2.', failure: 'The van hit the loading-dock gate badly, and someone was badly hurt. Heat +2.' } },
+          success: 'The gate folds like paper. You\'re on the flyover before the officers reach their radios.', failure: 'The van takes the gate badly. Glass everywhere.', failureInjury: 'serious',
+          report: { success: '{driver} smashed through the loading-dock gate and reached the flyover before the officers reacted. Heat +2.', failure: 'The van hit the loading-dock gate badly, and someone was badly hurt. Heat +2.' } },
         { id: 'roof', label: 'Out over the roof to the next tower', kind: 'push', stat: 'agility', difficulty: 14,
           success: 'A plank between towers, 300 metres up. Nobody looks down.', failure: 'The plank shifts. Someone nearly falls.', failureInjury: 'serious',
           report: { success: 'The crew crossed a plank between towers without looking at the drop below.', failure: 'The plank shifted between the towers, and someone was badly hurt.' } },

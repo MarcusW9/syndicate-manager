@@ -29,14 +29,18 @@ function wording(key, slots) {
   return v?.length > 1 ? v[hash(key, JSON.stringify(slots)) % v.length] : FIGHT_TEXT[key];
 }
 
-/** An enemy's kind as a word ("security guard" for corp); an unknown kind reads as itself. */
-export const kindWord = (kind) => FIGHT_TEXT[`kind.${kind}`] ?? kind;
+/** An enemy's kind as a word ("security officer" for corp); an unknown kind reads as itself. `inside` (a fight on a tower floor, b.inside;
+ *  inside floors slice 4, 2026-12-19) reads the kind's `.inside` word where there is one (none since corp reads "security officer" everywhere, 2026-12-20). */
+export const kindWord = (kind, inside = false) => (inside && FIGHT_TEXT[`kind.${kind}.inside`]) || (FIGHT_TEXT[`kind.${kind}`] ?? kind);
 
-/** An enemy kind as a plural word, for a list in a sentence ("security guards"). */
-export const kindPlural = (kind) => FIGHT_TEXT[`kind.${kind}.plural`] ?? `${kindWord(kind)}s`;
+/** An enemy kind as a plural word, for a list in a sentence ("security officers"); `inside` as kindWord. */
+export const kindPlural = (kind, inside = false) => (inside && FIGHT_TEXT[`kind.${kind}.inside.plural`]) || (FIGHT_TEXT[`kind.${kind}.plural`] ?? `${kindWord(kind)}s`);
 
-/** One enemy as the feed names it: the kind word and its number ("security guard 2"); a one-of-a-kind boss by its name ("the Red Pole"). */
-export const enemyName = (kind, n) => FIGHT_TEXT[`kind.${kind}.one`] ?? `${kindWord(kind)} ${n}`;
+/** One enemy as the feed names it: the kind word and its number ("security officer 2"); a one-of-a-kind boss by its name ("the Red Pole"). */
+export const enemyName = (kind, n, inside = false) => FIGHT_TEXT[`kind.${kind}.one`] ?? `${kindWord(kind, inside)} ${n}`;
+
+/** One enemy's name with a capital, for a chip or a list on its own ("Security officer 2", "Drone 1", "The Red Pole"). */
+export const enemyLabel = (kind, n, inside = false) => capital(enemyName(kind, n, inside));
 
 /** Names as a list in a sentence: "Jax", "Jax and Velvet", "Jax, Velvet and Static". */
 export const nameList = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);

@@ -71,7 +71,7 @@ try {
       for (let i = 0; i < 3; i++) await click('[data-action="founder-toggle"]:not(.is-on):not([disabled])');
       await click('[data-action="found-crew"]');
     }
-    for (const id of ['inbox', 'city', 'tong', 'crew', 'jobs', 'settings']) {
+    for (const id of ['inbox', 'mail', 'city', 'tong', 'crew', 'jobs', 'settings']) { // mail: the Inbox tab, shown on a landscape phone (view.js WIDE_QUERY)
       if (!(await click(`[data-action="nav"][data-id="${id}"]`))) continue;
       if (id === 'jobs') await page.waitForFunction(() => !document.querySelector('.jobcard.is-reading'), null, { timeout: 15000 }).catch(() => {});
       await record(id);

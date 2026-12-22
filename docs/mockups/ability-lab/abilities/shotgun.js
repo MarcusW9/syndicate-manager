@@ -49,7 +49,7 @@
 
   Kit.ability({
     id: 'shotgun', name: 'Shotgun into a paper drone swarm',
-    added: '2026-12-09', inGame: false, chosen: ['close', 'far'],
+    added: '2026-12-09', inGame: true, chosen: ['close', 'far'], // built 2026-12-16 (ui/fightstage.js coneBlast)
     // How the game would word it (draft, 2026-12-12): the shop card, the word over the token, the round screen, the fight feed. Not built: the stat it rolls on and the numbers wait for /add-weapon and the sims.
     text: {
       title: "Shotgun",

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Syndicate Manager tab icon: a red paper lantern (Lantern Bay) on the street-terminal panel, top-right corner cut. -->
+  <path d="M0 0H52L64 12V64H0Z" fill="#0a0c0f"/>
+  <path d="M1.5 1.5H51.4L62.5 12.6V62.5H1.5Z" fill="none" stroke="#3de8d8" stroke-opacity=".55" stroke-width="3"/>
+  <rect x="27" y="9" width="10" height="5" fill="#e9ecf1"/>
+  <rect x="22" y="13" width="20" height="4" fill="#1b2340"/>
+  <ellipse cx="32" cy="32" rx="17" ry="15" fill="#ff3d5f"/>
+  <path d="M15 32H49M17.5 24H46.5M17.5 40H46.5" stroke="#a3122e" stroke-width="2.5"/>
+  <path d="M32 17V47" stroke="#a3122e" stroke-width="2.5"/>
+  <ellipse cx="38" cy="26" rx="4" ry="3" fill="#ffd0d8" opacity=".7"/>
+  <rect x="22" y="46" width="20" height="4" fill="#1b2340"/>
+  <rect x="30" y="50" width="4" height="8" fill="#f2d541"/>
+</svg>

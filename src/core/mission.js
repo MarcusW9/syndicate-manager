@@ -11,6 +11,8 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { insideFloorFor } from './towerfloor.js';
+import { FLOOR_WORDS } from '../data/towers.js';
 import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
@@ -52,14 +54,14 @@ import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
 import { overwatchKit, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
-import { loudFightDue, loudIncident } from './battle.js';
+import { loudFightDue, loudIncident, foeLabel } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
-import { describeFightPending, fightChoices, fightSnapshot, startFight, canClear } from './runfight.js';
+import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, backupRead, addBackupRead } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
 export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
@@ -429,6 +431,17 @@ export function enterZone(prev) {
     am.log.push({ kind: 'zone', text: ZONES[zone].name });
     record(am, { kind: 'zone', zone, text: ZONES[zone].name });
   }
+  // An inside job (data/towers.js INSIDE_FIGHTS; 2026-12-20, the inside-next mockup's part c): the floor is the job's from the zone inside
+  // on. The watch moves onto it (core/multimap.js runSite) and every fight from here is fought on it. The approach stays on the street.
+  if (zone === 'inside' && !am.insideFloor) {
+    const f = insideFloorFor(am.templateId, am.jobId);
+    if (f) {
+      am.insideFloor = f;
+      const text = FLOOR_WORDS.arrive.replace('{floor}', f.floor);
+      am.log.push({ kind: 'beat', text });
+      record(am, { kind: 'floor', floor: f.floor, title: FLOOR_WORDS.heading.replace('{floor}', f.floor), text });
+    }
+  }
   advance(state);
   return state;
 }
@@ -496,6 +509,14 @@ export function runIncident(prev) {
   }
   if (step.id === 'finaleFight') {
     startFight(state, am, tpl, null, step.id, step.zone, incidentDifficulty(tpl, am, tpl.finaleFight), able);
+    return state;
+  }
+  // Gone loud: the way out is a fight, no roll (2026-12-18; queued by resolvePending, `queueBreakout`). On the new engine the player first
+  // picks how (2026-12-19): the 'wayout' call-in (run and gun, dig in for backup, or slip out); resolvePending starts the fight.
+  if (step.id === 'breakout') {
+    const inc = incidentById('breakout');
+    if (fightTypeOf(am.templateId) && !am.raid) { am.pending = { kind: 'wayout' }; return state; }
+    startBattle(state, am, tpl, inc, step.id, step.zone, incidentDifficulty(tpl, am, inc), able);
     return state;
   }
   // Once the crew has gone loud, what's left is a fight: a guard short of the target, the room to hold at it (core/battle.js).
@@ -631,13 +652,34 @@ export function runIncident(prev) {
   return state;
 }
 
-/** The decision a run is stopped for (max alert, a serious injury), for the UI and the orders. */
-export function describePending(state) {
+/** The backup call's whole read for this state (the way-out call only): what the worker plays (ui/boardWorker.js). */
+export const wayOutRead = (state) => describePending(state).backup;
+/** Keep that read, so describePending finds it here (ui/backupread.js). */
+export function keepBackupRead(state, read) {
+  const am = state.activeMission;
+  addBackupRead(state, am, templateById(am.templateId), actors(state, am), read);
+}
+
+/**
+ * The decision a run is stopped for (max alert, a serious injury), for the UI and the orders. `risks: false` (the way out only) doesn't
+ * play the fights ahead: `reading` says the risks are still to come.
+ */
+export function describePending(state, { risks = true } = {}) {
   const am = state.activeMission;
   if (!am?.pending) return null;
   if (am.pending.kind === 'dilemma') return describeFightPending(state); // engine 2's authored call-ins (core/runfight.js)
   const patient = am.pending.opId ? opById(state, am.pending.opId) : null;
   const engine2 = am.battle?.engine === 2; // its standby rides with the van, so no "send standby in"
+  if (am.pending.kind === 'wayout') {
+    const tpl = templateById(am.templateId);
+    const able = actors(state, am);
+    // The backup call (2026-12-22): the dig-in played ahead alone and with each runner who could come (core/runfight.js backupRead).
+    const backup = backupRead(state, am, tpl, incidentDifficulty(tpl, am, incidentById('breakout')), able, { risks });
+    const ride = backup.floor ? 'lift' : tpl.pickup ?? 'van';
+    const choices = decisionChoices(am.pending, { backup, crewNames: able.map((o) => o.handle), ride }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : c.risk ?? null }));
+    const line = backup.floor ? lineText('wayout.inside', { floor: backup.floor, foes: backup.foes }) : incidentIn('breakout', tpl.district).text.replace('{foes}', backup.foes);
+    return { kind: 'wayout', text: fill(line, state, am), choices, standby: null, fight: null, backup, reading: !!backup.reading, crew: able.map((o) => o.id) };
+  }
   const text = am.pending.kind === 'alert'
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
     : am.pending.kind === 'door' ? (engine2 ? lineText('callin.deathsDoor', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. They'll live if you get them out now.`)
@@ -647,14 +689,54 @@ export function describePending(state) {
   // A fight's call-ins show everyone's health (the watch screen's call-in card).
   const b = am.battle;
   const fight = b && (am.pending.kind === 'door' || am.pending.kind === 'standoff')
-    ? (({ runners, guards }) => ({ runners: runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, out: g.out })) }))(engine2 ? fightSnapshot(b) : b) : null;
+    ? (engine2 ? callinFight(b) : (({ runners, guards }) => ({ runners: runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: guards.map((g) => ({ n: g.n, name: foeLabel(b, g.n), hp: g.hp, max: g.max, out: g.out })) }))(b)) : null;
   return { kind: am.pending.kind, text, choices, standby: engine2 ? null : standbyReady(state, am)?.handle ?? null, fight };
+}
+
+/**
+ * Once the crew goes loud, the way out is a fight (owner, 2026-12-18: "Go loud should definitely lead to a fight and sort of run and gun
+ * your way out"): a `breakout` step just before the way-out marker still ahead, or next if the crew is already past it. Not where an authored
+ * finale fight (already the way out) or a breakout is still to come.
+ */
+export function queueBreakout(am) {
+  const ahead = am.queue.slice(am.step);
+  if (ahead.some((q) => q.type === 'incident' && (q.id === 'finaleFight' || q.id === 'breakout'))) return;
+  const marker = am.queue.findIndex((q, i) => i >= am.step && q.type === 'zone' && q.zone === 'out');
+  // Before the marker (2026-12-19): the fight starts where they went loud and the map walks them out after it, not to the van first and back.
+  am.queue.splice(marker >= 0 ? marker : am.step, 0, { type: 'incident', id: 'breakout', zone: 'out' });
+}
+
+/** Answer the way-out call-in (2026-12-19): start the fight the way the player picked, or slip out (an exit: no pay, everyone home). */
+function resolveWayOut(prev, optionId) {
+  const view = describePending(prev, { risks: false }); // the answer doesn't depend on them
+  const choice = view?.choices.find((c) => c.id === optionId);
+  if (!choice) return prev;
+  const state = copyStepState(prev);
+  const am = state.activeMission;
+  const tpl = templateById(am.templateId);
+  const why = takeWhy(am);
+  if (choice.exit) {
+    exitRun(state, am, { text: view.text, choice: choice.label, why, report: 'They gave up the job and slipped out quietly before the fighting started.' });
+    return state;
+  }
+  const helper = choice.opId ? opById(state, choice.opId) : null;
+  const report = choice.id === 'run' ? 'They made a run for it, from cover to cover.' : helper ? `They dug in and sent for ${helper.handle}.` : 'They dug in without calling anyone.';
+  record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: {} });
+  am.report = [...(am.report ?? []), report];
+  am.log.push({ kind: 'choice', text: choice.label });
+  am.pending = null;
+  const able = actors(state, am);
+  if (!able.length) { exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' }); return state; }
+  const inc = incidentById('breakout');
+  startFight(state, am, tpl, inc, 'breakout', 'out', incidentDifficulty(tpl, am, inc), able, { mode: choice.id === 'run' ? 'run' : 'hold', helperId: choice.opId ?? null });
+  return state;
 }
 
 /** Answer the decision: go loud or keep going, or take the exit (everyone comes home). */
 export function resolvePending(prev, optionId) {
   const am0 = prev.activeMission;
   if (!am0?.pending) return prev;
+  if (am0.pending.kind === 'wayout') return resolveWayOut(prev, optionId);
   const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2, canClear: am0.battle?.engine === 2 && canClear(am0.battle, am0.pending.opId) });
   const choice = choices.find((c) => c.id === optionId);
   if (!choice) return prev;
@@ -671,7 +753,8 @@ export function resolvePending(prev, optionId) {
     am.wentLoud = true;
     am.extraHeat += 2;
     am.alert = ALERT_MAX - 1;
-    const report = 'The crew went loud to finish it. Heat went up by 2.';
+    queueBreakout(am);
+    const report = 'The crew went loud to finish it. Heat went up by 2, and they will have to fight their way out.';
     record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: 2 } });
     am.report = [...(am.report ?? []), report];
   } else if (choice.id === 'standby' || choice.id === 'rescue') {
@@ -1361,6 +1444,7 @@ function finish(state) {
   // A job on the inside team carrying a folding bow counts towards the Stringer and the bow's own pieces (2026-12-07).
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'bow'))) noteBowJob(op);
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'liner'))) noteBowJob(op, 'liner'); // the Liner pieces' gate (2026-12-10)
+  for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'shotgun'))) noteBowJob(op, 'shotgun'); // the shotgun pieces' gate (2026-12-17)
   for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && fightsClose(o))) noteBowJob(op, 'close'); // the Duelist's gate (2026-12-10): fighting close inside
   // The Sapper's gate (2026-12-11): a loud job (a loud approach, or gone loud) on the inside team carrying breaching charges.
   if (am.approach === 'loud' || am.wentLoud) for (const op of crewOf(state, am).filter((o) => survivors.includes(o) && carried(o).some((i) => i.type === 'charges'))) noteBowJob(op, 'charges');

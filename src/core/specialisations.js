@@ -6,6 +6,7 @@
 // op.track.overwatch { rifle: n, drone: n }  jobs on overwatch with each kit (a gate, shown on the skills list)
 // op.track.bow       n                       jobs on the inside team carrying a folding bow (the Stringer's gate, and the bow pieces')
 // op.track.liner     n                       jobs on the inside team carrying a Liner (the Liner pieces' gate, 2026-12-10; noteBowJob(op, 'liner'))
+// op.track.shotgun   n                       jobs on the inside team carrying a shotgun (the shotgun pieces' gate, 2026-12-17; noteBowJob(op, 'shotgun'))
 // op.track.close     n                       jobs on the inside team fighting close (the Duelist's gate, 2026-12-10; noteBowJob(op, 'close'))
 // op.track.charges   n                       loud jobs on the inside team carrying breaching charges (the Sapper's gate, 2026-12-11; mission.js finish)
 // op.track.incendiary n                      jobs on which they fought with Incendiary Rounds, once a job (the Firestarter's gate, 2026-12-11; runfight.js startFight)

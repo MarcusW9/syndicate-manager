@@ -3,12 +3,14 @@
 // nothing is added to the save. Portraits are decorative (aria-hidden); every fact they
 // show (injured, tired, neural load) is also written as text.
 
+import { DETAIL_FROM, PLAIN, faceDetail, tattooDetail } from './facedetail.js';
 import { CULTURES } from '../data/recruitPools.js';
 import { toolFrameOf } from '../core/looks.js';
 import { carried } from '../core/gear.js';
 import { TIERS } from '../data/gear.js';
 import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
 import { linerBuild } from './linerart.js'; // the Liner's drawings (2026-12-10)
+import { shotgunBuild } from './shotgunart.js'; // the shotgun's drawings, built from parts (2026-12-16)
 import { rifleParts, sidearmParts } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
@@ -212,8 +214,8 @@ function eyeShape(side, a, st, c, id) {
   return under + eye + over;
 }
 
-/** Brows as tapered shapes: thickness, arch and height vary; expression moves the ends. */
-function browShape(side, a, st, c) {
+/** Where a brow runs: inner end, middle and outer end. Expression moves the ends. */
+function browCurve(side, a, st) {
   const cx = 32 + side * a.eyeGap;
   const ix = cx - side * 2.3, ox = cx + side * (a.eyeW + 0.45);
   const base = a.eyeY - 3.65 + a.browY;
@@ -222,8 +224,12 @@ function browShape(side, a, st, c) {
     : st.expression === 'dead' ? [0.5, 0.5, 0]
     : st.expression === 'smirk' && side > 0 ? [-0.6, -0.5, a.browArch + 0.3]
     : [0, 0.1, a.browArch];
-  const iy = base + di, oy = base + dO, mx = ix + (ox - ix) * 0.55, my = (iy + oy) / 2 - arch;
-  const t = a.browT;
+  const iy = base + di, oy = base + dO;
+  return { ix, iy, mx: ix + (ox - ix) * 0.55, my: (iy + oy) / 2 - arch, ox, oy };
+}
+/** Brows as tapered shapes: thickness, arch and height vary. */
+function browShape(side, a, st, c) {
+  const { ix, iy, mx, my, ox, oy } = browCurve(side, a, st), t = a.browT;
   return `<path d="M${ix} ${iy - t / 2} Q${mx} ${my - t * 0.45} ${ox} ${oy - t * 0.2} L${ox} ${oy + t * 0.2} Q${mx} ${my + t * 0.45} ${ix} ${iy + t / 2} Z" fill="${c.brow}"/>`;
 }
 
@@ -553,7 +559,7 @@ function inkPen(c) {
 }
 /** One tattoo design on the shadow-side cheek. Drawn small round its own centre, then set on the cheek: squeezed and
  *  tilted as the cheek turns away, faded towards the face's edge, and clipped to the head so it never leaves the face. */
-function tattooArt(look, c, { L, a, id }) {
+function tattooArt(look, c, { L, a, id, more = '' }) {
   const { line, dot } = inkPen(c);
   const ex = 32 - (a?.eyeGap ?? 4.6), ey = a?.eyeY ?? 29;
   const cx = (L + ex) / 2 + 1.2, cy = ey + 6.6;           // low on the cheek: clear of the eye, the nose and the mouth
@@ -568,14 +574,14 @@ function tattooArt(look, c, { L, a, id }) {
   const fade = `${id}kf`, mask = `${id}km`;
   return `<defs><linearGradient id="${fade}" gradientUnits="userSpaceOnUse" x1="${L}" x2="${L + 4}" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
     <mask id="${mask}" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="url(#${fade})"/></mask></defs>
-    <g clip-path="url(#${id}h)"><g mask="url(#${mask})"><g transform="translate(${cx} ${cy}) skewY(-9) scale(0.8 0.82)" fill="none" stroke-linejoin="miter" stroke-linecap="butt">${art ? art() : ''}</g></g></g>`;
+    <g clip-path="url(#${id}h)"><g mask="url(#${mask})"><g transform="translate(${cx} ${cy}) skewY(-9) scale(0.8 0.82)" fill="none" stroke-linejoin="miter" stroke-linecap="butt">${art ? art() + more : ''}</g></g></g>`;
 }
 
 /** Tattoos, barcodes and scars. Ink is a thin neon so it shows on every skin tone. */
-function markings(f, c, g, id, op, ink, a) {
+function markings(f, c, g, id, op, ink, a, more) {
   const w = g.w, L = 32 - w;
   switch (f.marking) {
-    case 'tattoo': return tattooArt(ink ?? tattooLook(op), c, { L, a, id });
+    case 'tattoo': return tattooArt(ink ?? tattooLook(op), c, { L, a, id, more });
     // On the chin, centred, and kept inside the face (owner, 2026-10-29: it hung off the jaw).
     case 'barcode': return `<g fill="${mix(c.skin, '#05080c', 0.7)}" opacity="0.85" clip-path="url(#${id}h)">${[0, 0.9, 1.4, 2.5, 3, 3.8].map((dx, i) => `<rect x="${30.1 + dx}" y="${g.chin - 5.2}" width="${i % 2 ? 0.35 : 0.55}" height="3.2"/>`).join('')}</g>`;
     case 'scar': return `<path d="M${L + 2.5} 22 L${L + 4} 24 L${L + 3.2} 25.2 L${L + 5} 28" stroke="${mix(c.skin, '#ffd5d5', 0.35)}" stroke-width="0.75" fill="none" stroke-linejoin="bevel"/>`;
@@ -796,7 +802,8 @@ function injuryMarks(look, w, c, a) {
 // outfit (2026-12-10, ui/foeart.js): an enemy's uniform. { face(f): the face's picks as the uniform allows them (no conical hat under a
 // cap, say), body(f, c, id): drawn in place of the shirt, collar(f, c, id): over the neck, head(f, c, id, g, a): headgear over the hair,
 // hairClip: a path the hair is clipped to (under a cap or helmet) }. Every part is optional; a runner never has one.
-export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null, outfit = null } = {}) {
+// detail: false draws the plain face at any size, for comparison sheets.
+export function portrait(op, { size = 44, anatomy = true, wound = null, ink = null, outfit = null, detail = true } = {}) {
   const f = outfit?.face ? outfit.face(faceOf(op), op) : faceOf(op);
   const st = stateOf(op);
   const severity = op.condition?.injury;
@@ -815,6 +822,10 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const hat = f.headwear ? HAT_SHAPES[f.headwear] : null;
   const hairClip = outfit?.hairClip ? `clip-path="url(#${id}o)"` : hat ? `clip-path="url(#${id}u)"` : '';
   const L = 32 - w, R = 32 + w;
+  // The small flat details (ui/facedetail.js), a layer at a time; small portraits and the earlier shared face go without.
+  const full = detail && a && size >= DETAIL_FROM;
+  const det = full ? faceDetail({ op, f, c, g, a, st, id, hat, brow: (side) => browCurve(side, a, st) }) : PLAIN;
+  const moreInk = full ? tattooDetail(ink ?? tattooLook(op), c) : '';
   const gear = portraitGear(op, c, f); // the rifle on their back, if they carry one
 
   const curlBlobs = hair.curls ? [[L + 1, 18, 5.2], [L + 6, 12.5, 5.6], [32, 10.5, 5.8], [R - 6, 12, 5.6], [R - 1, 17.5, 5.2], [L - 1, 25, 4], [R + 1, 24, 4]]
@@ -824,7 +835,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const fiberLines = hair.fiber ? [[L - 1.5, 54], [L + 1.2, 54], [R - 1.2, 54], [R + 1.5, 54]].map(([x, y]) =>
     `<path d="M${x} 36 V${y - 2}" stroke="${f.chromeColor}" stroke-width="0.5" opacity="0.7"/><circle cx="${x}" cy="${y - 1.6}" r="0.7" fill="${f.chromeColor}"/>`).join('') : '';
   // Undercut: the shaved side carries a geometric tattoo.
-  const shavedInk = hair.shaved ? (() => { const { line, dot } = inkPen(c); return `<g fill="none" stroke-linejoin="miter" stroke-linecap="butt">${line(`M${L + 1.2} 15.6V25.4`, 0.4)}${[16.6, 19.4, 22.2].map((y) => line(`M${L + 1.2} ${y}l2 1.4l-2 1.4`, 0.4)).join('')}${dot(L + 0.2, 26.3, 0.45)}</g>`; })() : '';
+  const shavedInk = hair.shaved ? (() => { const { line, dot } = inkPen(c); return `<g fill="none" stroke-linejoin="miter" stroke-linecap="butt">${line(`M${L + 1.2} 15.6V25.4`, 0.4)}${[16.6, 19.4, 22.2].map((y) => line(`M${L + 1.2} ${y}l2 1.4l-2 1.4`, 0.4)).join('')}${dot(L + 0.2, 26.3, 0.45)}${det.shavedInk}</g>`; })() : '';
 
   return `<svg class="art portrait" viewBox="${PORTRAIT_FRAME}" width="${size}" height="${size}" aria-hidden="true" focusable="false">
   <defs>
@@ -840,7 +851,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   ${gear.back}
 
   <g ${hairClip}>
-  ${hair.back ? `<path d="${hair.back}" fill="${c.hair}"/>${f.splitDye ? `<g clip-path="url(#${id}b)"><rect x="0" y="0" width="32" height="64" fill="${f.splitDye}"/></g>` : ''}${fiberLines}` : ''}
+  ${hair.back ? `<path d="${hair.back}" fill="${c.hair}"/>${f.splitDye ? `<g clip-path="url(#${id}b)"><rect x="0" y="0" width="32" height="64" fill="${f.splitDye}"/></g>` : ''}${det.hairBack}${fiberLines}` : ''}
   ${hair.curls ? `<g fill="${c.hair}">${curlBlobs}</g><path d="${hair.back}" fill="${c.hair}"/>` : ''}
   </g>
 
@@ -848,20 +859,21 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   <g clip-path="url(#${id}s)"><path d="M64 44 L40 47 L46 64 L64 64 Z" fill="${c.shirtLit}"/><path d="M27 46 L32 54 L37 46 Z" fill="${mix(c.shirt, '#000', 0.35)}"/></g>`}
   ${gear.front}
   ${a ? `<path d="M${32 - nk} 37 L${32 - nk} 48 Q32 51 ${32 + nk} 48 L${32 + nk} 37 Z" fill="${c.shade}"/><path d="M${32 + nk - 1.8} 38 L${32 + nk} 37 L${32 + nk} 48 L${32 + nk - 1.8} 49 Z" fill="${c.lit}" opacity="0.8"/>` : `<path d="M27.6 37 L27.6 48 Q32 51 36.4 48 L36.4 37 Z" fill="${c.shade}"/><path d="M34.6 38 L36.4 37 L36.4 48 L34.6 49 Z" fill="${c.lit}" opacity="0.8"/>`}
+  ${det.neck}${outfit?.body ? '' : det.collar + det.robe}
   ${outfit?.collar ? outfit.collar(f, c, id) : f.monk ? monkCollar(f, c) : ''}
 
   ${a ? `<ellipse cx="${L + 0.3 - earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.shade}"/>
   <ellipse cx="${R - 0.3 + earOut}" cy="30" rx="${1.9 * ear}" ry="${3.4 * ear}" fill="${c.skin}"/><path d="M${R + 0.6 + earOut} ${30 - 2.5 * ear} Q${R + 1.5 * ear + earOut} 30 ${R + 0.4 + earOut} ${30 + 3 * ear}" stroke="${c.lit}" stroke-width="0.9" fill="none"/>` : `<ellipse cx="${L + 0.3}" cy="30" rx="1.9" ry="3.4" fill="${c.shade}"/>
   <ellipse cx="${R - 0.3}" cy="30" rx="1.9" ry="3.4" fill="${c.skin}"/><path d="M${R + 0.6} 27.5 Q${R + 1.5} 30 ${R + 0.4} 33" stroke="${c.lit}" stroke-width="0.9" fill="none"/>`}
-  ${f.earring ? `<circle cx="${R}" cy="34" r="0.9" fill="#f2b544"/>` : ''}
+  ${det.ears}${f.earring ? `<circle cx="${R}" cy="34" r="0.9" fill="#f2b544"/>` : ''}${det.earring}
 
   <path d="${head}" fill="${c.skin}"/>
   <g clip-path="url(#${id}h)">
     <path d="M0 0 L${32 - w * 0.12} 9 C${32 - w * 0.55} 20 ${32 - w * 0.48} 31 ${30.5} 48 L0 64 Z" fill="${c.shade}"/>
     ${a?.cheek === 'high' ? `<path d="M${32 + w * 0.25} 33 L${R - 0.8} 29.8 L${32 + g.j + 1} 37.6 Z" fill="${c.midShade}" opacity="0.75"/>`
       : `<path d="M${32 + w * 0.3} 34.5 L${R - 0.8} 31.5 L${32 + g.j + 1} 39 Z" fill="${c.midShade}" opacity="${a?.cheek === 'soft' ? 0.3 : 0.55}"/>`}
-    <path d="M64 0 L${R - 1.8} 12 L${R - 1.3} 30 L${32 + g.j - 0.3} 40.5 L64 64 Z" fill="${c.lit}"/>
-        ${f.stubble ? `<path d="M${L} 36 Q32 50 ${R} 36 L${R} 50 L${L} 50 Z" fill="${c.hair}" opacity="0.28"/>` : ''}
+    <path d="M64 0 L${R - 1.8} 12 L${R - 1.3} 30 L${32 + g.j - 0.3} 40.5 L64 64 Z" fill="${c.lit}"/>${det.planes}
+    ${f.stubble ? `<path d="M${L} 36 Q32 50 ${R} 36 L${R} 50 L${L} 50 Z" fill="${c.hair}" opacity="0.28"/>` : ''}
     ${f.monk === 'shaolin' ? jieba(c) : ''}
     ${hair.shaved ? `<path d="M${L - 1} 15 L${L + 4} 15 L${L + 3} 27 L${L - 1} 27 Z" fill="${c.hair}" opacity="0.3"/>${shavedInk}` : ''}
     <g ${a ? `transform="translate(0 ${eyeAt[1] - 29})"` : ''}><path d="M${L + 2} 26.5 Q28 25.6 30.4 27.6 L28 28.2 Z" fill="${c.midShade}"/></g>
@@ -869,33 +881,33 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
     ${a && scars.length && f.mask !== 'faceplate' ? scarMarks(scars, a, g, c) : ''}
   </g>
 
-  ${a ? `${noseShape(a, c)}${eyeShape(-1, a, st, c, id)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eyeShape(1, a, st, c, id)}
-  ${browShape(-1, a, st, c)}${browShape(1, a, st, c)}${mouthShape(a, st, c)}`
+  ${a ? `${noseShape(a, c)}${eyeShape(-1, a, st, c, id)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eyeShape(1, a, st, c, id)}${det.eyes}
+  ${browShape(-1, a, st, c)}${browShape(1, a, st, c)}${det.brows}${mouthShape(a, st, c)}`
   : `<path d="M31.5 30 L30.1 35.4 L32.7 36.2 L31.6 34.9 Z" fill="${c.shade}"/>
   <path d="M32.9 33.6 L33.5 35.6 L32.7 36.2 Z" fill="${c.lit}" opacity="0.7"/>
   <path d="M30.6 36.3 h2.6" stroke="${c.lip}" stroke-width="0.7" stroke-linecap="round"/>
   ${eye(27.4, st.tired, c, st.expression)}${f.chrome === 'cybereye' || f.chrome === 'half' ? '' : eye(36.6, st.tired, c, st.expression)}
   ${browsAndMouth(st, c)}`}
-  ${f.mask ? '' : a ? `<g transform="translate(0 ${(a.mouthY - 40).toFixed(2)})">${facialHairMarks(f, c, g, id)}</g>` : facialHairMarks(f, c, g, id)}
-  ${ink && f.marking !== 'tattoo' ? tattooArt(ink, c, { L: 32 - w, a, id }) : markings(f, c, g, id, op, ink, a)}
+  ${f.mask ? '' : a ? `<g transform="translate(0 ${(a.mouthY - 40).toFixed(2)})">${facialHairMarks(f, c, g, id)}</g>${det.beard}` : facialHairMarks(f, c, g, id)}
+  ${ink && f.marking !== 'tattoo' ? tattooArt(ink, c, { L: 32 - w, a, id, more: moreInk }) : markings(f, c, g, id, op, ink, a, moreInk) + det.marking}
   ${a && tattooed && f.mask !== 'faceplate' ? crewMark(a, c) : ''}
-  ${f.chrome === 'half' ? `<g clip-path="url(#${id}h)">${halfFacePlate(f, c, g)}</g>` : ''}
-  ${f.mask ? maskMarks(f, c, g, st, id) : ''}
-  ${f.glasses && f.chrome !== 'cybereye' ? (a ? glassesAt(a, c) : `<g fill="${c.light}" fill-opacity="0.12" stroke="#0d0d0f" stroke-width="0.8"><rect x="24.3" y="27" width="6.2" height="4.2" rx="1.2"/><rect x="33.5" y="27" width="6.2" height="4.2" rx="1.2"/></g><path d="M30.5 28.6 h3" stroke="#0d0d0f" stroke-width="0.8"/>`) : ''}
+  ${f.chrome === 'half' ? `<g clip-path="url(#${id}h)">${halfFacePlate(f, c, g)}${det.plate}</g>` : ''}
+  ${f.mask ? maskMarks(f, c, g, st, id) + det.mask : ''}
+  ${f.glasses && f.chrome !== 'cybereye' ? (a ? glassesAt(a, c) + det.glasses : `<g fill="${c.light}" fill-opacity="0.12" stroke="#0d0d0f" stroke-width="0.8"><rect x="24.3" y="27" width="6.2" height="4.2" rx="1.2"/><rect x="33.5" y="27" width="6.2" height="4.2" rx="1.2"/></g><path d="M30.5 28.6 h3" stroke="#0d0d0f" stroke-width="0.8"/>`) : ''}
 
   <g ${hairClip}>
   ${hair.top ? `<path d="${hair.top}" fill="${c.hair}" ${hair.thin ? 'opacity="0.6"' : ''}/>
-    <g clip-path="url(#${id}t)">${f.splitDye ? `<rect x="0" y="0" width="32" height="64" fill="${f.splitDye}" ${hair.thin ? 'opacity="0.6"' : ''}/>` : ''}<path d="M${32 + w * 0.25} 0 L64 0 L64 30 L${32 + w * 0.6} 30 Z" fill="${c.hairLit}" opacity="0.75"/>${strands}
+    <g clip-path="url(#${id}t)">${f.splitDye ? `<rect x="0" y="0" width="32" height="64" fill="${f.splitDye}" ${hair.thin ? 'opacity="0.6"' : ''}/>` : ''}<path d="M${32 + w * 0.25} 0 L64 0 L64 30 L${32 + w * 0.6} 30 Z" fill="${c.hairLit}" opacity="0.75"/>${det.hairTop}${strands}
     ${hair.slick ? `<g stroke="${mix(c.hair, '#000', 0.35)}" stroke-width="0.5" fill="none"><path d="M${L + 2} 21 Q30 11 ${R - 2} 13"/><path d="M${L + 4} 19 Q32 12 ${R - 1} 17"/></g><path d="M${32 + w * 0.15} 11 Q${R - 2} 12 ${R - 0.8} 19" stroke="#fff" stroke-width="0.9" fill="none" opacity="0.35"/>` : ''}</g>` : ''}
-  ${hair.curls ? `<g fill="${c.hairLit}" opacity="0.55">${[[R - 6, 11, 2.2], [R - 1.5, 16.5, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` : ''}
-  ${hair.bun && !hat ? `<circle cx="33" cy="4.5" r="4.4" fill="${c.hair}"/><path d="M34 0.6 A4.4 4.4 0 0 1 37.3 5.4 L34.5 4.5 Z" fill="${c.hairLit}" opacity="0.7"/>` : ''}
+  ${hair.curls ? `${det.curls}<g fill="${c.hairLit}" opacity="0.55">${[[R - 6, 11, 2.2], [R - 1.5, 16.5, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` : ''}
+  ${hair.bun && !hat ? `<circle cx="33" cy="4.5" r="4.4" fill="${c.hair}"/><path d="M34 0.6 A4.4 4.4 0 0 1 37.3 5.4 L34.5 4.5 Z" fill="${c.hairLit}" opacity="0.7"/>${det.bun}` : ''}
   ${!hair.top && !hair.curls ? `<path d="M${32 + w * 0.2} 12.5 Q${R - 1} 14 ${R - 0.6} 21" stroke="${c.lit}" stroke-width="1" fill="none" opacity="0.6"/>` : ''}
   </g>
-  ${hat ? hatMarks(f, c, id) : ''}
+  ${hat ? hatMarks(f, c, id) + det.hat : ''}
   ${outfit?.head ? outfit.head(f, c, id, g, a) : ''}
 
-  ${f.visor ? `<path d="M${L - 1} 26.2 L${R + 1} 25.8 L${R + 0.6} 31.2 L${L - 0.6} 31.6 Z" fill="#0b0f14"/><path d="M${L - 0.4} 27.2 L${R + 0.4} 26.8" stroke="${c.light}" stroke-width="0.6" opacity="${st.tired ? 0.35 : 0.85}"/><path d="M${R - 7} 29.6 h2 M${R - 4.4} 29.6 h1" stroke="${c.light}" stroke-width="0.5" opacity="0.6"/>` : ''}
-  ${f.mask === 'faceplate' ? '' : chromeMarks(f, st.load, w, st.tired, eyeAt)}
+  ${f.visor ? `<path d="M${L - 1} 26.2 L${R + 1} 25.8 L${R + 0.6} 31.2 L${L - 0.6} 31.6 Z" fill="#0b0f14"/><path d="M${L - 0.4} 27.2 L${R + 0.4} 26.8" stroke="${c.light}" stroke-width="0.6" opacity="${st.tired ? 0.35 : 0.85}"/><path d="M${R - 7} 29.6 h2 M${R - 4.4} 29.6 h1" stroke="${c.light}" stroke-width="0.5" opacity="0.6"/>${det.visor}` : ''}
+  ${f.mask === 'faceplate' ? '' : det.chromeCase + chromeMarks(f, st.load, w, st.tired, eyeAt) + det.chrome}
   ${a && implants && f.mask !== 'faceplate' ? implantMarks(implants, f, g, a, st.load) : ''}
   ${st.injured && f.mask !== 'faceplate' ? injuryMarks(wound ?? woundLook(op, severity), w, c, a) : ''}
 </svg>`;
@@ -2024,7 +2036,9 @@ function nunchakuShapes({ tier, light, neon }) {
 const plainBow = ({ tier, light, neon }) => bowBuild({ light, neon, look: { frame: 'jackknife', finish: upTier(tier) ? 'anodised' : 'alloy' } });
 // A Liner with no look yet (a test's bare item): the Strobe, street red or graphite (2026-12-10; ui/linerart.js).
 const plainLiner = ({ tier, light, neon }) => linerBuild({ light, neon, look: { frame: 'strobe', finish: upTier(tier) ? 'anodised' : 'polymer' } });
-const GEAR_SHAPES = { rifle: rifleShapes, assault: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow, liner: plainLiner };
+// A shotgun with no look yet (a test's bare item): the Gangway, street gunmetal or anodised (2026-12-16; ui/shotgunart.js).
+const plainShotgun = ({ tier, light, neon }) => shotgunBuild({ light, neon, look: { frame: 'gangway', finish: upTier(tier) ? 'anodised' : 'gunmetal' } });
+const GEAR_SHAPES = { rifle: rifleShapes, assault: rifleShapes, drone: droneQuad, deck: deckSlab, nunchaku: nunchakuShapes, bow: plainBow, liner: plainLiner, shotgun: plainShotgun };
 
 /** True when this item type has a drawing (otherwise the UI shows its line icon). */
 export const hasGearArt = (type) => !!(GEAR_SHAPES[type] || SQUARE_SHAPES[type]);
@@ -2047,14 +2061,21 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
  * it (their light and chrome colour); without one it sits under the safehouse's sodium lamp.
  * bare: the item alone, without its dark ground and the light across it (to lay on a tile of the UI's own).
  */
+/** How far each open bow frame moves down to sit centred in 96×32 (its drawn bounds, measured 2026-12-16: y 6.4–22.5, 5.6–20, 8–28.4, 6.4–19, 5.4–18.9). */
+const BOW_CENTRE_DY = { jackknife: 1.5, kingfisher: 3.2, cricket: -2.2, railwire: 3.3, oldmoon: 3.8 };
+
 export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false } = {}) {
   // folded: a folding bow as it sits in the bag's one cell (2026-12-07), in the square frame.
   if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
-  const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild }[item.type];
+  const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild, shotgun: shotgunBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
-  const shapes = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  const drawn = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  // An open bow drawn high in its 96×32 frame (owner, 2026-12-16: "could be centered on y axis as topheavy"): each frame moved so its
+  // measured bounds, shadow included, sit on the frame's middle line.
+  const bowDy = item.type === 'bow' ? BOW_CENTRE_DY[item.look?.frame ?? 'jackknife'] ?? 0 : 0;
+  const shapes = bowDy ? (o) => `<g transform="translate(0 ${bowDy})">${drawn(o)}</g>` : drawn;
   if (!shapes) return null;
   const light = carrier ? lightOf(carrier) : STASH_LIGHT;
   const neon = carrier ? faceOf(carrier).chromeColor : '#3de8d8';

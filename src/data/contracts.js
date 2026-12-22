@@ -107,3 +107,16 @@ export const postTemplate = (district, kind = 'guard') => ({
   keyStats: CONTRACT_KINDS[kind]?.stats ?? ['combat', 'cool'], beats: ['The post is hit.'], crises: [],
   brief: 'The post is hit, and whoever is on it is holding it.',
 });
+
+// How many rounds help takes to reach a fight, from the district a runner lives in to the fight's (2026-12-22, the backup call; owner:
+// finer distances than the old 2 / 3 / 4). WORLD.md's geography: Glass Heights on the ridge, the Basin in the bowl below it beside Old Town,
+// Old Town and the Night Market in the canyons, the Docks and the Silt at the waterline. 2 within a district, 3 next door, 4 further.
+// Read both ways (helpRounds). The owner marks the table.
+export const HELP_ROUNDS = {
+  oldTown: { oldTown: 2, docks: 3, nightMarket: 3, heights: 3, basin: 3, silt: 4 },
+  docks: { docks: 2, nightMarket: 3, heights: 4, basin: 4, silt: 3 },
+  nightMarket: { nightMarket: 2, heights: 4, basin: 4, silt: 4 },
+  heights: { heights: 2, basin: 3, silt: 4 },
+  basin: { basin: 2, silt: 4 },
+  silt: { silt: 2 },
+};

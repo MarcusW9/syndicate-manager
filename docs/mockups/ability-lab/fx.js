@@ -317,5 +317,24 @@
     return g;
   }
 
-  Kit.fx = { chill, fit, glow, cam, quake, flash, stop, muzzle, tracer, shoot, puff, burst, wave, knock, pop, callout, impact, down, plateOn, shards, drone, droneTo, hover, launch, lockOn, fracture, zap, packets, link, hexScreen, clock, timeline, embers, aim, group, fadeOut, rnd };
+  // The shotgun's blast as the game draws it (ui/fightstage.js coneBlast, 2026-12-16): an orange wedge from the barrel toward `aim`
+  // (o.deg either side, o.reach long), a muzzle flash, a pellet streak to each body caught (thicker the bigger its share), a spent shell
+  // kicked out behind. hits: [[id, share, hp?], ...] (hp: what that body really loses, e.g. 0 behind a plate). o.hp: HP a full hit takes (each body loses its share). Resolves after the pellets land.
+  async function cone(u, from, aim, hits = [], o = {}) {
+    const a = typeof from === 'string' ? P(u, from) : from, b = typeof aim === 'string' ? P(u, aim) : aim;
+    const deg = o.deg ?? 25, reach = o.reach ?? 190, col = o.col || '#ffb347';
+    const base = Math.atan2(b[1] - a[1], b[0] - a[0]), h = (deg * Math.PI) / 180;
+    const at = (ang, r) => [a[0] + Math.cos(ang) * r, a[1] + Math.sin(ang) * r];
+    const [p1, p2] = [at(base - h, reach), at(base + h, reach)];
+    const w = el('path', { d: `M${a[0]} ${a[1]}L${p1[0]} ${p1[1]}A${reach} ${reach} 0 0 1 ${p2[0]} ${p2[1]}Z`, fill: col, opacity: 0 }, u.fx0);
+    tween(o.ms || 420, (t) => w.setAttribute('opacity', (t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8) * 0.28)).then(() => w.remove());
+    muzzle(u, a, b, '#fff3b0', 12);
+    const s = el('rect', { x: -2.4, y: -1.2, width: 4.8, height: 2.4, fill: '#d2442e', stroke: '#f0c060', 'stroke-width': 0.5 }, u.fx);
+    const back = [-Math.cos(base) * 16, -Math.sin(base) * 16];
+    tween(520, (t) => s.setAttribute('transform', `translate(${a[0] + back[0] * t} ${a[1] + back[1] * t - 18 * t * (1 - t) * 4 + 8 * t}) rotate(${t * 540})`)).then(() => fadeOut(s, 200));
+    await Promise.all(hits.map(([id, sh]) => tracer(u, a, P(u, id), '#ffe0a8', 130, 0.8 + 1.6 * sh, 0.5)));
+    for (const [id, sh, own] of hits) { const hp = own ?? (o.hp ? Math.max(1, Math.round(o.hp * sh)) : 0); if (o.hp || own != null) { Kit.dmg(u, id, hp); pop(u, P(u, id), hp ? `−${hp}` : '0', hp ? '#ffb0b8' : '#8fd8ff', sh >= 1 ? 14 : 11); } knock(u, id, a, 2 + 4 * sh); }
+    await stop(70);
+  }
+  Kit.fx = { cone, chill, fit, glow, cam, quake, flash, stop, muzzle, tracer, shoot, puff, burst, wave, knock, pop, callout, impact, down, plateOn, shards, drone, droneTo, hover, launch, lockOn, fracture, zap, packets, link, hexScreen, clock, timeline, embers, aim, group, fadeOut, rnd };
 })();

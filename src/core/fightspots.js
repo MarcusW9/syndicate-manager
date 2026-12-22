@@ -5,7 +5,8 @@
 // container, half behind a crate or a desk). Where there isn't enough cover, the rest stand in the
 // open. The same site and zone always give the same spots.
 //
-// Spots: { crew: [spot], guards: [spot], anchors: { crew, guards } }, spot { at: [x, y], cover: 'open' | 'half' | 'full' }.
+// Spots: { crew: [spot], guards: [spot], anchors: { crew, guards } }, spot { at: [x, y], cover: 'open' | 'half' | 'full', pane? }
+// (pane: true where the cover is a glass room's pane on a tower floor, 2026-12-20).
 // The crew's come best first (full cover, then half, then open; nearest first within each): they
 // take the best cover going as the fight starts. The guards' come nearest their post first: they
 // were caught where they stood, one of them on the post itself, in the open.
@@ -17,8 +18,16 @@ import { runPlace, runSite } from './multimap.js';
 const MAP = { x0: 6, y0: 6, x1: 354, y1: 232 }; // where anyone can stand (the road too); y1 is for the usual 240-high map: see mapOf
 // What counts as cover on a site (data/sites.js classes): containers and crates, desks, market
 // stalls, planters, cots, stable blocks. Cover and water are solid (nobody stands in them).
-export const COVER = new Set(['sp-cover', 'sp-desk', 'sp-stall', 'sp-planter', 'sp-cot', 'sp-stable']);
+// sp-pane (2026-12-20, glass as cover, step 1): a hidden piece just inside a glass room's pane on a tower floor (core/towerfloor.js panes),
+// shorter than FULL_AT, so half cover.
+export const COVER = new Set(['sp-cover', 'sp-desk', 'sp-stall', 'sp-planter', 'sp-cot', 'sp-stable', 'sp-pane']);
 export const BLOCK = new Set([...COVER, 'sp-water', 'sp-jetty', 'sp-block', 'sp-house']); // sp-house: a compound's buildings, fought round, not in (2026-11-07)
+// Walls drawn as lines (2026-12-19, phase 5 slice 2: an inside floor's partitions and glass walls; a hall's rooms): nobody stands
+// on one, and a side's spot is never on the far side of one from where that side stands, unless the straight way runs through a
+// gap in it (a doorway). Only on an inside floor (site.inside, core/towerfloor.js): every other site (the district plots, the
+// halls, data/places.js stops) keeps its spots as they were, its walls drawn only (tests/fightspots.test.js proves it).
+export const WALLS = new Set(['sp-wall', 'sp-glass']);
+const WALL_CLEAR = 4; // a spot stands at least this far off a wall
 const FULL_AT = 24; // a piece of cover this long or longer (a container) is full cover; smaller is half
 const GAP = 6; // how far behind the cover a spot is
 const APART = 16; // spots at least this far apart
@@ -44,6 +53,53 @@ export function siteRects(site) {
   }
   return out;
 }
+
+/** The wall lines that block spots on this site: [{ x1, y1, x2, y2 }]; none but on an inside floor. */
+export const siteWalls = (site) => (site.inside === true ? (site.shapes ?? []).filter((s) => s.t === 'line' && WALLS.has(s.cls)) : []);
+
+const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+/** Whether the straight way from a to p cuts through wall w (touching an end counts). */
+function cuts(a, p, w) {
+  const q1 = [w.x1, w.y1], q2 = [w.x2, w.y2];
+  const d1 = cross(q1, q2, a), d2 = cross(q1, q2, p), d3 = cross(a, p, q1), d4 = cross(a, p, q2);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 >= 0 && d4 <= 0) || (d3 <= 0 && d4 >= 0));
+}
+/** How far p is from wall w. */
+function offWall(p, w) {
+  const v = [w.x2 - w.x1, w.y2 - w.y1];
+  const L = v[0] * v[0] + v[1] * v[1] || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - w.x1) * v[0] + (p[1] - w.y1) * v[1]) / L));
+  return Math.hypot(p[0] - w.x1 - v[0] * t, p[1] - w.y1 - v[1] * t);
+}
+const DOOR = [8, 30]; // a gap this wide between two lengths of the same wall is a doorway
+const DOOR_NEAR = 40; // a side reaches round a doorway only this near where it stands (the runners at the server room's door)
+/** The doorways in a site's walls: the middle of each gap between two lengths of one straight wall. */
+export function doorways(walls) {
+  const out = [];
+  for (const a of walls) {
+    for (const b of walls) {
+      if (a === b) continue;
+      const v = a.x1 === a.x2 && b.x1 === b.x2 && a.x1 === b.x1, h = a.y1 === a.y2 && b.y1 === b.y2 && a.y1 === b.y1;
+      if (!v && !h) continue;
+      const i = v ? 1 : 0;
+      const aHi = Math.max(a[`${'xy'[i]}1`], a[`${'xy'[i]}2`]), bLo = Math.min(b[`${'xy'[i]}1`], b[`${'xy'[i]}2`]);
+      const gap = bLo - aHi;
+      if (gap >= DOOR[0] && gap <= DOOR[1]) out.push(v ? [a.x1, (aHi + bLo) / 2] : [(aHi + bLo) / 2, a.y1]);
+    }
+  }
+  return out;
+}
+const clearWay = (walls, a, p) => walls.every((w) => !cuts(a, p, w));
+/**
+ * A spot p is on its side's side of the walls: not on a wall, and either in plain sight of the side's anchor or one doorway away
+ * near it (straight to a doorway, then straight on to p). doors: doorways(walls).
+ */
+export const wallsAllow = (walls, anchor, p, doors = doorways(walls), near = DOOR_NEAR) => walls.every((w) => offWall(p, w) >= WALL_CLEAR)
+  && (clearWay(walls, anchor, p) || doors.some((d) => len(sub(d, anchor)) <= near && clearWay(walls, anchor, d) && clearWay(walls, d, p)));
+/** How near where a side stands the door of a glass room must be for that side to stand at its panes (glass as cover, step 1, the owner's
+ *  pick 2026-12-21: "Reach 72 prefer glass"): REACH, farther than any other doorway (DOOR_NEAR), so a side steps into a glass room beside it
+ *  to stand at the glass. Design log "Glass as cover, step 1". */
+export const PANE_DOOR_NEAR = REACH;
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
@@ -110,6 +166,8 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
   d = [(E[0] - C[0]) / dist, (E[1] - C[1]) / dist];
   const rects = siteRects(site);
   const blocks = rects.filter((r) => BLOCK.has(r.cls));
+  const walls = siteWalls(site);
+  const doors = doorways(walls);
   const taken = [];
   const free = (p) => p[0] >= MAP.x0 && p[0] <= MAP.x1 && p[1] >= MAP.y0 && p[1] <= MAP.y1
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
@@ -124,7 +182,13 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
 
   // A side's spots: behind each piece of cover near its anchor, on the far side from the other
   // lot's anchor and in its own half; the best cover first, then open ground round the anchor.
-  function side(anchor, foe, n, mine, best) {
+  // A tower floor laid out for a whole job (lay 3, 2026-12-20) keeps the enemies off the crew's lift: no spot of theirs within keepOff.r of
+  // its doors (site.fight.keepOff, core/towerfloor.js). Every other site has none.
+  const off = site.fight?.keepOff;
+  const clear = (p) => !off || len(sub(p, off.at)) >= off.r;
+  function side(anchor, foe, n, half, best) {
+    const half2 = best ? half : (p) => half(p) && clear(p);
+    const mine = walls.length ? (p) => half2(p) && wallsAllow(walls, anchor, p, doors) : half2;
     const spots = [];
     // The guards: whoever is on the post stands on it, in the open.
     if (!best && free(anchor) && mine(anchor)) { spots.push({ at: anchor, cover: 'open' }); taken.push(anchor); }
@@ -141,11 +205,11 @@ export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
       const across = [-away[1] * SIDE, away[0] * SIDE];
       const hug = (p) => Math.hypot(Math.max(r.x - p[0], 0, p[0] - r.x - r.w), Math.max(r.y - p[1], 0, p[1] - r.y - r.h)) <= GAP + 4;
       return (full ? [[at[0] + across[0], at[1] + across[1]], [at[0] - across[0], at[1] - across[1]]] : [at]).filter(hug)
-        .map((p) => ({ at: round(p), cover: full ? 'full' : 'half', off: len(sub(p, anchor)) }));
-    }).filter((x) => x.off <= REACH && mine(x.at)).sort((x, y) => x.off - y.off);
+        .map((p) => ({ at: round(p), cover: full ? 'full' : 'half', off: len(sub(p, anchor)), ...(r.cls === 'sp-pane' ? { pane: true } : {}) }));
+    }).filter((x) => x.off <= REACH && (x.pane && walls.length ? half2(x.at) && wallsAllow(walls, anchor, x.at, doors, PANE_DOOR_NEAR) : mine(x.at))).sort((x, y) => x.off - y.off);
     for (const x of cands) {
       if (spots.length >= n + 2) break;
-      if (free(x.at)) { spots.push({ at: x.at, cover: x.cover }); taken.push(x.at); }
+      if (free(x.at)) { spots.push({ at: x.at, cover: x.cover, ...(x.pane ? { pane: true } : {}) }); taken.push(x.at); } // pane: at a glass room's pane
     }
     if (best) spots.sort((x, y) => RANK[x.cover] - RANK[y.cover]);
     // Open ground: a fan round the anchor, across the line of fire first, then back from it.

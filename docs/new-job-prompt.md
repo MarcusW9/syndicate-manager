@@ -65,6 +65,9 @@ BOWS: folding bows ("snapbows") from Night Market workshops are the quiet choice
 no casing, a string that glows as it's drawn, mayfly-fibre arrows that crumble to lint.
 LINERS: laser blasters ("liners") are quiet to the ear and loud to the eye: no bang or
 casing, but the beam shows in the rain and haze, and banks off glass and wet ground.
+SHOTGUNS: the loud gun ("sweeper") for when the crew has already been noticed, in rooms
+too small for a rifle; smooth barrels leave no rifling to match. Docks ferries kept pump
+guns ("gangways") for boarders; good ones carry a choke ring that shows the spread.
 MONKS: the Cloud Stair, a small monastery on Old Town's top terrace, keeps stair boxing
 (open-hand, close) as a discipline; former lay students who join a tong fight with their
 hands. Training, never powers.
@@ -108,7 +111,7 @@ raids its hall on the gang's own turf and expects a settlement; the Brass Anchor
 raids. Raid escalations: As retaliation, gangs sometimes raid when the threat is deemed
 serious enough, sending their elite forces through (the Red Pole for the Red Lanterns or
 the White Paper Fan for the Silver Fan), while bad police raids call in a police-coloured
-gun drone, and Veridian-Apex guards in Glass Heights field heavier Juggernauts.
+gun drone, and Veridian-Apex's corporate security in Glass Heights fields heavier Juggernauts.
 Institution: Lantern Bay Racing Association (racing and the city's licensed-gambling
 monopoly, defended hard through lawyers, landlords and suppliers; its money funds clinics,
 training and storm relief; independent, no megacorp owns it, deep in the MDA; fears race

@@ -21,12 +21,12 @@
 export const PERK_CAPS = { bonus: 2, serious: 0.1, patch: 1, armour: 1, pierce: 1, damage: 1, floor: 10 };
 
 export const PERKS = {
-  padded: { name: 'Padded fit', desc: 'A snug, padded fit. +1 Nerve.', weight: 3, effect: { bonus: { cool: 1 } }, types: ['nunchaku', 'bow', 'liner', 'pistol', 'vest', 'deck', 'medkit', 'picks', 'rifle', 'assault', 'drone', 'reflex', 'charges'] },
+  padded: { name: 'Padded fit', desc: 'A snug, padded fit. +1 Nerve.', weight: 3, effect: { bonus: { cool: 1 } }, types: ['nunchaku', 'bow', 'liner', 'shotgun', 'pistol', 'vest', 'deck', 'medkit', 'picks', 'rifle', 'assault', 'drone', 'reflex', 'charges'] },
   muffled: { name: 'Muffled fittings', desc: 'Nothing rattles or glints. +1 Stealth.', weight: 3, effect: { bonus: { stealth: 1 } }, types: ['nunchaku', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'reflex', 'cortex', 'charges'] },
   sparechip: { name: 'Spare chip', desc: 'A second chip taped inside the casing. +1 Hacking.', weight: 3, effect: { bonus: { tech: 1 } }, types: ['vest', 'rifle', 'assault', 'drone', 'medkit', 'picks', 'reflex', 'charges'] },
-  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. +1 Medical.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'liner', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
+  dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. +1 Medical.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'liner', 'shotgun', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
   linked: { name: 'Linked controls', desc: 'Controls wired into the runner\'s own rig. +1 Piloting.', weight: 2, effect: { bonus: { piloting: 1 } }, types: ['deck', 'cortex', 'picks'] },
-  shockpad: { name: 'Shock padding', desc: 'Padding that softens a bad hit. Finishing a fight on 15% HP or more is never a serious wound (usually 25%).', weight: 2, effect: { serious: 0.1 }, types: ['nunchaku', 'bow', 'liner', 'pistol', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
+  shockpad: { name: 'Shock padding', desc: 'Padding that softens a bad hit. Finishing a fight on 15% HP or more is never a serious wound (usually 25%).', weight: 2, effect: { serious: 0.1 }, types: ['nunchaku', 'bow', 'liner', 'shotgun', 'pistol', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
   sutures: { name: 'Suture strip', desc: 'A strip of ready sutures. +5 HP each time a healer patches this runner in a fight.', weight: 2, effect: { patch: 1 }, types: ['vest', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
   weave: { name: 'Skin weave', desc: 'A weave under the skin. −5 HP damage from every hit taken in a fight.', weight: 1, effect: { armour: 1 }, types: ['reflex', 'cortex'] },
   hardened: { name: 'Hardened rounds', desc: 'Hits with this gun ignore enemy armour plates in a fight.', weight: 2, effect: { pierce: 1 }, types: ['pistol'] },
