@@ -591,7 +591,9 @@ export function onClick(e) {
       return setState(markRaidCallSeen(plan === 'later' ? state : setRaidPlan(state, rid, plan)));
     }
     // The heat chip and Today's priority line: the raid's card, on City › Map.
-    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id; break;
+    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id;
+      // Its card is the warning's own page: seen there, the warning stops waiting on Today (ui/nav.js raidWarningWaiting).
+      return setState(markRead(state, state.inbox.find((m) => m.kind === 'raid-warning' && m.payload?.district === id && !m.read)?.id));
     case 'raid-pay': return setState(payOffRaid(state, id)); // pay the police off before the day (core/raids.js)
     // A raid at the door, answered from Ops: its call is a message on Today.
     case 'raid-answer': { remember(action, id); V.screen = homeOf('message'); V.openMessageId = id; return setState(markRead(state, id)); }
