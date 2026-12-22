@@ -41,6 +41,8 @@ The biggest unknown, so it goes first. If generated floors don't look good, the 
 - **Done when** all 7 inside jobs can be played start to finish with the setting on.
 
 ### 3. The Docks yard, with its crates joined (small, changes fights)
+**Built 2026-12-22.** The middle pair and the south-west pair stay two containers each, or the crew or the enemies lose their cover (design log).
+
 The rules' 27-by-14 crates can't be drawn as real containers. Join each row into one long container in `data/sites.js`, so the picture and the cover agree.
 - This moves cover and closes gaps of 4 to 10 units, so it is the one slice that changes play. Compare Docks fights on the same seeds before and after: wins, runners down, deaths, rounds.
 - Check the route, both sides' spots, and a fight saved halfway through.
@@ -51,6 +53,21 @@ The rules' 27-by-14 crates can't be drawn as real containers. Join each row into
 - Night and rain (`sitemood.js`) redone for the tilt: light pools on the ground, the darkening under the people.
 - The rifle's perch and the drone on a roof that now has height.
 - The walk between stops uses the same map, so the crew walks as small people there too, in file.
+
+### 4b. Generated Docks yards (medium, changes fights)
+The owner, 2026-12-22: "Can we have some level docks procedurally generated too like floors". After the Docks have their tilted look, in a pull request of its own.
+- Some yards, not all: the four hand-drawn ones stay, and about half of new Docks offers get a generated one. Container 409 and the cable hut stay as fixed places, with the containers round them changing.
+- What changes: where the containers sit, their length and direction, the loose crates, how open the yard is. The water, road, fence, crane and a clear way from the van to the target stay.
+- Each yard is checked (the way open, nobody inside a container, fair cover for both sides) and rolled again if it fails. It is fixed by the offer's id; offers already made keep their yard.
+- Before any goes in the game: a few hundred against today's yards on the same seeds, and a sheet of about 12 for the owner.
+
+### 4c. Tough runners at the front (small, picture only)
+The owner, 2026-12-22: "Tanks should naturally go to the front", and "Only how it looks for now". After the Docks and Old Town have the new look, in a pull request of its own. Today places go by crew order, and only the runner being protected picks first.
+- Suggested order for who stands nearest the enemy: whoever is told to protect someone, then the weapon's reach (close weapons and shotguns in front, rifles and bows at the back), then HP plus armour. Medics in the middle, the protected runner at the back, a badly hurt runner drops back. Enemies the same way: the juggernaut and shields in front.
+- Cover, targets and odds stay as they are. The shotgun's cone reads where people stand, so compare shotgun fights on the same seeds.
+
+### Later, not part of the look: traits that draw fire
+The owner, 2026-12-22: "there should be traits which lead to drawing fire etc". No trait does this today: an enemy's shot goes to the protected runner, the one with the lowest HP, or anyone at random (`core/fight.js telegraph`). It changes the fight, so it needs its own design, sims and the owner's pick of traits first.
 
 ### 5. Generated stops, then raids on halls (medium each)
 - Stops: the rest of the furniture pack, tilted, with the same tests over a few hundred seeds.
