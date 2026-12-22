@@ -442,7 +442,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Triage tags (owner, 2026-11-21): data links fan out from the medic and a tag lands on each runner with what they got and where they stand.
       const tg = (l.targets ?? []).filter((x) => units[x]);
       const share = Object.fromEntries(tg.map((id) => { const r = (cue.runners ?? []).find((q) => q.id === id); return [id, r ? (r.hpExact ?? r.hp) / ((r.maxExact ?? r.max) || 1) : 1]; }));
-      push({ do: 'patch', id: l.actor, targets: tg, amount: l.hpHeal ?? null, share, dur: ms(MS.patchTag) });
+      push({ do: 'patch', id: l.actor, targets: tg, amount: l.hpHeal ?? null, amounts: l.heals ?? null, share, dur: ms(MS.patchTag) });
       adv(MS.patchTag);
     } else if (rule === 'death' && l.targetId) {
       const crew = units[l.targetId]?.side === 'crew';
@@ -2171,7 +2171,7 @@ export function createStage(svg, deps) {
         // The medic's hands on the way out, as triage tags (owner, 2026-11-21): the aura's glow round the medic, a data link to each runner reached with
         // packets running down it, and a tag on each: what they got and whether they are STABLE or STILL HURT.
         const m = pos(s.id);
-        const tags = () => (s.targets ?? []).forEach((id, k) => { const t = pos(id); if (!t) return; const hurt = (s.share?.[id] ?? 1) < 0.6; setTimeout(() => { flash(t, 'sp-flash--heal'); tag(t, s.amount ? `+${s.amount}` : '+', word(hurt ? 'stage.patchHurt' : 'stage.patchStable'), hurt ? 'warn' : 'good', (k % 3) * 14); }, deps.reduced() || s.dur <= 0 ? 0 : s.dur * 0.3 + k * 130); });
+        const tags = () => (s.targets ?? []).forEach((id, k) => { const t = pos(id); if (!t) return; const hurt = (s.share?.[id] ?? 1) < 0.6; setTimeout(() => { flash(t, 'sp-flash--heal'); const n = s.amounts?.[id] ?? s.amount; tag(t, n ? `+${n}` : '+', word(hurt ? 'stage.patchHurt' : 'stage.patchStable'), hurt ? 'warn' : 'good', (k % 3) * 14); }, deps.reduced() || s.dur <= 0 ? 0 : s.dur * 0.3 + k * 130); });
         if (!m || deps.reduced() || s.dur <= 0) { tags(); break; }
         const dur = Math.max(900, s.dur);
         const glow = gone(node('circle', { class: 'fs-aura', cx: m[0], cy: m[1], r: 9 }), dur * 0.42); glow.style.animationDuration = `${dur * 0.4}ms`;

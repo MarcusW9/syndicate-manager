@@ -36,6 +36,7 @@ Dig in on the way-out call is now a choice of who comes (`drafts/PLAN-backup-cal
 - **The choices** (`core/incidents.js decisionChoices`, kind `wayout`): `run`, `hold` (they handle it: nobody sent), `hold:<runner id>` for each runner free at home (`core/runfight.js wayOutHelpers`, up to `BACKUP.rows`, the quickest first, then the best shot), and `out`, the exit. Only the one runner picked is sent (`startFight`'s `helperId`), at once, arriving after `helpArrival` rounds.
 - **The read** (`backupRead`): the fight built as `startFight` builds it (`buildBreakout`, which writes nothing into the state), played `BACKUP.builds` × `BACKUP.runs` times alone, with each runner arriving in their round, and as Run and gun. Each row's `harm` is the share of fights in which someone (a helper included) goes down, dies or is left behind; its word is `riskLabel(1 - harm)`. Every row uses the same line-ups and seeds. Nobody uncalled is ever counted. Cached per call (`backupCache`); the read never moves the run's stream.
 - **Off the page** (`ui/backupread.js`): the read is slow with six runners free, so the call is drawn from `describePending(state, { risks: false })` (`reading: true`, no fights played), the board's worker plays `wayOutRead`, and `ui/jobscreen.js fillWayOut` fills the risks in place. Run and gun and the key wait for them; a crew on its own orders waits too (`withBackupRead`). No worker: read on the page. Timed by `scripts/time-backup.mjs`.
+- **The first pick** (`incidents.js canHoldAlone`): "they handle it" when the risk alone is Low or Moderate; at High or Extreme, or while the risks are being worked out, nothing, and the key reads "Pick who handles it" until the player picks.
 - **The cache key** (`fight.js oddsKey`) carries who is on the way and when (`b.reinforce`), `helpShot`, `run` and `ride`; before 2026-12-22 two reads with different helpers shared one cached answer.
 - **Distances** (`contracts.js helpArrival`, `data/contracts.js HELP_ROUNDS`): by the district a runner lives in and the fight's, 2 within a district, 3 next door, 4 further; the same both ways. Posts and raids read it too.
 - **Hands-off** (`ordersDecision('wayout')`): committed runs; cautious and steady hold alone when the risk alone is Low or Moderate, else send the runner with the lowest `harm` if it beats holding alone, else run.
@@ -382,6 +383,15 @@ What a move or payload does is data: `data/builds.js` gives each a `pieces` list
 ## Armour as a flat soak (2026-11-19, save v80)
 
 A runner's armour takes `FIGHT.soakPerArmour` (5) HP per armour point off every enemy shot that lands, and at least `soakMin` (1) always gets through: `fight.js soakOf(value)` on the runner as `r.soak` (from `runnerOf`, the vest plus a skin weave), applied by `landsOn(v, hit)` in `playRound`'s shot. A value-1 vest takes 5 off a 10 HP or 20 HP shot, value 2 takes 10, value 3 takes 15. Runners have no plates any more (`r.absorb` 0); enemies keep theirs. The shown hit is the used one: `exposures` carry `lands` (the HP after the soak of whoever faces the shot, a shield included), which the threat line and the runner's shots on the round screen show; the shot ranking the defaults use (`shotValue`) and `applyPatch`'s "exposed" read it too. A landed shot's line carries `soaked`. `r.soak` is in `oddsKey`. The armour card shows it (`view.soak`, Claude's draft). A fight saved before v80 keeps its plates (`soak` 0). Why 5, not the 3 first agreed: at 3 the soak was worth well under the old plates (a fight lands only a few shots on each runner, and a plate stopped a whole one); `docs/sims/armour-soak-2026-11-19.md`. Engine 1 keeps its own armour (1 off every hit in its units).
+
+## Wound and patch perks (2026-12-22)
+
+Two perk effects are read when a runner enters a fight (`fight.js runnerOf`), so a fight saved before them has neither and plays as it did:
+
+- `r.guard` (`gear.js seriousGuard`: Shock padding, Last Word): `injuryFromHp` calls a wound serious below 15% HP instead of 25%, for someone still standing. Down is still critical. The sniper on the perch gets it too (`runfight.js`). Two never add up (`PERK_CAPS.serious`).
+- `r.suture` (`gear.js sutureOf`: Suture strip, Generator Coat): a healer's patch gives the wearer `FIGHT.sutureHeal` (5) HP more, in a round and on the way out (`healOf`; the way-out line carries `heals` by runner for the stage's tags). The medic's aura is not a patch and gives the same as before.
+
+The armoured vest and the trauma kit have neither: the vest is its soak, and the kit makes its carrier a healer. The old incident wound roll these fed (`mission.js`) could never run, since every danger incident starts a fight, and is gone.
 
 ## Enemy toughness (2026-11-18, save v79)
 

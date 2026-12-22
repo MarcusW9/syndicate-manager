@@ -1,0 +1,24 @@
+# Hall room and defence cards: before and after (2026-12-22)
+
+The writer rewrote all 18 cards on a hall's building view in the card style (what it gives first, "Provides…" for cover, no "we", "ours" or "they", plain numbers). The copy judge checked each against the code; the ten it flagged or left a small gap on were tidied (✎). The effect chip under each card is unchanged. Approved by the owner and put in the game, 2026-12-22.
+
+| Piece | Now in the game | Proposed |
+| --- | --- | --- |
+| Dorm ✎ | Where our people sleep. A dorm comes with each building we take; one with two beds is made up to four by the next two. | Sleeps up to 4 people who live in this hall. Every building comes with a dorm, and a second dorm opens only once the first is full. |
+| Bunks | Steel bunks, a curtain each if you are lucky. Rest and healing as usual. | Steel bunks. Whoever sleeps here rests and heals at the usual rate. |
+| Capsules | Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster, and heals a little faster. | Plywood capsules, each with a blind and a reading light. Whoever sleeps here rests 25% faster and heals from injuries 12.5% faster. |
+| Pods | Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster. | Moulded sleep pods with frosted doors. Whoever sleeps here rests 50% faster and heals from injuries 25% faster. |
+| Barricade | Crates and a table on its side. Half cover in a raid. | Crates and a table on its side. Provides half cover in a raid. |
+| Steel plate | A steel plate on legs. Full cover in a raid: two of ours can stand behind it. | A steel plate on legs. Provides full cover for two in a raid. |
+| Inner wall ✎ | A wall section. Nobody stands in it in a raid. | A wall section that blocks its square in a raid and provides no cover. Counts toward the hall's defences, and every 3 defences lower a raid's threat by 1. |
+| Clinic | Two beds, a drug cabinet and a lamp. Injuries heal twice as fast for whoever lives here, while they're home. | Two beds, a drug cabinet and a lamp. Whoever lives in this hall heals from injuries twice as fast while home. |
+| Canteen ✎ | A long table, a rice cooker that never goes off. Whoever lives here shakes off fatigue faster at home. | A long table and a rice cooker that's always on. Whoever lives in this hall rests 50% faster while home. |
+| Stash ✎ | A safe bolted to the floor under a false board. Walk out of a raid and we lose half as much. | A safe bolted under a false floorboard. Halves the cash taken when the crew walks out of a raid on this hall. |
+| Lookout ✎ | A stool at a window that sees the street both ways. We hear of a raid on this hall a day sooner. | A stool at a window that sees the street both ways. Warning of a raid on this hall comes 4 days ahead, a day sooner than usual. |
+| Work board ✎ | A cork board, a kettle and a bench by the door. Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then runners may ask to join. | A cork board, a kettle and a bench by the door. Street freelancers come in for the small jobs this hall hands out, and the tong keeps a fifth of the fee. Now and then runners may ask to join. |
+| Den | A mahjong table and a karaoke screen. Whoever lives here sticks with us: they ask a little less when they want a new deal. | A mahjong table and a karaoke screen. Whoever lives in this hall asks for pay rises about 10% smaller. |
+| Cyber doc | A chair, a lamp and a doc who doesn't ask. While the tong has one, implants cost a quarter less. One in the whole tong. | A chair, a lamp and a doc who doesn't ask. Implants cost 25% less for the whole tong. Only one per tong. |
+| Auto turret ✎ | A gun on a post with a motion sensor. In a raid it fires at the nearest raider every round, 6 bursts a fight, with nobody on it. It counts as a defence piece. | A motion-sensor gun on a post. Fires at the nearest raider each round of a raid, 6 shots in all, with nobody on it. Counts toward the hall's defences. |
+| Window post ✎ | A window on a building's front with sandbags on the sill. Whoever stands here fights from full cover. | A sandbagged window on a building's front. Provides full cover in a raid from the street. |
+| Rooftop nest ✎ | A sandbagged corner overlooking the forecourt. Park someone here for full cover and the high ground, so their shots land easier and they're harder to hit. | A sandbagged corner overlooking the forecourt. Provides full cover and the high ground in a raid from the street, so shots from here land easier and whoever stands here is harder to hit. |
+| Gate post ✎ | A guard post beside the front gate. Whoever stands here fights from half cover, close to the raiders as they come in. | A guard post beside the front gate. Provides half cover in a raid from the street. |

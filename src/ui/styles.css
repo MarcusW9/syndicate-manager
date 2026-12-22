@@ -6499,3 +6499,4 @@ button.rband__h:disabled { cursor: default; }
 .bk-risk--none::before { display: none; }
 .bk__why { margin: 10px 0 0; }
 .bk__go { display: flex; justify-content: flex-end; margin: 12px 0; }
+.crisis__title[data-first]:focus { outline: none; }

@@ -29,11 +29,6 @@ export const incidentIn = (id, district) => {
 // whoever takes overwatch. This is the street version of each, for reads before anyone's picked.
 export const OVERWATCH_KIT = { rifle: baseKit('rifle'), drone: baseKit('drone'), deck: baseKit('deck') };
 
-// A serious injury from an unsaved danger incident: this chance, plus more as the alert rises.
-export const SERIOUS_CHANCE = 0.25;
-export const SERIOUS_PER_ALERT = 0.15;
-export const PATCH_MIN_MEDICAL = 7; // a teammate needs this much medical to try patching a serious wound
-
 /** The incidents a job will meet, zone by zone: [{ zone, ids }]. More inside on threat 3+ work. */
 export function planIncidents(rng, approach, threat) {
   const draw = (zone) => { const pool = ZONE_POOLS[zone][approach] ?? ZONE_POOLS[zone].stealth; return pool[Math.floor(rng() * pool.length)]; };
@@ -176,6 +171,9 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   ];
 }
 
+/** Does the backup call's read say the crew can hold alone (Low or Moderate)? Then "they handle it" is the call's first pick (ui/jobscreen.js) and what cautious and steady orders do. */
+export const canHoldAlone = (backup) => ['low', 'moderate'].includes(backup?.alone?.risk);
+
 /**
  * What standing orders do at a decision when the crew doesn't call you (core/autorun.js ORDERS).
  * Steady and Committed crews use standby when they have one; Cautious crews pull out (owner, 2026-10-27).
@@ -196,7 +194,7 @@ export function ordersDecision(kind, ordersId, { standby = false, canClear = fal
   // alone is Low or Moderate (Joss's line, core/squad.js JOSS_ACCEPTS), else send the runner who makes it safest, else run for it.
   if (kind === 'wayout') {
     if (ordersId === 'committed') return { id: 'run', why: 'Committed orders say to run for it rather than dig in.' };
-    if (backup && ['low', 'moderate'].includes(backup.alone.risk)) return { id: 'hold', why: 'Holding alone looked like a fight they could handle.' };
+    if (canHoldAlone(backup)) return { id: 'hold', why: 'Holding alone looked like a fight they could handle.' };
     const best = (backup?.helpers ?? []).reduce((a, h) => (!a || h.harm < a.harm ? h : a), null);
     if (best && best.harm < backup.alone.harm) return { id: `hold:${best.op.id}`, why: `Holding alone looked too risky, and ${best.op.handle} was the runner who made it safest.` };
     return { id: 'run', why: backup?.helpers?.length ? 'Holding alone looked too risky, and nobody they could call made it safer.' : 'Holding alone looked too risky, and nobody from the tong was free to come.' };

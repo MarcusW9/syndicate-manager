@@ -588,7 +588,7 @@ function callIn(state) {
     return;
   }
   if (same) return;
-  const first = slot.querySelector('button:not([disabled])');
+  const first = slot.querySelector('[data-first]') ?? slot.querySelector('button:not([disabled])'); // data-first: a call whose first button would read as picked (the backup call)
   if (first) {
     first.focus({ preventScroll: true });
     slot.scrollIntoView?.({ block: 'start' });
