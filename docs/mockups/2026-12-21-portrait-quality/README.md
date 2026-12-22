@@ -31,3 +31,21 @@ The owner, on round 1: "maybe theyre even too photo realistic now so a bit uncan
 | H, pixel | A 48x48 grid | A new style for the whole game |
 
 **Recommendation:** D, or E for a bolder identity. Not drawn yet: condition (injury, tired, neural load) and the gear listed above. `portrait-styles.js` draws them; `build-styles.mjs` bakes the page.
+
+## Round 3: brighter (2026-12-22)
+
+The owner, on round 2: "quite sombre or dark in their tones, I like the look of our guys in that they look somewhat happy and innocent ... higher quality but still keeping a slightly more upbeat tone". Open `bright.html` (or `bright-sheet.png`, `bright-phone.png`). **Not decided, nothing built.**
+
+| Version | What it is | Against the art bible |
+| --- | --- | --- |
+| I, fresh | Today's calm face, better drawn; warm shadows, lanterns at dusk | No outlines, as now; the near-black ground and navy shadow would change |
+| J, storybook | Rounder, dot eyes, blush, paper grain | The same, and softer than flat planes |
+| K, bright animated | Plum outline, large eyes | Also breaks "no outlines" |
+
+**Recommendation:** I. The smile is the resting face only; happy, stressed, tired and injured are drawn apart (rule 2, faces tell the truth). `portrait-bright.js` draws them; `build-bright.mjs` bakes the page.
+
+## Round 4: the originals, with more detail (2026-12-22)
+
+The owner, on round 3: "too cutesy. I actually like the originals could we work off of this art and just keep this style but give it more detail in terms of some of the little things without making them too photoreal, on these originals i dont mind the background and look in general". So rounds 1 to 3 are out as directions. Open `detail.html` (or `detail-sheet.png`, `detail-phone.png`). **Strength not picked, nothing built.**
+
+`portrait-detail.js` takes the string the game's `portrait()` returns and adds flat shapes at the right depth, so the face, pose, light, frame and background are the shipped ones. Three strengths: 1 a touch, 2 detailed, 3 rich. **Recommendation:** 2, with today's drawing or 1 at 48px and below. In the game the details would go into `src/ui/art.js` itself rather than being spliced in. `build-detail.mjs` bakes the page.

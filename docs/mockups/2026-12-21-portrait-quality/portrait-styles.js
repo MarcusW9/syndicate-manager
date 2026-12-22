@@ -5,16 +5,16 @@ import { mix, faceOf, anatomyOf, hash, lightOf } from '../../../src/ui/art.js';
 const INK = '#0b0c14', n = (v) => Math.round(v * 100) / 100;
 let uid = 0;
 /** Points to a closed path; r rounds the corners (0 straight, 1 fully curved). x is measured from the middle of the face. */
-function shape(pts, r = 0) {
+export function shape(pts, r = 0) {
   const p = pts.map(([x, y]) => [32 + x, y]), at = (a, b, t) => `${n(a[0] + (b[0] - a[0]) * t)} ${n(a[1] + (b[1] - a[1]) * t)}`;
   if (!r) return `M${p.map((q) => `${n(q[0])} ${n(q[1])}`).join('L')}Z`;
   return p.map((q, i) => { const a = p.at(i - 1), b = p[(i + 1) % p.length]; return `${i ? 'L' : 'M'}${at(q, a, r / 2)}Q${n(q[0])} ${n(q[1])} ${at(q, b, r / 2)}`; }).join('') + 'Z';
 }
-const line = (pts) => `M${pts.map(([x, y]) => `${n(32 + x)} ${n(y)}`).join('L')}`;
-const both = (pts) => [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()];
+export const line = (pts) => `M${pts.map(([x, y]) => `${n(32 + x)} ${n(y)}`).join('L')}`;
+export const both = (pts) => [...pts, ...pts.map(([x, y]) => [-x, y]).reverse()];
 const HEADS = { oval: [11.2, 7, 2.8, 45.5], round: [13, 9.4, 4.4, 43.6], square: [12.4, 10.6, 6, 45], long: [10.2, 6.8, 3, 47.6] };
 
-function geometry(op) {
+export function geometry(op) {
   const f = faceOf(op), a = anatomyOf(op), [w0, j0, c0, y0] = HEADS[f.shape];
   const w = w0 + a.headW, j = Math.min(w - 1.4, j0 + a.jawW * 1.1), c = Math.max(2, c0 + a.chinW), chin = y0 + a.chinY;
   const s = hash(`${op.id}|${op.name}|pose`), tilt = ((s % 100) / 100 - 0.5) * 9;
@@ -22,7 +22,7 @@ function geometry(op) {
 }
 
 /** Hair as { back, mass, lights, darks, ropes, balls } in points. */
-function hairOf(g) {
+export function hairOf(g) {
   const { w, f, s } = g, k = (i) => ((s >> i) % 7) / 7 - 0.5, h = f.hair, o = { back: [], mass: [], lights: [], darks: [], ropes: [], balls: [] };
   const crown = (v, side = 1.2) => [[-w - side * 0.6, 27], [-w - side, 17], [-w * 0.72, 9.4 - v], [-w * 0.1, 7 - v], [w * 0.68, 8.6 - v], [w + side, 16.5], [w + side * 0.6, 27]];
   const swept = [[w - 1.4, 20.4], [w * 0.5, 18], [w * 0.42, 21.4 + k(1)], [w * 0.12, 18], [-w * 0.08, 22.6 + k(3)], [-w * 0.36, 18.6], [-w * 0.6, 23 + k(5)], [-w * 0.82, 19.4]];
