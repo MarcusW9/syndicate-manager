@@ -1,7 +1,7 @@
 // Capture (2026-12-22, the backup call): the way-out call-in with Dig in as a sheet: "they handle it" picked, then a runner from the tong
 // picked (the key follows the pick), then the fight with that runner on the way; at phone width (390x844), narrow (360x780) and on a phone
 // on its side (844x390), 2x.
-// Run: node scripts/capture-backup.mjs <out dir> [--job relay_courier] [--seed N] [--crew 3]
+// Run: node scripts/capture-backup.mjs <out dir> [--job relay_courier] [--seed N] [--crew 3] [--grown] (--grown: every stat +4, files prefixed grown-)
 import { createNewGame } from '../src/core/state.js';
 import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
@@ -16,12 +16,15 @@ const out = args[0];
 const arg = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const job = arg('--job', 'relay_courier');
 const crewN = Number(arg('--crew', 3));
+const grown = args.includes('--grown');
+const pre = grown ? 'grown-' : '';
 const seeds = args.includes('--seed') ? [Number(arg('--seed'))] : Array.from({ length: 40 }, (_, i) => i + 1);
 mkdirSync(out, { recursive: true });
 
 /** The state at the way-out call-in with someone to send, or null. */
 function staged(seed) {
   let s = createNewGame({ seed, startCrew: 'fresh' });
+  if (grown) for (const op of s.crew) for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4);
   s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
   s.jobs = [];
   addOffer(s, job);
@@ -58,7 +61,7 @@ try {
       if (!(await p.locator('.bk').filter({ visible: true }).count())) { console.log(`seed ${seed}${tag}: no backup call on screen`); await p.close(); continue; }
       const card = vis('.bk');
       const snap = async (name) => { // a phone on its side scrolls the call inside its panel: the screen as seen there, the rows in view
-        if (tag === '-landscape') { await vis('.bk-me').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${name}${tag}.png` }); } else await card.screenshot({ path: `${out}/${name}${tag}.png` });
+        if (tag === '-landscape') { await vis('.bk-me').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${out}/${pre}${name}${tag}.png` }); } else await card.screenshot({ path: `${out}/${pre}${name}${tag}.png` });
       };
       await card.scrollIntoViewIfNeeded();
       await snap('01-handle-it');
@@ -68,7 +71,7 @@ try {
       await snap('02-send-a-runner');
       if (!tag) {
         await vis('.bk__go .btn--key').click(); await p.waitForTimeout(2500);
-        await p.waitForTimeout(2000); await p.screenshot({ path: `${out}/03-on-the-way.png` });
+        await p.waitForTimeout(2000); await p.screenshot({ path: `${out}/${pre}03-on-the-way.png` });
       }
       await p.close();
     }
