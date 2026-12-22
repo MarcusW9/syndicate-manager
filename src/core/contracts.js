@@ -20,7 +20,7 @@
 import { trainerRate } from './seats.js';
 import { takenFor } from './loot.js';
 import { asideFor, capLog } from './advlog.js';
-import { CONTRACT_KINDS, SLOT_PAY, POST_THREAT, INCIDENT_LINES } from '../data/contracts.js';
+import { CONTRACT_KINDS, SLOT_PAY, POST_THREAT, INCIDENT_LINES, HELP_ROUNDS } from '../data/contracts.js';
 import { CLIENTS } from '../data/clients.js';
 import { NAMES } from '../config/names.js';
 import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
@@ -269,13 +269,12 @@ export const postThreat = (c) => Math.max(1, Math.min(5, CONTRACT.fightThreat + 
 /** Where a runner lives (their hall's district). */
 const homeDistrict = (op) => op.hall ?? HOME_HALL;
 
-/** The round help from this runner reaches a post in this district: 2 from the same district, 3 across town, 4 to or from the Heights. */
+/** The rounds help from this runner takes to reach a fight in this district (data/contracts.js HELP_ROUNDS, by where they live; 2026-12-22). */
 export function helpArrival(op, district) {
   const from = homeDistrict(op);
-  if (from === district) return HELP.sameDistrict;
-  return from === 'heights' || district === 'heights' ? HELP.heights : HELP.across;
+  return HELP_ROUNDS[from]?.[district] ?? HELP_ROUNDS[district]?.[from] ?? HELP.far;
 }
-export const HELP = { max: 2, sameDistrict: 2, across: 3, heights: 4 };
+export const HELP = { max: 2, far: 4 };
 
 /** Who could be sent to help a hit post: anyone free (not on a post, not away, not hurt badly), with the round they'd arrive. */
 export function helpers(state, c) {

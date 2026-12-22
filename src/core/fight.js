@@ -2565,7 +2565,10 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
-    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null, runs]); // the shotgun's cone reads the map (2026-12-16)
+    b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
+    // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
+    (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
+    b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs]); // the shotgun's cone reads the map (2026-12-16)
 }
 
 const oddsCache = new Map();
@@ -2605,10 +2608,10 @@ export function fightOdds(b0, runs = FIGHT.oddsRuns) {
  * same fight, on the same seed, as fightOdds plays, so the order they are played in changes nothing.
  */
 export function fightTally(b0, runs = FIGHT.oddsRuns) {
-  if (!b0.runners.length) return { b0, key: null, runs, done: runs, n: null, out: { win: 0, down: 1, dead: 0, left: 0, lost: 0 } };
+  if (!b0.runners.length) return { b0, key: null, runs, done: runs, n: null, out: { win: 0, down: 1, dead: 0, left: 0, lost: 0, harm: 1 } };
   const key = oddsKey(b0, runs);
   if (oddsCache.has(key)) return { b0, key, runs, done: runs, n: null, out: oddsCache.get(key) };
-  const t = partial.get(key) ?? { b0, key, runs, done: 0, n: { win: 0, down: 0, dead: 0, left: 0, lost: 0 }, out: null };
+  const t = partial.get(key) ?? { b0, key, runs, done: 0, n: { win: 0, down: 0, dead: 0, left: 0, lost: 0, harm: 0 }, out: null };
   if (partial.size > 2000) partial.clear();
   partial.set(key, t);
   return t;
@@ -2628,9 +2631,10 @@ export function stepTally(t, k = Infinity) {
     if (b.runners.some((r) => r.dead)) n.dead += 1;
     if (b.left.length) n.left += 1;
     if (b.runners.some((r) => r.dead) || b.left.length) n.lost += 1; // someone died or was left behind (the plan's "chance of losing someone")
+    if (b.runners.some((r) => r.down || r.dead) || b.left.length) n.harm += 1; // someone went down, died or was left behind (the backup call's risk, 2026-12-22)
   }
   if (t.done < runs) return t;
-  t.out = { win: n.win / runs, down: n.down / runs, dead: n.dead / runs, left: n.left / runs, lost: n.lost / runs };
+  t.out = { win: n.win / runs, down: n.down / runs, dead: n.dead / runs, left: n.left / runs, lost: n.lost / runs, harm: n.harm / runs };
   partial.delete(t.key);
   if (oddsCache.size > 2000) oddsCache.clear();
   oddsCache.set(t.key, t.out);

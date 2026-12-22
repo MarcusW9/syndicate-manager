@@ -6469,3 +6469,33 @@ button.rband__h:disabled { cursor: default; }
 .dsp-reader.jx-panel .rhead__kick { display: none; }
 .dsp-reader.jx-panel .rhead h1 { margin-top: 0; }
 .dsp-reader.jx-panel .chc__foot { margin-top: 10px; }
+
+/* The backup call (2026-12-22; docs/mockups/2026-12-19-day-hub 34): on the way-out call, Dig in as a sheet. The crew and their risk alone,
+   "they handle it" first and picked, then a runner from the tong per row with the risk with them and the round they get there. */
+.bk__head { margin: 16px 0 8px; font: 700 1rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.bk-me { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-left: 3px solid var(--accent-2); }
+.bk-me__faces { display: flex; grid-column: 1 / -1; }
+.bk-me__faces .face + .face { margin-left: -8px; }
+.bk-me__t strong { display: block; font: 700 0.95rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.bk-me__t small, .bk-row__t small { display: block; color: var(--muted); font-size: 0.8rem; }
+.bk-me__r { text-align: right; }
+.bk-me__r small { display: block; font: 600 0.68rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.bk-list { display: grid; margin-top: 10px; border-top: 1px solid var(--line); }
+.bk-list__head { display: grid; grid-template-columns: 1fr auto 40px; gap: 8px; margin: 10px 0 2px; font: 600 0.68rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.bk-list__head span:nth-child(n+2) { text-align: right; }
+.bk-row { display: grid; grid-template-columns: 32px 1fr auto 40px; gap: 8px; align-items: center; min-height: 52px; padding: 6px 8px; text-align: left; color: var(--text); font: inherit;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; cursor: pointer; }
+.bk-row.is-on { background: rgba(255, 61, 95, 0.08); border-left-color: var(--accent); }
+.bk-row__pic { display: flex; justify-content: center; }
+.bk-row__pic--none { width: 32px; height: 32px; align-items: center; border: 1px dashed var(--line); border-radius: 50%; color: var(--muted); }
+.bk-row__t strong { display: block; font: 700 0.95rem var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.bk-row__rd { text-align: right; font: 700 1rem var(--display); }
+.bk-risk { justify-self: end; font: 700 0.78rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
+.bk-risk::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.bk-risk--low { color: #86c9a2; }
+.bk-risk--moderate { color: #d9b84a; }
+.bk-risk--high { color: #e08a4f; }
+.bk-risk--extreme { color: #e8766b; }
+.bk-risk--none::before { display: none; }
+.bk__why { margin: 10px 0 0; }
+.bk__go { display: flex; justify-content: flex-end; margin: 12px 0; }
