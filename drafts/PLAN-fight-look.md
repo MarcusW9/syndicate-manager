@@ -23,7 +23,7 @@ The owner liked the job fight mockup (`docs/mockups/2026-12-22-job-fight/`, four
 ## The slices
 
 ### 1. Proof: a generated floor drawn from data (medium)
-**Built 2026-12-22, waiting for the owner to look:** `docs/mockups/2026-12-22-tilt-floors/`.
+**Built 2026-12-22; the owner: "Looks ok for now":** `docs/mockups/2026-12-22-tilt-floors/`.
 
 The biggest unknown, so it goes first. If generated floors don't look good, the rest of the plan changes.
 - `ui/tilt.js`: the mockup's `kit` (footprint, height, front, shadow, depth order, fading) as pure strings, and `tiltSite(site)` returning the flat ground and the standing things.
@@ -70,7 +70,7 @@ The rules' 27-by-14 crates can't be drawn as real containers. Join each row into
 | Effects drawn for a flat map look wrong on the tilt | Blasts and rings looked fine in the mockup. Slice 2 checks every ability in the Lab on a tilted floor |
 
 ## For the owner to settle
-**Settled 2026-12-22:** 1 yes, 2 yes, 3 last and only if they run well on a phone. Still open: whether the mockup read well on the owner's phone (it sets the size of the people in slice 2).
+**Settled 2026-12-22:** 1 yes, 2 yes, 3 last and only if they run well on a phone. The owner on slice 1's floors and the size of the people, the same day: "Looks ok for now". Slice 2 keeps the mockup's size (0.74) and asks again once it can be played on a phone.
 
 1. **Join the Docks crates in the rules (slice 3)?** Recommended: yes. Otherwise the picture closes gaps the rules leave open.
 2. **Drop the portraits after slice 6?** Recommended: yes. They stay everywhere else: the strip under the map, cards and lists.

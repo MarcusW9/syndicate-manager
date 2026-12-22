@@ -1,6 +1,6 @@
 # Tower floors from a slight tilt, drawn from data (2026-12-22)
 
-The page: https://claude.ai/artifact/DqCuQbW4atQqAwtDrDHRZG. Slice 1 of `drafts/PLAN-fight-look.md`: the proof that generated floors can have the job fight mockup's look (`docs/mockups/2026-12-22-job-fight/`). **Not in the game; waiting for the owner to look.** Open `index.html`, or `contact-sheet.webp` for all twelve at once.
+The page: https://claude.ai/artifact/DqCuQbW4atQqAwtDrDHRZG. Slice 1 of `drafts/PLAN-fight-look.md`: the proof that generated floors can have the job fight mockup's look (`docs/mockups/2026-12-22-job-fight/`). **Not in the game.** The owner, 2026-12-22: "Looks ok for now". Open `index.html`, or `contact-sheet.webp` for all twelve at once.
 
 Made by `node scripts/preview-tilt.mjs docs/mockups/2026-12-22-tilt-floors` (`index.html` and this file are written by hand).
 
