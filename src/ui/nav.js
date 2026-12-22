@@ -98,13 +98,16 @@ export const freshReport = (state, m) => m.type === 'report' && !m.read && m.day
 /** The one that can't wait: a blocking choice, a call-in waiting, or a raid warning (the desk's signal cards). */
 export const isUrgent = (m) => !!(m.blocking && !m.resolved) || m.kind === 'raid-warning' || (m.kind === 'callin' && m.resolved === false);
 
+/** Of the answers waiting, the one that leads: a call or a blocking choice before a raid warning, which has days to run (2026-12-22). */
+export const firstUrgent = (answers) => answers.find((m) => isUrgent(m) && m.kind !== 'raid-warning') ?? answers.find(isUrgent) ?? null;
+
 /**
  * The dispatcher's main button (2026-11-28): with answers waiting it opens the first (the urgent one first) and says
  * "Review decisions (n)"; with none it advances the day. Reports never hold the day up. Returns { answers, first }.
  */
 export function dispatchPrimary(state) {
   const answers = state.inbox.filter((m) => needsAnswer(state, m));
-  return { answers: answers.length, first: answers.find(isUrgent) ?? answers[0] ?? null };
+  return { answers: answers.length, first: firstUrgent(answers) ?? answers[0] ?? null };
 }
 export const decisionCount = (state) => state.inbox.filter((m) => isDecision(state, m)).length;
 
