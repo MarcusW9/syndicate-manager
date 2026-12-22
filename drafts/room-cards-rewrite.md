@@ -1,6 +1,6 @@
 # Hall room and defence cards: before and after (2026-12-22)
 
-The writer rewrote all 18 cards on a hall's building view in the card style (what it gives first, "Provides…" for cover, no "we", "ours" or "they", plain numbers). The copy judge checked each against the code; the ten it flagged or left a small gap on were tidied (✎). The effect chip under each card is unchanged. Nothing is in the game until approved.
+The writer rewrote all 18 cards on a hall's building view in the card style (what it gives first, "Provides…" for cover, no "we", "ours" or "they", plain numbers). The copy judge checked each against the code; the ten it flagged or left a small gap on were tidied (✎). The effect chip under each card is unchanged. Approved by the owner and put in the game, 2026-12-22.
 
 | Piece | Now in the game | Proposed |
 | --- | --- | --- |

@@ -56,7 +56,7 @@ export const ROOMS = {
 /** A dorm: not built, it comes with a building (or the extra beds). */
 export const DORM = {
   name: 'Dorm',
-  about: 'Where our people sleep. A dorm comes with each building we take; one with two beds is made up to four by the next two.',
+  about: 'Sleeps up to 4 people who live in this hall. Every building comes with a dorm, and a second dorm opens only once the first is full.',
 };
 
 /**
@@ -68,9 +68,9 @@ export const DORM = {
  * after scripts/sim-dorms.mjs found faster rest alone changed nothing a careful crew feels.
  */
 export const DORM_TIERS = [
-  { name: 'Bunks', about: 'Steel bunks, a curtain each if you are lucky. Rest and healing as usual.', rest: 1, heal: 0, effect: 'Rest and healing as usual' },
-  { name: 'Capsules', about: 'Plywood capsules fitted into the room, a blind and a reading light each. Whoever sleeps here rests a quarter faster, and heals a little faster.', rest: 1.25, heal: 0.125, cost: 3000, effect: 'Rest +25% · injuries heal +12.5%' },
-  { name: 'Pods', about: 'Moulded sleep pods with frosted doors and their own air. Whoever sleeps here rests half again as fast, and injuries heal a quarter faster.', rest: 1.5, heal: 0.25, cost: 7500, effect: 'Rest +50% · injuries heal +25%' },
+  { name: 'Bunks', about: 'Steel bunks. Whoever sleeps here rests and heals at the usual rate.', rest: 1, heal: 0, effect: 'Rest and healing as usual' },
+  { name: 'Capsules', about: 'Plywood capsules, each with a blind and a reading light. Whoever sleeps here rests 25% faster and heals from injuries 12.5% faster.', rest: 1.25, heal: 0.125, cost: 3000, effect: 'Rest +25% · injuries heal +12.5%' },
+  { name: 'Pods', about: 'Moulded sleep pods with frosted doors. Whoever sleeps here rests 50% faster and heals from injuries 25% faster.', rest: 1.5, heal: 0.25, cost: 7500, effect: 'Rest +50% · injuries heal +25%' },
 ];
 
 /** The auto turret (slice 3, owner 2026-11-06: no crew, can't be knocked out): it fires each round of a raid on its own. */
@@ -85,17 +85,17 @@ const plate = '#5d6b7a';
 export const PIECES = {
   barricade: {
     name: 'Barricade', kind: 'defence', cost: 2000, size: [1, 1], turns: false, what: 'half cover',
-    about: 'Crates and a table on its side. Half cover in a raid.',
+    about: 'Crates and a table on its side. Provides half cover in a raid.',
     shapes: (x, y) => [{ t: 'rect', cls: 'sp-cover', x: x + 8, y: y + 10, w: 14, h: 10, fill: '#6b5a2a' }],
   },
   plate: {
     name: 'Steel plate', kind: 'defence', cost: 4000, size: [1, 1], turns: true, what: 'full cover',
-    about: 'A steel plate on legs. Full cover in a raid: two of ours can stand behind it.',
+    about: 'A steel plate on legs. Provides full cover for two in a raid.',
     shapes: (x, y, rot) => [rot ? { t: 'rect', cls: 'sp-cover', x: x + 12, y: y + 2, w: 6, h: 26, fill: plate } : { t: 'rect', cls: 'sp-cover', x: x + 2, y: y + 12, w: 26, h: 6, fill: plate }],
   },
   wall: {
     name: 'Inner wall', kind: 'defence', cost: 3000, size: [1, 1], turns: true, what: 'solid',
-    about: 'A wall section. Nobody stands in it in a raid.',
+    about: 'A wall section that blocks its square in a raid and provides no cover. Counts toward the hall\'s defences, and every 3 defences lower a raid\'s threat by 1.',
     shapes: (x, y, rot) => [rot ? { t: 'rect', cls: 'sp-block', x: x + 13, y, w: 4, h: 30 } : { t: 'rect', cls: 'sp-block', x, y: y + 13, w: 30, h: 4 }],
   },
 };
@@ -130,50 +130,50 @@ Object.assign(PIECES, {
   clinic: {
     effect: `Injuries heal ×${ROOM_EFFECT.clinicHeal}`,
     name: 'Clinic', kind: 'room', cost: 18000, size: [2, 2], turns: false, needs: 2, one: true, what: 'heals ×2',
-    about: 'Two beds, a drug cabinet and a lamp. Injuries heal twice as fast for whoever lives here, while they\'re home.',
+    about: 'Two beds, a drug cabinet and a lamp. Whoever lives in this hall heals from injuries twice as fast while home.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 6, ry + 6, 22, 8, '#8b9aab'), fit(rx + 6, ry + h - 14, 22, 8, '#8b9aab'), fit(rx + w - 12, ry + 6, 8, 16, '#d8e2ea'), fit(rx + w - 17, ry + h - 22, 12, 3, '#3de8d8'), fit(rx + w - 12.5, ry + h - 26.5, 3, 12, '#3de8d8')]),
   },
   canteen: {
     effect: `Rest +${Math.round((ROOM_EFFECT.canteenRest / ROOM_EFFECT.baseRest - 1) * 100)}%`,
     name: 'Canteen', kind: 'room', cost: 10000, size: [3, 2], turns: true, needs: 2, one: true, what: 'rest faster',
-    about: 'A long table, a rice cooker that never goes off. Whoever lives here shakes off fatigue faster at home.',
+    about: 'A long table and a rice cooker that\'s always on. Whoever lives in this hall rests 50% faster while home.',
     shapes: (x, y, rot) => { const [w, h] = span([3, 2], rot); return room(x, y, w, h, (rx, ry, iw, ih) => (iw > ih ? [fit(rx + 10, ry + ih / 2 - 5, iw - 20, 10, '#6b5a2a'), fit(rx + iw - 14, ry + 4, 10, 8, '#f2d541')] : [fit(rx + iw / 2 - 5, ry + 10, 10, ih - 20, '#6b5a2a'), fit(rx + 4, ry + ih - 14, 8, 10, '#f2d541')])); },
   },
   stash: {
     effect: `Raid walk-out losses −${Math.round((1 - ROOM_EFFECT.stashKeeps) * 100)}%`,
     name: 'Stash', kind: 'room', cost: 10000, size: [2, 2], turns: false, one: true, what: 'walk out: lose half',
-    about: 'A safe bolted to the floor under a false board. Walk out of a raid and we lose half as much.',
+    about: 'A safe bolted under a false floorboard. Halves the cash taken when the crew walks out of a raid on this hall.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + w / 2 - 11, ry + h / 2 - 11, 22, 22, '#5d6b7a'), fit(rx + w / 2 - 3, ry + h / 2 - 3, 6, 6, '#f2d541')]),
   },
   lookout: {
     effect: `Raid warning ${RAID.warnDays} → ${ROOM_EFFECT.lookoutWarn} days`,
     name: 'Lookout', kind: 'room', cost: 12000, size: [2, 2], turns: false, one: true, what: 'warned 4 days',
-    about: 'A stool at a window that sees the street both ways. We hear of a raid on this hall a day sooner.',
+    about: 'A stool at a window that sees the street both ways. Warning of a raid on this hall comes 4 days ahead, a day sooner than usual.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w) => [fit(rx + 4, ry + 2, w - 8, 4, '#3de8d8'), fit(rx + w / 2 - 5, ry + 14, 10, 10, '#6b5a2a')]),
   },
   workboard: {
     effect: `Brokers 1 job a week per hall level · ${Math.round(BROKER.cut * 100)}% cut · ${Math.round(BROKER.lead * 100)}% weekly chance of a recruit lead`,
     name: 'Work board', kind: 'room', cost: 8000, size: [2, 2], turns: false, one: true, what: 'brokers work',
-    about: 'A cork board, a kettle and a bench by the door. Street freelancers come in for the small work we broker, and the tong keeps a fifth of the fee. Now and then runners may ask to join.',
+    about: 'A cork board, a kettle and a bench by the door. Street freelancers come in for the small jobs this hall hands out, and the tong keeps a fifth of the fee. Now and then runners may ask to join.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + 4, ry + 4, w - 8, 14, '#6b5a2a'), fit(rx + 8, ry + 7, 8, 6, '#e8e2d0'), fit(rx + 20, ry + 8, 8, 5, '#e8e2d0'), fit(rx + 32, ry + 6, 8, 7, '#e8e2d0'), fit(rx + 6, ry + h - 12, w - 12, 6, '#4a5566')]),
   },
   den: {
     effect: "Pay rises asked about 10% smaller",
     name: 'Den', kind: 'room', cost: 14000, size: [3, 2], turns: true, needs: 2, one: true, what: 'loyalty',
-    about: 'A mahjong table and a karaoke screen. Whoever lives here sticks with us: they ask a little less when they want a new deal.',
+    about: 'A mahjong table and a karaoke screen. Whoever lives in this hall asks for pay rises about 10% smaller.',
     shapes: (x, y, rot) => { const [w, h] = span([3, 2], rot); return room(x, y, w, h, (rx, ry, iw, ih) => [fit(rx + iw / 2 - 9, ry + ih / 2 - 9, 18, 18, '#2a5a3a'), fit(rx + 4, ry + 4, iw > ih ? 20 : 4, iw > ih ? 4 : 20, '#ff5fae')]); },
   },
   cyberdoc: {
     effect: `Implants −${Math.round((1 - ROOM_EFFECT.docShare) * 100)}% for the whole tong · one per tong`,
     name: 'Cyber doc', kind: 'room', cost: 25000, size: [2, 2], turns: false, needs: 3, one: true, tongOne: true, what: 'implants −25%',
-    about: 'A chair, a lamp and a doc who doesn\'t ask. While the tong has one, implants cost a quarter less. One in the whole tong.',
+    about: 'A chair, a lamp and a doc who doesn\'t ask. Implants cost 25% less for the whole tong. Only one per tong.',
     shapes: (x, y) => room(x, y, 60, 60, (rx, ry, w, h) => [fit(rx + w / 2 - 8, ry + h / 2 - 12, 16, 24, '#4a5566'), fit(rx + w / 2 - 3, ry + 6, 6, 6, '#b48cff'), fit(rx + w - 12, ry + h - 14, 8, 10, '#b48cff')]),
   },
 });
 
 PIECES.turret = {
   name: 'Auto turret', kind: 'defence', cost: 12000, size: [1, 1], turns: false, needs: 2, one: true, what: 'fires on its own',
-  about: `A gun on a post with a motion sensor. In a raid it fires at the nearest raider every round, ${TURRET.shots} bursts a fight, with nobody on it. It counts as a defence piece.`,
+  about: `A motion-sensor gun on a post. Fires at the nearest raider each round of a raid, ${TURRET.shots} shots in all, with nobody on it. Counts toward the hall's defences.`,
   shapes: (x, y) => [
     { t: 'rect', cls: 'sp-turret', x: x + 12, y: y + 12, w: 6, h: 6, fill: '#8b9aab' },
     { t: 'rect', cls: 'sp-turret', x: x + 17, y: y + 14, w: 9, h: 2, fill: '#ff3d5f' },
@@ -190,17 +190,17 @@ const post = (x, y, w, h, fill) => ({ t: 'rect', cls: 'sp-post', x: x - w / 2, y
 Object.assign(PIECES, {
   window: {
     name: 'Window post', kind: 'post', cost: 2500, size: [0, 0], turns: false, where: 'window', cover: 'full', high: false, what: 'full cover',
-    about: 'A window on a building\'s front with sandbags on the sill. Whoever stands here fights from full cover.',
+    about: 'A sandbagged window on a building\'s front. Provides full cover in a raid from the street.',
     shapes: (x, y) => [post(x, y, 18, 8)],
   },
   nest: {
     name: 'Rooftop nest', kind: 'post', cost: 6000, size: [0, 0], turns: false, where: 'roof', needs: 2, cover: 'full', high: true, what: 'full cover, from above',
-    about: 'A sandbagged corner overlooking the forecourt. Park someone here for full cover and the high ground, so their shots land easier and they\'re harder to hit.',
+    about: 'A sandbagged corner overlooking the forecourt. Provides full cover and the high ground in a raid from the street, so shots from here land easier and whoever stands here is harder to hit.',
     shapes: (x, y) => [post(x, y, 16, 16)],
   },
   gate: {
     name: 'Gate post', kind: 'post', cost: 3000, size: [0, 0], turns: false, where: 'gate', cover: 'half', high: false, what: 'half cover, at the gate',
-    about: 'A guard post beside the front gate. Whoever stands here fights from half cover, close to the raiders as they come in.',
+    about: 'A guard post beside the front gate. Provides half cover in a raid from the street.',
     shapes: (x, y) => [post(x, y, 10, 14)],
   },
 });
