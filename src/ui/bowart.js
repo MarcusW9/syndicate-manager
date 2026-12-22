@@ -5,6 +5,7 @@
 // rolled by core/looks.js). The string is draw-lit and the hush dampers ring in the look's glow colour; a street finish's salvaged
 // string only just lights. ui/art.js gearArt calls bowBuild and bowFolded.
 import { mix, GLOW_COLOURS, rifleCharm, sidearmCharm } from './art.js';
+import { knuckle, laminate, liftAll, limbDetail, riserDetail, serving } from './gundetail.js';
 
 const SHADOW = '#1b2340'; // as ui/art.js
 const BG = '#0d1016';
@@ -92,8 +93,9 @@ function riserMarks(c, [x0, y0, x1, y1], grip) {
   if (f.gloss) out.push(`<path d="M${x0 + 1.5} ${n(y0 + 0.9)} H${x1 - 2}" stroke="#fff" stroke-width="0.35" opacity="0.25"/>`);
   if (f.trim) out.push(`<path d="M${x0 + 0.8} ${n(y1 - 0.7)} H${x1 - 0.8}" stroke="${f.trim}" stroke-width="0.35"/>`);
   if (f.stripes) for (let x = x0 + 1.5; x < x0 + 9; x += 2.2) out.push(`<path d="M${n(x)} ${y1} L${n(x + 1.6)} ${y0}" stroke="${f.stripes}" stroke-width="0.8"/>`);
-  if (f.holo) f.holo.forEach((col, i) => out.push(`<path d="M${n(x0 + 3 + i * 5)} ${y1} L${n(x0 + 6 + i * 5)} ${y0} L${n(x0 + 8 + i * 5)} ${y0} L${n(x0 + 5 + i * 5)} ${y1} Z" fill="${col}" opacity="0.5"/>`));
-  if (f.tape && grip) { const [gx0, gy0, gx1] = grip; [0, 1, 2].forEach((i) => out.push(`<path d="M${gx0 - 0.2} ${n(gy0 + 1.4 + i * 1.6)} L${gx1 + 0.2} ${n(gy0 + 1.1 + i * 1.6)}" stroke="${TAPE}" stroke-width="0.7" opacity="0.65"/>`)); }
+  const h = Math.min(1, w / 21); // a short riser takes narrower bands (2026-12-22: the last one ran off it)
+  if (f.holo) f.holo.forEach((col, i) => out.push(`<path d="M${n(x0 + (3 + i * 5) * h)} ${y1} L${n(x0 + (6 + i * 5) * h)} ${y0} L${n(x0 + (8 + i * 5) * h)} ${y0} L${n(x0 + (5 + i * 5) * h)} ${y1} Z" fill="${col}" opacity="0.5"/>`));
+  if (f.tape && grip) { const [gx0, gy0, gx1, end = 99] = grip; [0, 1, 2].filter((i) => gy0 + 1.4 + i * 1.6 < end).forEach((i) => out.push(`<path d="M${gx0 - 0.2} ${n(gy0 + 1.4 + i * 1.6)} L${gx1 + 0.2} ${n(gy0 + 1.1 + i * 1.6)}" stroke="${TAPE}" stroke-width="0.7" opacity="0.65"/>`)); }
   return out.join('');
 }
 
@@ -102,12 +104,12 @@ function bowMod(kind, a, c) {
   const [tx, ty] = a.top;
   const [x0, y0, x1, y1] = a.riser;
   switch (kind) {
-    case 'sight': return `<path d="M${tx} ${ty} L${tx + 2} ${ty - 3.4}" stroke="${shade(c.f.riser)}" stroke-width="0.9"/><rect x="${tx + 0.6}" y="${ty - 6.6}" width="5.6" height="3.4" rx="1.2" fill="#14171c"/><rect x="${tx + 0.6}" y="${ty - 6.6}" width="5.6" height="0.7" rx="0.35" fill="${lit('#2b3038', c.light, 0.5)}"/>`
+    case 'sight': return `<path d="M${tx} ${ty} L${tx + 2} ${ty - 3.4}" stroke="${shade(c.f.riser)}" stroke-width="0.9"/><rect x="${tx + 0.6}" y="${ty - 6.6}" width="5.6" height="3.4" rx="1.2" fill="${c.detail ? '#2b323c' : '#14171c'}"/><rect x="${tx + 0.6}" y="${ty - 6.6}" width="5.6" height="0.7" rx="0.35" fill="${lit('#2b3038', c.light, 0.5)}"/>`
       + [0, 1, 2].map((i) => `<rect x="${n(tx + 1.8 + i * 1.3)}" y="${n(ty - 5.3)}" width="0.7" height="1" fill="${c.neon}"/>`).join('');
-    case 'stabiliser': { const sx = x0 + 4; return `<path d="M${sx} ${y0} L${sx - 5} ${y0 - 5}" stroke="#22262e" stroke-width="1"/><path d="M${sx} ${y0 - 0.3} L${sx - 5} ${y0 - 5.3}" stroke="${lit('#3a3f47', c.light, 0.5)}" stroke-width="0.25"/><rect x="${sx - 7.4}" y="${y0 - 7.2}" width="3" height="3" rx="0.6" transform="rotate(45 ${sx - 5.9} ${y0 - 5.7})" fill="#2b3038"/>`; }
+    case 'stabiliser': { const sx = x0 + 4; const r = a.reach ?? 5; return `<path d="M${sx} ${y0} L${sx - 5} ${n(y0 - r)}" stroke="${c.detail ? '#39404b' : '#22262e'}" stroke-width="1"/><path d="M${sx} ${y0 - 0.3} L${sx - 5} ${n(y0 - r - 0.3)}" stroke="${lit('#3a3f47', c.light, 0.5)}" stroke-width="0.25"/><rect x="${sx - 7.4}" y="${n(y0 - r - 2.2)}" width="3" height="3" rx="0.6" transform="rotate(45 ${sx - 5.9} ${n(y0 - r - 0.7)})" fill="${c.detail ? '#454d5a' : '#2b3038'}"/>`; }
     case 'quiver': return [0, 1, 2].map((i) => { const y = n(y0 - 1.6 - i * 1.3); const xa = x0 - 4 + i * 1.5; const xb = x1 + 5 - i; return `<path d="M${xa} ${y} H${xb}" stroke="${i % 2 ? '#3a3f47' : '#2b3038'}" stroke-width="0.6"/><path d="M${xb} ${n(y - 0.8)} L${xb + 2.2} ${y} L${xb} ${n(+y + 0.8)} Z" fill="${lit('#7c838d', c.light, 0.4)}"/><path d="M${xa} ${y} l1.8 -0.8 M${xa} ${y} l1.8 0.8" stroke="${c.neon}" stroke-width="0.35" opacity="0.8"/>`; }).join('')
       + `<rect x="${x1 - 4}" y="${n(y0 - 4.6)}" width="1.4" height="4.6" fill="#1d2026"/>`;
-    case 'rangefinder': return `<rect x="${tx}" y="${ty - 2.8}" width="4.2" height="2.8" rx="0.5" fill="#1d2026"/><rect x="${tx}" y="${ty - 2.8}" width="4.2" height="0.6" fill="${lit('#2b3038', c.light, 0.5)}"/><circle cx="${tx + 3.2}" cy="${ty - 1.4}" r="0.55" fill="#ff3d5f"/><circle cx="${tx + 3.2}" cy="${ty - 1.4}" r="1.3" fill="#ff3d5f" opacity="0.2"/>`;
+    case 'rangefinder': return `<rect x="${tx}" y="${ty - 2.8}" width="4.2" height="2.8" rx="0.5" fill="${c.detail ? '#39404b' : '#1d2026'}"/><rect x="${tx}" y="${ty - 2.8}" width="4.2" height="0.6" fill="${lit('#2b3038', c.light, 0.5)}"/><circle cx="${tx + 3.2}" cy="${ty - 1.4}" r="0.55" fill="#ff3d5f"/><circle cx="${tx + 3.2}" cy="${ty - 1.4}" r="1.3" fill="#ff3d5f" opacity="0.2"/>`;
     case 'clouds': return a.limbs.map(([x, y], i) => `<path d="M${x - 1.6} ${y} q1 -1.4 2 0 q1 1.2 2 0" stroke="${c.f.trim ?? '#d9a441'}" stroke-width="0.4" fill="none" transform="rotate(${i ? 20 : -20} ${x} ${y})"/>`).join('');
     case 'scales': { const arcs = []; for (let x = x0 + 2; x < x1 - 2; x += 2.2) arcs.push(`<path d="M${n(x)} ${n(y0 + 1.6)} Q${n(x + 1.1)} ${n(y0 + 2.8)} ${n(x + 2.2)} ${n(y0 + 1.6)}"/>`); return `<g stroke="${c.f.trim ?? '#d9a441'}" stroke-width="0.3" fill="none" opacity="0.75">${arcs.join('')}</g>`; }
     case 'circuit': { const my = n((y0 + y1) / 2); return `<path d="M${x0 + 2} ${my} H${x0 + 6} L${x0 + 7.4} ${n(my - 1)} H${x1 - 6} M${x0 + 9} ${my} L${x0 + 10} ${n(+my + 0.9)} H${x1 - 3}" stroke="${c.neon}" stroke-width="0.35" fill="none" opacity="0.9"/><circle cx="${x1 - 6}" cy="${n(my - 1)}" r="0.45" fill="${c.neon}"/><circle cx="${x1 - 3}" cy="${n(+my + 0.9)}" r="0.45" fill="${c.neon}"/>`; }
@@ -135,6 +137,7 @@ function jackknifeRiser(c) {
     ...[[30, 39], [57, 66]].map(([a, b]) => poly([[a, 8.6], [a + 3.6, 8.1], [a + 4.4, 10.2], [a + 0.6, 10.3]], BG) + poly([[a + 5, 8.3], [b - 0.4, 8.7], [b, 10.4], [a + 5.6, 10.2]], BG)),
     c.pro ? [[30, 39], [57, 66]].map(([a]) => [0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${n(a + 1 + i * 1.15)}" cy="${n(9.3 + (i % 2) * 0.4)}" r="0.32" fill="${c.neon}"/>`).join('')).join('') : '',
     c.pro ? `<rect x="47.6" y="12.4" width="4.6" height="5.6" fill="${shade(body)}"/>` + glow('M51.4 12.8 V17.4', c.neon, 0.4) : '',
+    c.detail ? riserDetail(c, [44, 8.2, 53, 12], c.pro ? null : [47, 12.8, 52.9, 17.6], { screws: [[44.8, 10.3], [52.4, 10.3], [36.8, 7.7], [60.2, 7.7]], groove: false }) : '',
     riserMarks(c, [44, 8.2, 53, 12], [46.6, 12.4, 53.2]),
     `<path d="M49.4 8.2 L49.4 6.6 L51.2 6.6" stroke="${lit(body, c.light, 0.3)}" stroke-width="0.5" fill="none"/>`,
   ].join('');
@@ -150,9 +153,10 @@ function jackknife(c) {
       bar(70, 8.4, 85.6, 16.6, 0.85, 0.7, limb, c.light), bar(69, 10.6, 84.2, 18.4, 0.85, 0.7, limb, c.light),
       c.f.channels ? glow('M25 7.9 L11 15.4', c.neon, 0.4) + glow('M71 7.9 L85 15.4', c.neon, 0.4) : '',
       cam(10.4, 19.2, 3.3, c.f.cam, c.light, c.pro ? c.neon : null), cam(85.6, 19.2, 3.3, c.f.oddCam ?? c.f.cam, c.light, c.pro ? c.neon : null),
+      c.detail ? limbDetail(26, 8.4, 10.4, 16.6, 0.85, limb, c) + limbDetail(27, 10.6, 11.8, 18.4, 0.85, limb, c) + limbDetail(70, 8.4, 85.6, 16.6, 0.85, limb, c) + limbDetail(69, 10.6, 84.2, 18.4, 0.85, limb, c) + serving(21.6, [[45.4, 4.4], [54.4, 4.4]], c) : '',
       jackknifeRiser(c),
       damper(39, 20.6, c, { r: 1.2, rod: 11.6 }), damper(60.6, 20.6, c, { r: 1.2, rod: 11.4 }),
-      ...[27, 69].map((x) => `<circle cx="${x}" cy="9.2" r="2.3" fill="${c.pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="9.2" r="0.9" fill="${lit('#454c57', c.light, 0.6)}"/>` + (c.pro ? `<circle cx="${x}" cy="9.2" r="0.4" fill="${c.neon}"/>` : '')),
+      ...[27, 69].map((x) => `<circle cx="${x}" cy="9.2" r="2.3" fill="${c.pro ? '#2b3038' : '#454c57'}"/><circle cx="${x}" cy="9.2" r="0.9" fill="${lit('#454c57', c.light, 0.6)}"/>` + (c.pro ? `<circle cx="${x}" cy="9.2" r="0.4" fill="${c.neon}"/>` : '') + (c.detail ? knuckle(x, 9.2, 2.3, c) : '')),
     ].join(''),
     anchors: { top: [55, 7.6], riser: [36, 6.6, 61, 11], limbs: [[18.4, 12.4], [77.6, 12.4]], tail: [32, 11], swivel: [65, 11], face: [41.6, 9.8] },
   };
@@ -165,6 +169,7 @@ function kingfisherRiser(c) {
   return [
     poly([[34, 6.8], [62, 6.8], [62, 9.6], [53, 10.2], [52.2, 15.4], [46.4, 15.4], [45.6, 10.2], [34, 9.6]], body),
     `<rect x="34" y="6.8" width="28" height="0.9" fill="${lit(body, c.light, 0.5)}"/><rect x="46.4" y="14.5" width="5.8" height="0.9" fill="${shade(body)}"/>`,
+    c.detail ? riserDetail(c, [34, 6.8, 62, 9.6], [46.6, 10.8, 52, 14.6], { screws: [[44.6, 8.2], [54, 8.2]] }) : '',
     riserMarks(c, [34, 6.8, 62, 9.6], [46.4, 10.6, 52.2]),
     `<path d="M48.6 6.8 L48.6 5.6 L50.6 5.6" stroke="${lit(body, c.light, 0.3)}" stroke-width="0.5" fill="none"/>`,
     ...[35.6, 60.4].map((x) => `<circle cx="${x}" cy="8.2" r="0.8" fill="#c9a24a"/>`),
@@ -176,6 +181,7 @@ function kingfisher(c) {
       litString('M5.8 15.4 Q8 18.6 12.4 18.9 L83.6 18.9 Q88 18.6 90.2 15.4', c),
       curve(KF_LEFT, 1.9, c.f.limb, c.light), curve(mirror(KF_LEFT), 1.9, c.f.limb, c.light),
       c.f.channels ? glow('M32 8.1 C25 9.2 18 12.6 14 15.6', c.neon, 0.35) + glow(mirror('M32 8.1 C25 9.2 18 12.6 14 15.6'), c.neon, 0.35) : '',
+      c.detail ? laminate(KF_LEFT, 1.9, c.f.limb, c) + laminate(mirror(KF_LEFT), 1.9, c.f.limb, c) + serving(18.9, [[48, 9], [20, 3], [76, 3]], c) : '',
       kingfisherRiser(c),
       damper(15.2, 18.9, c, { r: 1.15 }), damper(80.8, 18.9, c, { r: 1.15 }),
     ].join(''),
@@ -190,6 +196,7 @@ function cricketRiser(c) {
     poly([[37, 8], [59, 8], [59, 11.6], [52, 12], [51.4, 17], [45.6, 17], [45, 12], [37, 11.6]], body),
     `<rect x="37" y="8" width="22" height="0.9" fill="${lit(body, c.light, 0.55)}"/><rect x="45.6" y="16.1" width="5.8" height="0.9" fill="${shade(body)}"/>`,
     poly([[40, 9.4], [43.6, 9.2], [43, 10.8], [40.4, 10.8]], BG) + poly([[53, 9.2], [56.6, 9.4], [56.2, 10.8], [53.6, 10.8]], BG),
+    c.detail ? riserDetail(c, [37, 8, 59, 11.6], [46, 12.6, 51.2, 16.2], { screws: [[38.4, 10.2], [57.6, 10.2]], groove: false }) : '',
     riserMarks(c, [44, 8, 52.6, 12], [45.6, 12.4, 51.4]),
     c.pro ? glow('M47 9.7 H50', c.neon, 0.4) : '',
   ].join('');
@@ -200,14 +207,15 @@ function cricket(c) {
     body: [
       litString('M24 22.4 H72', c),
       `<path d="M24 16.4 L72 21.4 M24 21.4 L72 16.4" stroke="#9aa1ab" stroke-width="0.3" opacity="0.45"/>`,
-      bar(37.6, 9.8, 31, 13.6, 1.4, 1.25, sleeve, c.light), bar(31, 13.6, 25.6, 16.8, 0.85, 0.75, c.f.limb === '#2b3038' ? '#7c838d' : c.f.limb, c.light),
-      bar(58.4, 9.8, 65, 13.6, 1.4, 1.25, sleeve, c.light), bar(65, 13.6, 70.4, 16.8, 0.85, 0.75, c.f.limb === '#2b3038' ? '#7c838d' : c.f.limb, c.light),
+      bar(37.6, 9.8, 31, 13.6, 1.4, 1.25, sleeve, c.light), bar(31, 13.6, 25.6, 16.8, 0.85, 0.75, c.telescope, c.light),
+      bar(58.4, 9.8, 65, 13.6, 1.4, 1.25, sleeve, c.light), bar(65, 13.6, 70.4, 16.8, 0.85, 0.75, c.telescope, c.light),
       cam(24, 19.2, 4.2, c.f.cam, c.light, c.pro ? c.neon : null), cam(72, 19.2, 4.2, c.f.oddCam ?? c.f.cam, c.light, c.pro ? c.neon : null),
+      c.detail ? serving(22.4, [[48.4, 7]], c) + [[31, 13.6], [65, 13.6]].map(([x, y]) => knuckle(x, y, 1.2, c)).join('') : '',
       cricketRiser(c),
       damper(40.6, 21.5, c, { r: 1.1, rod: 11.6 }), damper(55.4, 21.5, c, { r: 1.1, rod: 11.6 }),
       `<path d="M47 17 C44.2 23 45.6 28.4 48.6 28.4 C51.6 28.4 52.8 23 50.2 17" stroke="${c.pro ? '#1a1d24' : '#3a3125'}" stroke-width="0.9" fill="none"/>`,
     ].join(''),
-    anchors: { top: [52, 8], riser: [37, 8, 59, 11.6], limbs: [[31, 13.6], [65, 13.6]], tail: [38.6, 11.6], swivel: [57.4, 11.6], face: [44.6, 10] },
+    anchors: { reach: 2.6, top: [52, 8], riser: [37, 8, 59, 11.6], limbs: [[31, 13.6], [65, 13.6]], tail: [38.6, 11.6], swivel: [57.4, 11.6], face: [44.6, 10] },
   };
 }
 
@@ -222,11 +230,13 @@ function railwire(c) {
       `<path d="${RW_SHELL}" fill="${body}"/>`,
       `<path d="M10 17 C20 10 36 6.4 48 6.4 C60 6.4 76 10 86 17 L85.6 17.8 C75.4 11.2 60 7.4 48 7.4 C36 7.4 20.6 11.2 10.4 17.8 Z" fill="${lit(body, c.light, 0.45)}"/>`,
       `<path d="M44.2 10.4 L43.8 16.6 L52.2 16.6 L51.8 10.4 Z" fill="${dark}"/>`,
+      c.detail ? riserDetail(c, [36, 6.8, 60, 9.6], [44.4, 13.4, 51.8, 16.4], { screws: [[41, 9], [55, 9], [20, 12.9], [76, 12.9]], groove: false }) : '',
       riserMarks(c, [36, 6.8, 60, 9.6], null),
       glow('M30 9.6 C38 7.8 44 7.6 48 7.6 C52 7.6 58 7.8 66 9.6', c.neon, 0.35),
       coils(c, [[29, -18, 9.5], [32.4, -14, 9.7], [35.8, -11, 9.9], [67, 18, 9.5], [63.6, 14, 9.7], [60.2, 11, 9.9]]),
       [0, 1, 2].map((i) => `<rect x="${45.4 + i * 1.8}" y="11.6" width="0.9" height="0.9" fill="${c.neon}" opacity="${0.5 + i * 0.25}"/>`).join(''),
       `<rect x="8.6" y="16.4" width="3" height="2.6" rx="0.6" fill="${dark}"/><rect x="84.4" y="16.4" width="3" height="2.6" rx="0.6" fill="${dark}"/><circle cx="10.1" cy="17.7" r="0.5" fill="${c.neon}"/><circle cx="85.9" cy="17.7" r="0.5" fill="${c.neon}"/>`,
+      c.detail ? serving(18.6, [[48, 9]], c) : '',
       damper(23, 17.9, c, { r: 1.05, rod: 14.2 }), damper(73, 17.9, c, { r: 1.05, rod: 14.2 }),
     ].join(''),
     anchors: { top: [54, 6.6], riser: [38, 6.8, 58, 9.8], limbs: [[22, 12.4], [74, 12.4]], tail: [30, 11.6], swivel: [66, 11.6], face: [39.4, 8.6] },
@@ -246,9 +256,11 @@ function oldmoon(c) {
       curve(OM_EAR, 1.5, body, c.light), curve(mirror(OM_EAR), 1.5, body, c.light),
       c.pro ? [OM_LIMB, mirror(OM_LIMB)].map((d) => `<path d="${d}" stroke="${c.neon}" stroke-width="0.3" fill="none" stroke-dasharray="0 7 19 99"/>`).join('') : '',
       ...[[18.4, 6.2], [77.6, 6.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.8" fill="${c.pro ? '#2a2f37' : '#9aa1ab'}"/>` + (c.pro ? `<circle cx="${x}" cy="${y}" r="0.3" fill="${c.neon}"/>` : '')),
+      c.detail ? [OM_LIMB, mirror(OM_LIMB)].map((d) => laminate(d, 2.3, body, c)).join('') + serving(17.8, [[48, 9]], c) : '',
       damper(13.6, 17.6, c), damper(82.4, 17.6, c),
       poly([[42, 7.8], [54, 7.8], [54.6, 11.6], [48, 12.8], [41.4, 11.6]], grip), `<rect x="42" y="7.8" width="12" height="0.8" fill="${lit(grip, c.light, 0.5)}"/>`,
-      riserMarks(c, [42, 7.8, 54, 11.6], [42.6, 8.6, 53.6]),
+      c.detail ? riserDetail(c, [42, 7.8, 54, 11.6], [42.6, 9.4, 53.4, 11.4], { groove: false }) : '',
+      riserMarks(c, [42, 7.8, 54, 11.6], [42.6, 8.6, 53.6, 11.6]),
       c.pro ? [0, 1, 2].map((i) => `<rect x="53.6" y="${n(8.8 + i * 0.9)}" width="0.6" height="0.6" fill="${c.neon}" opacity="${0.45 + i * 0.25}"/>`).join('') : '',
       ...[[37.6, 10.2, -8], [58.4, 10.2, 8]].map(([x, y, r]) => `<rect x="${x - 1.3}" y="${y - 1.5}" width="2.6" height="3" transform="rotate(${r} ${x} ${y})" fill="#a07c44"/><rect x="${x - 1.3}" y="${y - 1.5}" width="2.6" height="0.7" transform="rotate(${r} ${x} ${y})" fill="${lit('#a07c44', c.light, 0.5)}"/>`),
     ].join(''),
@@ -259,14 +271,15 @@ function oldmoon(c) {
 const FRAMES = { jackknife, kingfisher, cricket, railwire, oldmoon };
 
 /** The drawing context for a look: its finish, whether it is pro (a non-street finish), the light and the glow colour. */
-function ctxOf({ light, neon: carrierNeon, look }) {
-  const f = BOW_FINISHES[look.finish] ?? BOW_FINISHES.alloy;
-  return { f, pro: !f.street, light, neon: GLOW_COLOURS[look.glow] ?? carrierNeon, lit: (col, t = 0.45) => mix(col, light, t), shade };
+function ctxOf({ light, neon: carrierNeon, look, detail = true }) {
+  const plain = BOW_FINISHES[look.finish] ?? BOW_FINISHES.alloy;
+  const f = detail ? liftAll(plain) : plain;
+  return { f, detail, telescope: plain.limb === '#2b3038' ? '#7c838d' : f.limb, pro: !f.street, light, neon: GLOW_COLOURS[look.glow] ?? carrierNeon, lit: (col, t = 0.45) => mix(col, light, t), shade };
 }
 
 /** A folding bow, open, in the 96×32 frame. look: { frame, finish, mod?, charm?, glow? }. */
-export function bowBuild({ light, neon, look }) {
-  const c = ctxOf({ light, neon, look });
+export function bowBuild({ light, neon, look, detail = true }) {
+  const c = ctxOf({ light, neon, look, detail });
   const { body, anchors } = (FRAMES[look.frame] ?? jackknife)(c);
   return body + (look.mod ? bowMod(look.mod, anchors, c) : '') + (look.charm ? bowCharm(look.charm, anchors, c) : '');
 }
@@ -326,7 +339,7 @@ const FOLDED = {
 };
 
 /** A folding bow, folded, in the 64×64 square: what it looks like in the bag. */
-export function bowFolded({ light, neon, look }) {
-  const c = ctxOf({ light, neon, look });
+export function bowFolded({ light, neon, look, detail = true }) {
+  const c = ctxOf({ light, neon, look, detail });
   return (FOLDED[look.frame] ?? FOLDED.jackknife)(c);
 }

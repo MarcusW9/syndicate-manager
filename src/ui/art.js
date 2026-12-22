@@ -11,7 +11,8 @@ import { TIERS } from '../data/gear.js';
 import { bowBuild, bowFolded } from './bowart.js'; // the folding bow's drawings (2026-12-07)
 import { linerBuild } from './linerart.js'; // the Liner's drawings (2026-12-10)
 import { shotgunBuild } from './shotgunart.js'; // the shotgun's drawings, built from parts (2026-12-16)
-import { rifleParts, sidearmParts } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
+import { rifleParts, sidearmParts, sidearmDress } from './gunparts.js'; // rifles and sidearms built from parts (2026-12-10)
+import { liftAll, planes, rifleDetail, sidearmDetail, slingDetail, wood as fineGrain } from './gundetail.js'; // the small details on weapons
 
 /** Is it dressed above the plain item? (Standard is not; Verified and up are.) */
 const upTier = (tier) => (TIERS[tier]?.step ?? 0) > 0;
@@ -826,7 +827,7 @@ export function portrait(op, { size = 44, anatomy = true, wound = null, ink = nu
   const full = detail && a && size >= DETAIL_FROM;
   const det = full ? faceDetail({ op, f, c, g, a, st, id, hat, brow: (side) => browCurve(side, a, st) }) : PLAIN;
   const moreInk = full ? tattooDetail(ink ?? tattooLook(op), c) : '';
-  const gear = portraitGear(op, c, f); // the rifle on their back, if they carry one
+  const gear = portraitGear(op, c, f, detail); // the rifle on their back, if they carry one
 
   const curlBlobs = hair.curls ? [[L + 1, 18, 5.2], [L + 6, 12.5, 5.6], [32, 10.5, 5.8], [R - 6, 12, 5.6], [R - 1, 17.5, 5.2], [L - 1, 25, 4], [R + 1, 24, 4]]
     .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : '';
@@ -1275,17 +1276,18 @@ export function rifleCharm(kind, fr, c) { // exported for the bows (ui/bowart.js
 }
 
 /** A rifle from the kit. look: { frame, finish, engraving?, charm? }. */
-export function rifleBuild({ light, neon: carrierNeon, look }) {
+export function rifleBuild({ light, neon: carrierNeon, look, detail = true }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
   const fr0 = RIFLE_FRAMES[look.frame] ?? RIFLE_FRAMES.marksman;
   // Parts (2026-12-10): a slot that isn't the frame's own drops the frame's pieces for it; gunparts.js draws the new one.
   const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
   const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
   const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
-  const f = RIFLE_FINISHES[look.finish] ?? RIFLE_FINISHES.street;
+  const plainF = RIFLE_FINISHES[look.finish] ?? RIFLE_FINISHES.street;
+  const f = detail ? liftAll(plainF) : plainF;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
-  const c = { f, light, neon, lit, shade, metal: f.metal, dark: f.dark };
+  const c = { f, light, neon, lit, shade, detail, metal: f.metal, dark: f.dark };
   const colour = (p) => (p.role === 'guard' ? f[f.guard ?? 'dark'] : f[p.role]);
   const id = `rb${++uid}`;
   const isWood = (p) => p.role === 'stock' || (p.role === 'guard' && f.guard === 'stock');
@@ -1299,12 +1301,13 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
     const col = colour(p);
     const [x0, y0, x1, y1] = p.box;
     return `<clipPath id="${id}p${i}"><path d="${p.d}"/></clipPath><path d="${p.d}" fill="${col}"/>
-      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/></g>`;
+      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/>${detail ? planes(x0, y0, x1 - x0, y1 - y0, col, c) : ''}</g>`;
   }).join('');
 
   // Finish details, clipped to the furniture (or the metal).
   const onWood = [];
   if (f.grain) for (let k = 1; k <= 3; k++) { const y = wy0 + ((wy1 - wy0) * k) / 4; onWood.push(`<path d="M${wx0} ${y} Q${(wx0 + wx1) / 2} ${y - 0.7} ${wx1} ${y + 0.3}" stroke="${shade(f.stock)}" stroke-width="0.35" fill="none" opacity="0.8"/>`); }
+  if (f.grain && detail) for (const p of wood) onWood.push(fineGrain(p.box[0], p.box[1] + 0.6, Math.min(p.box[2], p.box[0] + 40), p.box[3] - 0.6, f.stock, c));
   if (f.veins) onWood.push(`<path d="M${wx0 + 2} ${wy0 + 2} Q${wx0 + 8} ${wy0 + 5} ${wx0 + 12} ${wy0 + 3} T${wx0 + 22} ${wy0 + 6} M${wx0 + 4} ${wy1 - 2} Q${wx0 + 10} ${wy1 - 4} ${wx0 + 16} ${wy1 - 2.6}" stroke="${f.veins}" stroke-width="0.4" fill="none" opacity="0.7"/>`);
   if (f.nodes) for (let x = wx0 + 4; x < wx1; x += 7) onWood.push(`<path d="M${x} ${wy0} V${wy1}" stroke="${shade(f.stock)}" stroke-width="0.7"/><path d="M${x + 0.6} ${wy0} V${wy1}" stroke="${lit(f.stock, 0.5)}" stroke-width="0.35"/>`);
   if (f.gloss) onWood.push(`<path d="M${wx0 + 1} ${wy0 + 1.6} L${wx1 - 2} ${wy0 + 1.9}" stroke="#fff" stroke-width="0.5" opacity="0.28"/>`);
@@ -1328,10 +1331,11 @@ export function rifleBuild({ light, neon: carrierNeon, look }) {
     <clipPath id="${id}m"><path d="${metal.map((p) => p.d).join(' ')}"/></clipPath></defs>
     ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id})">${onWood.join('')}</g><g clip-path="url(#${id}m)">${onMetal.join('')}</g>
+    ${detail ? rifleDetail(RIFLE_FRAMES[look.frame] ? look.frame : 'marksman', fr, c, own, id) : ''}
     ${trim}${tape}${neonLine}
     ${look.engraving ? rifleEngraving(look.engraving, fr, c, id) : ''}
     ${look.parts ? rifleParts(look.parts, fr, c, id) : ''}
-    ${sling}
+    ${sling}${detail ? slingDetail(fr.sling, f.dark, c) : ''}
     ${look.charm ? rifleCharm(look.charm, fr, c) : ''}`;
 }
 
@@ -1407,7 +1411,7 @@ export const SIDEARM_FRAMES = {
       ${[66.4, 69.6, 72.8].map((x) => `<circle cx="${x}" cy="12" r="0.9" fill="#0d1016"/>`).join('')}
       ${[27, 31, 35, 39, 43, 47, 51].map((x) => `<rect x="${x}" y="6.6" width="0.8" height="0.7" fill="#0d1016"/>`).join('')}
       <path d="M39 16 Q40 20.4 45 19.8 L46 16" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><rect x="42" y="9" width="8" height="2" fill="${c.f.dark}"/>`,
-    at: { muzzle: [76, 12, 3] }, rail: [60, 16], lanyard: [7.4, 16.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
+    at: { muzzle: [76, 12, 3] }, rail: [60, 16], lanyard: [9.6, 15.4], face: [33.4, 20.6], body: [20, 12, 62, 12], sightAt: [30, 6.6],
   },
   heritage: {
     parts: [
@@ -1418,7 +1422,7 @@ export const SIDEARM_FRAMES = {
     ],
     extra: (c) => `<circle cx="23" cy="8.2" r="1.6" fill="none" stroke="${c.f.dark}" stroke-width="0.8"/><rect x="82" y="7.8" width="1.2" height="1.6" fill="${c.f.dark}"/>
       <path d="M31.6 15.4 Q32.6 20.4 37.6 20 L38 15.4" stroke="${c.f.frame}" stroke-width="1.2" fill="none"/><path d="M45 6.6 L48 6.6 L48 8 L45 8 Z" fill="${c.f.dark}"/>
-      ${[19, 21.4, 23.8, 26.2, 28.6].map((y) => `<path d="M${20.6 + (y - 19) * 0.12} ${y} L${27.4 + (y - 19) * 0.2} ${y - 0.6}" stroke="${c.shade(c.f.grip)}" stroke-width="0.4"/>`).join('')}`,
+      <g clip-path="url(#${c.id}g)">${[19, 21.4, 23.8, 26.2, 28.6].map((y) => `<path d="M${20.6 + (y - 19) * 0.12} ${y} L${27.4 + (y - 19) * 0.2} ${y - 0.6}" stroke="${c.shade(c.f.grip)}" stroke-width="0.4"/>`).join('')}</g>`,
     at: { muzzle: [84, 10.9, 3] }, rail: [56, 12.4], lanyard: [19.6, 30.8], face: [24, 23], body: [26, 11.7, 50, 11.7], sightAt: [60, 7.6],
   },
   cannon: {
@@ -1490,49 +1494,53 @@ function sidearmMod(kind, fr, c, id) {
 export function sidearmCharm(kind, fr, c) { // exported for the bows (ui/bowart.js)
   const [lx, ly] = fr.lanyard, [fx, fy] = fr.face;
   const red = '#c62a2a', gold = '#d4a640';
+  // How far down a charm may hang: the 96×32 frame's edge, or a sidearm's deeper window (2026-12-22: sidearms' charms were still squashed to 32).
+  const deep = (c.floor ?? 31.8) - 31.8;
   const cord = (len, col = red) => `<path d="M${lx} ${ly} Q${lx - 1.4} ${ly + len / 2} ${lx - 0.6} ${ly + len}" stroke="${col}" stroke-width="0.45" fill="none"/>`;
   const end = [lx - 0.6, ly];
   switch (kind) {
-    case 'tassel': return `${cord(1.4)}<path d="M${end[0] - 1} ${ly + 1.4} L${end[0] + 1} ${ly + 1.4} L${end[0] + 1.4} ${Math.min(31.8, ly + 5)} L${end[0] - 1.4} ${Math.min(31.8, ly + 5)} Z" fill="${red}"/><circle cx="${end[0]}" cy="${ly + 1.2}" r="0.5" fill="${gold}"/>`;
-    case 'coin': return `${cord(0.6)}<circle cx="${end[0]}" cy="${Math.min(30.4, ly + 1.6)}" r="1.4" fill="${gold}"/><rect x="${end[0] - 0.35}" y="${Math.min(30.4, ly + 1.6) - 0.35}" width="0.7" height="0.7" fill="#0d1016"/>`;
+    case 'tassel': return `${cord(1.4)}<path d="M${end[0] - 1} ${ly + 1.4} L${end[0] + 1} ${ly + 1.4} L${end[0] + 1.4} ${Math.min(31.8 + deep, ly + 5)} L${end[0] - 1.4} ${Math.min(31.8 + deep, ly + 5)} Z" fill="${red}"/><circle cx="${end[0]}" cy="${ly + 1.2}" r="0.5" fill="${gold}"/>`;
+    case 'coin': return `${cord(0.6)}<circle cx="${end[0]}" cy="${Math.min(30.4 + deep, ly + 1.6)}" r="1.4" fill="${gold}"/><rect x="${end[0] - 0.35}" y="${Math.min(30.4 + deep, ly + 1.6) - 0.35}" width="0.7" height="0.7" fill="#0d1016"/>`;
     case 'talisman': return `<g transform="rotate(-4 ${fx} ${fy})"><rect x="${fx - 1.2}" y="${fy - 3}" width="2.4" height="6" fill="#e9d27c"/><g stroke="#b3261e" stroke-width="0.3" fill="none"><circle cx="${fx}" cy="${fy - 1.8}" r="0.5"/><path d="M${fx - 0.6} ${fy - 0.6} H${fx + 0.6} M${fx} ${fy - 0.6} Q${fx - 0.6} ${fy + 0.8} ${fx + 0.4} ${fy + 1.4} M${fx - 0.6} ${fy + 2.2} H${fx + 0.6}"/></g></g>`;
     // The tile hangs below the lanyard, lifted to stay inside the frame (a lanyard on the bottom edge gave it a negative height, 2026-11-26).
-    case 'mahjong': { const y = Math.min(ly + 0.6, 28.8); return `${cord(0.6)}<rect x="${end[0] - 1.1}" y="${y}" width="2.2" height="3" rx="0.3" fill="#ece6d6"/><circle cx="${end[0] - 0.2}" cy="${y + 0.9}" r="0.4" fill="${red}"/>`; }
+    case 'mahjong': { const y = Math.min(ly + 0.6, 28.8 + deep); return `${cord(0.6)}<rect x="${end[0] - 1.1}" y="${y}" width="2.2" height="3" rx="0.3" fill="#ece6d6"/><circle cx="${end[0] - 0.2}" cy="${y + 0.9}" r="0.4" fill="${red}"/>`; }
     case 'sticker': return `<circle cx="${fx}" cy="${fy}" r="1.8" fill="#fff"/><circle cx="${fx}" cy="${fy}" r="1.5" fill="#ff4f7b"/><circle cx="${fx - 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><circle cx="${fx + 0.5}" cy="${fy - 0.3}" r="0.22" fill="#1b1f28"/><path d="M${fx - 0.4} ${fy + 0.4} Q${fx} ${fy + 0.8} ${fx + 0.4} ${fy + 0.4}" stroke="#1b1f28" stroke-width="0.22" fill="none"/>`;
-    case 'cube': { const y = Math.min(29, ly + 0.8); return `${cord(0.8, '#2a2e36')}<rect x="${end[0] - 1.2}" y="${y}" width="2.4" height="2.4" fill="${c.neon}" opacity="0.2"/><rect x="${end[0] - 1}" y="${y + 0.2}" width="2" height="2" fill="none" stroke="${c.neon}" stroke-width="0.4"/><rect x="${end[0] - 0.3}" y="${y + 0.9}" width="0.6" height="0.6" fill="${c.neon}"/><rect x="${end[0] - 2.2}" y="${y - 1}" width="4.4" height="4.4" fill="${c.neon}" opacity="0.1"/>`; }
-    case 'shard': { const y = Math.min(28.4, ly + 0.6); return `${cord(0.6, '#2a2e36')}<path d="M${end[0]} ${y} L${end[0] + 1.1} ${y + 1.4} L${end[0]} ${y + 3.4} L${end[0] - 1.1} ${y + 1.4} Z" fill="${c.neon}" opacity="0.35" stroke="${c.neon}" stroke-width="0.3"/><path d="M${end[0]} ${y} V${y + 3.4}" stroke="#fff" stroke-width="0.2" opacity="0.6"/>`; }
-    case 'bell': { const y = Math.min(ly + 1, 26.6); return `${cord(y - ly)}${bellAt(end[0], y, gold, c.light, 0.8)}`; }
+    case 'cube': { const y = Math.min(29 + deep, ly + 0.8); return `${cord(0.8, '#2a2e36')}<rect x="${end[0] - 1.2}" y="${y}" width="2.4" height="2.4" fill="${c.neon}" opacity="0.2"/><rect x="${end[0] - 1}" y="${y + 0.2}" width="2" height="2" fill="none" stroke="${c.neon}" stroke-width="0.4"/><rect x="${end[0] - 0.3}" y="${y + 0.9}" width="0.6" height="0.6" fill="${c.neon}"/><rect x="${end[0] - 2.2}" y="${y - 1}" width="4.4" height="4.4" fill="${c.neon}" opacity="0.1"/>`; }
+    case 'shard': { const y = Math.min(28.4 + deep, ly + 0.6); return `${cord(0.6, '#2a2e36')}<path d="M${end[0]} ${y} L${end[0] + 1.1} ${y + 1.4} L${end[0]} ${y + 3.4} L${end[0] - 1.1} ${y + 1.4} Z" fill="${c.neon}" opacity="0.35" stroke="${c.neon}" stroke-width="0.3"/><path d="M${end[0]} ${y} V${y + 3.4}" stroke="#fff" stroke-width="0.2" opacity="0.6"/>`; }
+    case 'bell': { const y = Math.min(ly + 1, 26.6 + deep); return `${cord(y - ly)}${bellAt(end[0], y, gold, c.light, 0.8)}`; }
     case 'cat': return `${glowPath(`M${fx - 1.4} ${fy + 1.2} V${fy - 0.6} L${fx - 1} ${fy - 1.8} L${fx - 0.4} ${fy - 0.9} H${fx + 0.4} L${fx + 1} ${fy - 1.8} L${fx + 1.4} ${fy - 0.6} V${fy + 1.2} Z`, '#ff8ad8', 0.3, 0.22)}<circle cx="${fx - 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><circle cx="${fx + 0.5}" cy="${fy - 0.1}" r="0.2" fill="#ff8ad8"/><path d="M${fx + 1.4} ${fy} l1 -1.2" stroke="#ff8ad8" stroke-width="0.3"/>`;
     default: return '';
   }
 }
 
 /** A sidearm from the kit. look: { frame, finish, mod?, charm? }. */
-export function sidearmBuild({ light, neon: carrierNeon, look }) {
+export function sidearmBuild({ light, neon: carrierNeon, look, detail = true }) {
   const neon = GLOW_COLOURS[look.glow] ?? carrierNeon;
   const fr0 = SIDEARM_FRAMES[look.frame] ?? SIDEARM_FRAMES.compact;
   // Parts (2026-12-10): a swapped muzzle drops the frame's own; gunparts.js draws the new one, the grip, the slide cuts and the dress.
   const own = (slot) => !look.parts?.[slot] || look.parts[slot] === 'own';
   const fr = { ...fr0, parts: fr0.parts.filter((p) => !p.slot || own(p.slot)) };
   const ownBits = (c) => Object.entries(fr0.slots ?? {}).filter(([slot]) => own(slot)).map(([, f]) => f(c)).join('');
-  const f = SIDEARM_FINISHES[look.finish] ?? SIDEARM_FINISHES.blued;
+  const plainF = SIDEARM_FINISHES[look.finish] ?? SIDEARM_FINISHES.blued;
+  const f = detail ? liftAll(plainF) : plainF;
   const lit = (col, t = 0.45) => mix(col, light, t);
   const shade = (col) => mix(col, SHADOW, 0.45);
-  const c = { f, light, neon, lit, shade };
   const id = `sb${++uid}`;
+  const c = { f, light, neon, lit, shade, detail, id };
   const of = (role) => fr.parts.filter((p) => p.role === role);
   const box = (ps) => ps.reduce((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [99, 99, 0, 0]);
   const parts = fr.parts.map((p, i) => {
     const col = f[p.role];
     const [x0, y0, x1, y1] = p.box;
     return `<clipPath id="${id}p${i}"><path d="${p.d}"/></clipPath><path d="${p.d}" fill="${col}"/>
-      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/></g>`;
+      <g clip-path="url(#${id}p${i})"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="0.8" fill="${lit(col, f.gloss ? 0.6 : 0.45)}"/><rect x="${x0}" y="${y1 - 0.8}" width="${x1 - x0}" height="0.8" fill="${shade(col)}"/>${detail && p.role !== 'grip' ? planes(x0, y0, x1 - x0, y1 - y0, col, c) : ''}</g>`;
   }).join('');
   const [gx0, gy0, gx1, gy1] = box(of('grip'));
   const [sx0, sy0, sx1, sy1] = box(of('slide'));
   const onGrip = [], onSlide = [];
   if (f.stipple) for (let y = gy0 + 2; y < gy1 - 1; y += 1.4) for (let x = gx0 + 1; x < gx1 - 1; x += 1.4) onGrip.push(`<circle cx="${x + ((y * 3) % 1.4) * 0.3}" cy="${y}" r="0.22" fill="${shade(f.grip)}"/>`);
   if (f.grain) for (let k = 1; k <= 4; k++) { const y = gy0 + ((gy1 - gy0) * k) / 5; onGrip.push(`<path d="M${gx0} ${y} Q${(gx0 + gx1) / 2} ${y - 0.8} ${gx1} ${y + 0.2}" stroke="${shade(f.grip)}" stroke-width="0.35" fill="none"/>`); }
+  if (f.grain && detail) onGrip.push(fineGrain(gx0, gy0, gx1, gy1, f.grip, c));
   if (f.veins) onGrip.push(`<path d="M${gx0 + 1} ${gy0 + 2} Q${gx0 + 5} ${gy0 + 5} ${gx0 + 3} ${gy0 + 8} T${gx0 + 6} ${gy1 - 1}" stroke="${f.veins}" stroke-width="0.4" fill="none" opacity="0.75"/>`);
   if (f.pearl) onGrip.push(`<path d="M${gx0 + 2} ${gy0 + 2} Q${gx0 + 6} ${gy0 + 4} ${gx0 + 4} ${gy0 + 8}" stroke="#f9c6e0" stroke-width="0.6" fill="none" opacity="0.6"/><path d="M${gx0 + 4} ${gy0 + 3} Q${gx0 + 8} ${gy0 + 6} ${gx0 + 5} ${gy1 - 2}" stroke="#bfeaf5" stroke-width="0.6" fill="none" opacity="0.6"/>`);
   if (f.inlay) { const [fx, fy] = fr.face; onGrip.push(`<path d="M${fx} ${fy - 1.4} l1 1.4 l-1 1.4 l-1 -1.4 Z" fill="${f.inlay}"/>`); }
@@ -1548,10 +1556,12 @@ export function sidearmBuild({ light, neon: carrierNeon, look }) {
   return `<defs><clipPath id="${id}g"><path d="${of('grip').map((p) => p.d).join(' ')}"/></clipPath><clipPath id="${id}s"><path d="${of('slide').map((p) => p.d).join(' ')}"/></clipPath></defs>
     ${parts}${fr.extra(c)}${ownBits(c)}
     <g clip-path="url(#${id}g)">${onGrip.join('')}</g><g clip-path="url(#${id}s)">${onSlide.join('')}</g>
+    ${detail ? sidearmDetail(SIDEARM_FRAMES[look.frame] ? look.frame : 'compact', fr, c, own, id) : ''}
     ${neonEdge}${ledStrip}${redEye}
     ${look.parts ? sidearmParts(look.parts, fr, c, id) : ''}
     ${look.mod ? sidearmMod(look.mod, fr, c, id) : ''}
-    ${look.charm ? sidearmCharm(look.charm, fr, c) : ''}`;
+    ${look.parts ? sidearmDress(look.parts, fr, c, id) : ''}
+    ${look.charm ? sidearmCharm(look.charm, fr, { ...c, floor: 38 }) : ''}`;
 }
 
 // --- the drone and the cyberdeck (2026-11-06) ---------------------------------------------
@@ -2064,14 +2074,15 @@ function squareArt(item, shape, { carrier, width, bare = false }) {
 /** How far each open bow frame moves down to sit centred in 96×32 (its drawn bounds, measured 2026-12-16: y 6.4–22.5, 5.6–20, 8–28.4, 6.4–19, 5.4–18.9). */
 const BOW_CENTRE_DY = { jackknife: 1.5, kingfisher: 3.2, cricket: -2.2, railwire: 3.3, oldmoon: 3.8 };
 
-export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false } = {}) {
+export function gearArt(item, { carrier = null, width = 96, bare = false, folded = false, detail = true } = {}) {
+  // detail: the small details on a weapon (ui/gundetail.js, 2026-12-22); off, the plain drawing (the figures in ui/figure.js).
   // folded: a folding bow as it sits in the bag's one cell (2026-12-07), in the square frame.
-  if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
+  if (folded && item.type === 'bow') return squareArt(item, (o) => bowFolded({ ...o, detail, look: item.look ?? { frame: 'jackknife', finish: upTier(o.tier) ? 'anodised' : 'alloy' } }), { carrier, width, bare });
   const squareShape = SQUARE_SHAPES[item.type]?.[toolFrameOf(item)];
   if (squareShape) return squareArt(item, squareShape, { carrier, width, bare });
   const build = item.look && { rifle: rifleBuild, assault: rifleBuild, pistol: sidearmBuild, bow: bowBuild, liner: linerBuild, shotgun: shotgunBuild }[item.type];
   const tool = TOOL_SHAPES[item.type]?.[toolFrameOf(item)];
-  const drawn = build ? (o) => build({ ...o, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
+  const drawn = build ? (o) => build({ ...o, detail, look: item.look }) : tool ?? GEAR_SHAPES[item.type];
   // An open bow drawn high in its 96×32 frame (owner, 2026-12-16: "could be centered on y axis as topheavy"): each frame moved so its
   // measured bounds, shadow included, sit on the frame's middle line.
   const bowDy = item.type === 'bow' ? BOW_CENTRE_DY[item.look?.frame ?? 'jackknife'] ?? 0 : 0;
@@ -2100,13 +2111,13 @@ export function gearArt(item, { carrier = null, width = 96, bare = false, folded
 // the right shoulder, with its sling across the chest.
 const ON_PORTRAIT = ['rifle', 'assault'];
 
-function portraitGear(op, c, f) {
+function portraitGear(op, c, f, detail) {
   const item = carried(op).find((i) => ON_PORTRAIT.includes(i.type));
   if (!item) return { back: '', front: '' };
   const tier = item.tier ?? 'standard';
   const sling = upTier(tier) ? '#1a1d24' : '#3a3125';
   return {
-    back: `<g class="gear-rifle" transform="translate(4 72) rotate(-44) scale(0.9) translate(0 -16)">${item.look ? rifleBuild({ light: c.light, neon: f.chromeColor, look: item.look }) : rifleShapes({ tier, light: c.light, neon: f.chromeColor })}</g>`,
+    back: `<g class="gear-rifle" transform="translate(4 72) rotate(-44) scale(0.9) translate(0 -16)">${item.look ? rifleBuild({ light: c.light, neon: f.chromeColor, look: item.look, detail }) : rifleShapes({ tier, light: c.light, neon: f.chromeColor })}</g>`,
     front: `<path d="M46 48.5 L18 57" stroke="${sling}" stroke-width="1.8"/><path d="M46 47.8 L18 56.3" stroke="${mix(sling, c.light, 0.35)}" stroke-width="0.4"/>`,
   };
 }
