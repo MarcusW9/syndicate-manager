@@ -29,11 +29,6 @@ export const incidentIn = (id, district) => {
 // whoever takes overwatch. This is the street version of each, for reads before anyone's picked.
 export const OVERWATCH_KIT = { rifle: baseKit('rifle'), drone: baseKit('drone'), deck: baseKit('deck') };
 
-// A serious injury from an unsaved danger incident: this chance, plus more as the alert rises.
-export const SERIOUS_CHANCE = 0.25;
-export const SERIOUS_PER_ALERT = 0.15;
-export const PATCH_MIN_MEDICAL = 7; // a teammate needs this much medical to try patching a serious wound
-
 /** The incidents a job will meet, zone by zone: [{ zone, ids }]. More inside on threat 3+ work. */
 export function planIncidents(rng, approach, threat) {
   const draw = (zone) => { const pool = ZONE_POOLS[zone][approach] ?? ZONE_POOLS[zone].stealth; return pool[Math.floor(rng() * pool.length)]; };

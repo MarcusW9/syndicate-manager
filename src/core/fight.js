@@ -42,7 +42,7 @@ import { effectiveStat, loneWolf, bornFx, grenadier } from './crew.js';
 import { earnedOf } from './earned.js';
 import { weaponOf, armourOf } from './battle.js';
 import { BATTLE } from '../data/battle.js';
-import { patchBonus, counted, carried as carriedOf } from './gear.js';
+import { patchBonus, seriousGuard, sutureOf, counted, carried as carriedOf } from './gear.js';
 import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit } from './fightmap.js';
 import { d20, makeRng, hash, hashRng } from './rng.js';
 import { copier } from './copy.js';
@@ -200,13 +200,16 @@ export function runnerOf(op, approach, seat = 0) {
     look: (!melee && w.liner && drawnMove(build)?.beamLook) || (drawnMove(build)?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, used: {}, misses: 0, // { moves, payload, passives } from data/builds.js or null (op.build, save v127); `used`: each move's uses spent this fight, by id
-    jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk only helps one
+    jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk does not
+    guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch; a fight saved before has neither
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
     stats,
   };
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
+/** The HP a healer's patch gives this runner: the base, and more with a suture perk. */
+const healOf = (r, base) => base + (r.suture ?? 0);
 /**
  * Lone Wolf (a born trait, 2026-12-09): is this runner the only one in the fight? Then `r.lone` adds to their attack roll and their Nerve
  * against shots. Someone joining (a reinforcement, the standby) ends it; a crewmate going down does not (they are still in it). A fight
@@ -1930,7 +1933,7 @@ export function playRound(b, rng) {
       }
       case 'patch': {
         const x = roll(sv(r, 'medical'), b.diff + FIGHT.patchStep); const t = runner(b, a.target);
-        if (x.ok && !t.down) { t.hp = Math.min(t.max, t.hp + FIGHT.patchHeal); say('patch', 'patch', { who: r.handle, target: t.handle }, { ...named, roll: rollOf(x), target: t.id, targetId: t.id, success: true, heal: FIGHT.patchHeal }); }
+        if (x.ok && !t.down) { const heal = healOf(t, FIGHT.patchHeal); t.hp = Math.min(t.max, t.hp + heal); say('patch', 'patch', { who: r.handle, target: t.handle }, { ...named, roll: rollOf(x), target: t.id, targetId: t.id, success: true, heal }); }
         else say('patch', 'patchFail', { who: r.handle, target: t.handle }, { ...named, roll: rollOf(x), target: t.id, targetId: t.id, success: false });
         break;
       }
@@ -2140,8 +2143,8 @@ function checkEnd(b, rng, say) {
   const treatWayOut = () => {
     const healer = b.runners.filter((x) => x.healer && present(x)).sort((x, y) => sv(y, 'medical') - sv(x, 'medical') || bySeat(x, y))[0];
     const hurt = healer ? standing(b).filter((x) => x.hp < x.max) : [];
-    for (const x of hurt) x.hp = Math.min(x.max, x.hp + FIGHT.wayOutTreatHeal);
-    if (hurt.length) say('patch', 'wayOutPatch', { who: healer.handle, n: hurt.length }, { actor: healer.id, targets: hurt.map((x) => x.id), heal: FIGHT.wayOutTreatHeal });
+    for (const x of hurt) x.hp = Math.min(x.max, x.hp + healOf(x, FIGHT.wayOutTreatHeal));
+    if (hurt.length) say('patch', 'wayOutPatch', { who: healer.handle, n: hurt.length }, { actor: healer.id, targets: hurt.map((x) => x.id), heal: FIGHT.wayOutTreatHeal, ...(hurt.some((x) => x.suture) ? { heals: Object.fromEntries(hurt.map((x) => [x.id, healOf(x, FIGHT.wayOutTreatHeal)])) } : {}) });
     for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
       // A healer first; with none standing, anyone still on their feet steadies the downed on their own medical stat (2026-11-19).
       const medic = healer ?? b.runners.filter((x) => present(x) && !x.down).sort((x, y) => sv(y, 'medical') - sv(x, 'medical') || bySeat(x, y))[0];
@@ -2193,10 +2196,10 @@ export function pullBack(b) {
   return b.end;
 }
 
-/** The injury HP left mean (none, light, serious) for someone still standing: light below half, serious below a quarter. */
+/** The injury HP left mean (none, light, serious) for someone still standing: light below half, serious below a quarter (less with Shock padding or Last Word, `r.guard`). */
 export function injuryFromHp(r) {
   const share = r.hp / r.max;
-  return share < FIGHT.seriousBelow ? 'serious' : share < FIGHT.lightBelow ? 'light' : 'none';
+  return share < FIGHT.seriousBelow - (r.guard ?? 0) ? 'serious' : share < FIGHT.lightBelow ? 'light' : 'none';
 }
 
 /**

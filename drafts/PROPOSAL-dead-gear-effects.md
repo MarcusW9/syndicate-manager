@@ -1,6 +1,6 @@
 # Proposal: gear effects that never happen
 
-Status: waiting for the owner (2026-12-22). Found while checking the gear cards against the code. Nothing here is built.
+Status: approved by the owner and built, 2026-12-22. Found while checking the gear cards against the code.
 
 ## What is broken
 

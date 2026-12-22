@@ -31,7 +31,6 @@ export function itemEffect(item) {
   const s = sidearmStats(item);
   if (s) return [`Aim ${s.aim >= 0 ? '+' : '−'}${Math.abs(s.aim)}`, `damage ${s.damage}`, lineText('view.hit', { hit: hitOf(s.damage), strong: hitOf(s.damage) * FIGHT.strongMult }).replace(/^./, (c) => c.toLowerCase()), s.pierce ? `pierces ${s.pierce}` : null, s.trait, s.quirk].filter(Boolean).join(' · ');
   const bonus = Object.entries(g.bonus ?? {}).map(([s, v]) => `${statLabel(s).toLowerCase()} +${v + step}`);
-  if (g.serious) bonus.push('fewer serious wounds');
   if (g.armour) bonus.push(lineText('view.soak', { soak: soakOf(g.armour + step) }).replace(/^./, (c) => c.toLowerCase())); // armour as a flat soak (2026-11-19): the fight's own number
   return bonus.join(' · ').replace(/^./, (c) => c.toUpperCase());
 }

@@ -369,13 +369,13 @@ test('the save: a v75 hack fight in progress still ends with the hack; one built
 });
 
 test('the medic\'s hands on the way out: a healer standing steadies the runner the round left alone and patches the hurt before the crew leaves; without one nothing changes', () => {
-  const run = (withMedic) => {
+  const run = (withMedic, suture = 0) => {
     const b = fixture(['jax', 'mei', 'wing', 'cherry'], ['hired'], { build: null });
     b.type = 'holdHack'; b.wayOut = ['hired']; b.stage = 1; b.arriving = []; b.clock = 99; b.goal.work = 4; b.round = 4;
     for (const r of b.runners) { r.healer = false; r.medic = false; }
     const [d1, d2, hurt, medic] = b.runners;
     for (const d of [d1, d2]) { d.down = true; d.hp = 0; d.downRound = 3; }
-    hurt.max = 60; hurt.hp = 30; // above the point where a steady crew pulls out, and the aura heals only the most hurt
+    hurt.max = 60; hurt.hp = 30; hurt.suture = suture; // above the point where a steady crew pulls out, and the aura heals only the most hurt
     if (withMedic) { medic.healer = true; medic.medic = true; medic.stats.medical.value = 40; }
     const r = F.playRound(b, mid);
     return { b, r, downed: [d1, d2], hurt, hurtBefore: 3 };
@@ -386,6 +386,11 @@ test('the medic\'s hands on the way out: a healer standing steadies the runner t
   assert.equal(m.r.lines.filter((l) => l.key === 'stabiliseWayOut').length, 1, 'the one the round left alone');
   assert.ok(m.r.lines.some((l) => l.key === 'wayOutPatch'));
   assert.ok(m.hurt.hp > m.hurtBefore + 10, 'a hurt runner who was up is healed by the aura and patched on the way out');
+  // A suture perk (2026-12-22): 5 HP more from the same patch, and the line says what each runner got.
+  const p = run(true, 5);
+  assert.equal(p.hurt.hp, m.hurt.hp + 5);
+  assert.equal(p.r.lines.find((l) => l.key === 'wayOutPatch').heals[p.hurt.id], 15);
+  assert.equal(m.r.lines.find((l) => l.key === 'wayOutPatch').heals, undefined, 'nobody with the perk: one number for all');
   const n = run(false);
   assert.ok(n.downed.every((d) => !d.stable), 'nobody to reach them');
   assert.ok(!n.r.lines.some((l) => l.key === 'stabiliseWayOut' || l.key === 'wayOutPatch'));

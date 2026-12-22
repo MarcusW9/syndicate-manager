@@ -5,8 +5,7 @@
 // bonus: { stat: n } added to that person's rolls (shown in the roll breakdown, like traits).
 // overwatch: what the item does from overwatch (only the rifle and the drone). uses: shots or
 //   drone actions a job; heat per shot; neural load per action; indoors: sees inside the target.
-// serious: takes this off the chance that an unsaved incident leaves a serious wound.
-// patch: counts this much extra towards the medical a teammate needs to patch a serious wound.
+// patch: makes the carrier a healer in a fight (core/fight.js); in the old fights (core/battle.js), HP more from their patch.
 // neuralFloor: implants keep the wearer's neural load from resting below this.
 // damage: what a hit does in a fight (slice 6; weapons, and the rifle and drone from overwatch).
 // armour: flat soak in a fight, taken off every hit (a hit that lands always does at least 1).
@@ -140,7 +139,7 @@ export const GEAR = {
     desc: 'A laser blaster with a thin, steady beam. Hits ignore enemy armour plates. Each hit bounces the beam at one more enemy, with a new roll to hit.',
   },
   vest: {
-    name: 'Armoured vest', slot: 'armour', price: 1200, serious: 0.1, armour: 1,
+    name: 'Armoured vest', slot: 'armour', price: 1200, armour: 1,
     desc: 'Plates under a work jacket.',
   },
   drone: {
@@ -157,7 +156,7 @@ export const GEAR = {
   },
   medkit: {
     name: 'Trauma kit', slot: 'tool', price: 800, bonus: { medical: 1 }, patch: 2,
-    desc: 'Clotting foam, staples, a stim. They can patch a serious wound with less training.',
+    desc: 'Clotting foam, staples and a stim. Lets the runner treat hurt teammates in a fight.',
   },
   charges: {
     // Breaching charges (the stat line's slice 4, 2026-12-01, owner: a gear kit, job beats only). Whoever carries them can take a crisis

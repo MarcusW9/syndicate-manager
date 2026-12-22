@@ -13,7 +13,7 @@ import { jossPicks } from '../src/core/squad.js';
 import { templateById } from '../src/core/jobs.js';
 import { advanceDay } from '../src/core/time.js';
 import { generateRecruit, hire } from '../src/core/recruits.js';
-import { buyGear, sellGear, sellMany, equip, unequip, priceOf, sellPrice, kitsFor, overwatchKit, seriousGuard, GEAR, carried, emptyLoadout, gearMods, neuralFloor, bagUsed } from '../src/core/gear.js';
+import { buyGear, sellGear, sellMany, equip, unequip, priceOf, sellPrice, kitsFor, overwatchKit, GEAR, carried, emptyLoadout, gearMods, neuralFloor, bagUsed } from '../src/core/gear.js';
 import { playMission, carefulPolicy, arm } from './play.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -168,12 +168,9 @@ test('Joss only puts someone on overwatch with the kit they carry', () => {
   }
 });
 
-test('armour takes some of the chance of a serious wound off; implants keep neural load from resting to zero', () => {
+test('implants keep neural load from resting to zero', () => {
   const s = fresh();
   const op = s.crew[0];
-  assert.equal(seriousGuard(op), 0);
-  arm(s, op.id, 'vest');
-  assert.ok(seriousGuard(op) > 0);
   arm(s, op.id, 'cortex');
   op.condition.neuralLoad = 12;
   let t = s;

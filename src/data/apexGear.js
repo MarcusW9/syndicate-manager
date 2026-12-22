@@ -24,7 +24,7 @@ export const APEX_GEAR = {
     type: 'pistol', name: 'Last Word',
     history: 'Kept in a drawer under the slate at the Brass Anchor Society\'s teahouse in Old Town, for arguments tea cannot settle. It is lent, never given, and always comes back.',
     look: { frame: 'heritage', finish: 'rosewood', mod: 'clouds', charm: 'coin' },
-    perk: { name: 'Heard out', desc: 'A room goes quiet when this is on the table. Social +1, and a serious wound is 5 points less likely after an unsaved incident.', effect: { bonus: { social: 1 }, serious: 0.05 } },
+    perk: { name: 'Heard out', desc: 'A room goes quiet when this is on the table. +1 Social. Finishing a fight on 15% HP or more is never a serious wound (usually 25%).', effect: { bonus: { social: 1 }, serious: 0.1 } },
   },
   winningpost: {
     type: 'rifle', name: 'Winning Post',
@@ -36,7 +36,7 @@ export const APEX_GEAR = {
     type: 'vest', name: 'Generator Coat',
     history: 'A work jacket plated by neighbours through the three weeks of the Grid Blackout, one plate from every block that still had a diesel generator. It has been handed on ever since.',
     look: { frame: 'jacket' },
-    perk: { name: 'Every block pitched in', desc: 'Stitched by a lot of hands. Cool +1, and counts +1 towards the medical a teammate needs to patch a serious wound.', effect: { bonus: { cool: 1 }, patch: 1 } },
+    perk: { name: 'Every block pitched in', desc: 'Stitched by a lot of hands. +1 Nerve. +5 HP each time a healer patches this runner in a fight.', effect: { bonus: { cool: 1 }, patch: 1 } },
   },
   meterghost: {
     type: 'deck', name: 'Meter Ghost',
