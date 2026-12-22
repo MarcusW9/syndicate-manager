@@ -15,7 +15,7 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 **Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 
-**Healing that pays (owner, 2026-12-22: "Go with suggested"; handed to its own session, not built yet):** a trauma kit on a non-medic makes a committed crew worse, the medic's aura heals past full HP, and suture perks hardly matter. Three slices in `drafts/PLAN-healing.md`; the next session's prompt is `drafts/HANDOFF-healing.md`. Its three questions are answered.
+**Healing that pays (2026-12-22, branch `claude/healing-that-pays`, no pull request yet):** slices 1 to 3 are built (`docs/BATTLES.md` "Healing"). Left: the owner's word on the trauma kit, Suture strip and Generator Coat cards, then the pull request.
 
 **The fight look (owner, 2026-12-22: "Plan the build"; nothing built):** small bodies and tilted maps in job fights, six slices in `drafts/PLAN-fight-look.md`; the next session's prompt is `drafts/HANDOFF-fight-look.md`; the mockup is `docs/mockups/2026-12-22-job-fight/`. **Ask first:** its three open questions, and whether the mockup reads on a phone.
 

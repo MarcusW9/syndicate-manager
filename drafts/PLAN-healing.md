@@ -1,6 +1,6 @@
 # Plan: healing that pays
 
-Status: planned 2026-12-22, nothing built. The owner accepted all three recommendations the same day (see "Decided"). The next session's prompt is `drafts/HANDOFF-healing.md`.
+Status: slices 1 to 3 built 2026-12-22 (`docs/sims/healing-2026-12-22.md`); the three cards wait for the owner. The owner accepted all three recommendations the same day (see "Decided"). The next session's prompt is `drafts/HANDOFF-healing.md`.
 
 ## What is wrong
 
