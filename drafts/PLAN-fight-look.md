@@ -64,10 +64,10 @@ The rules' 27-by-14 crates can't be drawn as real containers. Join each row into
 | Risk | What we do |
 | --- | --- |
 | People too small, or too crowded, on a phone | The owner checks the mockup on a phone before slice 1, and each slice after it |
-| Slow on older phones | Measured so far only in a desktop browser: 59 to 60 frames a second. Slice 2 measures at 4x slowdown and on a real phone. If slow: draw the ground once as an image, and move idle people at half rate |
+| Slow on older phones | Measured so far only in a desktop browser: 59 to 60 frames a second. Slice 2 measures at 4x slowdown and on a real phone. If slow: draw the ground once as an image, and move idle people at half rate. **Slice 2, measured at 4x slowdown with nine standing: 32 to 34 frames a second, against 49 for today's look.** Idle people now move at a lower rate; an image for the ground would not help (hiding it changed nothing). The real phone is still to do |
 | Generated floors look plain beside the hand-drawn one | Slice 1 answers this first |
 | Two looks to keep up while it is being built | New fight visuals wait, or go into both, until slice 6 |
-| Effects drawn for a flat map look wrong on the tilt | Blasts and rings looked fine in the mockup. Slice 2 checks every ability in the Lab on a tilted floor |
+| Effects drawn for a flat map look wrong on the tilt | Blasts and rings looked fine in the mockup. Slice 2 checked them on tower floors with `scripts/preview-livebattle.mjs --tower --effect`: shots go to the body, the rest needed no change |
 
 ## For the owner to settle
 **Settled 2026-12-22:** 1 yes, 2 yes, 3 last and only if they run well on a phone. The owner on slice 1's floors and the size of the people, the same day: "Looks ok for now". Slice 2 keeps the mockup's size (0.74) and asks again once it can be played on a phone.

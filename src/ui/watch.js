@@ -20,6 +20,7 @@ import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
+import { getPref } from '../save/save.js'; // the new fight look (Save › Look, 2026-12-22)
 import { FLOOR_WORDS } from '../data/towers.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
@@ -57,7 +58,7 @@ export function renderWatch(ui, state, end = '') {
   return `
     <div class="watch ${done ? 'is-done' : ''}" data-mission="${ui.esc(am.jobId)}">
       <div class="watch__live">
-        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), ...placeMood(am) })}
+        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), tilt: getPref('fight-look'), ...placeMood(am) })}
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
           <span class="watch__alert" role="img"></span>

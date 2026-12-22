@@ -685,7 +685,8 @@ export function forceEffect(cue, kind) {
 /**
  * Bind a stage to the plan's SVG. deps (from ui/siteplan.js): tok(id) the crew's token, at(id) where it is drawn, pin(id, at)
  * to keep a runner on their fight spot, frame(points, { tight }) to point the camera, pace() 'watch' | 'fast' | 'resolve',
- * reduced(), caption(text, tier) for a spotlight's line over the map, say(entry | null) for the commentary.
+ * reduced(), caption(text, tier) for a spotlight's line over the map, say(entry | null) for the commentary. bodies: the small people of a
+ * tilted map (ui/fightbodies.js, 2026-12-22), told each cue's stage and each step, or null: the tokens' portraits.
  */
 export function createStage(svg, deps) {
   const fx = svg.querySelector('.sp-fx');
@@ -744,6 +745,8 @@ export function createStage(svg, deps) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const host = (id) => (id.startsWith('e:') ? foes.get(id) : deps.tok(id));
   const pos = (id) => (id === 'perch' ? points?.perch ?? [180, 0] : drawn[id]?.at ?? null);
+  // Where they are seen: a body steps aside for whoever stands almost on its spot (ui/fightbodies.js apart), and the shot is drawn to the body.
+  const shown = (id) => { const p = pos(id), q = deps.bodies?.aside(id); return p && q ? [p[0] + q[0], p[1] + q[1]] : p; };
   function put(g, at, ms = 0) {
     if (!g || !at) return;
     g.style.transition = ms > 0 ? `transform ${ms}ms cubic-bezier(.25,.7,.3,1), opacity 300ms` : 'none';
@@ -968,6 +971,7 @@ export function createStage(svg, deps) {
       const w = u.mark === 'full' ? 16 : 13; const h = u.mark === 'full' ? 4.5 : 3.2;
       ground.append(node('rect', { class: `fs-barrier fs-barrier--${u.mark}`, x: -w / 2, y: -h / 2, width: w, height: h, transform: `translate(${x} ${y}) rotate(${(ang * 180) / Math.PI + 90})` }));
     }
+    deps.bodies?.marks();
   }
   // A hit's damage as a number (2026-11-19, owner: "the little digits coming off them"): bigger than a word, it pops, then rises and fades;
   // successive numbers on one body step left and right so they never sit on top of each other.
@@ -1310,10 +1314,10 @@ export function createStage(svg, deps) {
     const me = playing; let n = 0;
     const t = setInterval(() => {
       const live = s.targets.filter((id) => pos(id) && !outOfFight(id));
-      const from = pos(s.from);
+      const from = shown(s.from);
       if (me !== playing || !svg.isConnected || !from || outOfFight(s.from) || !live.length) { stopSuppress(s.from); return; }
       if (typeof document !== 'undefined' && document.hidden) return;
-      const id = live[n % live.length], b = pos(id), k = n++;
+      const id = live[n % live.length], b = shown(id), k = n++;
       flash(from, 'fs-muzzle');
       for (let i = 0; i < 3; i++) setTimeout(() => {
         const side = [b[0] - (b[0] - from[0]) * 0.12, b[1] - (b[1] - from[1]) * 0.12]; // short of the body: the cover in front of it, as the rake
@@ -1589,7 +1593,7 @@ export function createStage(svg, deps) {
     const size = Math.round(Math.min(box.width, box.height) * 0.34);
     const view = document.createElement('div'); view.className = 'fs-scopeview'; view.setAttribute('aria-hidden', 'true');
     view.style.width = view.style.height = `${size}px`;
-    const copy = svg.cloneNode(true); copy.querySelector('.sp-darkwrap')?.remove(); copy.removeAttribute('class'); copy.classList.add('siteplan', 'is-fight', 'fs-scopeview__map'); copy.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0';
+    const copy = svg.cloneNode(true); copy.querySelector('.sp-darkwrap')?.remove(); copy.removeAttribute('class'); copy.classList.add('siteplan', 'is-fight', 'fs-scopeview__map'); copy.classList.toggle('siteplan--tilt', svg.classList.contains('siteplan--tilt')); copy.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0';
     copy.setAttribute('viewBox', `${b[0] - 20} ${b[1] - 20} 40 40`); // on the target, not where a miss lands copy.removeAttribute('role'); copy.removeAttribute('aria-label');
     view.append(copy);
     view.insertAdjacentHTML('beforeend', '<svg class="fs-scopeview__reticle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/><path d="M50 8V42M50 58V92M8 50H42M58 50H92"/><circle class="fs-scopeview__dot" cx="50" cy="50" r="2"/></svg>');
@@ -1714,6 +1718,7 @@ export function createStage(svg, deps) {
   }
   function glassDraw() {
     glassG.replaceChildren(); glassTags.replaceChildren();
+    const upright = []; // on a tilted map the glass stands: ui/fightbodies.js lights the pane or cuts it out
     // The tags keep off each other and off the tokens (each a box about its token) where a short step up or down will do it.
     const boxes = [];
     const tokenBoxes = Object.values(drawn).filter((d) => d.at && !HIDDEN.has(d.stance)).map((d) => ({ x: d.at[0] - 8, y: d.at[1] - 8, w: 16, h: 16 }));
@@ -1723,6 +1728,7 @@ export function createStage(svg, deps) {
       const held = Object.values(drawn).some((d) => same(d.at, at) && (d.stance === 'up' || d.stance === 'hunker'));
       if (!broken && !held) continue;
       const g = paneLine(at); if (!g) continue;
+      upright.push({ on: g.on, u: g.u, broken, held });
       const end = (k) => [g.on[0] + g.u[0] * SPAN * k, g.on[1] + g.u[1] * SPAN * k];
       const [a, b] = [end(-1), end(1)];
       const seg = (cls) => node('line', { class: cls, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
@@ -1752,6 +1758,7 @@ export function createStage(svg, deps) {
       t.append(node('rect', { width: w, height: h }), ...lines.map((line, i) => node('text', { x: w / 2, y: 6.4 + i * 6.4 }, line)));
       glassTags.append(t);
     }
+    deps.bodies?.glass(upright, SPAN);
   }
   /** The panes as an event has them; `later`: lines still to play that shoot one out, drawn whole until then. */
   function glassSet(stage, later = []) {
@@ -1765,6 +1772,7 @@ export function createStage(svg, deps) {
 
   /** Run one step (the script says what and where). */
   function run(s, cue, stage) {
+    deps.bodies?.step(s);
     const u = s.id ? stage.units[s.id] : null;
     switch (s.do) {
       case 'place': case 'final': {
@@ -1814,7 +1822,8 @@ export function createStage(svg, deps) {
         break;
       }
       case 'fire': {
-        const a = pos(s.from); const b = pos(s.to);
+        const see = s.close || s.counter || s.look === 'slash' ? pos : shown; // a blow moves the token itself, so it goes by the rules' spots
+        const a = see(s.from); const b = see(s.to);
         if (!a || !b) break;
         if (s.from === 'perch' && s.dur > 0 && !deps.reduced()) overwatch(a, b, s);
         else if (s.look === 'ricochet') ricochet(a, b, s);
@@ -1945,7 +1954,7 @@ export function createStage(svg, deps) {
       case 'heal': { const b = pos(s.id); if (b) { const c = node('circle', { class: `sp-ring ${s.ok ? 'sp-ring--ok' : 'sp-ring--bad'}`, cx: b[0], cy: b[1], r: 9 }); fx.append(c); setTimeout(() => c.remove(), Math.max(400, s.dur)); } break; }
       case 'aura': {
         // The medic's aura (2026-11-17): a green glow grows round the medic and flashes, an orb crosses to the patient, and where it lands the ring bursts, the HP healed floats (+10) and the segment fills.
-        const m = pos(s.id); const t = pos(s.to);
+        const m = shown(s.id); const t = shown(s.to);
         if (!t) break;
         const land = () => { deps.onAct?.(s.id, { to: s.to, heal: s.amount ?? 0 }); flash(t, 'sp-flash--heal'); float(t, s.amount ? `+${s.amount}` : '+', s.amount ? 'is-heal is-num' : 'is-heal'); if (s.left != null) { pips(s.to, s.left, s.leftExact ? null : s.max); const bar = host(s.to)?.querySelector(':scope > .fs-hpbar'); if (bar) { bar.classList.add('is-gain'); setTimeout(() => bar.classList.remove('is-gain'), 800); } } };
         if (!m || deps.reduced() || s.dur <= 0) { land(); break; }
@@ -2235,6 +2244,7 @@ export function createStage(svg, deps) {
       cue = { ...cue, stage: holdFallen(drawn, cue.stage) }; // bodies stay where they fell
       const stage = cue.stage;
       points = stage;
+      deps.bodies?.cue(stage);
       svg.classList.add('is-fight', 'is-staged');
       const pace = deps.pace();
       if (cue.phase === 'start') {
@@ -2282,6 +2292,7 @@ export function createStage(svg, deps) {
       drawn = {};
       this.reset(false);
       points = cue.stage;
+      deps.bodies?.cue(cue.stage);
       svg.classList.add('is-fight', 'is-staged');
       const script = stageScript({}, { ...cue, phase: 'start' }, { pace: 'resolve' });
       for (const s of script.steps) run(s, cue, cue.stage);
@@ -2301,6 +2312,7 @@ export function createStage(svg, deps) {
       foes.clear();
       ground.replaceChildren();
       panes.replaceChildren();
+      deps.bodies?.marks(); deps.bodies?.glass([], SPAN);
       glassG.replaceChildren(); glassTags.replaceChildren(); paneList = []; shot.clear();
       cinema(false);
       for (const id of Object.keys(drawn)) if (!id.startsWith('e:')) { deps.pin(id, null); setStance(id, null); deps.tok(id)?.querySelector(':scope > .fs-hpbar')?.remove(); }

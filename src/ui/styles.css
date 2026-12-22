@@ -6500,3 +6500,48 @@ button.rband__h:disabled { cursor: default; }
 .bk__why { margin: 10px 0 0; }
 .bk__go { display: flex; justify-content: flex-end; margin: 12px 0; }
 .crisis__title[data-first]:focus { outline: none; }
+
+/* The new fight look (2026-12-22, slice 2 of drafts/PLAN-fight-look.md; Save > Look, off by default): a tower floor from a slight tilt
+   (ui/tilt.js) with small people on it (ui/fightbodies.js). The token stays above everything and keeps the bar, the number and the
+   statuses; its face, ring and red X give way to the body, which follows it. */
+.siteplan--tilt :is(.tm-ground, .tm-stand, .tm-labels, .fs-glassup, .sp-nexttower, .fb) { pointer-events: none; }
+.siteplan--tilt .tm-rules, .siteplan--tilt .fs-barrier, .siteplan--tilt .fs-body, .siteplan--tilt .fs-glass__lit, .siteplan--tilt .fs-glass__gone { display: none; }
+.siteplan--tilt .sp-token > :is(.sp-face, .sp-face__ring, .fs-foe__bg, .fs-foe__tint, .fs-ko-x, .fs-knot__zone, .fs-knot__bodies, text:not(.fs-foe__n), circle:not(.fs-infect, .fs-openring)) { display: none !important; }
+.siteplan--tilt:not(.is-fight) .sp-token { transition-timing-function: linear; }
+.siteplan--tilt .sp-token.fs-foe.is-down > :is(.fs-hpbar, .fs-foe__n) { display: none !important; }
+.siteplan--tilt.is-fight .sp-token > .fs-plate { transform: translateY(5.4px) scale(0.98, 0.42); stroke: #dfe6f2; stroke-width: 1.2; }
+.siteplan--tilt .sp-token > :is(.fs-openring, .fs-infect) { transform: translateY(5.4px) scale(1, 0.44); transform-box: view-box; transform-origin: 0 0; }
+.siteplan--tilt .sp-token > .fs-hpbar { translate: 0 -0.4px; }
+.siteplan--tilt .sp-token > .fs-foe__n { translate: 0.6px -1px; }
+.siteplan--tilt .sp-token > :is(.fs-st, .sp-status) { translate: 0 -2px; }
+.siteplan--tilt .sp-token.is-ducked { filter: none; }
+.siteplan--tilt :is(.sp-fx, .fs-panes) { transform: translate(0, -6px); }
+.siteplan--tilt .fs-float { translate: 0 -8px; }
+.siteplan--tilt :is(.fs-perch__sniper, .fs-perch__rifle, .fs-perch__tower, .fs-perch__pip) { display: none; } /* the sniper is at the window */
+.siteplan--tilt .fs-muzzle { opacity: 0.8; scale: 0.6; transform-box: fill-box; transform-origin: center; }
+.tm-thing { transition: opacity 0.25s; }
+.tm-thing.is-dim { opacity: 0.3; }
+.tm-thing.is-through { opacity: 0.4; }
+.tm-num { font: 700 2.8px var(--display); fill: #5ff5e6; text-anchor: middle; }
+.tm-labels .sp-label { opacity: 0.8; }
+.siteplan--tilt.is-fight .tm-labels .is-off { opacity: 0.12; }
+.fs-glassup__lit { fill: rgba(159, 232, 255, 0.16); stroke: #9fe8ff; stroke-width: 1; filter: drop-shadow(0 0 2px #9fe8ff); }
+.fb { transition: opacity 0.3s; }
+.fb.is-hidden { opacity: 0; }
+.fb__ring { fill: rgba(4, 6, 10, 0.4); stroke: var(--accent-2); stroke-width: 0.8; }
+.fb__ring.is-foe { stroke: var(--accent); }
+.fb.is-low .fb__ring { stroke-dasharray: 2 1.2; }
+.fb.is-down .fb__ring { display: none; }
+.fb.is-down > .fb__body { filter: saturate(0.45) brightness(0.62); }
+.fb.is-carried > .fb__body { filter: brightness(0.8); }
+.fb.is-foe.is-down { opacity: 0.5; }
+.fb.is-litter { opacity: 0.45; } .fb.is-litter .fb__ring { display: none; } .fb.is-litter > .fb__body { filter: saturate(0.3) brightness(0.5); }
+.fb.is-iced > .fb__body { filter: brightness(1.25) saturate(0.5) hue-rotate(-12deg); }
+.fb.is-hot > .fb__body { filter: brightness(2.4) saturate(0.4); }
+.fs-spotlit .fb:not(.is-lit) > .fb__body { filter: brightness(0.45) saturate(0.6); }
+.fs-falling .fb:not(.is-lit) > .fb__body { filter: grayscale(1) brightness(0.4); }
+.fb__body .pf-svg { overflow: visible; }
+.fb__body [data-bow] { filter: brightness(1.5) saturate(1.2); }
+.fb__body:not(.is-left) :is(.rb, .sf), .fb__body.is-left :is(.rf, .sb), .fb__body :is(.pf-blanket, .pf-shadow), .fb__body:not(.is-shut) .pf-face-shut, .fb__body.is-shut .pf-face { display: none; }
+@media (prefers-reduced-motion: reduce) { .tm-thing, .fb { transition: none; } }
+.fs-scopeview__map .tm-labels { display: none; }
