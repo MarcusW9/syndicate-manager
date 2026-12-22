@@ -51,7 +51,7 @@ import { summariseRun, reportEvent, peopleOf, REPORT_LOGS_KEPT } from './report.
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { intelFor } from './sidetasks.js';
 import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
-import { overwatchKit, seriousGuard, patchBonus, carried } from './gear.js';
+import { overwatchKit, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
 import { loudFightDue, loudIncident, foeLabel } from './battle.js';
@@ -67,7 +67,7 @@ export { sendHelp } from './runfight.js';
 import { noteOverwatchJob, noteBowJob } from './specialisations.js';
 import { checkLevelUps } from './levelup.js';
 import { noteJobMarks } from './marks.js';
-import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, SERIOUS_CHANCE, SERIOUS_PER_ALERT, PATCH_MIN_MEDICAL, ZONES } from './incidents.js';
+import { planIncidents, weaveIncidents, incidentById, incidentIn, incidentDifficulty, handlerFor, bestSave, standbySave, decisionChoices, ALERT_MAX, ZONES } from './incidents.js';
 import { openingResult } from './halls.js';
 import { heistResult, heistFor } from './heists.js';
 import { lootFor, secondLootFor, curiousFindFor } from './loot.js';
@@ -639,38 +639,6 @@ export function runIncident(prev) {
   if (inc.danger && inc.guards) {
     startBattle(state, am, tpl, inc, id, step.zone, diff, able);
     return state;
-  }
-  if (inc.fail.injury) {
-    // Armour (core/gear.js) takes some of the chance off.
-    let severity = rng() < Math.max(0, SERIOUS_CHANCE + SERIOUS_PER_ALERT * am.alert - seriousGuard(op)) ? 'serious' : 'light';
-    if (severity === 'serious') {
-      // A teammate with the hands for it can patch it down to a light wound on the spot.
-      const medic = able.filter((o) => o.id !== op.id).map((o) => ({ o, s: effectiveStat(o, 'medical') })).sort((a, b) => b.s.value - a.s.value)[0];
-      if (medic && medic.o.stats.medical + patchBonus(medic.o) >= PATCH_MIN_MEDICAL) {
-        const pdie = d20(nextRng(state));
-        const patched = pdie + medic.s.value >= need;
-        record(am, {
-          kind: 'save', via: 'patch', patient: op.handle, text: `${op.handle} is badly hurt.`,
-          choice: patched ? `${medic.o.handle} patches ${op.handle} up` : `${medic.o.handle} can't stop the bleeding`,
-          stat: 'medical', actor: { id: medic.o.id, handle: medic.o.handle }, value: medic.s.value, notes: medic.s.notes, die: pdie, need, success: patched,
-          choiceCost: {}, outcomeCost: {}, report: patched ? `${medic.o.handle} patched ${op.handle} up: bad, but they could walk.` : `${medic.o.handle} couldn't stop the bleeding.`,
-          why: `${medic.o.handle} had the best hands on the crew (medical ${medic.s.value}).`,
-        });
-        am.report = [...(am.report ?? []), patched ? `${medic.o.handle} patched ${op.handle} up: bad, but they could walk.` : `${medic.o.handle} couldn't stop the bleeding.`];
-        grow(state, am, medic.o, 'medical', XP.save);
-        if (patched) severity = 'light';
-      }
-    }
-    // Never past serious from an incident (criticals only follow a crisis, and the player's call).
-    const injury = worsenInjury(op.condition.injury, severity) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, severity);
-    setInjury(op, injury);
-    noteInjury(state, op, injury);
-    event.injury = { id: op.id, handle: op.handle, severity: injury };
-    am.log.push({ kind: 'injury', text: `${op.handle}: ${injury} injury.` });
-    if (injury === 'serious') {
-      am.out = [...(am.out ?? []), op.id];
-      am.pending = { kind: 'injury', opId: op.id };
-    }
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) {
     if (am.pending) am.alertDue = true;

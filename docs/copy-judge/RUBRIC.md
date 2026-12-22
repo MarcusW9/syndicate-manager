@@ -1,0 +1,90 @@
+# The copy judge's rubric
+
+The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log); the house voice and its three rules were added the same day, before the owner's round 1 scoring. Tuned 2026-12-19 from the owner's round 1 (`docs/audits/2026-12-18-copy-judge/README.md`): a line must read naturally to ship, long-but-followable is Fix, a line that leaves out what its button does is Fix, numbers must say what they count, and a named screen must exist. The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
+
+Score each line on its own: imagine it on its screen, read by someone on their first hour with the game.
+
+## Registers
+
+Every line comes with its register, and the register decides which criteria apply.
+
+| Register | What it is | Scored on |
+| --- | --- | --- |
+| **teaching** | Explains something or tells the player what to do: tutorials, tips, help, screen intros, keys, reports | All six |
+| **card** | What a trait, piece of gear, room, upgrade or defence does, read to compare and choose (2026-12-22) | All six, with the card rules below |
+| **label** | A heading, chip, button or short status line | U, J, C, L |
+| **story** | Someone in the city or Joss talking for the story's sake (a message, a brief, a log line) | U, J, C, F. Personality is expected here; F only drops if it hides what the player must understand. |
+
+A criterion that doesn't apply is left blank (`-`).
+
+## The six criteria (0, 1 or 2)
+
+| # | Criterion | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- |
+| **U** | **Understood on first reading** by a new player | They get it first time | They get it, but reread a part or guess at one bit | They'd ask "meaning what?" |
+| **J** | **No jargon** | Plain words, or game words that are on screen and obvious there; every number says what it counts ("heals 12.5% faster") | One game word the player would have to look up nearby, or a bare number on a stat card ("+12.5%", "×1.25") | Designer or code words, terms that aren't explained |
+| **C** | **Correct** against the game (check the code if a rule is stated; a screen, tab, button or setting it names must exist, or for a feature not built yet, be the one its plan names) | True, and nothing a player would trip on is left out | True, but leaves out something that will surprise the player | Wrong or misleading, or it sends the player to a screen that doesn't exist ("in Settings") |
+| **P** | **Does its job here.** For teaching: what it is, what it shows, what to do next. | Everything needed, nothing distracting | One needed thing missing, or one thing that doesn't belong. A line that is true and in place but never says what the thing it points at does is P = 1 ("The crew have been through a lot together, and they trust you to make the right call" on the Send them button) | The line is empty ("Gear matters more than you think") or sends the player the wrong way |
+| **L** | **Fits a phone** (about 40 words at most for a tip or card, one idea a sentence) | Short enough, one idea a sentence | Long but followable on one reading: past about 40 words, or one sentence doing two jobs or chaining several clauses | Can't be followed on one reading: a wall of text that loses the reader, or a chain of fragments that hides the meaning |
+| **F** | **Reads naturally, and flavour pays its way** (rhythm, word choice, voice, jokes, idioms) | Reads smoothly aloud; flavour, if any, costs no clarity and suits the speaker | Clear but reads badly: stop-start rhythm (a run of short clipped sentences), an odd word for a plain thing, a stiff or passive turn, or flavour that slows the reading a little | Flavour hides the meaning: an idiom in place of the plain word, slang, a joke the line hasn't set up |
+
+**The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
+
+Three house rules, scored where they fall:
+- **An em dash (—) in a sentence** scores L = 1, so the line is Fix (owner, round 3: "no em dash, fix"; a round 2 line with one was let through, the exception).
+- **A vague "one", "it" or "they"** (not clear what it points at) scores U = 1. Score U = 0 if the reader can't tell at all.
+- **"X lets you…" in place of "tap X to…"** scores P = 1 when the line is meant to tell the player what to do.
+
+**Card rules (owner, 2026-12-22; `WRITING_GUIDE.md` "Card text").** A card leads with what the thing does, in a sentence with no pronoun subject ("Provides half cover.", "+1 on a roll with two others along."). Scored where they fall:
+- **"They", "their", "ours" or "it" as the subject of a card's effect** (the owner, after round 3: "they is preferably kept out") ("They get +1…", "two of ours can stand behind it", "it draws 1 less") scores F = 1.
+- **A flavour image that reads oddly or says something unmeant** ("a curtain each if you are lucky", "Never fouls in the wet") scores F = 1.
+- **Position or colour with no effect in play, in place of or ahead of the effect** ("close to the raiders as they come in") scores P = 1.
+- **A number as an idiom or with no unit** ("half again as fast", "draws 1 less") scores U = 1. A stat's name with `+N` ("Cool +1") is fine.
+- **"Receives +N…" in place of a bare "+N…"** on a trait or gear card scores F = 1 (owner, 2026-12-22: bare numbers on every card).
+- **A card that mixes patterns** (one effect as a sentence, the next behind a colon: "From the fourth roll on, the rush wears off: −1 on every roll.") scores F = 1. Keep one pattern on a card and across a set of cards (owner, round 3: "sometimes we use : sometimes not, keep it consistent").
+- **On a label chip, a multiplier is fine when the word before it says what it multiplies** ("Heal ×2 · residents · home only" scores J = 2).
+
+**Reads naturally (owner, 2026-12-19).** A clear, correct line that reads badly is Fix, not Ship. The owner's round 1 flags, each F = 1: "the room only sleeps three" (an odd way to say it has three beds), "names starting out this month" (for new runners), "a letter on a face" (for the grade on a portrait), "the read" (for the risk), "Nobody is carrying these" (for gear nobody has equipped), "The stash is empty. What you buy, find or take off someone waits here." (stop-start), "It's their judgement, not the truth, but people read it" ("people read it" for "it carries weight").
+
+**Score what is there, not what you'd write.** A line can be plain and still score 2 everywhere, as long as it reads smoothly. A joke that lands and costs nothing scores F = 2.
+
+**Every score below 2 quotes the words at fault and says why in one line.**
+
+## The verdict (worked out from the scores, never averaged)
+
+| Verdict | When |
+| --- | --- |
+| **Ship** | No 0; U, C, L and F at 2 where scored; at most one 1, on J or P |
+| **Fix** | No 0, but not Ship |
+| **Rewrite** | Any 0 |
+
+A C the rater couldn't check (left blank) doesn't block Ship.
+
+**Ship or not is what calibration measures (2026-12-22).** Fix and Rewrite both mean the line changes before it ships; the owner uses Rewrite for "I'd redo it" and the judge for "broken", and that split decides nothing. `scripts/kappa.mjs` reports a `ship` row (Ship against not Ship), and that row, target 0.7, decides whether the judge is trusted. The judge still gives Fix or Rewrite as advice to the writer. (Until 2026-12-19, Ship was U = 2 and C = 2 with no 0, which let a clear line that read badly or ran long ship.)
+
+`scripts/kappa.mjs` works the verdict out from the scores. The owner may give the verdict instead (Ship, Fix or Rewrite, with a few words), which is how the owner scores since 2026-12-19.
+
+## Anchors
+
+Real lines from the 2026-12-16/17 sessions. None of them is in a calibration set.
+
+| Line | Register | Scores | Why |
+| --- | --- | --- | --- |
+| This is where you pick jobs. Each card shows my crew suggestion and my risk read. Hit Next to see my plan for this one. | teaching (points at a job card) | 2 on all | The owner's model: what it is, what it shows, what to do next |
+| Work comes in here. Pay on the right; the bars at the bottom are my guess at the risk. Rookie work means our three can handle it. Tap a job and I'll show you how I'd run it. | teaching (a job card) | U1 J1 C0 P2 L1 F1 | C0: "our three can handle it" is false (the job needs two, the card says mid risk, and Rookie work is guidance). J1: "Rookie work" is used but not explained. L1: the first sentence joins two clauses with a semicolon. |
+| The safe jobs alone won't cover it, so now and then we'll have to take a riskier one. | teaching (the week's bill) | U2 J1 C0 P1 L2 F2 | C0: no risk level is called "safe", and it's false in week 1. P1: it doesn't say what happens if you're short. |
+| Show me the ropes | label (new-game choice) | U1 J2 C2 L2 | U1: an idiom a non-native reader may not know, used as a name |
+| Hotter than usual: what they'll meet is 3 points harder, the job's own calls one point. | teaching (plan) | U0 J0 C2 P1 L1 F2 | J0: "what they'll meet" and "the job's own calls" are code names, and "3 points" has no scale. U0: a new player can't decode it. |
+| Who goes, the way in, and how likely it is to go wrong. Change anything you like and the read changes with it. When it looks right, send them. | teaching (points at the plan's read) | U1 J2 C2 P1 L2 F2 | P1: it explains three panels while pointing at one; the first sentence has no verb |
+| A tong's a hall: an association, like a guild, with a front room and a seat at the table. … twice a season the table settles. Our rank is where we sit on it. | teaching (Tong screen) | U1 J1 C1 P2 L1 F1 | U1/F1: "the table settles" is a figure of speech standing in for the rule (top two up, bottom two down). C1: it never says what settling does. |
+
+## Output (the judge)
+
+A CSV with one row per line, and nothing else:
+
+```
+id,U,J,C,P,L,F,why
+L01,2,2,1,2,2,-,"C1: ""goes down a little each week"" leaves out that Loud jobs stop it"
+```
+
+`why` holds the reasons for every score under 2, separated by " | ". It is empty when every score is 2.

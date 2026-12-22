@@ -11,7 +11,7 @@ import { APEX_GEAR } from '../src/data/apexGear.js';
 import { PERK_CAPS } from '../src/data/gearPerks.js';
 import { SIDEARM_LOOKS, RIFLE_LOOKS, TOOL_FRAMES } from '../src/data/gearLooks.js';
 import { GEAR, TIERS, LOOT } from '../src/data/gear.js';
-import { makeApex, makeItem, mainKeys, perksOf, perkSum, perkById, gearMods, seriousGuard, patchBonus, neuralFloor, overwatchKit, buyGear, sellGear, equip, apexSwapOut, apexLeft, carried, itemTitle } from '../src/core/gear.js';
+import { makeApex, makeItem, mainKeys, perksOf, perkSum, perkById, gearMods, seriousGuard, sutureOf, patchBonus, neuralFloor, overwatchKit, buyGear, sellGear, equip, apexSwapOut, apexLeft, carried, itemTitle } from '../src/core/gear.js';
 import { weaponOf, armourOf } from '../src/core/battle.js';
 import { runnerOf as fightRunner } from '../src/core/fight.js';
 import { refreshArmoury } from '../src/core/looks.js';
@@ -285,12 +285,13 @@ test('the unique perk flows through the same rules as ordinary perks: rolls, wou
   assert.ok(!gearMods(a, 'tech').some((m) => /Borrowed serial/.test(m.note)), 'never its own stat');
   // Wounds and patching.
   wear(s, b, 'generatorcoat');
-  assert.equal(patchBonus(b), 1);
+  assert.equal(sutureOf(b), 1);
+  assert.equal(fightRunner(b, 'loud').suture, 5);
   assert.equal(patchBonus(b, { perks: false }), 0, 'a perk helps a healer, it does not make one');
   assert.equal(fightRunner(b, 'loud').healer, b.role === 'medic');
   assert.ok(gearMods(b, 'cool').some((m) => /Every block pitched in/.test(m.note)));
   wear(s, c, 'lastword');
-  assert.ok(seriousGuard(c) > 0.049 && seriousGuard(c) <= PERK_CAPS.serious);
+  assert.ok(seriousGuard(c) === PERK_CAPS.serious && fightRunner(c, 'loud').guard === 0.1);
   assert.ok(gearMods(c, 'social').some((m) => /Heard out/.test(m.note)));
   // Neural load: the floor drops by the perk (reflex wiring holds 10).
   wear(s, d, 'secondshift');

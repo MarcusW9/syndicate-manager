@@ -869,8 +869,12 @@ test('pips left become the injury: light below half, serious below a quarter, do
   assert.equal(F.injuryFromHp(r), 'none');
   assert.equal(F.injuryFromHp({ hp: 40, max: 100 }), 'light');
   assert.equal(F.injuryFromHp({ hp: 20, max: 100 }), 'serious');
+  // Shock padding, Last Word (2026-12-22): serious only below 15%; down is still critical.
+  assert.equal(F.injuryFromHp({ hp: 20, max: 100, guard: 0.1 }), 'light');
+  assert.equal(F.injuryFromHp({ hp: 15, max: 100, guard: 0.1 }), 'light');
+  assert.equal(F.injuryFromHp({ hp: 14, max: 100, guard: 0.1 }), 'serious');
   const b = fixture('holdHack', [ids.static, ids.jax, ids.stitch]);
-  R(b, 'jax').down = true; R(b, 'jax').hp = 0;
+  R(b, 'jax').down = true; R(b, 'jax').hp = 0; R(b, 'jax').guard = 0.1;
   R(b, 'mei').dead = true;
   R(b, 'wing').hp = 1; R(b, 'wing').max = 6;
   const out = Object.fromEntries(F.outcomeOf(b).map((o) => [o.id, o.injury]));
@@ -1306,4 +1310,23 @@ test('Judgement: a plain attack that would miss may be read in time; the runner 
   const twice = F.playRound(setUp(20), seq([0, 0, 0, 0]));
   assert.equal(twice.lines.filter((l) => l.key === 'attackReaim').length, 1);
   assert.ok(twice.lines.some((l) => l.key === 'attackMiss' && l.actor === 'jax' && l.enemy === 2));
+});
+
+test('a healer\'s patch gives a runner with a suture perk 5 HP more, never past their most (2026-12-22)', () => {
+  const patched = (suture, hp = 30) => {
+    for (let seed = 1; seed < 40; seed++) {
+      const b = fixture('holdYard', [ids.jax, ids.stitch]);
+      const [t, medic] = [R(b, 'jax'), b.runners.find((r) => r.id !== 'jax')];
+      Object.assign(medic, { healer: true, medic: false }); medic.stats.medical.value = 40;
+      Object.assign(t, { max: 60, hp, suture });
+      b.enemies = [];
+      F.setOrder(b, medic.id, { duty: 'protect', target: 'jax', fallback: null });
+      const l = F.playRound(b, makeRng(seed)).lines.find((x) => x.key === 'patch' && x.targetId === 'jax');
+      if (l) return { heal: l.heal, hp: t.hp };
+    }
+    return null;
+  };
+  assert.deepEqual(patched(0), { heal: 10, hp: 40 });
+  assert.deepEqual(patched(5), { heal: 15, hp: 45 });
+  assert.equal(patched(5, 55).hp, 60);
 });
