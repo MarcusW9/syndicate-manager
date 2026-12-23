@@ -46,13 +46,21 @@ function readyMore(op, item) {
 // Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's
 // status chips (`view.status.*` in data/fightText.js), written for a card: whole sentences, "the enemy" and no stray "it".
 const TERMS = {
-  chilled: ['Chilled', 'A chilled enemy\'s turn is delayed by a round. If another chilling attack hits that enemy before the delayed turn, the enemy freezes.'],
+  status: ['Status', 'Infected, burning, marked, exposed, shaken, pinned, chilled and frozen are statuses. A hit uses up exposed and frozen, so neither counts alone for Corrosive Rounds or Adrenaline Rush.'],
+  infected: ['Infected', 'An infected enemy loses HP at the end of each round, starting the round after the infection. Infecting the same enemy again adds nothing.'],
+  burning: ['Burning', 'A burning enemy loses HP at the end of each round, starting the round after catching fire. Setting the same enemy alight again adds nothing.'],
+  marked: ['Marked', 'A mark does nothing alone. Breacher and Rout do more when their target is marked.'],
+  exposed: ['Exposed', 'The next hit on an exposed enemy ignores the armour plate and does extra damage. That hit uses up the status.'],
+  shaken: ['Shaken', 'A shaken enemy counts as gone when the group decides whether to run.'],
+  pinned: ['Pinned', 'A pinned enemy loses the next action.'],
+  chilled: ['Chilled', 'A chilled enemy\'s turn is delayed by a round. If another chilling attack hits that enemy before the delayed turn, the enemy freezes. Bosses never freeze.'],
   frozen: ['Frozen', 'A frozen enemy loses its next action. The next hit on that enemy ignores armour, lands double and shatters the enemy. The ice thaws a round after the lost action.'],
 };
+const TERM_WORDS = new RegExp(`\\b(${Object.keys(TERMS).join('|')})\\b`, 'gi');
 /** A skill's text with its status words as buttons, and the box for the one tapped. */
 function termText(desc) {
   const used = [];
-  const html = esc(desc).replace(/\b(chilled|frozen)\b/gi, (w) => {
+  const html = esc(desc).replace(TERM_WORDS, (w) => {
     const k = w.toLowerCase(); if (!used.includes(k)) used.push(k);
     return `<button class="term${V.skillTerm === k ? ' is-open' : ''}" data-action="skill-term" data-id="${k}" aria-expanded="${V.skillTerm === k}">${w}</button>`;
   });
@@ -115,7 +123,7 @@ export function renderSkills(op) {
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
-          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : i.slot === 'passive' ? '<p class="muted small">No button: it works by itself in a fight.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
+          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself when its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : i.slot === 'passive' ? '<p class="muted small">No button: it works by itself in a fight.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
   const cols = KINDS.map(([kind, label]) => {

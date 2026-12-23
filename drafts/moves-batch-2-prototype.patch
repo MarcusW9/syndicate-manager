@@ -1,0 +1,82 @@
+--- a/src/core/fight.js
++++ b/src/core/fight.js
+@@ -774,14 +774,14 @@
+ // A piece (data/builds.js `pieces`) is { when, if?, who, what } in the words below and never names another piece; when a trigger fires,
+ // every piece listening for it runs, in a fixed order (the move's, then the payload's). Adding a piece made of these words is data only.
+ export const VOCAB = {
+-  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onDowned', 'onLand', 'onFall', 'onAim', 'onApplied'], // onDowned: a crewmate went down (Jump Start, 2026-12-12) // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
++  when: ['onAttack', 'onHit', 'onCrack', 'onKill', 'onMissed', 'onDowned', 'onLand', 'onFall', 'onAim', 'onApplied', 'onMateHit', 'onShield', 'onPlate'], // onDowned: a crewmate went down (Jump Start, 2026-12-12) // onMissed: an enemy shot at the runner missed (the Counter, 2026-12-01)
+   // Combo batch 1 (2026-12-12, drafts/PROPOSAL-combo-batch-1.md): onLand, a runner's attack got past the plate, before the kill check (the one
+   // trigger that changes the hit itself: `more`); onFall, an enemy the runner dropped or put a status on goes down to anything, a tick included.
+   // Cash In as a move (2026-12-13): `loaded` n, at least n enemies carry a status; `inMove`, the hit is one of the move's own (its burst, or Rend's free hit): a payoff meant for the showcase only. `onApplied` (Rend, 2026-12-13): a status was just put on a body; `attack` is one plain attack on the who.
+   if: ['enemiesUp', 'targetHas', 'targetTag', 'loaded', 'inMove', 'groupUp'], // groupUp n: at least n enemies up in the target's group (Both Barrels, 2026-12-17) // targetTag: the target's kind carries the tag (data/fights.js foeTags; Surge Rounds, 2026-12-06)
+   // targetHas: a status, or a family of them (HAS_GROUPS: 'dot', infected or burning; 'any', any status; 2026-12-12)
+   // onAim (2026-12-12, the uptime pass): the runner has no named target and is choosing one; `loaded` is the enemy carrying the most statuses (none: no say).
+-  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed', 'self', 'loaded', 'loadedFirst'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every other enemy up in the target's group (the Frost Grenade: those without the status); self: the runner
++  who: ['target', 'nextInGroup', 'nearest', 'shooter', 'group', 'downed', 'self', 'loaded', 'loadedFirst', 'covered'], // downed: the crewmate who just went down (Jump Start) // shooter: the enemy whose shot missed; group: every other enemy up in the target's group (the Frost Grenade: those without the status); self: the runner
+   what: ['burst', 'apply', 'spread', 'strike', 'shock', 'charge', 'throw', 'blast', 'revive', 'more', 'splash', 'refresh', 'aim', 'attack', 'heavy', 'knock', 'barrels'], // heavy (Slug), knock, barrels: the shotgun's pieces (2026-12-17; data/builds.js) // revive (Jump Start, 2026-12-12): { revive: HP }, the downed crewmate back on their feet with that HP, no roll; // blast (the Frag Grenade, 2026-12-11): in place of the attack, no roll, { blast: HP } on each of the who, a plate taking its share as from a shot; // throw (the Frost Grenade, 2026-12-11): in place of the attack, no roll and no damage, { throw: status } on each of the who; // charge (Overcharge, the Liner's, 2026-12-10): one shot at LINER.overMore more damage, then it vents a round; strike: one close attack on the who, Agility added to its hit (the Counter); shock: HP straight off the body, past any plate (Surge Rounds)
+   status: ['infected', 'burning', 'marked', 'exposed', 'shaken', 'pinned', 'chilled', 'frozen'],
+ };
+@@ -2034,6 +2034,7 @@
+     if (mode === 'cone') return; // the cone's other bodies: no payload rides them
+     landed(r, e, dmg, named, flag);
+     if (cracked && dmg === 0) landed(r, e, dmg, named, flag, 'onCrack');
++    if (cracked) landed(r, e, dmg, named, flag, 'onPlate'); // any plate broken, whether or not the hit went on to hurt the target
+     if (banks) bank(r, e, named);
+   };
+   // Knocked Back (the shotgun's, 2026-12-17; piece `knock`): every body a blast fired up close (stepped out of cover, as the round screen says
+@@ -2083,6 +2084,27 @@
+     strike(v, e.n, { actor: v.id, order: 'counter', from: 'move' }, 'counter');
+   };
+ 
++  // onMateHit (Payback): an enemy's shot hurt another runner and left them up. The first runner standing with the move unspent answers with one
++  // attack on the shooter; at most once a round for each carrier; a close fighter only within reach.
++  const payback = (v, e) => {
++    if (e.out || e.fled) return;
++    for (const r of b.runners) {
++      if (r === v || !present(r) || r.boarding || r.leaving) continue;
++      const on = piecesOn(r, 'onMateHit').find((x) => x.piece.what === 'attack' && !spent(r, x.from));
++      if (!on || r.paybackRound === b.round || (r.melee && !inReach(r, e))) continue;
++      spend(r, on.from); r.paybackRound = b.round;
++      strike(r, e.n, { actor: r.id, order: 'move', from: 'move' }, 'rend');
++      return;
++    }
++  };
++  // onShield (I've Got You): this runner took a shot for another; the runner covered answers with one attack on the shooter, their own payload riding it.
++  const covered = (t, v, e) => {
++    if (!t.shieldedBy || !present(v) || e.out || e.fled) return;
++    const on = piecesOn(v, 'onShield').find((x) => x.piece.what === 'attack' && !spent(v, x.from)); const r = on && runner(b, t.covering);
++    if (!r || !present(r) || r.boarding || r.leaving || v.coverRound === b.round || (r.melee && !inReach(r, e))) return;
++    spend(v, on.from); v.coverRound = b.round;
++    strike(r, e.n, { actor: r.id, order: 'move', from: 'move' }, 'rend');
++  };
+   // First arrow (the Stringer, 2026-12-07; owner's pick 1): on a stealth approach, before anyone on the crew acts in round 1, the Stringer looses
+   // one free bow shot at the enemy most likely to land its shot this round (then the lowest number). A plain attack in every other way: rolled,
+   // armour and the bow's own pieces (Pinning Shot, Surge Arrow) as any arrow. Spent whether it lands or not; their own action still comes.
+@@ -2220,7 +2242,7 @@
+       }
+       case 'patch': {
+         const x = r.medkit ? null : roll(sv(r, 'medical'), b.diff + FIGHT.patchStep); const t = runner(b, a.target); const how = x ? { roll: rollOf(x) } : { sure: true };
+-        if ((!x || x.ok) && !t.down) { const heal = healOf(t, FIGHT.patchHeal); t.hp = Math.min(t.max, t.hp + heal); say('patch', 'patch', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: true, heal }); }
++        if ((!x || x.ok) && !t.down) { const heal = healOf(t, FIGHT.patchHeal); t.hp = Math.min(t.max, t.hp + heal); say('patch', 'patch', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: true, heal });  }
+         else say('patch', 'patchFail', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: false });
+         break;
+       }
+@@ -2282,7 +2304,7 @@
+       const hit = rng() < c;
+       const slots = { enemy: E(e.n), who: v.handle };
+       const named = { actor: null, target: v.id, enemy: e.n, chance: c, shieldedBy: t.shieldedBy, ...(t.covering ? { covering: { id: t.covering, handle: runner(b, t.covering)?.handle ?? '' } } : {}) };
+-      if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); counter(v, e); continue; }
++      if (!hit) { say('shot', 'shotMiss', slots, { ...named, targetId: v.id, success: false, damage: 0 }); counter(v, e); covered(t, v, e); continue; }
+       const pane = paneOf(v, v.id);
+       const throughPane = () => { shatterGlass(v, pane, { key: () => (v.down || v.dead ? 'glass.runnerDown' : 'glass.runner'), slots: { enemy: E(e.n), target: v.handle }, meta: { enemy: e.n, target: v.id, targetId: v.id } }); sayGlass(); };
+       if (v.absorb > 0) { v.absorb -= 1; say('shot', 'shotAbsorbed', slots, { ...named, targetId: v.id, success: false, damage: 0 }); throughPane(); continue; } // plates: fights saved before v80 only
+@@ -2293,7 +2315,7 @@
+         // A runner pulling out alone dies only when the player ordered that withdrawal by hand; otherwise death's door like anyone else.
+         if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
+         else { v.down = true; v.downRound = b.round; v.downBy = e.n; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
+-      } else say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp });
++      } else { say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp }); if (dmg > 0) payback(v, e); covered(t, v, e); }
+       throughPane();
+     } else if (t.kind === 'perch') {
+       // A shot at the sniper's perch (FIGHT.sniper): at the shown chance, for the drawn hit. At 0 HP they are knocked off the perch, never killed.

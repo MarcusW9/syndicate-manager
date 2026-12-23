@@ -13,6 +13,8 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
+**The moves (owner, 2026-12-23):** every ability card is reworded and corrected. For the owner to pick in `drafts/PROPOSAL-moves-batch-2.md`: three new moves (Payback, I've Got You, Stare Down) and four fixes (Breacher never fires with a bought gun; Adrenaline Rush, Overcharge, Pinning Shot's orders). Then looks in the Ability Lab, then the build. Also seen: Spike and Corrosive Rounds show an empty badge on the Skills tab.
+
 **Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 
 **The fight look (owner, 2026-12-22: "Plan the build"):** small bodies and tilted maps in job fights, six slices in `drafts/PLAN-fight-look.md`, behind Save › Look › New fight look, off by default. Built: the seven tower jobs, the Docks crates as long containers in the rules, and the Docks and Old Town (2026-12-23). Also built 2026-12-23: high-rises, villages on the roofs and traffic in the air, and rooftop maps for two Old Town jobs. Next: the other districts (`drafts/HANDOFF-fight-look.md`). Waiting for the owner on a phone: are the people the right size (0.74), and does it run smoothly?
