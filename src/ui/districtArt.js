@@ -49,3 +49,6 @@ export function districtArt(key) {
   loadScenes().catch(() => {});
   return null;
 }
+
+/** The same picture to fill a box and be cropped to it (an SVG keeps its whole 2:1 picture inside the box unless told to slice). */
+export const districtBackdrop = (key) => districtArt(key)?.replace(/^<svg(?![^>]*preserveAspectRatio)/, '<svg preserveAspectRatio="xMidYMid slice"') ?? null;
