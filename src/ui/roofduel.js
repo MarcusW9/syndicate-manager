@@ -96,8 +96,8 @@ export function playRoofDuel(o) {
     const take = (pose) => {
       svg.querySelectorAll('[data-j]').forEach((g) => g.setAttribute('transform', `translate(${g.dataset.at ?? '0,0'}) rotate(${pose[g.dataset.j] ?? 0})`));
       for (const [k, v] of [['width', 270], ['height', 375], ['viewBox', '-90 -230 180 250'], ['xmlns', 'http://www.w3.org/2000/svg']]) svg.setAttribute(k, v);
-      const cv = document.createElement('canvas'); cv.width = 270; cv.height = 375; const url = URL.createObjectURL(new Blob([svg.outerHTML], { type: 'image/svg+xml' })); const im = load(url);
-      im.onload = () => { cv.getContext('2d').drawImage(im, 0, 0, 270, 375); URL.revokeObjectURL(url); }; im.onerror = () => URL.revokeObjectURL(url);
+      const cv = document.createElement('canvas'); cv.width = 270; cv.height = 375; const im = load(`data:image/svg+xml,${encodeURIComponent(svg.outerHTML)}`);
+      im.onload = () => cv.getContext('2d').drawImage(im, 0, 0, 270, 375);
       return cv;
     };
     const rest = i % 3 === 1 ? { armN: -58, armNe: -112, armF: -50, armFe: -116, legN: -7, legF: 7 } : { armN: 6, armNe: -18, armF: -8, armFe: -24, legN: -6, legF: 6, head: -3 };

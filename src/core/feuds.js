@@ -43,6 +43,16 @@ export function peopleOf(state, p) {
   return op && card ? { op, card, tong: state.rivals.tongs.find((t) => t.id === card.tongId) ?? null } : null;
 }
 
+/** The fight kept on an answered challenge, for the screen (ui/roofduel.js): { duel, op, card, rival (dossierOf), ours, theirs (who could stand at the wall, up to 4 a side) }, or null once either of them is gone. */
+export function duelFor(state, m) {
+  const duel = m?.payload?.duel; if (!duel) return null;
+  const op = state.crew.find((o) => o.id === duel.opId); const card = state.rivals.cards.find((c) => c.id === duel.cardId);
+  if (!op || !card) return null;
+  const ours = state.crew.filter((o) => o.id !== op.id && !o.freelance && !isAway(state, o) && ['healthy', 'light'].includes(o.condition.injury)).slice(0, 4);
+  const theirs = state.rivals.cards.filter((c) => c.tongId && c.tongId === card.tongId && c.id !== card.id).slice(0, 4).map((c) => dossierOf(state, c));
+  return { duel, op, card, rival: dossierOf(state, card), ours, theirs };
+}
+
 const varsOf = ({ op, card, tong }) => ({ runner: op.handle, rival: card.name, tong: tong?.name ?? 'no tong' });
 const drop = (state, p) => { state.feuds.pairs = state.feuds.pairs.filter((x) => x !== p); };
 const outOnWork = (state, op) => isAway(state, op) || !!state.activeMission?.crewIds?.includes(op.id);
