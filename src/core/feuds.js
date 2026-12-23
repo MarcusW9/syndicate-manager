@@ -1,7 +1,7 @@
 // Runners and other tongs' runners (drafts/PROPOSAL-rooftops.md, slice 1; DESIGN.md 2026-12-22). Off screen they talk: needle or
 // respect, a moment about every fortnight. Needle that goes on, or a bad meeting on a job, leaves unfinished business, and a week or
-// two later one of them asks for a roof: a message, and the player's choice. The fight itself is one roll until the watched one is
-// built (slice 2). Nobody dies on a roof: a loss is a light wound at worst. Never touches heat, halls, pay, the table or the Book.
+// two later one of them asks for a roof: a message, and the player's choice. The fight is core/roofduel.js (slice 2), settled at the
+// answer and kept on the message (payload.duel) for ui/roofduel.js to play. Nobody dies on a roof: a loss is a light wound at worst. Never touches heat, halls, pay, the table or the Book.
 //
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
 // State (save v144): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
@@ -9,7 +9,7 @@
 // had their last round: these two are never drawn together again] }.
 // Message kind 'rooftop'. Pure logic.
 
-import { FEUD, FEUD_TEXT, FIGHT_STATS, fill } from '../data/feuds.js';
+import { FEUD, FEUD_TEXT, fill } from '../data/feuds.js';
 import { HOME_HALL } from '../data/halls.js';
 import { RIVALS } from '../data/rivals.js';
 import { hashRng } from './rng.js';
@@ -20,6 +20,7 @@ import { cardRating, ratingOf } from './rating.js';
 import { clampStanding, standingOf } from './fame.js';
 import { copyState } from './copy.js';
 import { dossierOf } from './dossier.js';
+import { duelOdds, playDuel, rivalFighter } from './roofduel.js';
 import { XP, growAway } from './development.js';
 import { trainerRate } from './seats.js';
 import { moveCash, money } from './money.js';
@@ -40,6 +41,16 @@ export function peopleOf(state, p) {
   const op = ours(state).find((o) => o.id === p.opId);
   const card = cardOf(state, p.rivalId);
   return op && card ? { op, card, tong: state.rivals.tongs.find((t) => t.id === card.tongId) ?? null } : null;
+}
+
+/** The fight kept on an answered challenge, for the screen (ui/roofduel.js): { duel, op, card, rival (dossierOf), ours, theirs (who could stand at the wall, up to 4 a side) }, or null once either of them is gone. */
+export function duelFor(state, m) {
+  const duel = m?.payload?.duel; if (!duel) return null;
+  const op = state.crew.find((o) => o.id === duel.opId); const card = state.rivals.cards.find((c) => c.id === duel.cardId);
+  if (!op || !card) return null;
+  const ours = state.crew.filter((o) => o.id !== op.id && !o.freelance && !isAway(state, o) && ['healthy', 'light'].includes(o.condition.injury)).slice(0, 4);
+  const theirs = state.rivals.cards.filter((c) => c.tongId && c.tongId === card.tongId && c.id !== card.id).slice(0, 4).map((c) => dossierOf(state, c));
+  return { duel, op, card, rival: dossierOf(state, card), ours, theirs };
 }
 
 const varsOf = ({ op, card, tong }) => ({ runner: op.handle, rival: card.name, tong: tong?.name ?? 'no tong' });
@@ -163,18 +174,8 @@ export function weeklyFeuds(state) {
   if (p && !q.proven && !q.due && roll(state, 'friendly', week) < FEUD.friendly) q.due = dueIn(state, q);
 }
 
-/**
- * Our runner's chance on the roof, 0-1. Half their rating (all round), half the stats a fight uses; tired or lightly wounded counts
- * against them. The slope is the fight engine's own, from 12,880 one-on-ones (drafts/PROPOSAL-rooftops.md): even is 50%, 20 up is 68%.
- */
-export function roofChance(state, op, card) {
-  const O = FEUD.odds;
-  const theirs = dossierOf(state, card).stats;
-  const mean = (stats) => FIGHT_STATS.reduce((n, k) => n + (stats[k] ?? 0), 0) / FIGHT_STATS.length;
-  const gap = O.rating * (ratingOf(op) - cardRating(card)) + O.stats * (mean(op.stats) - mean(theirs))
-    - O.tired * op.condition.fatigue - (op.condition.injury === 'light' ? O.wound : 0);
-  return Math.min(O.max, Math.max(O.min, 0.5 + gap * O.perPoint));
-}
+/** Our runner's chance on the roof, 0-1, told to fight this way: the fight itself, played ahead (core/roofduel.js duelOdds). */
+export const roofChance = (state, op, card, call = 'read') => duelOdds(op, rivalFighter(state, card, dossierOf(state, card)), call, state.seed, op.id, idOf(card));
 /** The same as "about n in 10": as close as anyone could call it, and no window on a rival's exact numbers. */
 export const oddsInTen = (chance) => Math.min(9, Math.max(1, Math.round(chance * 10)));
 
@@ -199,6 +200,10 @@ export function tickFeuds(state) {
   if (p) ask(state, p);
 }
 
+/** What the player can answer: go (reading them), go and press, go and wait, or drop it. */
+export const GO = { go: 'read', 'go:press': 'press', 'go:wait': 'wait' };
+export const rooftopOptions = (vars) => [{ id: 'go', label: FEUD_TEXT.go }, { id: 'go:press', label: fill(FEUD_TEXT.press, vars) }, { id: 'go:wait', label: fill(FEUD_TEXT.wait, vars) }, { id: 'drop', label: FEUD_TEXT.drop }];
+
 function ask(state, p) {
   const vars = varsOf(peopleOf(state, p));
   const text = FEUD_TEXT[p.kind === 'respect' ? 'friendly' : p.kind === 'rivalry' ? 'rematch' : p.by === 'ours' ? 'ask' : 'asked'];
@@ -207,7 +212,7 @@ function ask(state, p) {
   state.inbox.unshift({
     id: `rooftop-${p.id}-${state.day}`, type: 'crew', day: state.day, kind: 'rooftop',
     subject: fill(text.subject, vars), body: fill(text.body, { ...vars, why }),
-    options: [{ id: 'go', label: FEUD_TEXT.go }, { id: 'drop', label: FEUD_TEXT.drop }],
+    options: rooftopOptions(vars),
     payload: { pairId: p.id, opId: p.opId, expiresDay: state.day + FEUD.answerDays },
     blocking: false, resolved: false, read: false,
   });
@@ -221,12 +226,11 @@ function letGo(state, p, who, text) {
   return fill(text, varsOf(who));
 }
 
-/** On the roof: one roll, then what it leaves behind. Never worse than a light wound. Mutates; returns the line. */
-function settle(state, p, who) {
+/** On the roof: the fight, then what it leaves behind. Never worse than a light wound. Mutates; returns { text, duel }. */
+function settle(state, p, who, call) {
   const { op, card } = who;
-  const chance = roofChance(state, op, card);
-  const won = roll(state, 'roof', p.id, state.day) < chance;
-  const near = roll(state, 'near', p.id, state.day) < FEUD.close * (1 - Math.abs(chance - 0.5));
+  const duel = { call, opId: op.id, cardId: card.id, ...playDuel(op, rivalFighter(state, card, dossierOf(state, card)), call, state.seed, p.id, state.day) };
+  const { won, near } = duel;
   const vars = varsOf(who);
   const c = op.condition;
   c.awayUntil = state.day + 1; // out tonight: no job today
@@ -241,14 +245,14 @@ function settle(state, p, who) {
   say(state, 'roof', card, op);
   const last = p.kind === 'rivalry';
   if (near) Object.assign(p, { kind: 'respect', why: 'close', proven: true, due: null, last: state.day });
-  else if (last || p.kind === 'respect') { if (last) { drop(state, p); (state.feuds.done ??= []).push(p.id); } else p.due = null; } // a friendly one leaves no bad blood
+  else if (last || p.kind === 'respect') { if (last) { drop(state, p); (state.feuds.done ??= []).push(p.id); } else Object.assign(p, { why: won ? 'beatThem' : 'beatUs', due: null, last: state.day }); } // a friendly one leaves no bad blood, but both pages say how it went
   else {
     const next = (Math.floor((state.day - 1) / DAYS_PER_SEASON) + 1) * DAYS_PER_SEASON;
     Object.assign(p, { kind: 'rivalry', why: won ? 'beatThem' : 'beatUs', due: next + within(state, FEUD.rematchDays, 'rematch', p.id), by: won ? 'theirs' : 'ours', last: state.day });
   }
   const set = FEUD_TEXT[last && !near ? 'lastRound' : won ? 'won' : 'lost'];
   const text = last && !near ? set[won ? 'won' : 'lost'] : near ? set.close : p.kind === 'respect' ? set.friendly : set.onesided;
-  return `${fill(text, vars)}${won ? '' : ` ${fill(FEUD_TEXT.cost, { dinner: money(FEUD.dinner) })}`}`;
+  return { duel, text: `${fill(text, vars)}${won ? '' : ` ${fill(FEUD_TEXT.cost, { dinner: money(FEUD.dinner) })}`}` };
 }
 
 /** Resolver for kind 'rooftop' (core/decisions.js). Someone who cannot go today leaves the message open. Mutates. */
@@ -258,7 +262,10 @@ export function ROOFTOP_RESOLVER(state, msg, optionId) {
   const done = (text) => { msg.payload.outcome = text; msg.resolved = true; msg.blocking = false; };
   if (!who) return done(FEUD_TEXT.gone);
   if (optionId === 'drop') return done(letGo(state, p, who, FEUD_TEXT.dropped));
-  if (optionId === 'go' && readyFor(state, who.op).ok) done(settle(state, p, who));
+  if (!GO[optionId] || !readyFor(state, who.op).ok) return undefined;
+  const { text, duel } = settle(state, p, who, GO[optionId]);
+  msg.payload.duel = duel;
+  return done(text);
 }
 
 /** Can the player end it with a word? Needle or unfinished business, before anyone has asked for a roof. */

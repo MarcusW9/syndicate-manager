@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 145 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v146 (2026-12-23): a `rooftop` message has four answers (`go`, `go:press`, `go:wait`, `drop`), and once fought keeps `payload.duel` (`{ call, opId, cardId, beats, won, near, hp, max, start, held, dealt, landed }`, `core/roofduel.js`), so it can be watched again. An open challenge gets the new answers; one already settled has no fight to show.
 - v145 (2026-12-23): nothing new in the state. A fight of *Eviction Notice* or *Before the Fault* under way gets places on the roof (`battle.spots`, from `data/rooftops.js`).
 - v144 (2026-12-22): `state.feuds` `{ pairs, asked, done }` (`core/feuds.js`): what stands between our runners and other tongs', a pair `{ id, opId, rivalId (the card's runnerId), kind, why, by, since, last, n, due, proven? }`, the day of the last challenge, and the pairs that had their last round; migration starts it empty.
 - v143 (2026-12-22): who enemies shoot at: a fight runner may hold `notice` (`{ draw, ability, above, evade }`, `core/fight.js noticeOf`; missing reads as none), and `build.passives` holds ids from `data/builds.js PASSIVES` (it was always empty).

@@ -43,6 +43,7 @@ import { FOUNDING_TABS, dayCueFor, wakeContinue, setState, render } from './app.
 import { wideHall, newBuildView } from './hallscreens.js';
 import { cityName } from './shared.js';
 import { inboxView } from './today.js';
+import { watchDuel } from './messages.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
 import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
@@ -205,7 +206,8 @@ export function onClick(e) {
       if (view) { restoreView(view); V.focusNext = view.via; V.scrollDue = view.scrollY; } else toRoot();
       break;
     }
-    case 'decide': return setState(resolveDecision(state, id, t.dataset.option));
+    case 'decide': setState(resolveDecision(state, id, t.dataset.option)); return watchDuel(id); // a fight on a roof plays at once (ui/roofduel.js); nothing for any other message
+    case 'duel-watch': return watchDuel(id);
     case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
