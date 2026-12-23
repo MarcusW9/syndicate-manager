@@ -15,6 +15,7 @@ import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
 import { FEET, tiltSite } from './tilt.js';
 import { STREETS, tiltStreet } from './tiltStreet.js';
+import { tiltRoof } from './tiltRoof.js';
 import { createBodies, hides } from './fightbodies.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -326,13 +327,14 @@ export function tiltedTowerSvg(site) {
 
 /** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors and the streets of the districts drawn so far
  *  (ui/tiltStreet.js STREETS); any other site keeps today's map. */
-const onStreet = (site) => !site?.inside && !!site?.parts && STREETS.has(site.look);
+const onRoof = (site) => site?.look === 'rooftop'; // data/rooftops.js, drawn by ui/tiltRoof.js in a street's layers
+const onStreet = (site) => !site?.inside && !!site?.parts && (STREETS.has(site.look) || onRoof(site));
 export const canTilt = (site) => (!!site?.inside && !!site.fight?.ground) || onStreet(site);
 const tilted = new WeakMap(); // one site object, one drawing a mood
 const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
   const by = tilted.get(site), key = `${mood}|${district}|${city}`;
-  if (!by.has(key)) by.set(key, onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : tiltSite(site));
+  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : tiltSite(site));
   return by.get(key);
 };
 

@@ -12,7 +12,7 @@ import { hashRng } from '../core/rng.js';
 import { R, P, L, C, E, op, times, choose, box } from './tiltdraw.js';
 
 /** Each district's cities, with how often each comes up. */
-export const CITIES = { docks: [['towers', 3], ['low', 2]], oldTown: [['towers', 4], ['roofs', 4], ['low', 2]] };
+export const CITIES = { docks: [['towers', 3], ['low', 2]], oldTown: [['towers', 4], ['roofs', 4], ['low', 2]], rooftop: [['towers', 1], ['roofs', 1]] };
 /** A place's city. key: the job's or stop's (core/multimap.js runPlace), as for its light. */
 export function cityFor(key, look) {
   const list = CITIES[look]; if (!list) return 'low';
@@ -49,7 +49,7 @@ export function tower(x, top, w, h, r, { s = 1, lit = 0.3, paint = choose(r, PAI
 export const tallSign = (x, y, h, c, back, w = 8) => R(x - 3, y + 4, 4, 1, '#59616f') + R(x - 3, y + h - 6, 4, 1, '#59616f') + R(x - 0.8, y - 0.8, w + 1.6, h + 1.6, '#0b0d12') + R(x, y, w, h, back) + L(times((h - 3) / 9, (i) => [`M${x + 1.6} ${y + 2.6 + i * 9}h${w - 3.2}M${x + w / 2} ${y + 1.6 + i * 9}v6.4M${x + 1.6} ${y + 5.8 + i * 9}h${w - 3.2}`, `M${x + 1.6} ${y + 2 + i * 9}h${w - 3.2}v5.4h${3.2 - w}ZM${x + 1.6} ${y + 4.7 + i * 9}h${w - 3.2}`][i % 2]), c, 0.9);
 
 // ---- roofs people live on
-const TIN = [['#4d6a74', '#334a53', '#7fa1ac'], ['#6d4a40', '#4c332c', '#a0746a'], ['#4f6350', '#374638', '#7f987f']];
+export const TIN = [['#4d6a74', '#334a53', '#7fa1ac'], ['#6d4a40', '#4c332c', '#a0746a'], ['#4f6350', '#374638', '#7f987f']];
 /** A tin hut: a corrugated roof, a door and a lit window. */
 export const hut = (x, y, w, h, z, r) => { const c = choose(r, TIN); return box(x, y, w, h, z, c[0], c[1], c[2]) + L(times(w / 2.6, (i) => `M${x + 1.4 + i * 2.6} ${y - z + 0.6}v${h}`), '#000', 0.7, op(0.22)) + R(x + 2, y + h - z + 2.4, 4, z - 2.4, '#1a1e26') + R(x + w - 7, y + h - z + 2.6, 4.6, 3.4, r() < 0.7 ? WARM : '#1b2533') + R(x + w * 0.4, y - z + h * 0.3, 4, 3, '#8a6a3c'); };
 export const aerial = (x, b, h) => L(`M${x} ${b}v${-h}M${x - 4} ${b - h + 1.4}h8M${x - 3} ${b - h + 4}h6M${x - 2} ${b - h + 6.6}h4`, '#8b98b0', 0.6);
@@ -116,6 +116,7 @@ const LANES = {
   docks: [['taxi', -31, 23, 4, true], ['parcel', -22, 27, 9], ['lifter', -46, 38, 27], ['police', -57, 19, 13, true]],
   oldTown: [['taxi', -34, 23, 8], ['parcel', -24, 26, 4, true], ['minibus', -48, 31, 19, true], ['parcel', -40, 33, 24]],
 };
+LANES.rooftop = LANES.oldTown;
 /** What flies past beyond the far edge, and the shadow one of them drags over the street. The first two of LANES fly in a fight too, the rest only on the walk. Moved by styles.css `tm-fly`. */
 export function sky(city, look, to, r) {
   const at = r() * 40, fly = ([kind, y, secs, late, left], i) => `<g class="tm-fly${left ? ' tm-fly--left' : ''}${i > 1 ? ' tm-fly--walk' : ''}" style="animation-duration:${secs}s;animation-delay:-${Math.round((at + late) % secs)}s"><g transform="translate(0 ${y})${left ? ' scale(-1 1)' : ''}">${FLY[kind]()}</g></g>`;

@@ -25,8 +25,8 @@ const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i
 const only = flag('only'), mood = flag('mood'), city = flag('city'), kit = flag('sniper'), rate = Number(flag('rate') ?? 0), scale = Number(flag('scale') ?? 2), wait = Number(flag('wait') ?? 2600), zone = flag('zone') ?? 'inside', walk = has('walk'), mapOnly = has('map');
 const dir = args[0] ?? 'streets';
 if (!rate) mkdirSync(dir, { recursive: true });
-const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', flat: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic' };
-const layouts = allSites().filter((a) => STREETS.has(a.site.look) && a.site.parts).map((a) => ({ ...a, name: `${a.key}:${a.variant}`, job: JOB[a.site.parts.target] })).filter((a) => !only || a.name.includes(only));
+const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', flat: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault' };
+const layouts = allSites().filter((a) => (STREETS.has(a.site.look) || a.site.look === 'rooftop') && a.site.parts).map((a) => ({ ...a, name: `${a.key}:${a.variant}`, job: JOB[a.site.parts.target] })).filter((a) => !only || a.name.includes(only));
 
 /** The job under way in this layout: a fight just started (in the zone asked for if the job ever has one there), or the crew on the walk. */
 function saveIn({ job, variant }) {

@@ -21,7 +21,7 @@ const MAP = { x0: 6, y0: 6, x1: 354, y1: 232 }; // where anyone can stand (the r
 // sp-pane (2026-12-20, glass as cover, step 1): a hidden piece just inside a glass room's pane on a tower floor (core/towerfloor.js panes),
 // shorter than FULL_AT, so half cover.
 export const COVER = new Set(['sp-cover', 'sp-desk', 'sp-stall', 'sp-planter', 'sp-cot', 'sp-stable', 'sp-pane']);
-export const BLOCK = new Set([...COVER, 'sp-water', 'sp-jetty', 'sp-block', 'sp-house']); // sp-house: a compound's buildings, fought round, not in (2026-11-07)
+export const BLOCK = new Set([...COVER, 'sp-water', 'sp-jetty', 'sp-block', 'sp-house', 'sp-drop']); // sp-drop: between two roofs (data/rooftops.js, 2026-12-23); sp-house: a compound's buildings, fought round, not in (2026-11-07)
 // Walls drawn as lines (2026-12-19, phase 5 slice 2: an inside floor's partitions and glass walls; a hall's rooms): nobody stands
 // on one, and a side's spot is never on the far side of one from where that side stands, unless the straight way runs through a
 // gap in it (a doorway). Only on an inside floor (site.inside, core/towerfloor.js): every other site (the district plots, the
@@ -36,8 +36,9 @@ const REACH = 72; // cover this far from a side's anchor counts
 const RANK = { full: 0, half: 1, open: 2 };
 const MIN_SPLIT = 60; // the guards stand at least this far from the crew
 
-/** Where anyone can stand on this site: the usual box, with its floor where the map's floor is (a hall compound is taller). */
-const mapOf = (site) => ({ ...MAP, y1: siteHeight(site) - 8 });
+/** Where anyone can stand on this site: the usual box, with its floor where the map's floor is (a hall compound is taller); on the roofs, the
+ *  one roof this zone's fight is on (site.grounds, data/rooftops.js). */
+const mapOf = (site, zone) => { const g = site.grounds?.[zone]; return g ? { x0: g.x, y0: g.y, x1: g.x + g.w, y1: g.y + g.h } : { ...MAP, y1: siteHeight(site) - 8 }; };
 
 /** Every rect on the site, rows expanded: [{ cls, x, y, w, h }]. */
 export function siteRects(site) {
@@ -141,7 +142,7 @@ function travel(site, zone) {
  * what cover can't.
  */
 export function fightSpots(site, zone, need = { crew: 6, guards: 4 }) {
-  const MAP = mapOf(site);
+  const MAP = mapOf(site, zone);
   const post = site.posts?.[zone];
   const C0 = crewAnchor(site, zone);
   if (!C0 || !post) return null;
