@@ -205,7 +205,7 @@ export function runnerOf(op, approach, seat = 0, crew = []) {
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, used: {}, misses: 0, // { moves, payload, passives } from data/builds.js or null (op.build, save v127); `used`: each move's uses spent this fight, by id
     jammer: canJam(op), healer: canStabilise(op) || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk does not
-    steady: steadyHands(op), // Steady Hands (2026-12-23, save v146): added to Medical when they patch or stabilise (`mend`). Missing in a fight saved before: nothing added
+    steady: steadyHands(op), // Steady Hands (2026-12-23, save v147): added to Medical when they patch or stabilise (`mend`). Missing in a fight saved before: nothing added
     medkit: patchBonus(op, { perks: false }) > 0, // a trauma kit carried (2026-12-22): they patch and stabilise without a roll. Undefined in a fight saved before: rolls, and Protect patches any scratch, as it did
     guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch and the medic's aura; a fight saved before has neither
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
