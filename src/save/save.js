@@ -1651,6 +1651,11 @@ function migrate(state) {
     }
     state.version = 146;
   }
+  if (state.version === 146) {
+    // v147 (2026-12-23; DESIGN.md "Traits do what their cards say"): a runner in a fight may hold `steady` (Steady Hands: core/fight.js mend).
+    // A fight under way has none and plays on as it was; nothing to change.
+    state.version = 147;
+  }
   repairCrewsOut(state);
   return state;
 }
