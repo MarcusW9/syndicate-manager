@@ -2429,7 +2429,6 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .namebtns { display: flex; flex-wrap: wrap; gap: 6px; }
 .namebtn, .namebtns .btn { min-height: var(--tap, 44px); padding: 0 12px; background: var(--panel-2); border: 1px solid var(--line); color: var(--accent-2); font: 700 0.8rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
 .namestats { margin: 4px 0; }
-.signbtn { width: 100%; min-height: 52px; margin: 8px 0 12px; }
 
 .tongcard > .face { flex: none; }
 .namehead { display: flex; gap: 14px; align-items: center; margin: 6px 0 4px; }
@@ -3055,7 +3054,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 /* The tong's name (2026-11-13): the field on the founder pick, and the name with its pencil on the Tong screen. */
 .tongname { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .tongname__label { font: 700 0.75rem var(--display, inherit); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2); }
-.tongname__input { flex: 1 1 200px; min-height: 44px; padding: 0 10px; font: 600 1rem var(--display, inherit); color: inherit; background: transparent; border: 1px solid var(--accent-2); }
+.tongname__input { flex: 1 1 110px; min-width: 0; min-height: 44px; padding: 0 10px; font: 600 1rem var(--display, inherit); color: inherit; background: transparent; border: 1px solid var(--accent-2); }
 .tongname__shown { display: flex; align-items: center; gap: 4px; margin: 4px 0; font: 700 1.1rem var(--display, inherit); }
 .iconbtn { min-width: 44px; min-height: 44px; background: none; border: 0; color: var(--accent-2); font-size: 1.1rem; cursor: pointer; }
 
@@ -4751,9 +4750,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pmeet .cover__danger { color: #e8766b; }
 .pplan__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
 .pplan__go .planbar__go { display: flex; gap: 10px; }
-.pplan__go .btn--primary { min-width: 220px; }
-.pjob .btn--primary { background: var(--dsp-red); border-color: var(--dsp-red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
-.pjob .btn--primary:disabled { background: #3a2a33; border-color: #3a2a33; }
+.pplan__go .btn.btn--key { min-width: 220px; }
 .pplan__setup { margin-left: auto; min-height: var(--tap); padding: 0 16px; background: none; border: 1px solid color-mix(in srgb, var(--dsp-teal) 50%, transparent); color: var(--dsp-teal);
   font: 600 0.78rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
 .pplan__setup:hover, .pplan__setup:focus-visible { background: rgba(111, 184, 176, 0.08); }
@@ -4761,7 +4758,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 @media (max-width: 699px) {
   .psheet__top h1 { font-size: 1.25rem; } .ppay .jobcard__pay, .ppay .jx-pay__ghost, .jx-pay.ppay .jobcard__pay { font-size: 1.05rem; }
   .psheet__hero { height: 110px; } .pread { padding: 5px 10px 5px 8px; }
-  .pplan__go .planbar__go { flex: 1 1 100%; flex-direction: row; } .pplan__go .btn--primary { flex: 1; min-width: 0; }
+  .pplan__go .planbar__go { flex: 1 1 100%; flex-direction: row; } .pplan__go .btn.btn--key { flex: 1; min-width: 0; }
   .pplan__setup { margin: 0; width: 100%; }
   .psheet .jx-ph__r { display: none; }
 }
@@ -5430,10 +5427,6 @@ div.py-t { cursor: default; }
 .cx-deal__reads .cx-read:nth-child(odd) { border-left: 0; }
 .cx-deal__reads .cx-read:nth-child(n + 3) { border-top: 1px solid var(--dsp-hair); }
 .cx-deal__total { font: 700 1.25rem var(--display); color: #f2d541; letter-spacing: 0.04em; text-shadow: 0 0 12px rgba(242, 213, 65, 0.35); }
-.cx .cx-deal .signbtn { width: 100%; min-height: 52px; margin: 4px 0 0; border: 0; background: var(--dsp-teal); color: #0b0a0d; box-shadow: 0 0 18px rgba(111, 184, 176, 0.3);
-  font: 700 0.95rem var(--display); letter-spacing: 0.14em; text-transform: uppercase;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
-.cx .cx-deal .signbtn:hover { background: color-mix(in srgb, var(--dsp-teal) 85%, #fff); }
 .cx-deal__no { margin: 0; padding: 10px 12px; border-left: 3px solid #e2a23f; background: rgba(226, 162, 63, 0.08); color: #f0d9b0; }
 .cx-deal .scoutbar { margin-top: 4px; }
 .cx-deal__reads .cx-read__v { white-space: normal; overflow-wrap: anywhere; }
@@ -6361,7 +6354,6 @@ button.rband__h:disabled { cursor: default; }
 .cx-price__reads { grid-template-columns: 1fr 1fr !important; }
 .cx-price__reads .cx-read__v { white-space: normal; }
 .cx-price .cx-file__body { display: grid; gap: 10px; }
-.cx-price .signbtn { width: 100%; }
 .cx-price__more { justify-self: center; min-height: 44px; }
 .cx-career__reads { grid-template-columns: 1fr 1fr !important; margin: -14px -16px 6px; }
 /* The Inbox tab (owner, 2026-12-16; ui/mail.js): wide screens only. The sidebar has Today (the dispatcher) and Inbox (every message,
@@ -6449,13 +6441,23 @@ button.rband__h:disabled { cursor: default; }
 }
 
 /* The red key (owner, 2026-12-16; the pick of docs/mockups/2026-12-16-choice-buttons/, K in red with light words): a screen's one
-   main action. Red, a dark striped left edge, light words and "›", as wide as its words, 44px tall. Used by the decision card's
-   Confirm and by a message's own action ("Open the job board"); a message that waits for an answer shows only its Confirm. */
+   main action. Red, a dark striped left edge, light words and "›", as wide as its words, 44px tall. Drawn only by
+   ui/keybtn.js (2026-12-23), on every screen; a message that waits for an answer shows only its Confirm. */
 .btn.btn--key { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 12px; width: auto; min-width: 160px; min-height: 44px; padding: 0 22px 0 30px;
   font: 600 0.85rem Rajdhani, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: #fff4f0; border: 0; border-radius: 0; clip-path: none;
   background-color: var(--dsp-red, #cf5450); background-image: repeating-linear-gradient(135deg, #1a1408 0 3px, transparent 3px 7px); background-size: 9px 100%; background-repeat: no-repeat; }
 .btn.btn--key:hover:not(:disabled) { background-color: #db625e; }
 .btn.btn--key:disabled { background-color: #3a2a33; color: var(--dsp-faint, #8a828b); opacity: 0.8; cursor: not-allowed; }
+.btn.btn--keywide { width: 100%; flex: 1 1 0; min-width: 0; min-height: 48px; padding-block: 6px; white-space: normal; line-height: 1.2; text-align: center; }
+.tongname .btn.btn--key { min-width: 0; padding: 0 12px 0 20px; } /* beside the name field, Save and Cancel keep to one line on a phone */
+@media (max-width: 400px) { .tongname { gap: 6px; } .tongname__input { padding: 0 6px; } .tongname .btn { padding-inline: 8px; } .tongname .btn.btn--key { padding: 0 8px 0 16px; } }
+/* Never a banner (owner, 2026-12-23): past 400px it stops growing; centred over a centred link or stack, at the left under text. */
+.btn.btn--keywide, .stack:has(> .btn--keywide) > .btn, .btn.hallpage__start { max-width: 400px; margin-inline: auto; }
+.stack:has(> .btn--keywide) > .btn { width: 100%; }
+.cx-deal .btn.signbtn { margin-inline: 0; } /* under left-aligned lines it starts where they do */
+.btn--key small { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; text-transform: none; opacity: 0.85; }
+.ffo-bar .btn.ffo-go { padding: 4px 8px 4px 18px; } .btn.ffo-go > span { min-width: 0; } .btn.ffo-go small { display: block; line-height: 1.15; } /* the fight bar is narrow: the count goes under Go */
+@media (max-width: 639px) { .btn.ffo-go .btn__arr { display: none; } }
 .btn__arr { font-size: 1rem; line-height: 1; }
 @media (max-width: 400px) { .btn.btn--key { min-width: 118px; padding: 0 14px 0 24px; gap: 8px; } }
 .reader__key { margin-top: 22px; }

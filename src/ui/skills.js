@@ -4,6 +4,7 @@
 // keeps its own slot in its column. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
+import { keyBtn } from './keybtn.js';
 import { skillMenu } from '../core/abilities.js';
 import { levelUpOpen } from '../core/levelup.js';
 import { MOVES, PAYLOADS, PASSIVES, ABILITY_SLOTS } from '../data/builds.js';
@@ -38,8 +39,8 @@ function gateChips(op, item) {
 function readyMore(op, item) {
   const joss = SOURCES[item.slot]?.[item.id]?.offer;
   const line = joss ? `<p class="muted small">Joss: "${esc(joss.replaceAll('{op}', op.handle))}"</p>` : '';
-  if (op.freelance) return `${line}<button class="btn btn--primary btn--block skillrow__learn" disabled>Learn ${esc(item.name)}</button><p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
-  return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot === 'passive' ? 'skill' : item.slot} is never replaced.</p>`;
+  if (op.freelance) return `${line}${keyBtn(`Learn ${item.name}`, '', { cls: 'skillrow__learn', wide: true, disabled: true })}<p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
+  return `${line}${keyBtn(`Learn ${item.name}`, `data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}"`, { cls: 'skillrow__learn', wide: true })}<p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot === 'passive' ? 'skill' : item.slot} is never replaced.</p>`;
 }
 
 // Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's

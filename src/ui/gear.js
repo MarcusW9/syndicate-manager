@@ -4,6 +4,7 @@
 //
 // ui: helpers from app.js { esc, money, face, statusChip }.
 
+import { keyBtn } from './keybtn.js';
 import { GEAR, SLOTS, TIERS, APEX_GEAR, perkById, perksOf, apexSwapOut, carried, itemName, itemTitle, buyPrice, sellPrice, canChangeGear, kitsFor, sidearmStats, placeOf, cellsOf, fitsAt, firstFit, bagUsed, unseenGear } from '../core/gear.js';
 import { bestTaker } from '../core/loot.js';
 import { BAG, SOCKETS, BASE_TIER } from '../data/gear.js';
@@ -295,7 +296,7 @@ function sellBar(ui, picked) {
   const total = picked.reduce((n, i) => n + sellPrice(i), 0);
   return `<div class="planbar sellbar">
       <div class="planbar__read"><span class="planbar__why">${picked.length ? `${picked.length} picked` : 'Nothing ticked yet'}</span></div>
-      <button class="btn btn--primary" data-action="sell-picked" ${picked.length ? '' : 'disabled'}>${picked.length ? `Sell ${picked.length} · ${money(total)}` : 'Sell'}</button>
+      ${keyBtn(picked.length ? `Sell ${picked.length} · ${money(total)}` : 'Sell', 'data-action="sell-picked"', { disabled: !picked.length })}
     </div>`;
 }
 
