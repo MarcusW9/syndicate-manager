@@ -8,6 +8,8 @@ import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
 import { bookRank } from '../core/book.js';
+import { cityRanks, ownGrade } from '../core/reads.js';
+import { SCOUT_KEY } from '../data/rivals.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
 import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
@@ -23,7 +25,7 @@ import { skillIcon } from './skillicons.js';
 import { STARTING_ROSTER_CAP, canHire, signingFee } from '../core/recruits.js';
 import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, FOCUS_STATS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN, JOB_GROWN } from '../core/development.js';
 import { levelUpOpen } from '../core/levelup.js';
-import { leadNames, renderGoneElsewhere } from './tongs.js';
+import { leadNames, renderGoneElsewhere, gradeMark } from './tongs.js';
 import { renderSkills } from './skills.js';
 import { esc, statName, face, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
@@ -278,6 +280,7 @@ export function renderCrew() {
   const lvlFirst = (list) => [...list.filter(levelUpOpen), ...list.filter((op) => !levelUpOpen(op))];
   const order = lvlFirst(state.crew);
   const shown = order.filter(FILTERS[filter]);
+  const city = cityRanks(state); // counted once for the whole list's grades
   const count = (id) => state.crew.filter(FILTERS[id]).length;
   const free = count('ready');
   const cell = (id, label) => `<button class="${filter === id ? 'is-on' : ''}" data-action="crew-filter" data-id="${id}" aria-pressed="${filter === id}">${esc(label)}<small>${count(id)}</small></button>`;
@@ -290,10 +293,10 @@ export function renderCrew() {
         <div class="rx-body">
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
-    const s = rosterStatus(op);
-    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}`)}">
+    const s = rosterStatus(op); const g = ownGrade(state, op, city);
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
             ${rowFace(op)}
-            <span class="rx-who"><span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
+            <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
             <span class="rx-stcell">${rxLight(s)}</span>
             <span class="rx-gs">${rxGauges(op)}</span>
             ${rxStats(op)}
@@ -483,6 +486,12 @@ function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
     </div>`;
 }
 
+/** The runner's grade against the whole city (2026-12-22), on their page; a tap opens the key. */
+function gradeTag(op) {
+  const g = ownGrade(state, op);
+  return g ? `<button class="gradetag" data-action="scout-key" aria-label="Grade ${g}, ${SCOUT_KEY.short[g]}. What it means">${gradeMark(g)}<span>${esc(SCOUT_KEY.short[g])} ›</span></button>` : '';
+}
+
 /** Fame on the runner page: "ELITE · pro", with how the street rates them now (Elite only). */
 function fameBadge(op) {
   if (op.freelance || !op.record) return '';
@@ -570,7 +579,7 @@ export function renderOperative() {
   const where = op.freelance ? '' : ` · ${esc(cityName(home))} hall${op.settlingDay === state.day ? ', settling in today' : ''}`;
   const head = personHead(op, {
     line: `${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week${where}`,
-    tags: `${fameBadge(op)}${rxLight(status)}`,
+    tags: `${gradeTag(op)}${fameBadge(op)}${rxLight(status)}`,
     notes: `${opNote(op.record?.highlights?.[0]?.text)}${marksText(op) ? opNote(`Marked: ${marksText(op)}`) : ''}`,
     side: `<div class="ophd__cond">${rxGauges(op, { nums: true, all: true })}</div>${oathBlock(op)}`,
   });
