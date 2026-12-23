@@ -1619,10 +1619,16 @@ function migrate(state) {
     state.version = 142;
   }
   if (state.version === 142) {
-    // v143 (2026-12-22; DESIGN.md "Settling it on a roof, slice 1"): `state.feuds`, what stands between our runners and other tongs'
+    // v143 (2026-12-22; DESIGN.md "Traits and a skill that draw fire"): a runner in a fight may hold `notice` (Loudmouth, Over Here, Quiet
+    // Company: core/fight.js noticeOf), and `build.passives` holds real ids. A fight under way has none and plays on as it was.
+    for (const op of state.crew ?? []) if (op?.build) op.build.passives ??= [];
+    state.version = 143;
+  }
+  if (state.version === 143) {
+    // v144 (2026-12-22; DESIGN.md "Settling it on a roof, slice 1"): `state.feuds`, what stands between our runners and other tongs'
     // (core/feuds.js). Nobody has any history yet.
     state.feuds ??= newFeuds();
-    state.version = 143;
+    state.version = 144;
   }
   repairCrewsOut(state);
   return state;

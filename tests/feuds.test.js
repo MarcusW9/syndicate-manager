@@ -190,7 +190,7 @@ test('someone leaving closes it: no card, no runner, or signed with us', () => {
   }
 });
 
-test('the day tick carries it, and a v142 save loads with nobody holding anything', async () => {
+test('the day tick carries it, and an older save loads with nobody holding anything', async () => {
   let s = game(5); noteJobMeeting(s, meeting(s, 'race', false));
   for (let d = 0; d < 20; d++) s = advanceDay(s);
   assert.ok(s.inbox.some((m) => m.kind === 'rooftop'), 'asked within two weeks or so');

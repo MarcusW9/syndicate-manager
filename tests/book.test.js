@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, mondayWord } from '../src/core/rivals.js';
 import { slateLeads, bookView, bookRank, bookDue, bookMonth, monthOfSeason, assignRanks, bookCandidates, baseScore } from '../src/core/book.js';
-import { cityRanks, scoutGrade, slateMark } from '../src/core/reads.js';
+import { cityRanks, ownGrade, scoutGrade, slateMark } from '../src/core/reads.js';
 import { cardRating } from '../src/core/rating.js';
 import { ratingOf } from '../src/core/rating.js';
 import { fameOf } from '../src/core/fame.js';
@@ -170,7 +170,26 @@ test("our scout's letter: only on a name we have scouted, by the share of the ci
   assert.equal(slateMark(s, best, truly + WATCH.markGap), 'sells_short');
   assert.equal(slateMark(s, best, truly), null);
   const html = tongsUi.renderTongs(s, 'book', 'City');
-  assert.match(html, /class="sgl sgl--/, 'the letter shows on scouted faces on the list');
+  assert.match(html, /class="rgrade rgrade--[SABCD]"/, 'the letter shows beside scouted faces on the list');
+  s.rivals.scouted = {};
+  const bare = tongsUi.renderTongs(s, 'book', 'City');
+  assert.match(bare, /class="rgrade rgrade--none"[^>]*>–</, 'a dash beside a name we have not scouted');
+});
+
+test('our own runners have a grade on the same scale, with no scouting; hired help and the dead have none', () => {
+  const s = weeks(createNewGame({ seed: 1234, startCrew: 'fresh' }), 8);
+  const op = s.crew[0];
+  assert.equal(ownGrade(s, op), 'D', 'a fresh runner starts at the foot of the city');
+  const star = { ...op, stats: Object.fromEntries(Object.keys(op.stats).map((k) => [k, 20])) };
+  assert.notEqual(ownGrade({ ...s, crew: [star, ...s.crew.slice(1)] }, star), 'D', 'it climbs as they grow');
+  // The scale is one scale: a runner of ours and a scouted name with the same rating share a letter.
+  const card = s.rivals.cards.find((c) => c.tongId);
+  card.rating = ratingOf(star);
+  s.rivals.scouted = { [card.id]: 1 };
+  const city = cityRanks(s);
+  assert.equal(ownGrade(s, star, city), scoutGrade(s, card, city));
+  assert.equal(ownGrade(s, { ...op, freelance: true }), null);
+  assert.equal(ownGrade(s, { ...op, condition: { ...op.condition, injury: 'dead' } }), null);
 });
 
 test('Monday leads with the slate and still keeps to three lines; Joss writes once', () => {

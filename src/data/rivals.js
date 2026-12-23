@@ -420,7 +420,7 @@ export const BOOK = {
   topRank: 10, upBy: 3, // Joss mentions one of ours entering the top ten, or climbing this many places
   leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's list-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
 };
-// Our scout's letter on a scouted face (2026-12-13, mockup docs/mockups/2026-12-10-assess-grades): how good they are now against
+// A runner's grade, beside their face (2026-12-13; ours too, and off the face, since 2026-12-22: docs/mockups/2026-12-22-clean-ranks): how good they are now against
 // every runner in the city, by share of the city above them. S the top 5 in 100, A to 20, B to 45, C to 75, D the rest.
 export const SCOUT_GRADE = { grades: ['S', 'A', 'B', 'C', 'D'], cuts: { S: 0.05, A: 0.2, B: 0.45, C: 0.75 } };
 
@@ -456,14 +456,15 @@ export const BOOK_TEXT = {
   line: "Number {rank} on the Anchor's list.",
   off: "Not on the Anchor's list this month.",
   short: '#{rank} on the list',
-  letterNote: 'A letter on a face is our scout\'s grade. Only runners we have scouted have one. Tap it to see what it means.',
+  letterNote: 'The letter beside a runner is their grade, from S down to D. A dash means we have not scouted them yet. See what each letter means.',
 };
 // The key that opens when a scout's letter is tapped (2026-12-13).
 export const SCOUT_KEY = {
   title: 'What the letter means',
-  intro: "A letter on a face is our scout's grade: how good that runner is right now, compared with every runner in the city.",
-  rows: { S: 'The top 5 in every 100', A: 'The next 15', B: 'The next 25', C: 'The next 30', D: 'The rest' },
-  only: 'Only runners we have scouted get a letter, and it is exact once we have looked. Our own runners never get one.',
+  intro: 'The letter beside a runner is their grade: how good they are right now, compared with every runner in the city. It counts their skills most, then their fame and the jobs they have done.',
+  rows: { S: 'In the top 5 of every 100', A: 'In the top 20 of every 100', B: 'In the top 45 of every 100', C: 'In the top 75 of every 100', D: 'In the lowest 25 of every 100' },
+  short: { S: 'top 5 in 100', A: 'top 20 in 100', B: 'top 45 in 100', C: 'top 75 in 100', D: 'lowest 25 in 100' },
+  only: 'Runners in your tong always have a letter, and most start at D. A runner in another tong shows a dash until you scout them.',
   list: "The Anchor's list is something else: the elders' ranking of the fifty best, which can put someone a few places too high or too low.",
   close: 'Close',
 };

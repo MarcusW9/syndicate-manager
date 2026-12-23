@@ -4,7 +4,7 @@
 // built (slice 2). Nobody dies on a roof: a loss is a light wound at worst. Never touches heat, halls, pay, the table or the Book.
 //
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
-// State (save v143): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
+// State (save v144): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
 // 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts) }], asked, done: [pair ids that
 // had their last round: these two are never drawn together again] }.
 // Message kind 'rooftop'. Pure logic.

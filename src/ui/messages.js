@@ -1,5 +1,6 @@
 // An open message: reports (summary, timeline, full log) and the decisions that arrive as messages
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
+import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
 import { expeditionById } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
@@ -47,7 +48,7 @@ export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
 export function callButtons(m, { read = false, key = false } = {}) {
   const id = esc(m.payload.jobId);
   // key: the main answer as the red key (styles.css "The red key"), as on Today's urgent card (2026-12-18).
-  const main = (label) => key ? `<button class="btn btn--key" data-action="take-call" data-id="${id}">${label}<span class="btn__arr" aria-hidden="true">›</span></button>`
+  const main = (label) => key ? keyBtn(label, `data-action="take-call" data-id="${id}"`)
     : `<button class="btn btn--primary" data-action="take-call" data-id="${id}">${label}</button>`;
   if (isFightCall(m)) return `${main('Watch the fight')}
         <button class="btn btn--ghost" data-action="let-fight" data-id="${id}">Let them fight it</button>`;
@@ -82,7 +83,7 @@ export function renderMessage(m) {
   // The welcome message points a new player at their first job. The red key is a message's one main action (owner, 2026-12-16):
   // on a message that still waits for an answer the answer is, so the link stays off it.
   const waits = needsAnswer(state, m);
-  const key = (attrs, label) => `<button class="btn btn--key reader__key" ${attrs}>${label}<span class="btn__arr" aria-hidden="true">›</span></button>`;
+  const key = (attrs, label) => keyBtn(label, attrs, { cls: 'reader__key' });
   const jobLink = waits ? ''
     : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
     : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
@@ -94,7 +95,7 @@ export function renderMessage(m) {
       ${m.kind === 'heat' ? renderHeatNotice(m) : ''}
       ${m.kind === 'spec' ? renderSpecOffer(m) : ''}
       ${m.kind === 'build' ? renderBuildOffer(m) : ''}
-      ${m.kind === 'levelup' ? (m.payload?.learned ? `<p><strong>Learned ${esc(m.payload.learned)}.</strong></p>` : state.crew.some((o) => o.id === m.payload?.opId) ? `<button class="btn btn--primary" data-action="open-op" data-tab="skills" data-id="${esc(m.payload.opId)}">Pick a skill on their page</button>` : '') : ''}
+      ${m.kind === 'levelup' ? (m.payload?.learned ? `<p><strong>Learned ${esc(m.payload.learned)}.</strong></p>` : state.crew.some((o) => o.id === m.payload?.opId) ? keyBtn('Pick a skill on their page', `data-action="open-op" data-tab="skills" data-id="${esc(m.payload.opId)}"`) : '') : ''}
       ${m.kind === 'retirement' ? renderRetirement(m) : ''}
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}

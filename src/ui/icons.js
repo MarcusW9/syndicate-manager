@@ -70,6 +70,7 @@ const PATHS = {
   sheet: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 12h3M15 15h2"/>', // a booking sheet with a mugshot: Has a Sheet
   clean: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 14l2 2 4-4"/>', // a blank record ticked clean: Clean Record
   opener: '<path d="M4 20l7-7M11 13l3-3 4 4-3 3zM14 10l2-6M18 14l6-2"/><path d="M8 6l1 2M3 11l2 1"/>', // a starting shot: Opener
+  loud: '<path d="M4 9.5v5h3l7 4.5V5L7 9.5zM17 9l3-2M17.5 12H21M17 15l3 2"/>', // a loudhailer: Loudmouth
   crowd: '<circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20c0-4 2-6 4.5-6s4.5 2 4.5 6M1.5 19c0-3 1.5-5 3.5-5M22.5 19c0-3-1.5-5-3.5-5"/>', // a crowd closing in: Crowd Fighter
   plate: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M13 7l-3 5 3 1-2 5"/>', // an armour plate with its weak seam: Plate Reader
   learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M21 9v6"/>', // a mortarboard: Learner

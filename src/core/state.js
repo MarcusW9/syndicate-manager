@@ -24,7 +24,7 @@ import { copyState } from './copy.js';
 import { newFeuds } from './feuds.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 143;
+export const SAVE_VERSION = 144;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -110,7 +110,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     hallOffers: [], // districts whose contact has offered us a place (introduceHalls)
     openings: {}, // each district's opening favour: { status, jobId, retryDay } (core/halls.js, save v43)
     rivals: null, // the other tongs (core/rivals.js, save v51); seeded below
-    feuds: newFeuds(), // our runners and other tongs' runners: needle, respect, unfinished business (core/feuds.js, save v143)
+    feuds: newFeuds(), // our runners and other tongs' runners: needle, respect, unfinished business (core/feuds.js, save v144)
     insideSeen: false, // the first fight on a tower floor the player watched has said how the dark works (core/runfight.js, save v137)
     heists: {}, // heists taken on: { status, offeredDay, finaleDay, finaleJobId, steps } (core/heists.js, save v47)
     clients: {},
