@@ -329,10 +329,10 @@ export function tiltedTowerSvg(site) {
 const onStreet = (site) => !site?.inside && !!site?.parts && STREETS.has(site.look);
 export const canTilt = (site) => (!!site?.inside && !!site.fight?.ground) || onStreet(site);
 const tilted = new WeakMap(); // one site object, one drawing a mood
-const tiltOf = (site, mood = 'plain', district = site.look) => {
+const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
-  const by = tilted.get(site), key = `${mood}|${district}`;
-  if (!by.has(key)) by.set(key, onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look }) : tiltSite(site));
+  const by = tilted.get(site), key = `${mood}|${district}|${city}`;
+  if (!by.has(key)) by.set(key, onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : tiltSite(site));
   return by.get(key);
 };
 
@@ -362,11 +362,11 @@ function tiltedPlanSvg(site, H) {
  * A street of the new fight look (2026-12-22, slice 4; ui/tiltStreet.js), in the same layers: what lies on the ground (the overwatch's sight and
  * the route's numbered stops too), what stands, the tokens, the effects, and the rain over it all.
  */
-function tiltedStreetSvg(given, H, { kit, mood, district, clean }) {
-  const map = tiltOf(given, mood, district ?? given.look), site = gridSite(given), P = site.points, stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target], sight = kit && site.sight[kit === 'drone' ? 'drone' : 'rifle'];
+function tiltedStreetSvg(given, H, { kit, mood, district, clean, city }) {
+  const map = tiltOf(given, mood, district ?? given.look, city), site = gridSite(given), P = site.points, stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target], sight = kit && site.sight[kit === 'drone' ? 'drone' : 'rifle'];
   const stop = ([x, y], i) => `<g class="sp-stop${i === stops.length - 1 ? ' sp-stop--target' : ''}" transform="translate(${x} ${y + FEET}) scale(1 .56)"><circle r="${i === stops.length - 1 ? 8.5 : 7.5}"/><text y="2.6">${i + 1}</text></g>`;
   const behind = stops.map((p, i) => (map.things.some((q) => q.fades && hides(q, p[0], p[1] + FEET)) ? stop(p, i) : '')).join(''); // a stop behind a container shows through it, faintly
-  return `<svg class="siteplan siteplan--tilt siteplan--street" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
+  return `<svg class="siteplan siteplan--tilt siteplan--street" data-city="${city}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
     <g class="tm-ground">${map.ground}${!sight ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(sight)}"/>`}${clean ? '' : `<g class="sp-stops">${stops.map(stop).join('')}</g>`}</g>
     <circle class="sp-alarm" cx="0" cy="0" r="6"/>
     <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
@@ -383,11 +383,11 @@ function tiltedStreetSvg(given, H, { kit, mood, district, clean }) {
 /**
  * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
  * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
- * palette. A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
+ * palette. city: what stands and flies round a tilted street (ui/tiltCity.js cityFor). A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
  * under the props and the route. tilt: the new fight look, where the site has it (canTilt).
  */
-export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null, tilt = false } = {}) {
-  if (tilt && onStreet(given)) return tiltedStreetSvg(given, siteHeight(given), { kit, mood, district, clean });
+export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null, tilt = false, city = 'low' } = {}) {
+  if (tilt && onStreet(given)) return tiltedStreetSvg(given, siteHeight(given), { kit, mood, district, clean, city });
   if (tilt && canTilt(given)) return tiltedPlanSvg(given, siteHeight(given));
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
@@ -447,7 +447,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
 export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null, crew = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
-  const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given) : null; // the new fight look (2026-12-22): small people on a tilted floor
+  const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given, 'plain', given.look, svg.dataset.city) : null; // the new fight look (2026-12-22): small people on a tilted floor
   const street = !!tilt?.perch; // a street of it (slice 4): the overwatch stands up on the crane or a roof, and whoever the crew meets on the way is a small person too
   const ops = new Map(); // everyone with a token, by id
   const P = street ? { ...site.points, perch: tilt.perch } : site.points;

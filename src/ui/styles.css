@@ -6554,3 +6554,11 @@ button.rband__h:disabled { cursor: default; }
 .siteplan--street .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
 .siteplan--street .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--street .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
 .siteplan--street .sp-enemy .sp-hp { translate: 0 2px; }
+/* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
+.tm-fly { animation: tm-fly 24s linear infinite; }
+.tm-fly--left { animation-name: tm-fly-left; }
+@keyframes tm-fly { from { transform: translateX(-110px); } to { transform: translateX(440px); } }
+@keyframes tm-fly-left { from { transform: translateX(440px); } to { transform: translateX(-60px); } }
+.tm-beacon rect { animation: tm-beacon 0.8s steps(1) infinite; } .tm-beacon rect + rect { animation-delay: -0.4s; }
+@keyframes tm-beacon { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .tm-fly, .tm-beacon rect { animation: none; } .tm-fly--shade { display: none; } .tm-fly:nth-of-type(odd) { transform: translateX(80px); } .tm-fly { transform: translateX(250px); } }

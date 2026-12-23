@@ -1,6 +1,6 @@
 // The Docks and Old Town in a fight, today's map and the new fight look (2026-12-22, slice 4 of drafts/PLAN-fight-look.md): the same save in both,
 // for every layout the two districts can put together, at 390x844 and 844x390; or how fast each runs.
-//   node scripts/capture-streets.mjs <dir> [--only docks:gate+stacks+office] [--walk] [--mood night|rain|plain] [--sniper rifle|drone] [--zone inside] [--map] [--scale 2] [--wait ms]
+//   node scripts/capture-streets.mjs <dir> [--only docks:gate+stacks+office] [--walk] [--mood night|rain|plain] [--city towers|roofs|low] [--sniper rifle|drone] [--zone inside] [--map] [--scale 2] [--wait ms]
 //   node scripts/capture-streets.mjs --rate 4 [--only ...]     frames a second over ten seconds of a watched fight (round after round, no waiting between), the CPU slowed that many times
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -16,12 +16,13 @@ const { autoStep } = await import('../src/core/autorun.js');
 const { runSite, runPlace } = await import('../src/core/multimap.js');
 const { allSites } = await import('../src/data/sites.js');
 const { moodFor } = await import('../src/ui/sitemood.js');
+const { cityFor } = await import('../src/ui/tiltCity.js');
 const { STREETS } = await import('../src/ui/tiltStreet.js');
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const only = flag('only'), mood = flag('mood'), kit = flag('sniper'), rate = Number(flag('rate') ?? 0), scale = Number(flag('scale') ?? 2), wait = Number(flag('wait') ?? 2600), zone = flag('zone') ?? 'inside', walk = has('walk'), mapOnly = has('map');
+const only = flag('only'), mood = flag('mood'), city = flag('city'), kit = flag('sniper'), rate = Number(flag('rate') ?? 0), scale = Number(flag('scale') ?? 2), wait = Number(flag('wait') ?? 2600), zone = flag('zone') ?? 'inside', walk = has('walk'), mapOnly = has('map');
 const dir = args[0] ?? 'streets';
 if (!rate) mkdirSync(dir, { recursive: true });
 const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', flat: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic' };
@@ -34,7 +35,7 @@ function saveIn({ job, variant }) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
     s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `street-${seed}`;
     const place = { jobId: s.jobs[0].id, templateId: job }, p = Object.values(runSite(place, templateById(job)).parts ?? {}).join('+');
-    if (p !== variant || (mood && moodFor(runPlace(place, templateById(job)).key) !== mood)) continue;
+    if (p !== variant || (mood && moodFor(runPlace(place, templateById(job)).key) !== mood) || (city && cityFor(runPlace(place, templateById(job)).key, templateById(job).district) !== city)) continue;
     if (++met > 40 && other) return other;
     const size = templateById(job).crewSize, sn = kit ? s.crew[size] : null; if (sn && kit === 'rifle') sn.gear = { ...(sn.gear ?? {}), weapon: makeItem(s, 'rifle', 'standard') };
     s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, size).map((o) => o.id), 'loud', sn ? { overwatch: { id: sn.id, kit } } : undefined);
