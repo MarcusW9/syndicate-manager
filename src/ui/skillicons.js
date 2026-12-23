@@ -10,7 +10,7 @@
 // ui/styles.css `.fs-status--*`). A skill the runner cannot have yet is drawn grey by CSS (`.skillbadge--locked`), never here.
 
 export const SKILL_COLOURS = {
-  move: '#3de8d8', spec: '#f0bd3f',
+  move: '#3de8d8', spec: '#f0bd3f', passive: '#e6ecf5', // passives a pale white: always on, no status of their own
   infected: '#8dff6a', burning: '#ff8a3d', marked: '#ff4d5e', exposed: '#ffd84d', shaken: '#b48cff', pinned: '#6ec8ff',
   shock: '#7fd8ff', // Surge Rounds (2026-12-06, as Short Circuit): the stage's shock blue
   chilled: '#c4ecff', // Ice Rounds (2026-12-11): the stage's frost, paler than the pin's ice blue
@@ -21,6 +21,7 @@ export const SKILL_KIND = {
   slug: 'move', knockedBack: 'move', bothBarrels: 'move', // the shotgun's (2026-12-17)
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move', jumpStart: 'shock',
   cashIn: 'marked', cashInMove: 'move', rend: 'move', corrosive: 'exposed', secondWind: 'move', chainReaction: 'burning', // combo batch 1 (2026-12-12, drafts): colours by what each reads
+  overHere: 'passive', // always on (2026-12-22)
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec', sapper: 'spec', firestarter: 'spec',
 };
 
@@ -119,6 +120,7 @@ function artD(id) {
       <path d="M8 24h34" stroke="${C}" stroke-width="2.800" stroke-linecap="round"/><path d="M44 24l-7-3.600v7.200z" fill="${rim}"/>
       <path d="M8 24l-3.600-3.400M8 24l-3.600 3.400M12 24l-3.600-3.400M12 24l-3.600 3.400" stroke="${C}" stroke-width="1.800" stroke-linecap="round"/>`,
     // The Duelist (2026-12-10): two blades of a fight pointed at each other, a spark where they meet: one on one.
+    overHere: `<circle cx="30" cy="14" r="6" fill="${C}"/><path d="M19 42c0-12 3-19 11-19s11 7 11 19z" fill="${C}"/><path d="M22 27 13 9" stroke="${C}" stroke-width="5" stroke-linecap="round"/><path d="M3 20h9M3 28h11M3 36h9" stroke="${M}" stroke-width="2.400" stroke-linecap="round"/><path d="M10 17l5 3-5 3zM12 25l5 3-5 3zM10 33l5 3-5 3z" fill="${M}"/>`,
     duelist: `<path d="M3 13l18 11-18 11 5-11z" fill="${C}"/><path d="M45 13L27 24l18 11-5-11z" fill="${M}"/>
       <path d="M24 15l2.600 9-2.600 9-2.600-9z" fill="${rim}"/><path d="M24 9v3M24 36v3M17 11l1.600 2.600M31 11l-1.600 2.600" stroke="${rim}" stroke-width="1.800" stroke-linecap="round"/>`,
     // The Lookout (2026-12-10): an eye over the yard with calls going out from it: sees it coming.
