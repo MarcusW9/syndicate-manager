@@ -42,7 +42,7 @@ export const V = {
   tongTab: 'halls', // Tong's sub-tab: 'halls' | 'armoury' (ui/gear.js draws the Armoury) | 'office' (the Elders' Table, ui/backoffice.js)
   crewFilter: 'all', // the roster's filter: 'all' | 'ready' | 'out'
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
-  needsPage: 0, // Roster › Crew: which page of Needs you shows, five to a page (2026-12-12)
+  needsPage: 0, // Roster › Leads and Wall: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
@@ -106,7 +106,7 @@ export const V = {
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)
   upcomingDue: false, // scroll to Coming up after the next render (Today's "next up" line on a phone)
   planBarHtml: '', // the plan bar as renderPlan last drew it; the jobs screen places it (under the list on wide screens)
-  meetHidden: null, // the plan's "What they'll likely meet" read folded away; null until first shown (folded on phones)
+  meetHidden: null, // the plan's "What they might meet" read folded away; null until first shown (folded on phones)
 };
 export const openInfo = new Set(); // which (i) explanations are open (infoButton) // the squad-board slot being filled ('in:<n>' or 'over'), while its picker is open
 // Continue rests briefly after each new day, so a double click can't skip one.

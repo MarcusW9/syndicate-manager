@@ -9,7 +9,7 @@
 
 import { hash, hashRng, pick } from './rng.js';
 import { CULTURES, ROLE_PROFILES } from '../data/recruitPools.js';
-import { HABIT, HABITS, NAMING, RIVAL_HOMES, RIVALS, STYLES, BRASS_ANCHOR, RESERVED_NAMES, THREAD_CONTINUES, FORMER_KINDS, BOOK_LEAD } from '../data/rivals.js';
+import { HABIT, HABITS, NAMING, RIVAL_HOMES, RIVALS, STYLES, BRASS_ANCHOR, RESERVED_NAMES, THREAD_CONTINUES, FORMER_KINDS, BOOK_LEAD, FEUD_KINDS } from '../data/rivals.js';
 import { cardRating, ratingOf, ratingWord, tierWord } from './rating.js';
 import { rankOf } from './tong.js';
 import { publishBook } from './book.js';
@@ -23,6 +23,7 @@ import { DIVISIONS, PYRAMID } from '../data/pyramid.js';
 import { pyramidWeek, peakBand, isLight, newPyramid } from './pyramid.js';
 import { intakeStep, isFresh, originLine, talkOf, startingOut, ageWord, houseGuess } from './intake.js';
 import { INTAKE } from '../data/intake.js';
+import { noteJobMeeting } from './feuds.js';
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const between = (rng, [lo, hi]) => lo + Math.floor(rng() * (hi - lo + 1));
@@ -609,6 +610,7 @@ export function wordFor(state, w) {
   for (const ref of w.refs) {
     if (ref.startsWith('rank:')) { out.tier = ref.slice(5); continue; }
     if (ref.startsWith('from:')) { const t = tongById(r, ref.slice(5)); if (t) out.from = t.name; else return null; continue; }
+    if (ref.startsWith('ours:')) { const op = (state.crew ?? []).find((o) => o.id === ref.slice(5)); if (op) out.runner = op.handle; else return null; continue; } // one of our runners (core/feuds.js)
     if (ref.startsWith('div:')) { out.division = ref.slice(4); continue; } // the city pyramid: a division's id (the UI names it)
     const tong = tongById(r, ref); const card = r.cards.find((c) => c.id === ref);
     if (tong) { out.tong = tong.name; out.home = tong.home; out.tier = tierWord(tong); out.tongId = tong.id; }
@@ -620,7 +622,7 @@ export function wordFor(state, w) {
 }
 
 /**
- * Talk for Monday, at most `max` lines (C4.4), in this order: one story continuing, one name of ours,
+ * Talk for Monday, at most `max` lines (C4.4), in this order: one about a runner of ours and one of theirs (core/feuds.js), one story continuing, one name of ours,
  * then ordinary talk (a story beginning is ordinary), different kinds first. Continuing beats starting.
  */
 export function mondayWord(state, max = RIVALS.mondayLines) {
@@ -628,11 +630,12 @@ export function mondayWord(state, max = RIVALS.mondayLines) {
   const recent = r.word.filter((w) => state.day - w.day < 7).reverse();
   const lead = recent.filter((w) => w.kind === BOOK_LEAD).slice(0, 1); // C5: the Anchor's slate leads, and counts in the cap
   const views = (list, n) => list.map((w) => wordFor(state, w)).filter(Boolean).slice(0, n);
+  const talk = recent.filter((w) => FEUD_KINDS.includes(w.kind)); // about one of our runners: at most one line, ahead of the city's news
   const continuing = recent.filter((w) => THREAD_CONTINUES.includes(w.kind));
   const ours = recent.filter((w) => FORMER_KINDS.includes(w.kind));
   const seen = new Set(); const first = []; const rest = [];
-  for (const w of recent.filter((x) => !continuing.includes(x) && !ours.includes(x) && !lead.includes(x))) (seen.has(w.kind) ? rest : first).push(w) && seen.add(w.kind);
-  return [...views(lead, 1), ...views(continuing, RIVALS.threadMonday), ...views(ours, RIVALS.formerMonday), ...views([...first, ...rest], max)].slice(0, max);
+  for (const w of recent.filter((x) => !continuing.includes(x) && !ours.includes(x) && !lead.includes(x) && !talk.includes(x))) (seen.has(w.kind) ? rest : first).push(w) && seen.add(w.kind);
+  return [...views(lead, 1), ...views(talk, 1), ...views(continuing, RIVALS.threadMonday), ...views(ours, RIVALS.formerMonday), ...views([...first, ...rest], max)].slice(0, max);
 }
 
 /** Tiers, high to low, each with its tongs sorted by name. No order beyond tier (C.1 rule 2). */
@@ -828,6 +831,7 @@ export function noteRivalEncounter(state, am) {
   const r = state.rivals;
   if (!r || !am?.rival?.tongId || !(am.events ?? []).some((e) => e.kind === 'twist' && e.text === 'Rival crew')) return;
   say(r, state.day, 'same_door', [am.rival.tongId, am.rival.district]);
+  noteJobMeeting(state, am); // the two runners who met remember it (core/feuds.js)
   // A split job they agreed to: a little respect, at most once a month per tong (regard moves only on explicit acts).
   const split = (am.events ?? []).some((e) => e.crisis === 'twist_rival_crew' && e.choiceId === 'deal' && e.success);
   const tong = r.tongs.find((t) => t.id === am.rival.tongId);

@@ -13,6 +13,8 @@ import { SCOUT_KEY } from '../data/rivals.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
 import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
+import { feudsOf } from '../core/feuds.js';
+import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
 import { isSworn, oathRead, oathEligible } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { renderLoadout, renderGearSheet } from './gear.js';
@@ -228,6 +230,15 @@ function rxStats(op) {
     return `<span class="rx-stat ${i ? '' : 'is-main'}" role="img" aria-label="${esc(statName(k))} ${v}"><small aria-hidden="true">${statGlyph(k)}${statShort(k)}</small><b class="${band ? `is-${band}` : ''}" aria-hidden="true">${v}</b></span>`;
   }).join('')}</span>`;
 }
+/** Every stat in its own column, always in the same order, so runners compare down the list (2026-12-22): shown in place of the three where the list is wide enough. */
+function rxAllStats(op) {
+  const main = primaryStat(op);
+  return `<span class="rx-stats rx-stats--all">${ROLL_STATS.map((k) => {
+    const v = ratedStat(op, k); const band = k === main ? '' : statBand(v);
+    return `<span class="rx-stat ${k === main ? 'is-main' : ''}"><b class="${band ? `is-${band}` : ''}">${v}</b></span>`;
+  }).join('')}</span>`;
+}
+const RX_STAT_HEADS = ROLL_STATS.map((k) => `<span>${statGlyph(k)}${statShort(k)}</span>`).join('');
 /** Fame only once they have a name (above the first tier), the top tier in amber. */
 const rxFame = (op) => { const f = fameOf(op); return FAME_TIERS.indexOf(f) > 0 ? `<span class="rx-fame ${f === 'elite' ? 'is-elite' : ''}">${esc(fameName(f))}</span>` : ''; };
 const rxWage = (op) => `<span class="rx-wage">${esc(money(op.wage ?? 0))}<small>/wk</small></span>`;
@@ -258,7 +269,8 @@ function plaque(m, line, high, when) {
 /**
  * Crew: who we have and who we could get. Sub-tabs Crew · Leads · Wall (Halls and the Armoury moved to Tong in step 2).
  * In the instrument look since 2026-12-09 (owner's pick B, the squad list, in docs/mockups/2026-12-02-roster/): one panel with a
- * row per runner, Football Manager style, and a side column with the roster's numbers, Needs you and Leads. On a desktop it is
+ * row per runner, Football Manager style. The Crew tab has no side column since 2026-12-22 (it repeated the list; wages moved to the
+ * top line); Leads and Wall keep it (rosterSide). Under the Level up filter a row opens the runner's Skills. On a desktop it is
  * one screen, the list scrolling inside (fitRoster). A row opens the runner's page (2026-12-12: the picked-runner card that
  * repeated the row is gone; ui/actions.js crew-pick).
  */
@@ -283,23 +295,24 @@ export function renderCrew() {
   const city = cityRanks(state); // counted once for the whole list's grades
   const count = (id) => state.crew.filter(FILTERS[id]).length;
   const free = count('ready');
+  const wages = state.crew.reduce((n, o) => n + (o.wage ?? 0), 0);
   const cell = (id, label) => `<button class="${filter === id ? 'is-on' : ''}" data-action="crew-filter" data-id="${id}" aria-pressed="${filter === id}">${esc(label)}<small>${count(id)}</small></button>`;
   const body = {
     roster: () => `
       <section class="jx-panel rx-list" aria-label="The crew">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Crew // </span>${state.crew.length} on the roster</h2>
           <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', 'Away or hurt')}${cell('renowned', fameName('elite'))}</nav></div>
-        <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span>Stats</span><span>Wage</span></div>
+        <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span class="rx-th__three">Stats</span><span class="rx-th__all">${RX_STAT_HEADS}</span><span>Wage</span></div>
         <div class="rx-body">
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
     const s = rosterStatus(op); const g = ownGrade(state, op, city);
-    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
             ${rowFace(op)}
             <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
             <span class="rx-stcell">${rxLight(s)}</span>
             <span class="rx-gs">${rxGauges(op)}</span>
-            ${rxStats(op)}
+            ${rxStats(op)}${rxAllStats(op)}
             <span class="rx-end">${rxWage(op)}${rxFame(op)}</span>
           </button></li>`;
   }).join('')}</ul>
@@ -345,11 +358,11 @@ export function renderCrew() {
       <div class="jx-head">
         <h1 class="sr-only">Roster</h1>
         ${subTabs('Roster sections', 'crew-tab', [['roster', 'Crew'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
-        <p class="jx-status">Crew <b>${free} of ${state.crew.length}</b> free · <b>${state.crew.length}/${cap}</b> beds</p>
+        <p class="jx-status">Crew <b>${free} of ${state.crew.length}</b> free · <b>${state.crew.length}/${cap}</b> beds · <b>${esc(money(wages))}</b>/wk</p>
       </div>
       <div class="jx-cols rx-cols">
         <div class="rx-main">${body}</div>
-        ${rosterSide(order, cap, free)}
+        ${tab === 'roster' ? '' : rosterSide(order, cap, free)}
       </div>
     </div>`;
 }
@@ -357,7 +370,7 @@ export function renderCrew() {
 /** Needs you shows this many at a time (2026-12-12, owner), the rest a page away, so Leads stays on the same screen. */
 const NEEDS_PAGE = 5;
 
-/** The roster's side column: the numbers and beds, Needs you, and Leads. */
+/** The side column on Leads and Wall: the numbers and beds, Needs you, and Leads (on Wall). */
 function rosterSide(order, cap, free) {
   const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
   const recruits = state.recruits ?? [];
@@ -471,7 +484,7 @@ function recordParts(op, nameOf, label = 'Record') {
 // The Career tab in three columns (2026-12-11, the owner's pick C-A of docs/mockups/2026-12-11-person-tabs/): their path and the
 // record's numbers; highlights and trust; then history, the newest ten with All behind a tap. A fallen runner's page shares it.
 const HISTORY_SHOWN = 10;
-function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
+function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '', others = '' }) {
   const rec = recordParts(op, nameOf, path ? 'Record' : 'Numbers');
   const trust = Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('');
   const hist = [...(op.history ?? [])].reverse();
@@ -481,9 +494,23 @@ function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '' }) {
   return `<div class="opcols careercols">
       ${opCol(path ? 'Path' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
       ${opCol('Highlights', `${rec.highs.trim() || '<p class="muted small">Nothing yet.</p>'}
-      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>`)}
+      ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>${others}`)}
       ${opCol('History', hist.length ? `<ul class="list list--plain ophistory">${(all ? hist : hist.slice(0, HISTORY_SHOWN)).map(line).join('')}</ul>${more}` : '<p class="muted small">Nothing yet.</p>')}
     </div>`;
+}
+
+/**
+ * What stands between them and runners in other tongs (core/feuds.js): the state, why, and a word to end it while nobody has asked for a
+ * roof yet; once someone has, a link to that message. '' when there is nothing.
+ */
+function feudBlock(op) {
+  const list = op.freelance ? [] : feudsOf(state, { opId: op.id });
+  if (!list.length) return '';
+  const n = Math.abs(FEUD.dropLoyalty);
+  return `${opSub(FEUD_TEXT.title)}<div class="stack">${list.map((f) => `<div class="feud"><p><button class="namelink" data-action="lead-name" data-id="${esc(f.cardId)}">${esc(f.rival)}</button> · <strong>${esc(FEUD_TEXT.state[f.kind])}</strong>${f.tongName ? `<span class="muted small"> · ${esc(f.tongName)}</span>` : ''}</p>
+      <p class="small muted">${esc(f.line)}</p>
+      ${f.open ? `<button class="btn btn--ghost" data-action="open-message" data-id="${esc(f.open)}">Answer the challenge ›</button>` : ''}
+      ${f.word ? `<button class="btn btn--ghost" data-action="feud-word" data-id="${esc(f.id)}">${esc(feudFill(FEUD_TEXT.word, f))} <span class="muted small">· ${esc(feudFill(FEUD_TEXT.wordLine, { ...f, n }))}</span></button>` : ''}</div>`).join('')}</div>`;
 }
 
 /** The runner's grade against the whole city (2026-12-22), on their page; a tap opens the key. */
@@ -548,7 +575,7 @@ function renderOpTab(op, nameOf) {
   const tab = opTabOf();
   if (tab === 'skills') return renderSkills(op);
   if (tab === 'gear') return renderLoadout(gearUi, state, op, { picked: V.bagPick });
-  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.' });
+  if (tab === 'career') return careerCols(op, { nameOf, path: renderPath(op), none: 'No jobs or fights yet: the record starts with the first.', noTrust: 'No strong feelings yet.', others: feudBlock(op) });
   // The note on the green and red numbers explains the stats, so it sits under them (2026-12-11); condition is in the header.
   return `<div class="opcols">
       ${opCol('About', `<p class="body">${esc(op.bio)}</p>

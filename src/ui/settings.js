@@ -1,4 +1,5 @@
 // The Save screen (slots, difficulty, look), and a new game's first screen (picking founders).
+import { keyBtn } from './keybtn.js';
 import { BORN_LEADER_LINE } from '../core/recruits.js';
 import { NAMES } from '../config/names.js';
 import { TRAITS } from '../data/traits.js';
@@ -66,7 +67,7 @@ export function renderFounding() {
       ${founderTraits(cands)}
       <div class="planbar founding__bar">
         <p class="small">${n ? `<strong>${esc(names.join(', '))}</strong><br>` : ''}${n === FOUNDERS_TO_PICK ? `Wages ${money(wages)} a week. Rent ${money(state.rent)}, due Sunday.` : `Picked ${n} of ${FOUNDERS_TO_PICK}.`}</p>
-        <button class="btn btn--primary" data-action="found-crew" ${n === FOUNDERS_TO_PICK ? '' : 'disabled'}>${n === FOUNDERS_TO_PICK ? 'Start with these three' : `Pick ${FOUNDERS_TO_PICK - n} more`}</button>
+        ${keyBtn(n === FOUNDERS_TO_PICK ? 'Start with these three' : `Pick ${FOUNDERS_TO_PICK - n} more`, 'data-action="found-crew"', { disabled: n !== FOUNDERS_TO_PICK })}
       </div>
     </section>`;
 }

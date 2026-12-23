@@ -2,6 +2,7 @@
 // three weeks; none of it touches the player's money, heat, halls or rolls. Run with: npm test
 
 import { test } from 'node:test';
+import { FEUD } from '../src/data/feuds.js';
 import { MOBILITY } from '../src/data/mobility.js';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
@@ -243,7 +244,8 @@ test('with the player doing nothing, cash, heat, halls and every roll match a ru
   let x = a; let y = b;
   // Offers for our runners reach a passive player from the start since 2026-12-09 (tests/mobility.test.js): closed here.
   const was = MOBILITY.minRung; MOBILITY.minRung = Infinity;
-  try { for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; }
+  const talk = FEUD.talkChance; FEUD.talkChance = 0; // the other door, since 2026-12-22: a challenge left unanswered (tests/feuds.test.js)
+  try { for (let i = 0; i < 52 * 7; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; FEUD.talkChance = talk; }
   assert.ok(x.rivals.threads.length >= 0);
   assert.equal(x.rngCounter, y.rngCounter);
   assert.equal(x.cash, y.cash);

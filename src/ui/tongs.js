@@ -2,6 +2,7 @@
 // page (Overview · Deal · Career) and Names on the street, plus The Word's lines for Monday's briefing. Recruiting a name
 // (scouting, what it would take, Sign) is the Deal tab of a name's page, the same page in City and Crew › Leads (namePage, 2026-12-16; leadNames). Reads `rivalView`
 // only: word keys in, wording from data/rivals.js out. No numbers, no order beyond tier.
+import { keyBtn } from './keybtn.js';
 import { rivalView } from '../core/rivals.js';
 import { bookView, bookEntry } from '../core/book.js';
 import { scoutGrade, ownGrade } from '../core/reads.js';
@@ -10,6 +11,8 @@ import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
+import { feudsOf } from '../core/feuds.js';
+import { FEUD_TEXT } from '../data/feuds.js';
 import { portrait } from './art.js';
 import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
@@ -452,7 +455,7 @@ function dealParts(state, card, r) {
     : out ? scoutBar(state, card.id)
     : free.length ? `<h2>Send someone to watch them (two days)</h2><div class="namebtns">${free.map((o) => `<button class="btn" data-action="scout-send" data-id="${esc(`${r.id}|${o.id}`)}">${esc(o.handle)}</button>`).join('')}</div>`
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
-  const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
+  const sign = a.ok ? keyBtn(`Sign ${r.name} · ${money(a.total)}`, `data-action="sign-name" data-id="${esc(r.id)}"`, { cls: 'signbtn', wide: true }) : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
   const headLine = r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : '';
   return { a, premium, drew, want, scout, sign, headLine, status: a.ok ? 'Can sign today' : 'Not today', light: a.ok ? 'var(--dsp-teal)' : '#e2a23f' };
 }
@@ -487,6 +490,7 @@ function priceBox(r, d) {
 function careerPanel(state, card, r) {
   const slate = bookLine(state, card.runnerId ?? card.id);
   const from = originLine(card);
+  const feuds = feudsOf(state, { rivalId: card.runnerId ?? card.id }); // core/feuds.js
   const before = r.from && r.tong !== r.from ? `Lately of ${r.from}.` : from ? `${from.replace(/^./, (c) => c.toUpperCase())}.` : 'Not known yet.';
   return `<section class="jx-panel tongs cx-file cx-career" aria-label="Career">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Career // </span>What the street remembers', r.stats ? 'Scouted' : 'Street word only')}
@@ -494,6 +498,7 @@ function careerPanel(state, card, r) {
       <div class="cx-reads cx-career__reads">${readout('Standing', esc(String(FAME_LINE[r.fame] ?? '?').replace(/^./, (c) => c.toUpperCase())))}${readout('Running with', esc(r.tong ?? 'Between tongs'))}</div>
       <h2>The Anchor's Book</h2><p class="small">${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : 'Not on the list this month.'}</p>
       <h2>Before</h2><p class="small">${esc(before)}</p>
+      ${feuds.length ? `<h2>${esc(FEUD_TEXT.titleTheirs)}</h2>${feuds.map((f) => `<p class="small"><button class="linkbtn" data-action="open-op" data-id="${esc(f.opId)}">${esc(f.runner)} · ${esc(FEUD_TEXT.state[f.kind])} ›</button><br>${esc(f.line)}</p>`).join('')}` : ''}
       <p class="small muted">Their jobs, wins and the rest of their record show once they are ours.</p>
     </div>
   </section>`;

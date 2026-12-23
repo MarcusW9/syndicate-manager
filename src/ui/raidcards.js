@@ -1,5 +1,6 @@
 // Raids as cards and lines: where and when a raid comes, the grudge gauge, the fixer's call sheet,
 // the Threats list (Today, City and a hall's page draw from here).
+import { keyBtn } from './keybtn.js';
 import { heatIn } from '../core/heat.js';
 import { grudgeOf, GRUDGE, grudgeWord, GANGS } from '../core/gangs.js';
 import { raidWho, isGangRaid, openRaids, raidBy, canBuyOff, defenders, dueBack, raidPrice, withdrawCost } from '../core/raids.js';
@@ -94,7 +95,7 @@ export function renderRaidCallSheet() {
       ${lines.map((l) => `<p>${esc(fillLine(l, data))}</p>`).join('')}
       <p>${esc(canBuyOff(state, r) ? RAID_CALL.buy : RAID_CALL.noBuy)} ${esc(RAID_CALL.deflt)}</p>
       <div class="stack">
-        <button class="btn btn--primary" data-action="raid-call" data-id="${esc(r.id)}|hold">Hold the hall</button>
+        ${keyBtn('Hold the hall', `data-action="raid-call" data-id="${esc(r.id)}|hold"`, { wide: true })}
         <button class="btn" data-action="raid-call" data-id="${esc(r.id)}|clear">Clear out</button>
         <button class="btn btn--ghost" data-action="raid-call" data-id="|later">Decide later</button>
       </div>

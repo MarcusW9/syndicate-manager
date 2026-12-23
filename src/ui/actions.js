@@ -19,6 +19,7 @@ import { chooseFounders, createNewGame } from '../core/state.js';
 import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core/tongname.js';
 import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
+import { haveWord } from '../core/feuds.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
@@ -205,6 +206,7 @@ export function onClick(e) {
       break;
     }
     case 'decide': return setState(resolveDecision(state, id, t.dataset.option));
+    case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
@@ -409,7 +411,10 @@ export function onClick(e) {
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
     case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
-    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    // The briefing (2026-12-23): a skill in What it tests opens its events; the team's gaps open under the risk.
+    case 'plan-skill': if (V.plan) { V.plan.skillOpen = V.plan.skillOpen === id ? null : id; V.plan.meetPop = null; } break;
+    case 'team-gaps': if (V.plan) V.plan.gapsOpen = !V.plan.gapsOpen; break;
+    // Joss's plan, What it tests (2026-12-09): an event opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
     case 'meet-pop': if (V.plan) {
       const was = V.plan.meetPop ?? null;
       V.plan.meetPop = id === 'close' || id === was ? null : id;

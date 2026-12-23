@@ -2,6 +2,7 @@
 // with its latest log line and the whole log on tap, then the goals to send a crew after; and the plan screen
 // (goal, district, who goes, the read). Planned on the side plan's home (V.sidePlan.expGoal), like posts.
 
+import { keyBtn } from './keybtn.js';
 import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
 import { expeditionsOut, expeditionOdds, canSend } from '../core/expeditions.js';
 import { availability } from '../core/crew.js';
@@ -77,6 +78,6 @@ export function renderExpeditionPlan() {
         ${odds ? riskBadge(odds.risk) : '<span class="risk risk--none">nobody yet</span>'}
         <span class="planbar__why">${esc(odds ? `About ${Math.round(odds.met * 100)}% to get it · ${odds.reads.map((r) => `${statName(r.stat)} ${r.value}`).join(', ')}` : `Pick up to ${EXPEDITION.maxCrew}`)}</span>
       </div>
-      <button class="btn btn--primary" data-action="exp-send" ${can.ok ? '' : 'disabled'}>${can.ok ? `Send ${picked.length}` : esc(can.reason)}</button>
+      ${keyBtn(can.ok ? `Send ${picked.length}` : can.reason, 'data-action="exp-send"', { disabled: !can.ok })}
     </div>`;
 }
