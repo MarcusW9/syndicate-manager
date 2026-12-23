@@ -13,8 +13,9 @@ import { moodSvg } from './sitemood.js';
 import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
-import { tiltSite } from './tilt.js';
-import { createBodies } from './fightbodies.js';
+import { FEET, tiltSite } from './tilt.js';
+import { STREETS, tiltStreet } from './tiltStreet.js';
+import { createBodies, hides } from './fightbodies.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -129,15 +130,16 @@ export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
  * a label half or more in it slides fully in, and a label in it stays in it as it steps aside; null for the whole map.
  * home (a tilted floor, 2026-12-22): a label with any part in view slides fully in, so none is left cut, and it steps up or down off
  * someone before it steps along, so a room's name stays in its room.
+ * low: the highest a label may sit (a tilted street's roofs rise past the site's top edge, 2026-12-22).
  */
-export function placeLabels(labels, marks, H = 240, view = null, home = false) {
+export function placeLabels(labels, marks, H = 240, view = null, home = false, low = 8) {
   const hits = ([x, y, w, h], [cx, cy, r]) => {
     const dx = Math.max(x - cx, 0, cx - (x + w)); const dy = Math.max(y - cy, 0, cy - (y + h));
     return dx * dx + dy * dy < (r + 1.5) ** 2;
   };
   const over = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
   const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
-  const clampY = (y) => Math.max(8, Math.min(H - 2, y));
+  const clampY = (y) => Math.max(low, Math.min(H - 2, y));
   const placed = [];
   const inView = (b) => !view || (b[0] >= view[0] && b[1] >= view[1] && b[0] + b[2] <= view[0] + view[2] && b[1] + b[3] <= view[1] + view[3]);
   // A label cut by the frame's edge with at least half of it in frame (across and down) slides fully in, along its line or up or down.
@@ -322,10 +324,17 @@ export function tiltedTowerSvg(site) {
     <rect x="${x - 16}" y="${y + 9}" width="32" height="2.4" fill="#4b5d7a"/><text class="sp-label sp-nexttower__label" x="${x}" y="${y - 18}" text-anchor="middle">NEXT TOWER</text></g>`;
 }
 
-/** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors; any other site keeps today's map. */
-const tilted = new WeakMap(); // one site object, one drawing
-const tiltOf = (site) => { if (!tilted.has(site)) tilted.set(site, tiltSite(site)); return tilted.get(site); };
-export const canTilt = (site) => !!site?.inside && !!site.fight?.ground;
+/** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors and the streets of the districts drawn so far
+ *  (ui/tiltStreet.js STREETS); any other site keeps today's map. */
+const onStreet = (site) => !site?.inside && !!site?.parts && STREETS.has(site.look);
+export const canTilt = (site) => (!!site?.inside && !!site.fight?.ground) || onStreet(site);
+const tilted = new WeakMap(); // one site object, one drawing a mood
+const tiltOf = (site, mood = 'plain', district = site.look) => {
+  if (!tilted.has(site)) tilted.set(site, new Map());
+  const by = tilted.get(site), key = `${mood}|${district}`;
+  if (!by.has(key)) by.set(key, onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look }) : tiltSite(site));
+  return by.get(key);
+};
 
 /**
  * A tower floor's plan from a slight tilt, for small people (ui/tilt.js). In the order drawn: the flat floor, the dark, the next tower, the
@@ -350,12 +359,35 @@ function tiltedPlanSvg(site, H) {
 }
 
 /**
+ * A street of the new fight look (2026-12-22, slice 4; ui/tiltStreet.js), in the same layers: what lies on the ground (the overwatch's sight and
+ * the route's numbered stops too), what stands, the tokens, the effects, and the rain over it all.
+ */
+function tiltedStreetSvg(given, H, { kit, mood, district, clean }) {
+  const map = tiltOf(given, mood, district ?? given.look), site = gridSite(given), P = site.points, stops = [P.van, site.paths.in.at(-1), site.paths.inside.at(-1), P.target], sight = kit && site.sight[kit === 'drone' ? 'drone' : 'rifle'];
+  const stop = ([x, y], i) => `<g class="sp-stop${i === stops.length - 1 ? ' sp-stop--target' : ''}" transform="translate(${x} ${y + FEET}) scale(1 .56)"><circle r="${i === stops.length - 1 ? 8.5 : 7.5}"/><text y="2.6">${i + 1}</text></g>`;
+  const behind = stops.map((p, i) => (map.things.some((q) => q.fades && hides(q, p[0], p[1] + FEET)) ? stop(p, i) : '')).join(''); // a stop behind a container shows through it, faintly
+  return `<svg class="siteplan siteplan--tilt siteplan--street" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escAttr(site.aria)}">
+    <g class="tm-ground">${map.ground}${!sight ? '' : `<polygon class="sp-sight ${kit === 'drone' ? 'sp-sight--drone' : ''}" points="${pts(sight)}"/>`}${clean ? '' : `<g class="sp-stops">${stops.map(stop).join('')}</g>`}</g>
+    <circle class="sp-alarm" cx="0" cy="0" r="6"/>
+    <defs><clipPath id="sp-face-clip"><circle r="6.5"/></clipPath><clipPath id="sp-heavy-face-clip"><circle r="8"/></clipPath></defs>
+    <g class="fs-panes"></g><g class="fs-glass"></g><g class="fs-ground"></g>
+    <g class="tm-stand">${map.things.map((t) => `<g class="tm-thing">${t.svg}</g>`).join('')}</g>
+    <g class="fs-glassup"></g>
+    ${clean || !behind ? '' : `<g class="sp-stops sp-stops--behind">${behind}</g>`}
+    ${map.over}
+    <g class="tm-labels">${map.labels.map((l) => `<text class="sp-label ${l.hi ? 'sp-label--hi' : ''}" x="${l.x}" y="${l.y}">${escAttr(l.text)}</text>`).join('')}</g>
+    <g class="sp-cmd"></g><g class="sp-tokens"></g><g class="sp-fx"></g>
+  </svg>`;
+}
+
+/**
  * The plan's markup for a site. kit: the overwatch kit (its sight is drawn) or null. mood: 'plain',
  * 'night' or 'rain' (ui/sitemood.js; the watch picks it from the place's key), with district for its
  * palette. A site's `furniture` ([{ id, x, y, w, h }], ui/furniture.js) is drawn over its shapes,
  * under the props and the route. tilt: the new fight look, where the site has it (canTilt).
  */
 export function sitePlanSvg({ kit = null, site: given = SITES.generic, clean = false, mood = 'plain', district = null, tilt = false } = {}) {
+  if (tilt && onStreet(given)) return tiltedStreetSvg(given, siteHeight(given), { kit, mood, district, clean });
   if (tilt && canTilt(given)) return tiltedPlanSvg(given, siteHeight(given));
   const site = gridSite(given); // the route across and up/down, corners cut (ui/route.js, 2026-11-07)
   const H = siteHeight(site);
@@ -416,12 +448,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given) : null; // the new fight look (2026-12-22): small people on a tilted floor
+  const street = !!tilt?.perch; // a street of it (slice 4): the overwatch stands up on the crane or a roof, and whoever the crew meets on the way is a small person too
   const ops = new Map(); // everyone with a token, by id
-  const P = site.points;
+  const P = street ? { ...site.points, perch: tilt.perch } : site.points;
   const PATHS = site.paths;
   const ZONE_END = { start: P.van, in: PATHS.in.at(-1), inside: PATHS.inside.at(-1), target: P.target, out: P.van };
   const H = siteHeight(site); // a hall compound is taller than the usual map
-  const FULL = [0, 0, W, H];
+  const AREA = street ? tilt.box : [0, 0, W, H]; // what is drawn of the place: a tilted street's heights rise past the site's top edge
+  const FULL = street ? [0, -34, W, H + 48] : AREA;
   const VB = { full: FULL, ...site.views, out: FULL };
   // Beside the van, clear of the group, towards the middle of the map.
   const side = P.van[0] < W / 2 ? 1 : -1;
@@ -439,8 +473,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   function fit(box) {
     const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     let [x, y, w, h] = box;
-    if (w / h > ar) { const nh = Math.min(H, w / ar); y -= (nh - h) / 2; h = nh; } else { const nw = Math.min(W, h * ar); x -= (nw - w) / 2; w = nw; }
-    return [Math.max(0, Math.min(W - w, x)), Math.max(0, Math.min(H - h, y)), w, h];
+    if (w / h > ar) { const nh = Math.min(AREA[3], w / ar); y -= (nh - h) / 2; h = nh; } else { const nw = Math.min(W, h * ar); x -= (nw - w) / 2; w = nw; }
+    return [Math.max(0, Math.min(W - w, x)), Math.max(AREA[1], Math.min(AREA[1] + AREA[3] - h, y)), w, h];
   }
   let view = fit(VB[zone] ?? VB.full);
   svg.setAttribute('viewBox', view.join(' '));
@@ -509,7 +543,10 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   };
   const bodies = tilt ? createBodies(svg, {
     things: tilt.things, op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced,
-    walked: () => { const seen = walkSeen(site, walkReach(site, here)); return seen.walked.length ? seen.walked : [here]; },
+    walked: () => {
+      if (street) { const way = zoneNow === 'out' ? [] : [...PATHS.in, ...PATHS.inside.slice(1), ...PATHS.target.slice(1)], i = way.findIndex((p) => Math.hypot(p[0] - here[0], p[1] - here[1]) < 1); return i < 0 ? [here] : way.slice(0, i + 1); }
+      const seen = walkSeen(site, walkReach(site, here)); return seen.walked.length ? seen.walked : [here];
+    },
   }) : null;
   if (darkwrap) {
     drawDark();
@@ -527,6 +564,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   let panning = 0; // the newest pan wins: an older one still easing (the round's opening frame) stops when a beat points the camera (2026-12-09)
   function panTo(name, ms = 700) {
     const to = Array.isArray(name) ? name : (ground && name !== 'full' && walkBox(ZONE_END[name] ?? here)) || fit(VB[name] ?? VB.full);
+    if (street && !svg.classList.contains('is-fight')) nameWalk(to);
     const from = [...view];
     const id = ++panning;
     if (reduced() || ms <= 0) { view = [...to]; svg.setAttribute('viewBox', to.join(' ')); return; }
@@ -553,7 +591,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   };
   const flash = async (at, tone = 'hit') => { const c = el('circle', { class: `sp-flash sp-flash--${tone}`, cx: at[0], cy: at[1], r: 5 }); fx.append(c); await wait(450); c.remove(); };
   const ring = async (at, ok) => { const c = el('circle', { class: `sp-ring ${ok ? 'sp-ring--ok' : 'sp-ring--bad'}`, cx: at[0], cy: at[1], r: 9 }); fx.append(c); await wait(700); c.remove(); };
-  const spawn = (at, cls, mark) => { const g = el('g', { class: cls }); g.append(el('circle', { r: 6 }), el('text', {}, mark)); place(g, at); fx.append(g); return g; };
+  let met = 0;
+  const spawn = (at, cls, mark) => { const g = el('g', { class: cls }); if (street && /sp-(enemy|npc)/.test(cls)) { g.dataset.met = `m:${++met}`; g.append(el('text', { class: 'sp-met', y: -21 }, mark)); place(g, at); tokens.append(g); return g; } g.append(el('circle', { r: 6 }), el('text', {}, mark)); place(g, at); fx.append(g); return g; };
   const pulse = async (at, ms = 1600) => { alarm.setAttribute('cx', at[0]); alarm.setAttribute('cy', at[1]); alarm.classList.add('is-on'); await wait(ms); alarm.classList.remove('is-on'); };
 
   async function shot(to, hit, victim = null) {
@@ -590,27 +629,30 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // On an inside floor (phase 5 slice 3, 2026-12-19): the camera holds the fight's ground and the tokens, clear of the pills over the
   // map's top, and the labels step off whoever stands on them (placeLabels with the tokens as marks). Every other site as before.
   const ground = site.inside ? site.fight?.ground ?? null : null;
-  const labelNodes = ground ? labelNodesOf(svg, !!tilt) : [];
+  const labelNodes = ground || street ? labelNodesOf(svg, !!tilt) : [];
   const labels = tilt?.labels ?? site.labels;
   const labelsAt = tilt ? labels : ground ? placeLabels(labels, [], H) : [];
   /** The share of the map's height the pills over its top cover (ui/watch.js: the status, the alert, the floor tag). */
   function hudTop() {
     const map = svg.closest('.watch__map');
     const r = svg.getBoundingClientRect();
-    if (!ground || !map || !(r.height > 0)) return 0;
+    if (!(ground || street) || !map || !(r.height > 0)) return 0;
     const low = Math.max(0, ...[...map.querySelectorAll('.watch__phase, .watch__alert, .watch__floortag')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0 && b.width > 0).map((b) => b.bottom - r.top));
     return low > 0 ? Math.min(0.4, (low + 4) / r.height) : 0;
   }
   /** The labels off the tokens (a token's face and its bar under it) and inside the frame, below the pills (view). */
   function relabel(list, view) {
-    const placed = placeLabels(labels, list.map(([x, y]) => (tilt ? [x, y - 5, 13] : [x, y + 2, 11])), H, view, !!tilt);
+    const placed = placeLabels(labels, list.map(([x, y]) => (tilt ? [x, y - 5, 13] : [x, y + 2, 11])), H, view, !!tilt && !street, street ? AREA[1] + 8 : 8);
     placed.forEach((l, i) => {
       const n = labelNodes[i];
       if (!n) return;
+      if (street) { const [x, y, w, h] = labelBox(l); n.classList.toggle('is-out', x < view[0] || y < view[1] || x + w > view[0] + view[2] || y + h > view[1] + view[3]); } // whole in the frame, clear of the pills, or not at all
       const dx = l.x - labelsAt[i].x; const dy = l.y - labelsAt[i].y;
       n.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : '';
     });
   }
+  /** The names on a street's walk: whole in the frame the camera goes to, clear of the pills over the map's top. */
+  function nameWalk(box) { const top = hudTop(); relabel([], [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top)]); }
   // The newest fight frame, so a map that changes size mid-fight (taller while fighting, shorter while a call-in waits: styles.css
   // .watch.is-fighting) is framed again at once, in its new shape, instead of showing the old box letterboxed (2026-12-19).
   let framed = null;
@@ -630,7 +672,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const bar = bars && !close && svg.clientHeight > 0 ? Math.min(0.2, LETTERBOX / svg.clientHeight) : 0;
     const top = close ? 0 : Math.max(hudTop(), bar);
     const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top, bottom: bar, keep: perch || (tilt && !close && !bars && !wide && overwatch?.op) ? perchBox(site, !!tilt) : null, ...(tilt ? { area: tilt.box, back: wide ? 1 : TILT_BACK } : {}) }); // wide: the whole ground is far enough back
-    if (box && ground && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bar)]);
+    if (box && (ground || street) && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bar)]);
     return box;
   }
   /** A camera box round every spot in the fight, with room for the tokens (frameFight). */
@@ -766,7 +808,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
     frame: (list, { tight = false, close = false, perch = false, bars = false } = {}) => { const box = frameOn(list, { close, perch, bars }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
-    bodies, pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
+    bodies, perch: street ? P.perch : null, pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
   // Run and gun (2026-12-19): letterbox bars over the map from the run's first picture to its last, as the stage plays it (not as the rules
@@ -878,13 +920,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const i = (nth[p.zone] = (nth[p.zone] ?? -1) + 1);
       const spot = site.posts?.[p.zone];
       if (!spot || postNodes.has(p.step)) continue;
-      const node = spawn([spot[0] + i * 15, spot[1]], 'sp-enemy sp-enemy--post', String(p.guards));
+      const node = spawn([spot[0] + i * (street ? 18 : 15), spot[1] - (street ? 9 : 0)], 'sp-enemy sp-enemy--post', String(p.guards));
       node.setAttribute('aria-hidden', 'true');
       postNodes.set(p.step, node);
     }
   }
 
   // On a floor the walk is framed like a fight on it from the first draw (2026-12-20): the lit ground and the crew, under the pills.
+  if (street) nameWalk(view);
   if (ground) { const box = walkBox(); if (box) { view = box; svg.setAttribute('viewBox', box.join(' ')); } }
 
   return {
@@ -922,7 +965,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const me = cue.actor ? posOf(cue.actor) : here;
       const id = cue.incident;
       let foe = null; let npc = null; let torch = null;
-      if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, 8, -5)); }
+      const by = street ? 17 : 8; // small people need room to stand face to face
+      if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, by, -5)); }
       else if (id === 'patrol') {
         const g = near(me, 30, -20);
         foe = spawn(g, 'sp-enemy sp-enemy--patrol', '•');
@@ -949,9 +993,9 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const t = tok(cue.actor);
       t?.classList.add('is-cornered');
       if (cue.save) {
-        if (foe && id === 'patrol') place(foe, near(me, 8, -5));
+        if (foe && id === 'patrol') place(foe, near(me, by, -5));
         await wait(400);
-        const target = foe ? near(me, 8, -5) : me;
+        const target = foe ? near(me, by, -5) : me;
         if (cue.save.via === 'overwatch') await (cue.save.kit === 'drone' ? drone(target, cue.save.success) : shot(target, cue.save.success));
         else if (cue.save.by) await lunge(cue.save.by, target, cue.save.success);
         if (cue.save.success) foe?.classList.add('is-dead');

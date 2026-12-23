@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sitePlanSvg, frameFight, perchBox, labelNodesOf, placeLabels, labelBox } from '../src/ui/siteplan.js';
+import { sitePlanSvg, canTilt, frameFight, perchBox, labelNodesOf, placeLabels, labelBox } from '../src/ui/siteplan.js';
 import { SITES } from '../src/data/sites.js';
 import { ENEMIES } from '../src/data/fights.js';
 import { towerFloor } from '../src/core/towerfloor.js';
@@ -25,7 +25,9 @@ test('a tower floor is tilted with the setting on, and today\'s map with it off'
 });
 
 test('a place the new look does not cover keeps today\'s map, setting on or off', () => {
-  for (const [k, site] of Object.entries(SITES)) assert.equal(sitePlanSvg({ site, tilt: true }), sitePlanSvg({ site }), k);
+  const drawn = Object.entries(SITES).filter(([, site]) => canTilt(site)).map(([k]) => k).sort(); // slice 4 (2026-12-22): the Docks and Old Town are drawn; tests/tiltstreet.test.js
+  assert.deepEqual(drawn, ['docks', 'oldTown']);
+  for (const [k, site] of Object.entries(SITES)) if (!drawn.includes(k)) assert.equal(sitePlanSvg({ site, tilt: true }), sitePlanSvg({ site }), k);
 });
 
 test('every kind of enemy that wears a uniform or is a machine has a body of its own', () => {

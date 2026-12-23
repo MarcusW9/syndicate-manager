@@ -81,8 +81,8 @@ function backOf(site, p) {
 }
 
 /** One path of tiles or lines rather than a rect each: the strings stay short. */
-const tiles = (q, [cw, ch], gap, keep) => { let d = ''; for (let y = q.y; y < q.y + q.h; y += ch) for (let x = q.x; x < q.x + q.w; x += cw) if (keep(x, y)) d += `M${x + gap} ${y + gap}h${Math.min(cw, q.x + q.w - x) - gap * 2}v${Math.min(ch, q.y + q.h - y) - gap * 2}h${gap * 2 - Math.min(cw, q.x + q.w - x)}Z`; return d; };
-const grid = (q, [cw, ch]) => { let d = ''; for (let y = q.y + ch; y < q.y + q.h; y += ch) d += `M${q.x} ${y}h${q.w}`; for (let x = q.x + cw; x < q.x + q.w; x += cw) d += `M${x} ${q.y}v${q.h}`; return d; };
+export const tiles = (q, [cw, ch], gap, keep) => { let d = ''; for (let y = q.y; y < q.y + q.h; y += ch) for (let x = q.x; x < q.x + q.w; x += cw) if (keep(x, y)) d += `M${x + gap} ${y + gap}h${Math.min(cw, q.x + q.w - x) - gap * 2}v${Math.min(ch, q.y + q.h - y) - gap * 2}h${gap * 2 - Math.min(cw, q.x + q.w - x)}Z`; return d; };
+export const grid = (q, [cw, ch]) => { let d = ''; for (let y = q.y + ch; y < q.y + q.h; y += ch) d += `M${q.x} ${y}h${q.w}`; for (let x = q.x + cw; x < q.x + q.w; x += cw) d += `M${x} ${q.y}v${q.h}`; return d; };
 
 function roomFloor(q, r, light) {
   const [a, b, how] = FLOORS[q.kind] ?? FLOORS.store; let s = R(q.x, q.y, q.w, q.h, a);
@@ -101,7 +101,7 @@ const liftDoors = (x, b, w, n) => R(x - 1.6, b - 25, w + 3.2, 25, '#12161e') + R
 const exitSign = (x, y, w = 14) => R(x - w / 2, y, w, 3.6, SIGN) + L(`M${x - w / 2 + 2} ${y + 1.8}h${w - 5}m-2 -1l2 1l-2 1`, '#dfffee', 0.6);
 const stairDoorFront = (x, b, w) => R(x - 1.4, b - 25, w + 2.8, 25, '#12161e') + R(x, b - 23.6, w, 23.6, '#c49a35') + R(x, b - 23.6, w, 1, '#f1cc6a') + R(x + 3, b - 20, w - 6, 8, '#1d2430') + P(`M${x + 4} ${b - 12.4}l4 -7.2h1.6l-4 7.2Z`, '#8fb0c4', op(0.4)) + R(x + w - 3, b - 11, 1.4, 3, '#3a2f12') + exitSign(x + w / 2, b - 30, w - 2);
 /** A wall across the way we look hides whoever crouches behind it, so it stands in short lengths, each fading by itself. */
-const lengths = (a, b) => { const k = Math.max(1, Math.round((b - a) / 24)), w = (b - a) / k; return Array.from({ length: k }, (_, i) => [a + i * w, a + (i + 1) * w]); };
+export const lengths = (a, b) => { const k = Math.max(1, Math.round((b - a) / 24)), w = (b - a) / k; return Array.from({ length: k }, (_, i) => [a + i * w, a + (i + 1) * w]); };
 /** What hangs on the near face of a wall cut to the waist, so a long one is not bare: a panel, a notice, a socket and its cable. */
 const wallBits = (x1, x2, y, r) => { let s = ''; for (let x = x1 + 4 + r() * 20; x < x2 - 9; x += 24 + r() * 22) s += choose(r, [
   () => R(x, y - 8.4, 6, 4.4, '#0f151e') + R(x + 0.6, y - 7.8, 4.8, 3.2, '#1f7f7c', op(0.8)), () => R(x, y - 8.8, 4, 5, '#ded8c8', op(0.75)) + R(x + 4.8, y - 8.2, 3, 3.6, '#c9b88a', op(0.7)),
@@ -132,7 +132,7 @@ function dress(q, home, K, r) {
 }
 
 /** A door seen edge on says so on the floor: a lit mat on its near side with arrows into it. (dx: which way out of the door, ±1.) */
-const mat = (x, y, half, dx, c) => R(dx > 0 ? x + 1.5 : x - 11.5, y - half, 10, half * 2, c, op(0.2)) + L(`M${x + dx * 1.5} ${y - half}h${dx * 10}v${half * 2}h${dx * -10}`, c, 0.7, op(0.65)) + L([0, 1].map((i) => `M${x + dx * (9 - i * 3.4)} ${y - 3}l${dx * -3} 3l${dx * 3} 3`).join(''), c, 1.1, op(0.8));
+export const mat = (x, y, half, dx, c) => R(dx > 0 ? x + 1.5 : x - 11.5, y - half, 10, half * 2, c, op(0.2)) + L(`M${x + dx * 1.5} ${y - half}h${dx * 10}v${half * 2}h${dx * -10}`, c, 0.7, op(0.65)) + L([0, 1].map((i) => `M${x + dx * (9 - i * 3.4)} ${y - 3}l${dx * -3} 3l${dx * 3} 3`).join(''), c, 1.1, op(0.8));
 
 /** The core's inside, seen from above where it is cut away: shafts with their cars, flights of steps. */
 function coreInside(q, site, K) {
@@ -275,7 +275,7 @@ function darkOf(site, q, edges) {
 }
 
 /** The site's labels, each moved to the nearest place on open floor (a room's in its room, a lift's or a stair's by its door): clear of whatever stands up, of the walls and of each other. */
-function placeOnFloor(site, all, lit, cores) {
+export function placeOnFloor(site, all, lit, cores, low = 226, reach = 48) {
   const taken = all.filter((q) => !q.flat && q.kind !== 'glass').map((q) => ({ x: q.x, y: q.top, w: q.w, h: q.base - q.top })), out = [];
   const doors = cores.flatMap((q) => q.doors.map((d) => ({ kind: d.kind, at: { n: [d.at, q.y - 9], s: [d.at, q.y + q.h + 11], w: [q.x - 24, d.at], e: [q.x + q.w + 24, d.at] }[d.face] })));
   const KIND = { LIFTS: 'lift', 'SERVICE LIFT': 'service', STAIRS: 'stair' };
@@ -284,11 +284,11 @@ function placeOnFloor(site, all, lit, cores) {
     let best = null;
     const own = q ? [] : doors.filter((d) => d.kind === KIND[l.text]), off = (d) => Math.hypot(d.at[0] - l.x - w / 2, d.at[1] - l.y);
     const door = [...own].sort((a, b) => off(a) - off(b))[0], [lx, ly] = door ? [Math.round(door.at[0] - w / 2), Math.round(door.at[1])] : [l.x, l.y];
-    const [x0, x1, y0, y1] = q ? [q.x + 3, Math.max(q.x + 3, q.x + q.w - w - 3), q.y + 9, q.y + q.h - 3] : [lx - 48, lx + 48, ly - 34, ly + 40];
+    const [x0, x1, y0, y1] = q ? [q.x + 3, Math.max(q.x + 3, q.x + q.w - w - 3), q.y + 9, q.y + q.h - 3] : [lx - reach, lx + reach, ly - 34, ly + 40];
     for (let y = y0; y <= y1; y += 3) for (let x = x0; x <= x1; x += 4) {
-      const b = at(x, y); if (b.x < 8 || b.x + w > 352 || b.y < 2 || b.y > 226) continue;
+      const b = at(x, y); if (b.x < 8 || b.x + w > 352 || b.y < 2 || b.y > low) continue;
       if (!q && (site.rooms.some((a) => overlap(a, b)) || site.shapes.some((s) => s.cls === 'sp-core' && overlap({ x: s.x, y: s.y, w: s.w, h: s.h }, b)))) continue;
-      const cover = [...taken, ...out.map((o) => o.b)].reduce((t, a) => t + shared(a, b), 0), dark = shared(lit, b) < w * 4 ? 30 : 0;
+      const cover = [...taken, ...out.map((o) => o.b)].reduce((t, a) => t + shared(a, b), 0), dark = lit && shared(lit, b) < w * 4 ? 30 : 0;
       const cost = cover * 3 + dark + Math.hypot(x - lx, y - ly);
       if (!best || cost < best.cost) best = { cost, x, y, b, cover };
     }
