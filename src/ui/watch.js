@@ -45,6 +45,7 @@ const SPEEDS = [['0.5×', 2], ['1×', 1], ['2×', 0.5], ['4×', 0.25]]; // label
 const PACE = { quick: 150, phase: 1000, beat: 2000, note: 1300, card: 1300, result: 1000, bad: 700 };
 
 let lastKey = null; // the key of the watch before this one, so a new stop of the same job can fade in (mountWatch)
+let carried = null; // { job, shown }: the watch this render replaces and how much of the feed it had shown; null when the page before wasn't the job (a call just taken)
 let live = null; // { key, el, plan, shown, timer, chain, onAuto, ui, callKey, unseen }
 let paused = false;
 let speed = 1;
@@ -156,6 +157,7 @@ export function fadeOutStop(am, then) {
 export function stopWatch() {
   if (leaving) { clearTimeout(leaving); leaving = null; }
   if (live) lastKey = live.key;
+  carried = live ? { job: live.key.split('|')[0], shown: live.shown } : null;
   if (live?.timer) clearTimeout(live.timer);
   if (live?.fastTimer) clearTimeout(live.fastTimer);
   live?.unlisten?.();
@@ -169,16 +171,18 @@ export function stopWatch() {
  * Before the first stop (am.maps.at still null) the watch would draw the job's own map, then cut to black
  * when the stop lands: instead the map starts under a black card that holds, naming the stop to come, and the
  * stop's own card takes over from it and fades in (2026-12-09). Not when the crew is done for the day.
+ * Joining a crew on its way to its next stop (a call taken, 2026-12-22): the same held card, so the stop they have already left never shows.
  * Returns when a fading card will be gone (performance.now() ms), so the clock waits for the map to show (schedule).
  */
-function travelCard(el, am, before) {
+function travelCard(el, am, before, joining) {
   if (am.done || !am.maps) return;
   const tpl = templateById(am.templateId);
   if (!mapsOf(tpl, am)) return;
   const at = am.maps.at;
-  if (!at) {
-    const step = currentStep(am);
-    if (step?.type === 'stop' && !dayDone(am)) travelCover(el, stopOf(tpl, step.id, am), 'hold');
+  const step = currentStep(am);
+  const leavingNow = step?.type === 'stop' && !dayDone(am);
+  if (!at || (joining && leavingNow)) {
+    if (leavingNow) travelCover(el, stopOf(tpl, step.id, am), 'hold');
     return;
   }
   if (!before || before === watchKey(am) || before.split('|')[0] !== am.jobId) return;
@@ -231,8 +235,10 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
   live?.unlisten?.();
-  const arriveUntil = (arriving ? floorStamp(el, FLOOR_WORDS.up.replace('{floor}', am.insideFloor.floor)) : travelCard(el, am, lastKey)) ?? 0; // the clock waits for the new stop's map to fade in (schedule), or the floor's stamp
-  live = { key: watchKey(am), el, plan, arriveUntil, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null };
+  const seen = carried?.job === String(am.jobId) ? carried.shown : null; // null: the job wasn't on screen before this
+  const arriveUntil = (arriving ? floorStamp(el, FLOOR_WORDS.up.replace('{floor}', am.insideFloor.floor)) : travelCard(el, am, lastKey, seen === null)) ?? 0; // the clock waits for the new stop's map to fade in (schedule), or the floor's stamp
+  live = { key: watchKey(am), el, plan, arriveUntil, shown: 0, timer: null, chain: Promise.resolve(), onAuto, onFightNext, ui, callKey: null, unseen: 0, pinned: true, autoUntil: 0, state, fastTimer: null,
+    faded: !!el.querySelector('.watch__travel--hold') }; // already black: the next stop is drawn at once, with no fade out first (leavingStop)
   // Following: pinned to the newest moment until the reader scrolls. Scroll events while our own
   // scroll is still moving don't count; a wheel, a touch or a key means the reader took over.
   const me = live;
@@ -263,7 +269,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     me.unlisten = () => { off(); ro.disconnect(); };
   }
   if (am.battle) plan.syncFight({ ...fightView(am.battle), ...(am.battle.engine === 2 && am.battle.spots ? { stage: stageOf(am.battle) } : {}) }); // a page opened mid-fight draws it as it stands
-  sync(state, { animate: false });
+  sync(state, { animate: false, seen });
   if (arriving && am.zone && am.zone !== 'in') live.chain = live.chain.then(() => plan.enter(am.zone)).catch(() => {}); // off the lift, on to where they are
   // A job just finished: the page redraws in the same layout, with the summary at the end of the
   // feed (owner, 2026-11-03: "it can stay in the same view with the summary there"). Show it.
@@ -394,7 +400,7 @@ function markSeen() {
   if (b) b.hidden = true;
 }
 
-function sync(state, { animate }) {
+function sync(state, { animate, seen = 0 }) {
   const am = state.activeMission;
   const { el, ui } = live;
   // Follow unless they scrolled away from the newest moment (always on the first draw).
@@ -404,12 +410,12 @@ function sync(state, { animate }) {
   if (am.battle?.auto) el.querySelector('.watch__map')?.classList.remove('fs-run');
   const items = feedItems(am.events ?? [], { kit: am.overwatch?.kit ?? null });
   const fresh = items.slice(live.shown);
+  let wait = readingTime(animate ? fresh : unread(items, seen));
   live.shown = items.length;
   const feed = el.querySelector('.watch__feed');
   // Before the first step: the brief, until the run starts.
   if (!items.length) { if (!feed.childElementCount) feed.innerHTML = `<p class="wf-brief">${ui.esc(ui.brief(state))}</p>`; }
   else feed.querySelector('.wf-brief')?.remove();
-  let wait = 0;
   for (const item of fresh) {
     const node = document.createElement('div');
     node.innerHTML = itemHtml(ui, item, animate);
@@ -417,7 +423,7 @@ function sync(state, { animate }) {
     feed.append(child);
     // One person's roll gets a face-off over the map first (ui/duel.js, playtest 2026-11-07).
     const duel = animate ? duelFor(item, (id) => opsOf(state, id ? [id] : [])[0], am.jobId) : null;
-    wait += paceOf(item) + (duel ? DUEL_MS : 0);
+    if (duel) wait += DUEL_MS;
     if (animate) {
       const plan = live.plan;
       const host = el.querySelector('.watch__map');
@@ -521,6 +527,13 @@ function paceOf(item) {
   if (item.type !== 'card') return PACE[item.type] ?? PACE.note;
   return PACE.card + item.results.length * PACE.result + (item.results.some((r) => r.tone === 'bad') ? PACE.bad : 0);
 }
+
+/** The moments a redrawn watch still waits on: those the watch before it hadn't shown. Joining a job (seen null: a call just taken), none:
+ *  what happened before the call is history, and waiting on it held the old map for seconds (owner, 2026-12-22). */
+export const unread = (items, seen) => items.slice(seen ?? items.length);
+
+/** How long these moments hold the next step (ms at normal speed). */
+export const readingTime = (items) => items.reduce((ms, item) => ms + paceOf(item), 0);
 
 function schedule(state, ms) {
   if (live.timer) clearTimeout(live.timer);
