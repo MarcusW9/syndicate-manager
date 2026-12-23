@@ -228,6 +228,15 @@ function rxStats(op) {
     return `<span class="rx-stat ${i ? '' : 'is-main'}" role="img" aria-label="${esc(statName(k))} ${v}"><small aria-hidden="true">${statGlyph(k)}${statShort(k)}</small><b class="${band ? `is-${band}` : ''}" aria-hidden="true">${v}</b></span>`;
   }).join('')}</span>`;
 }
+/** Every stat in its own column, always in the same order, so runners compare down the list (2026-12-22): shown in place of the three where the list is wide enough. */
+function rxAllStats(op) {
+  const main = primaryStat(op);
+  return `<span class="rx-stats rx-stats--all">${ROLL_STATS.map((k) => {
+    const v = ratedStat(op, k); const band = k === main ? '' : statBand(v);
+    return `<span class="rx-stat ${k === main ? 'is-main' : ''}"><b class="${band ? `is-${band}` : ''}">${v}</b></span>`;
+  }).join('')}</span>`;
+}
+const RX_STAT_HEADS = ROLL_STATS.map((k) => `<span>${statGlyph(k)}${statShort(k)}</span>`).join('');
 /** Fame only once they have a name (above the first tier), the top tier in amber. */
 const rxFame = (op) => { const f = fameOf(op); return FAME_TIERS.indexOf(f) > 0 ? `<span class="rx-fame ${f === 'elite' ? 'is-elite' : ''}">${esc(fameName(f))}</span>` : ''; };
 const rxWage = (op) => `<span class="rx-wage">${esc(money(op.wage ?? 0))}<small>/wk</small></span>`;
@@ -258,7 +267,8 @@ function plaque(m, line, high, when) {
 /**
  * Crew: who we have and who we could get. Sub-tabs Crew · Leads · Wall (Halls and the Armoury moved to Tong in step 2).
  * In the instrument look since 2026-12-09 (owner's pick B, the squad list, in docs/mockups/2026-12-02-roster/): one panel with a
- * row per runner, Football Manager style, and a side column with the roster's numbers, Needs you and Leads. On a desktop it is
+ * row per runner, Football Manager style. The Crew tab has no side column since 2026-12-22 (it repeated the list; wages moved to the
+ * top line); Leads and Wall keep it (rosterSide). Under the Level up filter a row opens the runner's Skills. On a desktop it is
  * one screen, the list scrolling inside (fitRoster). A row opens the runner's page (2026-12-12: the picked-runner card that
  * repeated the row is gone; ui/actions.js crew-pick).
  */
@@ -283,23 +293,24 @@ export function renderCrew() {
   const city = cityRanks(state); // counted once for the whole list's grades
   const count = (id) => state.crew.filter(FILTERS[id]).length;
   const free = count('ready');
+  const wages = state.crew.reduce((n, o) => n + (o.wage ?? 0), 0);
   const cell = (id, label) => `<button class="${filter === id ? 'is-on' : ''}" data-action="crew-filter" data-id="${id}" aria-pressed="${filter === id}">${esc(label)}<small>${count(id)}</small></button>`;
   const body = {
     roster: () => `
       <section class="jx-panel rx-list" aria-label="The crew">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Crew // </span>${state.crew.length} on the roster</h2>
           <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', 'Away or hurt')}${cell('renowned', fameName('elite'))}</nav></div>
-        <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span>Stats</span><span>Wage</span></div>
+        <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span class="rx-th__three">Stats</span><span class="rx-th__all">${RX_STAT_HEADS}</span><span>Wage</span></div>
         <div class="rx-body">
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
     const s = rosterStatus(op); const g = ownGrade(state, op, city);
-    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
             ${rowFace(op)}
             <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
             <span class="rx-stcell">${rxLight(s)}</span>
             <span class="rx-gs">${rxGauges(op)}</span>
-            ${rxStats(op)}
+            ${rxStats(op)}${rxAllStats(op)}
             <span class="rx-end">${rxWage(op)}${rxFame(op)}</span>
           </button></li>`;
   }).join('')}</ul>
@@ -345,11 +356,11 @@ export function renderCrew() {
       <div class="jx-head">
         <h1 class="sr-only">Roster</h1>
         ${subTabs('Roster sections', 'crew-tab', [['roster', 'Crew'], ['leads', 'Leads', recruits.length], ['wall', 'Wall']], tab)}
-        <p class="jx-status">Crew <b>${free} of ${state.crew.length}</b> free · <b>${state.crew.length}/${cap}</b> beds</p>
+        <p class="jx-status">Crew <b>${free} of ${state.crew.length}</b> free · <b>${state.crew.length}/${cap}</b> beds · <b>${esc(money(wages))}</b>/wk</p>
       </div>
       <div class="jx-cols rx-cols">
         <div class="rx-main">${body}</div>
-        ${rosterSide(order, cap, free)}
+        ${tab === 'roster' ? '' : rosterSide(order, cap, free)}
       </div>
     </div>`;
 }
@@ -357,7 +368,7 @@ export function renderCrew() {
 /** Needs you shows this many at a time (2026-12-12, owner), the rest a page away, so Leads stays on the same screen. */
 const NEEDS_PAGE = 5;
 
-/** The roster's side column: the numbers and beds, Needs you, and Leads. */
+/** The side column on Leads and Wall: the numbers and beds, Needs you, and Leads (on Wall). */
 function rosterSide(order, cap, free) {
   const tab = ['roster', 'leads', 'wall'].includes(V.crewTab) ? V.crewTab : 'roster';
   const recruits = state.recruits ?? [];
