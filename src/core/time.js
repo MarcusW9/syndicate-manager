@@ -20,7 +20,7 @@ import { NAMES } from '../config/names.js';
 import { rollRumour } from './rumours.js';
 import { moveCash, startCashDay, money } from './money.js';
 import { advanceAway } from './away.js';
-import { weekSummary, weekStartOf } from './week.js';
+import { billDue, weekSummary, weekStartOf } from './week.js';
 import { refreshSideBoard, returnSideTasks } from './sidetasks.js';
 import { tickExpeditions } from './expeditions.js';
 import { dailyTraits } from './earned.js';
@@ -28,6 +28,7 @@ import { weeklyRecord } from './record.js';
 import { weeklyLoyalty } from './loyalty.js';
 import { weeklyFame } from './fame.js';
 import { checkRetirement } from './retirement.js';
+import { weeklyFeuds, tickFeuds } from './feuds.js';
 import { weeklyPoach } from './mobility.js';
 import { weeklyOath } from './oath.js';
 import { weeklyRivals } from './rivals.js';
@@ -136,6 +137,7 @@ export function advanceDay(prev) {
   returnSideTasks(state); // side tasks whose crew is back today resolve
   tickContracts(state); // runners on a post play their day; a hit post calls in (core/contracts.js)
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
+  tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)
   checkRaids(after); // a raid due today knocks (after the crews due back are home); a hot district with a hall may draw a warning (core/raids.js)
   return after;
@@ -153,13 +155,8 @@ function newSeason(state) {
   });
 }
 
-/** What Sunday will cost: wages for everyone alive, plus rent. */
-export function weeklyBill(state) {
-  const wages = state.crew
-    .filter((op) => op.condition.injury !== 'dead')
-    .reduce((sum, op) => sum + op.wage, 0) + backroomWages(state); // the back room draws a share of its wages
-  return { wages, rent: state.rent, total: wages + state.rent };
-}
+/** What Sunday will cost: the same sum the screens show (core/week.js billDue). */
+export const weeklyBill = (state) => billDue(state);
 
 function settleWeek(state) {
   const brokered = brokerWeek(state); // the work boards' week, before the bills (core/broker.js)
@@ -174,6 +171,7 @@ function settleWeek(state) {
   weeklyLoyalty(state); // loyalty drifts with work, pay and losses (core/loyalty.js)
   weeklyFame(state); // standing slips on the bench, Elite can lapse, fame may climb (core/fame.js)
   weeklyRivals(state); // the other tongs' week, on its own key: no roll moves (core/rivals.js)
+  weeklyFeuds(state); // our runners and other tongs' may have a moment off screen; hashed, no roll moves (core/feuds.js)
   weeklyOath(state); // one notice when a runner could be sworn (core/oath.js)
   weeklyPoach(state); // a rival may make an offer for a runner; unanswered offers take effect (core/mobility.js)
   checkRetirement(state); // at most one long-serving runner asks to retire; hashed, no roll moves (core/retirement.js)

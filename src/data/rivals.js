@@ -194,9 +194,12 @@ export const HEAD_DEAL = {
   line: 'They built {tong}, or kept it standing. With it going under, they would come, at a price.',
 };
 /** The signing read's words for what drew a name to us (the parts of persuasion; ui/tongs.js renderLeadName). */
+// The Word's kinds that are about a runner of ours and one of theirs.
+export const FEUD_KINDS = ['roof', 'needle_theirs', 'needle_ours', 'respect'];
+
 export const PERSUADE_TEXT = {
   lead: 'What draws them:',
-  parts: { momentum: 'a tong on the way up', rooms: 'what our halls have in them', homeRoom: 'what our hall in their district has in it', division: 'our place in the city', stars: 'the names on our crew', lead: 'a leader to follow', bed: 'a bed waiting', cash: 'money in the bank' },
+  parts: { respect: 'the respect between them and one of our runners', momentum: 'a tong on the way up', rooms: 'what our halls have in them', homeRoom: 'what our hall in their district has in it', division: 'our place in the city', stars: 'the names on our crew', lead: 'a leader to follow', bed: 'a bed waiting', cash: 'money in the bank' },
   none: 'Nothing about us draws them yet; it comes down to the money.',
 };
 export const CHANGED_LINE = 'Things have changed since our last look.';
@@ -320,6 +323,11 @@ export const WORD_TEXT = {
   we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
   head_signed: ["{tong}'s head has walked out on the house. Word is another tong made the offer.", "{tong} has lost its head to another table. Nobody thought they'd go.", "The head of {tong} has left it. The ones still there are not saying much."],
   div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
+  // Our runners and other tongs' (core/feuds.js, 2026-12-22): needle, respect, and a roof. {runner} is ours, {name} theirs. Never who won.
+  needle_theirs: ['{name} has been telling the noodle bar that {runner} only opens doors somebody else unlocked.', '{name} asked in front of everyone whether {runner} still does this for a living.', 'Somebody asked {name} about {runner}. {name} said "Who?" and then said it again, louder.', "{name} says {runner}'s best work is the way they tell it afterwards."],
+  needle_ours: ['{runner} did an impression of {name} at the night stalls. It was a good one. {name} was two tables away.', '{runner} has been saying {name} is quick, for somebody who is always late.', '{runner} sent {name} a map with the way to work marked on it. People are still laughing about it.', 'Ask {runner} about {name} and you will be there an hour. None of it is praise.'],
+  respect: ["{name} asked how {runner}'s last job went, and listened to the answer.", 'Someone at the night stalls was calling {runner} overrated. {name} told them to stop.', '{runner} and {name} shared a table at the noodle bar. The next table went very quiet.', '{name} was asked who is any good these days, and said {runner}.'],
+  roof: ['{name} and {runner} went up to a roof this week. Neither of them is saying how it went.', 'People saw {runner} and {name} come down the same stairs late at night. Whatever it was, it is settled for now.', '{name} and {runner} settled something on a roof. Ask either of them about it and they change the subject.'],
   div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
 };
 

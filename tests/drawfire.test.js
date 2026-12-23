@@ -2,7 +2,7 @@
 // (noticeOf, pickTarget), targetShares, the same rule worked out for the plan, and the plan's line (core/fightview.js aimLine).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame } from '../src/core/state.js';
+import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { makeRng } from '../src/core/rng.js';
 import * as F from '../src/core/fight.js';
 import { aimLine, planView } from '../src/core/fightview.js';
@@ -135,6 +135,6 @@ test('a v142 save loads, its runners\' builds ready for always-on abilities and 
   s.version = 142;
   s.crew[0].build = { moves: ['ricochet'], payload: null };
   const loaded = await S.importSave({ text: async () => JSON.stringify(s) });
-  assert.equal(loaded.version, 143);
+  assert.equal(loaded.version, SAVE_VERSION);
   assert.deepEqual(loaded.crew[0].build, { moves: ['ricochet'], payload: null, passives: [] });
 });

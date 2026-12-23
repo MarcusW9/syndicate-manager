@@ -7,6 +7,7 @@
 import { hashRng, pick } from './rng.js';
 import { fillStatLine } from './statline.js';
 import { ROLE_PROFILES, HANDLES, BADGE_COLORS } from '../data/recruitPools.js';
+import { FEUD } from '../data/feuds.js';
 import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, PERSUADE, HEAD_DEAL, fill } from '../data/rivals.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
@@ -339,7 +340,9 @@ export function persuasion(state, card) {
   const division = persuadeStep(state, tong?.division ?? null);
   const rooms = roomsFor(state, card.home);
   const momentum = momentumOf(state);
-  const parts = { stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash, ...(division ? { division } : {}), ...(momentum ? { momentum } : {}), ...(rooms.points ? { rooms: rooms.points } : {}) };
+  // Respect between them and one of our runners (core/feuds.js, 2026-12-22): a name who thinks well of us is easier to sign.
+  const respect = (state.feuds?.pairs ?? []).some((p) => p.kind === 'respect' && p.rivalId === (card.runnerId ?? card.id) && crew.some((o) => o.id === p.opId)) ? FEUD.persuasion : 0;
+  const parts = { stars: Math.min(3, stars) * 8, lead, bed, cash: spare >= 0 ? 20 : cash, ...(division ? { division } : {}), ...(momentum ? { momentum } : {}), ...(respect ? { respect } : {}), ...(rooms.points ? { rooms: rooms.points } : {}) };
   const score = clamp(Math.round(Object.values(parts).reduce((n, v) => n + v, 0) - 0.3 * cardRating(card)), 0, 100);
   let premium = Math.round(RIVALS.premiumMax * (1 - score / 100) * 100) / 100;
   if (tong?.habit === 'oldhouse') premium = Math.min(RIVALS.premiumMax, Math.round((premium + HABIT.oldHousePremium) * 100) / 100); // E1: an old house's names ask more to be convinced

@@ -1,4 +1,5 @@
 // Jobs: the board and its cards, heists, side work and its picker, clients.
+import { keyBtn } from './keybtn.js';
 import { openingFor } from '../core/halls.js';
 import { jobGrudge, GANGS } from '../core/gangs.js';
 import { crewStandard } from '../core/week.js';
@@ -439,7 +440,7 @@ function renderPostPlan() {
         ${odds ? riskBadge(odds.risk) : '<span class="risk risk--none">nobody yet</span>'}
         <span class="planbar__why">${esc(odds ? `Each day ${Math.round(odds.chance * 100)}% to go quietly · ${odds.reads.map((r) => `${statName(r.stat)} ${r.value}`).join(', ')}` : `Pick up to ${o.slots}`)}</span>
       </div>
-      <button class="btn btn--primary" data-action="take-post" ${picked.length ? '' : 'disabled'}>${picked.length ? `Put ${picked.length} on it` : 'Pick someone'}</button>
+      ${keyBtn(picked.length ? `Put ${picked.length} on it` : 'Pick someone', 'data-action="take-post"', { disabled: !picked.length })}
     </div>`;
 }
 
@@ -483,7 +484,7 @@ export function renderSidePlan() {
         ${odds ? riskBadge(odds.risk) : '<span class="risk risk--none">nobody yet</span>'}
         <span class="planbar__why">${esc(odds ? `${odds.op.handle} on ${t.stat} (${odds.value}${odds.notes.length ? ', ' + odds.notes.join(', ') : ''})` : `Pick up to ${t.crew}`)}</span>
       </div>
-      <button class="btn btn--primary" data-action="send-side" ${V.sidePlan.crew.length ? '' : 'disabled'}>${V.sidePlan.crew.length ? `Send ${V.sidePlan.crew.length}` : 'Pick someone'}</button>
+      ${keyBtn(V.sidePlan.crew.length ? `Send ${V.sidePlan.crew.length}` : 'Pick someone', 'data-action="send-side"', { disabled: !V.sidePlan.crew.length })}
     </div>`;
 }
 

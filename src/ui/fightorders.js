@@ -4,6 +4,7 @@
 // round rolls; what the guards mean to do is the battle's intents. Who's picked and the orders given
 // so far live here until Go: they're the player's draft, not game state.
 
+import { keyBtn } from './keybtn.js';
 import { ordersFor, guardHitChance, freeSpots, coverNow, hitFor, foeWord, BATTLE } from '../core/battle.js';
 
 let draft = { key: null, sel: null, target: null, orders: {} };
@@ -235,14 +236,14 @@ export function renderFightOrders(state, esc, face = () => '') {
         <p><strong>Pull back?</strong> The job ends and everyone comes home: ${esc(cost)}.</p>
         <div class="ffo-bar ffo-bar--confirm">
           <button class="btn btn--ghost" data-action="fight-pull-no">Stay in the fight</button>
-          <button class="btn btn--primary" data-action="fight-pull">Pull back</button>
+          ${keyBtn('Pull back', 'data-action="fight-pull"', { wide: true })}
         </div>
       </div>`
     : `<div class="ffo-bar">
         <button class="btn btn--ghost" data-action="fight-pull-ask">Pull back</button>
         <button class="btn btn--ghost" data-action="fight-auto">Auto round</button>
         <button class="btn btn--ghost" data-action="fight-hand-off">Auto fight</button>
-        <button class="btn btn--primary ffo-go" data-action="fight-go">Go <small>· ${esc(go)}</small></button>
+        ${keyBtn('Go', 'data-action="fight-go"', { cls: 'ffo-go', wide: true, sub: go })}
         <button class="btn btn--ghost ffo-more" data-action="fight-more" aria-expanded="${!!draft.menu}" aria-label="More: auto round, auto fight">⋯</button>
         ${draft.menu ? `<div class="ffo-menu" role="menu">
           <button role="menuitem" data-action="fight-auto">Auto round<small>Play this round on the crew's calls</small></button>

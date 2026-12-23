@@ -85,7 +85,11 @@ test('the week marks only what costs you if ignored: the bills with their amount
   if (toSun > 0) {
     const { total, wages, rent } = billDue(s);
     assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
-    assert.match(html, /class="week__note">[^<]*due Sun/, 'the top bar says what Sunday costs (the days are Today\'s row, not the bar\'s)');
+    // Owner, 2026-12-22 (docs/mockups/2026-12-22-today-tong/): on Today the week and the bill are right under the bar, so the bar drops its own.
+    assert.doesNotMatch(html, /class="week__note"/, 'the bill is said once on Today');
+    app.click('nav', 'tong');
+    assert.match(app.html(), /class="week__note">[^<]*due Sun/, 'and the top bar says it on every other tab');
+    app.click('nav', 'inbox');
     app.click('week-bills');
     html = app.html();
     assert.match(html, /class="dsp-billpop"/);
@@ -327,4 +331,19 @@ test('a fight call\'s card says who against how many in a line, with a +1 for a 
   const html = app.html();
   assert.match(html, /against 3 enemies\. If you carry on, they fight it on their own orders\./);
   assert.match(html, /class="dsp-urgent__plus">\+1</);
+});
+
+// Owner, 2026-12-22 (docs/mockups/2026-12-22-today-tong/): the red frame is only for what waits on an answer.
+test('with nothing waiting the card is calm and says so; a raid with no plan brings the red frame back', async () => {
+  const s = quiet();
+  s.raidCallSeen = true; s.cash = 90000;
+  let app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; V.deskAllNews = false; app.click('nav', 'inbox');
+  assert.match(app.html(), /class="dsp-needs is-calm" aria-label="(All quiet|Nothing urgent)"/);
+  const { followHome } = await import('../src/core/raids.js');
+  followHome(s, s.halls[0].district, undefined, 'bad');
+  app = await boot({ state: s });
+  V.openMessageId = null; app.click('nav', 'inbox');
+  assert.match(app.html(), /class="dsp-needs " aria-label="Needs you"/);
 });

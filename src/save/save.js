@@ -39,6 +39,7 @@ import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
+import { newFeuds } from '../core/feuds.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
@@ -1622,6 +1623,12 @@ function migrate(state) {
     // Company: core/fight.js noticeOf), and `build.passives` holds real ids. A fight under way has none and plays on as it was.
     for (const op of state.crew ?? []) if (op?.build) op.build.passives ??= [];
     state.version = 143;
+  }
+  if (state.version === 143) {
+    // v144 (2026-12-22; DESIGN.md "Settling it on a roof, slice 1"): `state.feuds`, what stands between our runners and other tongs'
+    // (core/feuds.js). Nobody has any history yet.
+    state.feuds ??= newFeuds();
+    state.version = 144;
   }
   repairCrewsOut(state);
   return state;

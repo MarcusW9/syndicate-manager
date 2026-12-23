@@ -5,15 +5,17 @@ import { availability } from './crew.js';
 import { TIER_LEVEL } from './record.js';
 import { money } from './money.js';
 import { heistLine } from './heists.js';
+import { backroomWages } from './backroom.js';
 
 const signed = (n) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`;
 
 /** Where the week started: set on a new game and after each Sunday's bills (time.js settleWeek). */
 export const weekStartOf = (state) => ({ day: state.day, cash: state.cash, reputation: state.reputation ?? 0 });
 
-/** What Sunday costs: wages for everyone alive (freelancers are paid per job), plus rent. */
+/** What Sunday costs, on every screen and when it is charged (time.js settleWeek): wages for everyone alive (freelancers are paid per
+ *  job) and the elders' share of theirs, plus rent. */
 export function billDue(state) {
-  const wages = state.crew.filter((op) => op.condition.injury !== 'dead').reduce((n, op) => n + op.wage, 0);
+  const wages = state.crew.filter((op) => op.condition.injury !== 'dead').reduce((n, op) => n + op.wage, 0) + backroomWages(state);
   return { wages, rent: state.rent, total: wages + state.rent };
 }
 
