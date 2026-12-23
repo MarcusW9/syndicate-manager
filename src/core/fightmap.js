@@ -114,7 +114,9 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   const d = unit(sub(E, C));
   const across = [-d[1], d[0]];
   const all = () => [...s.crew, ...s.guards].map((x) => x.at);
+  const G = site.grounds?.[zone]; // the roof this fight is on (data/rooftops.js): nobody is placed off it
   const free = (p) => p[0] >= EDGE && p[0] <= W - EDGE && p[1] >= EDGE && p[1] <= H - EDGE
+    && (!G || (p[0] >= G.x && p[0] <= G.x + G.w && p[1] >= G.y && p[1] <= G.y + G.h))
     && !blocks.some((r) => p[0] > r.x - 4 && p[0] < r.x + r.w + 4 && p[1] > r.y - 4 && p[1] < r.y + r.h + 4)
     && all().every((q) => len(sub(p, q)) >= NEAR);
   // A container's end: from each full spot, a step further along the cover. Standing there, half of you shows.
@@ -139,11 +141,12 @@ export function stageSpots(site, zone, need = { crew: 8, guards: 12 }) {
   // comes by the floor's help door (core/runfight.js stageOf), not from the map's edge.
   const side = across[0] * (E[0] - W / 2) + across[1] * (E[1] - H / 2) >= 0 ? across : [-across[0], -across[1]];
   const F = site.fight;
-  const entrances = F?.entrances?.length ? F.entrances.map((p) => [...p]) : [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
+  const own = F?.entrances?.length ? F.entrances : G?.ways;
+  const entrances = own ? own.map((p) => [...p]) : [edgeFrom(E, d, W, H), edgeFrom(E, side, W, H)];
   const pts = site.points ?? {};
   return {
     zone, crew, guards, anchors: s.anchors, entrances,
-    van: pts.van ?? site.paths?.in?.[0] ?? C, perch: pts.perch ?? null, target: pts.target ?? null,
+    van: G?.van ?? pts.van ?? site.paths?.in?.[0] ?? C, perch: pts.perch ?? null, target: pts.target ?? null,
     ...(F?.helpDoor ? { helpDoor: [...F.helpDoor] } : {}),
     ...(F?.glass ? { glass: F.glass.map((p) => [...p]) } : {}), // a job's floor (lay 3): the pane the sniper fires through (ui/fightstage.js)
   };

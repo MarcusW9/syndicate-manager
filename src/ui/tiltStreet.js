@@ -146,7 +146,7 @@ const dish = (x, b) => R(x - 0.6, b - 5, 1.2, 5, '#59616f') + E(x, b - 8, 4.4, 3
 const mast = (x, b) => L(`M${x} ${b}v-20M${x - 3} ${b - 16}h6M${x - 2} ${b - 12}h4`, '#8b98b0', 0.7) + C(x, b - 20.4, 0.9, RED);
 
 /** The overwatch's body goes here (ui/fightbodies.js), their feet at (x, feet): it draws them 5 lower than a body on the ground. */
-const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(${x} ${feet - FEET - 5})"></g>`;
+export const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(${x} ${feet - FEET - 5})"></g>`;
 
 export function tiltStreet(site, { mood = 'plain', district = site.look, city = 'low' } = {}) {
   const look = site.look, K = LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
@@ -337,7 +337,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
 }
 
 /** Light lying on the ground: soft-edged pools, brighter at night. The first sign flickers there. */
-function lightsOver(pools, id, dark) {
+export function lightsOver(pools, id, dark) {
   const cols = [...new Set(pools.map((p) => p[4]))], gid = (c) => `tm-light-${id}-${c.slice(1)}`;
   return `<defs>${cols.map((c) => `<radialGradient id="${gid(c)}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".45" stop-color="${c}" stop-opacity=".2"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs><g class="tm-lights">${pools.map(([x, y, rx, ry, c, o]) => tidy(E(x, y, rx, ry, `url(#${gid(c)})`, op(Math.min(1, o * (dark ? 1 : 0.5)))))).join('')}</g>`;
 }
@@ -345,7 +345,7 @@ function lightsOver(pools, id, dark) {
 const wet = (pools, kerb, edge) => tidy(pools.filter(([x, y]) => y > kerb - 26 && x < edge - 4).map(([x, , , , c, o]) => E(x, kerb + 17, 2.6, 14, c, op(0.22 * o)) + E(x + 1, kerb + 22, 1.2, 9, c, op(0.35 * o))).join('') + L(`M20 ${kerb + 14}h26M92 ${kerb + 30}h34M170 ${kerb + 18}h30M236 ${kerb + 34}h28M64 176h22M206 128h18M150 118h16`, '#9fb6ff', 0.7, 'stroke-dasharray="7 4" opacity=".28"'));
 const shimmer = (q, c) => `<g class="sp-mood__water">${times(q.h / 24, (i) => `<rect x="${q.x + 8 + ((i * 13) % 26)}" y="${20 + i * 24}" width="${10 + (i % 3) * 5}" height=".9" fill="${c}" opacity=".4" style="animation-delay:-${i * 0.7}s"/>`)}</g>`;
 /** The rain itself, falling over everything that stands, thin enough to read a face through. */
-const rainOver = (id, M, [x, y, w, h]) => `<g class="sp-mood sp-mood--rain" aria-hidden="true"><defs><pattern id="tm-rain-${id}" width="14" height="22" patternUnits="userSpaceOnUse"><path d="M4 0L2.5 7M11 11L10 16" stroke="${M.fog}" stroke-width=".35" opacity=".3"/></pattern></defs><g class="sp-mood__rain"><rect x="${x - 60}" y="${y - 22}" width="${w + 120}" height="${h + 44}" fill="url(#tm-rain-${id})"/></g></g>`;
+export const rainOver = (id, M, [x, y, w, h]) => `<g class="sp-mood sp-mood--rain" aria-hidden="true"><defs><pattern id="tm-rain-${id}" width="14" height="22" patternUnits="userSpaceOnUse"><path d="M4 0L2.5 7M11 11L10 16" stroke="${M.fog}" stroke-width=".35" opacity=".3"/></pattern></defs><g class="sp-mood__rain"><rect x="${x - 60}" y="${y - 22}" width="${w + 120}" height="${h + 44}" fill="url(#tm-rain-${id})"/></g></g>`;
 
 /** Past the yard: the city over the harbour wall, stacks of containers and another crane, all far off. */
 function skyline(edge, r) {

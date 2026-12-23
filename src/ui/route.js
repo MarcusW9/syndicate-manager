@@ -6,7 +6,7 @@
 // same points (ui/siteplan.js), and nothing in core sees them.
 
 // What the route should go round, by how much it minds: buildings a lot, furniture a little.
-const SOLID = { 'sp-building': 4, 'sp-block': 4, 'sp-house': 4, 'sp-tower': 4, 'sp-stable': 4, 'sp-cover': 1, 'sp-desk': 1, 'sp-stall': 1, 'sp-cot': 1, 'sp-crowd': 0.5, 'sp-planter': 1 };
+const SOLID = { 'sp-building': 4, 'sp-block': 4, 'sp-house': 4, 'sp-tower': 4, 'sp-stable': 4, 'sp-cover': 1, 'sp-desk': 1, 'sp-stall': 1, 'sp-cot': 1, 'sp-crowd': 0.5, 'sp-planter': 1, 'sp-drop': 60 };
 const WALL = 30; // crossing a wall line, each time
 
 /** The rects a route minds, with their weights, from a site's shapes (rows expanded). */

@@ -4,6 +4,8 @@
 // to the left and a little down, their right side catches the light, and nothing is blurred or
 // outlined. Pure strings, no DOM; ui/siteplan.js and ui/minimap.js draw with it.
 
+import { ROOF_TONES } from '../data/rooftops.js';
+
 const NAVY = '#1b2340';
 /** A site's city light when it names none (sodium). */
 export const SITE_LIGHT = '#f2b544';
@@ -16,7 +18,7 @@ const hash = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.54
 /** How tall each kind of thing stands: the length of its shadow, in map units. */
 const HEIGHT = {
   'sp-building': 8, 'sp-house': 8, 'sp-stand': 9, 'sp-tower': 10, 'sp-block': 7, 'sp-stable': 5, 'sp-bridge': 10,
-  'sp-stall': 4, 'sp-cover': 3, 'sp-tank': 4, 'sp-planter': 2, 'sp-desk': 2, 'sp-turret': 2, 'sp-post': 2, 'sp-cot': 1.5,
+  'sp-stall': 4, 'sp-cover': 3, 'sp-tank': 4, 'sp-planter': 2, 'sp-desk': 2, 'sp-turret': 2, 'sp-post': 2, 'sp-cot': 1.5, 'sp-pipes': 1, 'sp-planks': 1,
 };
 /** Big things take the light as a strip down their right edge; small ones on their right third. */
 const TALL = new Set(['sp-building', 'sp-house', 'sp-tower', 'sp-block', 'sp-stable', 'sp-stand']);
@@ -225,11 +227,27 @@ function infield(s) {
   return `<g class="sp-art">${rings.join('')}<ellipse cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="none" stroke="#f7efc8" stroke-width="1" opacity="0.6"/></g>`;
 }
 
+/** What stands on the roofs, from above (data/rooftops.js ROOF_TONES says which): tanks and fans as rings, a skylight's panes lit from below, green in a planter, planks on crates. */
+function roofCover(r, light) {
+  const kind = Object.keys(ROOF_TONES).find((k) => ROOF_TONES[k] === r.fill) ?? 'crates';
+  if (kind === 'crates') return crate(r, light);
+  const step = kind === 'tanks' ? 15 : kind === 'vents' ? 13 : kind === 'glass' ? 6 : 5, n = Math.max(1, Math.round(r.w / step)), k = r.w / n, cy = r.y + r.h / 2, each = (f) => Array.from({ length: n }, (_, i) => f(r.x + k * (i + 0.5), i)).join('');
+  const base = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${kind === 'tanks' ? '#1b2230' : r.fill}"/>`;
+  if (kind === 'tanks') return `<g class="sp-art">${base}${each((x) => `<circle cx="${x}" cy="${cy}" r="${r.h / 2 - 0.4}" fill="${r.fill}"/><circle cx="${x}" cy="${cy}" r="${r.h / 2 - 2.6}" fill="none" stroke="${mix(r.fill, '#ffffff', 0.4)}" stroke-width="0.7"/>`)}</g>`;
+  if (kind === 'vents') return `<g class="sp-art">${base}${each((x) => `<circle cx="${x}" cy="${cy}" r="${r.h / 2 - 1}" fill="#1b2230"/><path d="M${x - 2.6} ${cy}h5.2M${x} ${cy - 2.6}v5.2" stroke="#8a94a6" stroke-width="0.7"/>`)}</g>`;
+  if (kind === 'glass') return `<g class="sp-art">${base}${each((x) => `<rect x="${x - k / 2 + 0.6}" y="${r.y + 1}" width="${k - 1.2}" height="${r.h - 2}" fill="#f2c85a" opacity="0.45"/>`)}</g>`;
+  return `<g class="sp-art">${base}${each((x, i) => `<circle cx="${x}" cy="${cy}" r="${Math.min(2.4, r.h / 2 - 1)}" fill="${i % 2 ? '#3f7a55' : '#4f9468'}"/>`)}</g>`;
+}
+const slats = (r, tone, line, step) => { const p = []; for (let x = r.x + step; x < r.x + r.w; x += step) p.push(`M${x} ${r.y}V${r.y + r.h}`); return `<g class="sp-art"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${tone}"/>${lines(p, line, 0.7, 0.7)}</g>`; };
+const planks = (r) => slats(r, '#4a3a28', '#1c150d', 5.5);
+const pipes = (r) => slats(r, '#3a424f', '#1b2028', 11);
+
 /** Drawers by district (site.look), by class. */
 export const LOOKS = {
   docks: { 'sp-cover': container, 'sp-water': water, 'sp-jetty': jetty, 'sp-pier': jetty },
   oldTown: { 'sp-block': (r, l) => roof(r, l), 'sp-tank': tank, 'sp-laundry': laundry, 'sp-cover': crate },
   heights: { 'sp-planter': planter, 'sp-block': (r, l) => roof(r, l, { helipad: true }) },
+  rooftop: { 'sp-block': (r, l) => roof(r, l), 'sp-laundry': laundry, 'sp-cover': roofCover, 'sp-planks': planks, 'sp-pipes': pipes },
   basin: { 'sp-stand': stand, 'sp-stable': stable, 'sp-track': track, 'sp-infield': infield, 'sp-cover': crate },
 };
 
