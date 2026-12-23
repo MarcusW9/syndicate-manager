@@ -1,6 +1,6 @@
 // Builds, slice 3-ii-a (data/builds.js; drafts/HANDOFF-builds-3iia.md). The small pure reads around a runner's build. The rules that
 // play it (the burst, the infection, the tick) are in core/fight.js; nothing here draws.
-import { MOVES, PAYLOADS, GIVEN_BUILD, pieceKit, buildMoves, slotsUsed, ABILITY_SLOTS, PAYLOAD_MAX } from '../data/builds.js';
+import { MOVES, PAYLOADS, PASSIVES, GIVEN_BUILD, pieceKit, buildMoves, slotsUsed, ABILITY_SLOTS, PAYLOAD_MAX } from '../data/builds.js';
 import { ENEMIES } from '../data/fights.js';
 
 /** A runner's build as the fight reads it: { moves, payload, passives } with real ids (save v127), or null for no build. Unknown ids
@@ -10,7 +10,8 @@ export function buildOf(op) {
   if (!b) return null;
   const moves = [...new Set(buildMoves(b).filter((id) => MOVES[id]))];
   const payload = PAYLOADS[b.payload] ? b.payload : null;
-  return moves.length || payload ? { moves, payload, passives: [] } : null;
+  const passives = [...new Set((b.passives ?? []).filter((id) => PASSIVES[id]))];
+  return moves.length || payload || passives.length ? { moves, payload, passives } : null;
 }
 
 /** Does a body of this kind shrug the payload off (a tag the payload lists as immune)? */
@@ -26,27 +27,27 @@ export function withBuild(crew, build = GIVEN_BUILD) {
   if (!crew.length) return crew;
   let star = 0;
   crew.forEach((op, i) => { if ((op.stats?.combat ?? 0) > (crew[star].stats?.combat ?? 0)) star = i; });
-  return crew.map((op, i) => (i === star ? { ...op, build: { moves: [...buildMoves(build)], payload: build.payload ?? null, passives: [] } } : op));
+  return crew.map((op, i) => (i === star ? { ...op, build: { moves: [...buildMoves(build)], payload: build.payload ?? null, passives: [...(build.passives ?? [])] } } : op));
 }
 
 // --- the pieces a runner carries ------------------------------------------------------------------------------------------------------
 // op.build { moves, payload, passives }  what they carry (save v127): five shared slots, at most one payload, empty until learned
 // (core/fight.js runnerOf reads it through buildOf). Learned at a level-up since 2026-11-20 (core/levelup.js); Joss's offers (slice 3-ii-b,
 // 2026-11-17) are gone, and with them op.buildAt and op.buildSnooze (save v83).
-const PIECES = { ...MOVES, ...PAYLOADS }; // a `draft` piece (data/builds.js, part B) is never learnable
+const PIECES = { ...MOVES, ...PAYLOADS, ...PASSIVES }; // a `draft` piece (data/builds.js, part B) is never learnable
 /** A piece by id ({ id, name, desc, slot, ... }), or null. */
 export const pieceById = (id) => PIECES[id] ?? null;
 
-/** What a runner carries, for the screens: [{ slot, id, name, desc }] (moves first, in the order learned, then the payload). */
+/** What a runner carries, for the screens: [{ slot, id, name, desc }] (moves first, in the order learned, then the payload, then the passives). */
 export function buildPieces(op) {
   const b = op?.build ?? {};
-  return [...buildMoves(b).map((id) => ['move', id]), ['payload', b.payload]].filter(([, id]) => PIECES[id]).map(([slot, id]) => ({ slot, id, name: PIECES[id].name, desc: PIECES[id].desc }));
+  return [...buildMoves(b).map((id) => ['move', id]), ['payload', b.payload], ...(b.passives ?? []).map((id) => ['passive', id])].filter(([, id]) => PIECES[id]).map(([slot, id]) => ({ slot, id, name: PIECES[id].name, desc: PIECES[id].desc }));
 }
 
 /** Is there room for this piece (a free slot of the five, and for a payload none held yet), and is it not already theirs? */
 export function roomFor(op, p) {
   const b = op?.build ?? {};
-  if (buildMoves(b).includes(p.id) || b.payload === p.id) return false;
+  if (buildMoves(b).includes(p.id) || b.payload === p.id || (b.passives ?? []).includes(p.id)) return false;
   if (slotsUsed(b) >= ABILITY_SLOTS) return false;
   return p.slot !== 'payload' || (b.payload ? 1 : 0) < PAYLOAD_MAX;
 }

@@ -387,7 +387,7 @@ export function renderPlan() {
   const fp = cov.fight2 ? planView(cov.fight2, ordersNow) : null;
   const lossHtml = fp ? (() => {
     const text = fp.loss[ordersNow]; const at = text.indexOf(':');
-    return `<p class="ploss">${at > 0 ? `${esc(text.slice(0, at))}: <b>${esc(text.slice(at + 1).trim())}</b> on ${esc(ORDERS[ordersNow].name)}` : esc(text)}</p>`;
+    return `<p class="ploss">${at > 0 ? `${esc(text.slice(0, at))}: <b>${esc(text.slice(at + 1).trim())}</b> on ${esc(ORDERS[ordersNow].name)}` : esc(text)}</p>${fp.aim ? `<p class="ploss">${esc(fp.aim)}</p>` : ''}`; // who will be shot at (2026-12-22)
   })() : '';
   const fightWarnings = fp ? [...fp.gaps, fp.jam].filter(Boolean) : [];
   const warnHtml = fightWarnings.length ? `<ul class="pwarn">${fightWarnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
@@ -503,7 +503,8 @@ export function renderPlan() {
   const goes = [...picked.map((op) => [op, statOf(op)]), owOp ? [owOp, 'Overwatch'] : null, wheelsOp ? [wheelsOp, 'In the van'] : null].filter(Boolean);
   const ap = APPROACHES[V.plan.approach];
   const isJoss = sig === V.jossSig;
-  // The verdict over Send them (2026-12-23, supersedes the middle column): the risk, the chance of losing someone, the orders, and
+  // The verdict over Send them (2026-12-23, supersedes the middle column): the risk, the chance of losing someone, who will be
+  // shot at (always in view: a death never comes from a trait the plan doesn't show, 2026-12-22), the orders, and
   // the team's gaps behind a tap (in full on the setup).
   const lost = fp ? /:\s*(.+)$/.exec(fp.loss[ordersNow])?.[1] : null;
   const gaps = fp?.gaps ?? [];
@@ -512,6 +513,7 @@ export function renderPlan() {
           ${riskNow}
           ${gaps.length ? `<button class="pverdict__gaps" data-action="team-gaps" aria-expanded="${!!V.plan.gapsOpen}">${gaps.length} ${gaps.length === 1 ? 'gap' : 'gaps'} in the team <span aria-hidden="true">${V.plan.gapsOpen ? '▴' : '▾'}</span></button>` : ''}
           ${calculating ? '<p class="pverdict__loss">Who goes, and the risk, in a moment</p>' : fp ? `<p class="pverdict__loss ${lost ? 'is-loss' : ''}">${lost ? `<b>${esc(lost)} chance</b> someone is killed or left behind.` : 'No one is forecast to be killed or left behind.'}</p>` : ''}
+          ${!calculating && fp?.aim ? `<p class="pverdict__aim">${esc(fp.aim)}</p>` : ''}
           <p class="pverdict__orders">${esc(ordersLine(callNow, ordersNow))}</p>
           ${gaps.length && V.plan.gapsOpen ? `<ul class="pwarn">${gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
         </div>`;

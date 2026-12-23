@@ -4711,7 +4711,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pverdict p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .pverdict .is-loss { color: var(--text); } .pverdict .is-loss b { color: #ff5a6e; }
 .pverdict__gaps { order: 2; min-height: var(--tap); margin-left: auto; padding: 0; border: 0; background: none; color: var(--dsp-amber); font: inherit; font-size: 0.88rem; cursor: pointer; }
-.pverdict__loss { order: 1; } .pverdict__orders { order: 3; flex: 1 1 100%; } .pverdict .pwarn { order: 4; flex: 1 1 100%; margin: 6px 0 0; }
+.pverdict__loss { order: 1; } .pverdict__aim, .pverdict__orders { order: 3; flex: 1 1 100%; } .pverdict .pwarn { order: 4; flex: 1 1 100%; margin: 6px 0 0; }
 @media (max-width: 699px) { .pverdict__gaps { order: 1; } .pverdict__loss { order: 2; flex: 1 1 100%; } }
 .pmeet { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 16px; }
 .pmeet li { border-bottom: 1px dashed var(--dsp-hair); }
