@@ -106,7 +106,7 @@ export const V = {
   jossFoldedDay: null, // Joss's line folded to one line for this day; a new day opens it again (owner, 2026-11-11)
   upcomingDue: false, // scroll to Coming up after the next render (Today's "next up" line on a phone)
   planBarHtml: '', // the plan bar as renderPlan last drew it; the jobs screen places it (under the list on wide screens)
-  meetHidden: null, // the plan's "What they'll likely meet" read folded away; null until first shown (folded on phones)
+  meetHidden: null, // the plan's "What they might meet" read folded away; null until first shown (folded on phones)
 };
 export const openInfo = new Set(); // which (i) explanations are open (infoButton) // the squad-board slot being filled ('in:<n>' or 'over'), while its picker is open
 // Continue rests briefly after each new day, so a double click can't skip one.
