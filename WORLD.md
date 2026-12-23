@@ -536,6 +536,7 @@ Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is
 - **Where they sit.** Each is based in one of the five open districts. None is based in the Silt, and no name uses a Silt place.
 - **Not a rival: the Brass Anchor Society.** The oldest name anyone measures against. It sits beside the ladder, not on it; no tong ranks above it and none is ever compared with it. The Word mentions it rarely and respectfully, except once a month, when the list goes up (below).
 - **The Anchor's Book (owner's lore, 2026-11-09; owner's wording 2026-12-14).** On the first Monday of each month, the Brass Anchor Society's elders rank the city's runners on ability, recent form and fame. It is only their opinion, so our own scouting may disagree.
+- **Settling it on a roof (owner's lore, 2026-12-23).** Tongs work for different clients, and those clients can want opposite things. So crews meet on a job, and sometimes it ends in a brawl. Bad feeling stays behind, and now and then a rivalry. When two runners want it finished, they borrow a roof. Both sides load doses that knock a person out, and the loser's side buys dinner.
 - **The Word.** The street's talk, never a scoreboard: unsigned, hedged ("word is", "they're saying"), never confirmed. It tells you who took what work, whose name is travelling and who has gone quiet, and when the table settles, who went up and who went down; it never gives results or numbers. Joss reads it out on Mondays, in short plain lines.
 
 ## Tongs: work, ambition and institutions
@@ -1296,6 +1297,9 @@ Anchor Society stands beside the ladder, not on it; on the first Monday of each 
 elders rank the city's runners on ability, recent form and fame. It is only their opinion,
 so our own scouting may disagree. The Word is hedged street talk, never
 results or numbers; when the table settles, it says who went up and who went down.
+Their clients can want opposite things, so crews sometimes brawl on a job and bad feeling
+or a rivalry stays behind; two runners settle it on a borrowed roof, one against one, with
+doses that knock out and never kill, and the loser's side buys dinner.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a
 say in the work. Tongs range from three people in a damp room to great halls that outlast
