@@ -342,11 +342,14 @@ test('Burned Out: tech or neural work failing them twice within three jobs; −1
   assert.ok(!has(op, 'burned_out'));
 });
 
-test('Overconfident: four hard rolls in a row; +1 on hard rolls, −1 on the safest option; gone after a failure', () => {
+test('Overconfident: four very hard rolls (difficulty 14+) in a row; +1 on very hard rolls, −1 on the safest option; gone after a failure', () => {
   const s = game(37); const op = s.crew[0];
-  for (let i = 0; i < 4; i++) job(s, [roll(op, 'cool', true, { need: 16 })], [op]);
+  for (let i = 0; i < 4; i++) job(s, [roll(op, 'cool', true, { need: 23 })], [op]); // difficulty 13: hard, not very hard
+  assert.ok(!has(op, 'overconfident'));
+  for (let i = 0; i < 4; i++) job(s, [roll(op, 'cool', true, { need: 24 })], [op]);
   assert.ok(has(op, 'overconfident'));
-  assert.match(notes(at(op, 'cool', [], { difficulty: 7 })), /Overconfident \+1/);
+  assert.match(notes(at(op, 'cool', [], { difficulty: 14 })), /Overconfident \+1/);
+  assert.doesNotMatch(notes(at(op, 'cool', [], { difficulty: 13 })), /Overconfident/);
   assert.match(notes(at(op, 'cool', [], { difficulty: 4, safest: true })), /beneath them/);
   job(s, [roll(op, 'cool', false, { need: 12 })], [op]);
   assert.ok(!has(op, 'overconfident'));

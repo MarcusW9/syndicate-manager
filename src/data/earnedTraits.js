@@ -47,7 +47,7 @@ export const EARNED_TRAITS = {
   },
   crew_anchor: {
     name: 'Synergy', kind: 'lasting', icon: 'person',
-    desc: 'They work well with {partner}. On any job {partner} is also on, they get +1 Nerve. If {partner} is critically hurt, they are shaken: −1 Nerve until they have finished another job.',
+    desc: 'Works well with {partner}. +1 Nerve on any job {partner} is also on, in fights too. If {partner} is critically hurt, −1 Nerve until this runner next finishes a job.',
     tip: 'Send them out together when you can. Having more than one partner along still gives +1, not more.',
     note: '{op} and {partner} have learned each other\'s pauses, bad habits and emergency signals. That is almost trust.',
     history: 'Formed a dependable partnership with {partner}.',
@@ -147,8 +147,8 @@ export const EARNED_TRAITS = {
   },
   overconfident: {
     name: 'Overconfident', kind: 'temporary', icon: 'star',
-    desc: 'A run of hard calls went their way. They get +1 on very hard rolls, but −1 when the crew takes the safest option, which they think is beneath them.',
-    tip: 'Use them on the risky moves while it lasts. It ends after a failed roll or an injury.',
+    desc: 'A run of hard calls went well. +1 on the hardest rolls. −1 when the crew picks the easiest choice in a crisis.',
+    tip: 'Pick the bolder choices when they are the one rolling. It ends after a failed roll or an injury.',
     note: 'Four hard calls went {op}\'s way. {op} has started treating caution like a personal insult.',
     history: 'Mistook a run of difficult successes for invulnerability.',
   },
