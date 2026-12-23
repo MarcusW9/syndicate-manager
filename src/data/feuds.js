@@ -57,10 +57,10 @@ export const FEUD_TEXT = {
   rematch: { subject: '{rival} and {runner}, once more', body: '{why} That was last season. {rival}, of {tong}, will meet {runner} on the same roof one last time, and after that it is finished.' },
   go: 'Let them settle it', // not "Let them go": on an offer from another tong that means leaving us
   drop: 'Tell them to drop it',
-  goLine: "A win raises {runner}'s standing. A loss means a light wound and a {dinner} dinner on us. Nobody dies: both sides load knockout doses. Either way, {runner} comes back tired and can't take a job today.",
+  goLine: "A win raises {runner}'s standing. A loss costs a light wound and a {dinner} dinner. Either way they come back tired, with no job today.",
   dropLine: 'It ends here. {runner} will not like it.',
   dropCost: '−{n} loyalty', odds: 'about {n} in 10 to win',
-  foot: 'If there is no answer by day {day}, the matter is dropped and {runner} loses {n} loyalty.',
+  foot: 'Nobody dies: both sides load knockout doses. If there is no answer by day {day}, the matter is dropped and {runner} loses {n} loyalty.',
   // What happened.
   won: { close: '{runner} beat {rival}, just. They walked down the stairs together.', onesided: '{runner} beat {rival}, and it was not close. {rival} will want another go.', friendly: '{runner} beat {rival}, and it was not close. No bad blood. {rival} bought dinner.' },
   lost: { close: '{rival} beat {runner}, just. They talked all the way down the stairs.', onesided: '{rival} beat {runner}, and it was not close. {runner} will want another go.', friendly: '{rival} beat {runner}, and it was not close. No bad blood.' },
