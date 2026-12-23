@@ -12,11 +12,12 @@ import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { immuneTo, offTarget } from './builds.js';
 import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
+import { FIGHT_TEXT } from '../data/fightText.js';
 
 const handleOf = (b, id) => b.runners.find((r) => r.id === id)?.handle ?? id;
 const boarding = (b) => b.type === 'holdExtract' && b.stage === 1;
 const enemyOf = (b, n) => b.enemies.find((e) => e.n === n);
-const nameOfEnemy = (b, n) => { const e = enemyOf(b, n); return e ? enemyName(e.kind, n) : String(n); };
+const nameOfEnemy = (b, n) => { const e = enemyOf(b, n); return e ? enemyName(e.kind, n, b.inside) : String(n); };
 
 /** An order as the order chip reads it: "Protect Static", "Attack", "Work the hack". */
 export function orderLabel(b, o) {
@@ -55,13 +56,17 @@ function whyOf(b, a, o) {
 /** The intent line for one previewed action: the key and its slots filled, in the owner's wording. */
 function intentOf(b, r, a, o) {
   const slots = { who: r.handle, why: whyOf(b, a, o), ...(b.ride ? { ride: b.ride } : {}) };
-  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge') slots.enemy = nameOfEnemy(b, a.target);
+  if (a.kind === 'attack' || a.kind === 'closeIn' || a.kind === 'overcharge' || a.kind === 'stepOut' || a.kind === 'slug') slots.enemy = nameOfEnemy(b, a.target);
+  // The shotgun (2026-12-16): the cone's bodies, as the round will read them (previewRound), and the call on stepping out.
+  const cone = a.cone && (a.kind === 'attack' || a.kind === 'stepOut');
+  if (cone) slots.enemies = nameList(a.cone.targets.map((n) => nameOfEnemy(b, n)));
+  if (a.call) slots.call = lineText(`view.step.${a.call}`);
   if (a.kind === 'burst' || a.kind === 'suppress' || a.kind === 'throw') slots.enemies = nameList((a.targets ?? []).map((n) => nameOfEnemy(b, n)));
   if (a.kind === 'suppress') { const left = F.suppressLeft(r) - 1; slots.left = left === Infinity ? '' : lineText(left === 0 ? 'view.magazineLast' : left === 1 ? 'view.magazine' : 'view.magazines', { n: left }); }
   if (['shield', 'patch', 'stabilise', 'carry'].includes(a.kind)) slots.target = handleOf(b, a.target);
   const frag = a.kind === 'throw' && a.move === 'fragGrenade'; // the Frag Grenade's own words (2026-12-11)
-  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
-  return { kind: a.kind, from: a.from, text: lineText(key, slots) };
+  const key = frag ? (a.pop ? 'intent.fragTwice' : 'intent.frag') : a.kind === 'throw' && a.pop ? 'intent.throwTwice' : cone ? (a.stepping ? 'intent.coneStep' : a.out ? 'intent.coneOut' : 'intent.cone') : `intent.${a.kind}`; // a Grenadier's goes off twice (2026-12-11)
+  return { kind: a.kind, from: a.from, text: (lineText(key, slots).trim() + (a.barrels ? ' ' + lineText('view.barrels') : '')).trim(), ...(a.barrels ? { barrels: true } : {}), ...(cone ? { cone: a.cone.targets, out: !!a.out } : {}) };
 }
 
 /** A threat as the screen shows it, with the chance and its damage in HP after the target's soak (the line adds neither). */
@@ -69,7 +74,7 @@ function intentOf(b, r, a, o) {
 export function sniperChoices(b) {
   const ow = b.overwatch;
   if (!F.everyRound(ow) || ow.down) return null;
-  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n) }));
+  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n, b.inside) }));
   const crew = F.standing(b).map((r) => ({ id: r.id, label: r.handle }));
   return [
     { duty: 'pickOff', label: lineText('order.pickOff'), targets: [{ id: null, label: lineText('order.pickOff.any') }, ...up] },
@@ -140,7 +145,9 @@ function goalOf(b) {
     return { type: 'hack', work: b.goal.work, needed: FIGHT.workNeeded, alarm: b.clock, deadline: b.deadline, tech, round: b.round };
   }
   if (b.type === 'holdHall') return { type: 'hall', round: b.round, cap: b.cap, up: b.enemies.filter((e) => !e.out && !e.fled).length, turret: b.turret ? b.turret.left : null };
-  if (b.type === 'holdYard') return { type: 'yard', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length };
+  // On a tower floor (slice 4, 2026-12-19) the goal names the room the crew holds, not the yard: the server room, or the job's own
+  // (b.inside.room, 2026-12-20).
+  if (b.type === 'holdYard') return { type: 'yard', round: b.round, up: b.enemies.filter((e) => !e.out && !e.fled).length, coming: b.arriving.length, ...(b.inside ? { label: lineText('inside.goal', { room: FIGHT_TEXT[`inside.room.${b.inside.room ?? 'server'}`] }) } : {}) };
   return { type: 'extract', stage: b.stage, vanRound: b.goal.vanRound, vanLeaves: b.goal.vanLeaves, round: b.round, held: !!b.vanHeld, ride: b.ride ?? 'van' };
 }
 
@@ -172,14 +179,14 @@ export function statusesView(e) {
     const chill = st === 'chilled' ? (s.held ? 'Held' : s.late != null ? 'Late' : '') : '';
     const text = lineText(`view.status.${st}.text${st === 'infected' || st === 'burning' ? timed : chill || extra}`, slots) + (jumps ? ` ${lineText('view.status.jumps')}` : '');
     return { st, label: lineText(`view.status.${st}${chill ? `.${chill.toLowerCase()}` : ''}`, slots), text };
-  });
+  }).concat(e.knocked != null && e.cover !== 'open' ? [{ st: 'knocked', label: lineText('view.status.knocked'), text: lineText('view.status.knocked.text') }] : []); // Knocked Back (2026-12-17): not a status to the rules, a row on the card
 }
 
 export function roundView(b) {
   const pv = b.drawn ? F.previewRound(b) : null;
   const exp = pv?.exposure ?? [];
   const enemies = b.enemies.map((e) => ({
-    n: e.n, kind: e.kind, name: enemyName(e.kind, e.n), infected: !!e.infected && !e.out && !e.fled, pips: F.hpUnits(e.hp), max: F.hpUnits(e.max), hp: Math.max(0, e.hp), maxHp: e.max, out: !!(e.out || e.fled), fled: !!e.fled, cover: e.cover, approaching: !!e.approaching,
+    n: e.n, kind: e.kind, name: enemyName(e.kind, e.n, b.inside), infected: !!e.infected && !e.out && !e.fled, pips: F.hpUnits(e.hp), max: F.hpUnits(e.max), hp: Math.max(0, e.hp), maxHp: e.max, out: !!(e.out || e.fled), fled: !!e.fled, cover: e.cover, approaching: !!e.approaching,
     threats: (pv?.threats ?? []).filter((t) => t.enemy === e.n && !t.cancelled).map((t) => heldOf(b, exp, suppressedOf(b, pv, threatOf(b, t, exp)))),
     statuses: statusesView(e),
   }));
@@ -197,6 +204,7 @@ export function roundView(b) {
       intent: a && F.standing(b).some((x) => x.id === r.id) ? intentOf(b, r, a, o) : null,
       shots: shots.map((x) => ({ enemy: nameOfEnemy(b, x.enemy), chance: x.chance, text: chanceWord(x.chance), pips: F.hpUnits(x.lands), hp: x.lands, shielded: !!x.shieldedBy })),
       threshold: F.hpUnits(pv?.thresholds[r.id] ?? F.riskThreshold(b, r)), thresholdHp: pv?.thresholds[r.id] ?? F.riskThreshold(b, r),
+      ...(r.shotgun ? { shotgun: { said: b.stepCall?.[r.id] ?? null, out: r.stepOut != null } } : {}), // the shotgun's stance (2026-12-16): the player's word, if any
     };
   });
   return {
@@ -235,11 +243,11 @@ export function leadView(b) {
       const coming = [];
       if (b.arriving?.length) coming.push(part('view.lead.arriving', { n: b.arriving.length, round: b.round + 1 }));
       if ((b.type === 'holdExtract' || b.type === 'holdYard') && b.extras < b.maxExtra) coming.push(part('view.lead.pressure', { round: Math.max(b.round + 1, b.nextPressure) }));
-      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? (w.count === 1 ? kindWord(w.kind) : kindPlural(w.kind)) : part('view.lead.whoever'), round: w.round }));
+      for (const w of b.recipe?.waves ?? []) coming.push(part('view.lead.wave', { n: w.count, kind: w.kind ? (w.count === 1 ? kindWord(w.kind, b.inside) : kindPlural(w.kind, b.inside)) : part('view.lead.whoever'), round: w.round }));
       lines.push(coming.length ? lineText('view.lead.coming', { what: coming.join('; ') }) : lineText('view.lead.nothing'));
       if (ch.peek) {
         const e = F.enemiesUp(b).find((x) => x.di < x.deck.length);
-        if (e) lines.push(lineText('view.lead.peek', { enemy: enemyName(e.kind, e.n), move: part(`view.lead.card.${e.deck[e.di]}`) }));
+        if (e) lines.push(lineText('view.lead.peek', { enemy: enemyName(e.kind, e.n, b.inside), move: part(`view.lead.card.${e.deck[e.di]}`) }));
       }
     }
   }
@@ -253,7 +261,7 @@ export const riskWords = (level) => ({ label: lineText(`risk.${level}.label`), d
 /** What a duty can target, for the order editor: the duties that make sense now, and for each the targets it takes. */
 export function orderChoices(b, r) {
   const others = b.runners.filter((x) => x.id !== r.id && !x.dead && !x.withdrawn).map((x) => ({ id: x.id, label: x.handle }));
-  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n) }));
+  const up = F.enemiesUp(b).map((e) => ({ id: e.n, label: enemyName(e.kind, e.n, b.inside) }));
   const duties = [];
   duties.push({ duty: 'attack', label: 'Attack', targets: [{ id: null, label: 'Whoever threatens most' }, ...up] });
   duties.push({ duty: 'protect', label: 'Protect', targets: [{ id: null, label: b.goal.protect && b.goal.protect !== r.id ? `${handleOf(b, b.goal.protect)} (the tech)` : 'The weakest' }, ...others.filter((x) => x.id !== b.goal.protect)] });
@@ -290,7 +298,7 @@ export function planView(args, risk = 'steady') {
     type: b.type,
     line: lineText(b.type === 'holdHack' ? 'plan.hack' : b.type === 'holdYard' ? 'plan.yard' : 'plan.extract', { work: FIGHT.workNeeded, tech: tech?.handle ?? 'the tech', ...(b.ride ? { ride: b.ride } : {}) }),
     kinds: kinds.map((k) => kindWord(k)),
-    kindsLine: lineText('plan.likely', { kinds: nameList(kinds.map(kindPlural)) }),
+    kindsLine: lineText('plan.likely', { kinds: nameList(kinds.map((k) => kindPlural(k))) }),
     gaps,
     jam: jammers.length ? lineText('plan.canJam', { who: nameList(jammers.map((j) => j.handle)) }) + (jammers.some((j) => j.tech) ? ` ${lineText('plan.techJamStops')}` : '') : '',
     runners: b.runners.map((r) => ({
@@ -301,8 +309,34 @@ export function planView(args, risk = 'steady') {
     risk,
     odds,
     loss: Object.fromEntries(RISK_ORDER.map((level) => [level, lossLine(odds[level])])),
+    aim: aimLine(b),
     build: buildRead(b),
   };
+}
+
+/**
+ * Who enemies will shoot at as the fight starts, in a sentence or two (2026-12-22): the runner with the biggest share (core/fight.js
+ * targetShares, the rule the fight rolls) and why, then anyone else who draws fire. Said on every job whose plan reads a fight, so a trait that draws shots is never
+ * hidden from the plan. '' for one runner alone: every shot is theirs.
+ */
+export function aimLine(b) {
+  const shares = F.targetShares(b).map((s) => ({ ...s, r: b.runners.find((r) => r.id === s.id) })).sort((x, y) => y.share - x.share);
+  if (shares.length < 2) return '';
+  const [top] = shares;
+  const near = shares.filter((s) => top.share - s.share < 0.1); // within a tenth of the top: no one is "most often"
+  const all = near.length === shares.length;
+  const out = [];
+  if (all) out.push(lineText('plan.aim.all'));
+  else if (near.length > 1) out.push(lineText('plan.aim.even', { who: nameList(near.map((s) => s.r.handle)) }));
+  else {
+    const least = Math.min(...shares.map((s) => s.r.hp));
+    const low = shares.filter((s) => s.r.hp === least);
+    const why = top.id === b.goal.protect ? 'tech' : top.r.hp === least ? (low.length > 1 ? 'tied' : 'low') : F.drawOf(top.r) > 0 ? 'loud' : 'quiet';
+    out.push(lineText(`plan.aim.${why}`, { who: top.r.handle, other: low[0].r.handle }));
+  }
+  const others = shares.filter((s) => (all || !near.includes(s)) && F.drawOf(s.r) > 0);
+  if (others.length) out.push(lineText('plan.aim.draws', { who: nameList(others.map((s) => s.r.handle)) }));
+  return out.join(' ');
 }
 
 /**
@@ -318,8 +352,8 @@ export function buildRead(b) {
   const kindCount = {};
   for (const e of b.enemies) kindCount[e.kind] = (kindCount[e.kind] ?? 0) + 1;
   const kinds = Object.keys(kindCount);
-  const plural = (list) => names(list.map(kindPlural));
-  const counted = (list) => names(list.map((k) => `${kindCount[k]} ${kindCount[k] === 1 ? kindWord(k) : kindPlural(k)}`));
+  const plural = (list) => names(list.map((k) => kindPlural(k, b.inside)));
+  const counted = (list) => names(list.map((k) => `${kindCount[k]} ${kindCount[k] === 1 ? kindWord(k, b.inside) : kindPlural(k, b.inside)}`));
   const upAtOnce = b.enemies.length;
   const threats = [];
   if (upAtOnce >= 2) threats.push({ title: lineText('build.threat.group', { n: upAtOnce }), text: lineText('build.threat.group.text') });

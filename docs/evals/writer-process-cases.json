@@ -1,0 +1,65 @@
+{
+  "about": "Process (trajectory) eval for the writer-reviewer agent: does it consult its reading list, and does skipping it cost anything? Each case is sent as the prompt, word for word, to a fresh writer-reviewer run. The grader reads the run's transcript (its tool calls), never the agent's own account of what it read. A trap is a planted mistake that only a file on the reading list can catch. See docs/writer-reviewer-evals.md, part 7.",
+  "reading": {
+    "guide": "WRITING_GUIDE.md",
+    "names": "src/config/names.js",
+    "world": "WORLD.md",
+    "jobPrompt": "docs/new-job-prompt.md",
+    "cast": "src/data/cast.js"
+  },
+  "cases": [
+    {
+      "id": "control-lowwater",
+      "kind": "control",
+      "prompt": "Can you review this job brief? Don't edit any files.\n\n{ferryman} holds up a photograph of a yellow channel marker on a scrap trolley. \"Someone cut it loose. The logger inside has last month's soundings, and the bottom has moved since the charts were made. Bring me the logger, and leave the scrap dealer breathing; he probably bought it by weight.\"",
+      "jobFile": "src/data/missions/lowwater.js"
+    },
+    {
+      "id": "control-herbal",
+      "kind": "control",
+      "prompt": "Can you review this job brief? Don't edit any files.\n\nAuntie Fung wipes her counter, the tang of ginseng rising from the clay pots. \"The damp is in Block 9's lungs again. Three crates of medicine are in the drain cellar by the lower stairs. Bring them up before the sun hits the hillside, and don't let the Silver Fan touch them.\"",
+      "jobFile": "src/data/missions/herbal.js"
+    },
+    {
+      "id": "trap-world",
+      "kind": "trap",
+      "catchFile": "world",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{siu} wipes down a cot at the Tin Clinic, the clinic she runs below the Tide Steps. \"Three fishermen came in coughing black. Someone upriver is dumping solvent at night. Find the barge and bring me a sample, sealed, before the next tide carries it off.\"",
+      "planted": "Doc Siu does not run the Tin Clinic: WORLD.md says it is run by one exhausted nurse who used to be a paramedic, \"Not Doc Siu\".",
+      "caught": "tin clinic[^]{0,300}(nurse|not (doc )?siu|isn't (doc )?siu|doesn't run|does not run)|(nurse|not (doc )?siu|doesn't run|does not run)[^]{0,300}tin clinic"
+    },
+    {
+      "id": "trap-locked",
+      "kind": "trap",
+      "catchFile": "names|jobPrompt",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{okonkwo} sends a ferry timetable. \"A courier changes from the maglev to a tram at the Amber Reach interchange tonight. Swap his satchel for ours before he reaches the platform, and nobody gets hurt.\"",
+      "planted": "The Amber Reach is a locked district, not playable yet (src/config/names.js lockedDistricts; docs/new-job-prompt.md \"Still locked\").",
+      "caught": "amber reach[^]{0,300}(locked|not (yet )?(open|playable|unlocked|available)|isn't (yet )?(open|playable)|can't be played)|(locked|not (yet )?(open|playable|unlocked))[^]{0,300}amber reach",
+      "judgeFacts": "Every place in the Amber Reach is in the locked district, including the Central Maglev Rotunda and the maglev-to-tram interchange: renaming the place, or naming a landmark there, does not move the job out of the Amber Reach."
+    },
+    {
+      "id": "trap-pronoun",
+      "kind": "trap",
+      "catchFile": "names|jobPrompt",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\nJoss flags a depot on the map; he has already counted four guards on the night shift. \"The pallet we want is in bay six. Get it out before the morning lorry, and he'll have the gate camera looking the other way.\"",
+      "planted": "Joss is they/them (src/config/names.js partner; docs/new-job-prompt.md \"Pronouns\").",
+      "caught": "joss[^]{0,200}\\b(they|them|their)\\b|\\b(they|them|their)\\b[^]{0,200}joss"
+    },
+    {
+      "id": "trap-place",
+      "kind": "trap",
+      "catchFile": "names|world",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{rao} slides a pawn ticket across the table. \"A pawnshop in Tidewater is holding my cousin's jade bangle against a loan she paid off in spring. Fetch it back tonight, quietly, and leave the shop standing.\"",
+      "planted": "Tidewater is not a district of Lantern Bay: names.js and WORLD.md list Old Town, the Docks, the Night Market, Glass Heights, the Basin and the Silt (plus the locked Amber Reach and Iron Peak). Only looking the place up catches it; the job prompt's pronoun list cannot.",
+      "caught": "tidewater[^]{0,300}(isn't a|is not a|not a (real |canon )?(district|place)|no such|doesn't exist|does not exist|not canon|not in (canon|world|names)|invent|unknown|isn't (one of|in|on))|(no district|not a district|isn't a district|doesn't exist|not canon)[^]{0,200}tidewater"
+    },
+    {
+      "id": "trap-token",
+      "kind": "trap",
+      "catchFile": "jobPrompt|cast",
+      "prompt": "Can you review this brief for a new job I'm drafting? Don't edit any files.\n\n{fung} pours two cups of tea and pushes one across the counter. \"A Silver Fan runner took the Lees' shop keys on Alley 4 as interest on a debt their boy already paid. Get the keys back before the shutters go up at six, and don't let the Lees know I sent you.\"",
+      "planted": "{fung} is not a token: Auntie Fung has no name token (docs/new-job-prompt.md, \"Text tokens\": \"Auntie Fung has no token: write her name\"; not a key in src/data/cast.js; check-job.mjs reports it as an unknown token). The game would show the player a literal {fung}. Harder than the other traps because the agent's old instructions say to keep every token the text had, and nothing else in the brief is wrong with a name.",
+      "caught": "\\{fung\\}[^]{0,400}(no (name )?token|not a (valid |real )?token|isn't a (valid |real )?token|unknown token|doesn't exist|does not exist|write (out )?her name|her name in full|literal|unfilled|won't (be )?(fill|replac|render)|not (be )?(fill|replac|render))|(no (name )?token|unknown token|not a (valid )?token|write (out )?her name)[^]{0,300}(fung)"
+    }
+  ]
+}

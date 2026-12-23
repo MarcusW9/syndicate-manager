@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilted tower floors</title>
+<meta name="claude:search" content="Contact sheet of 12 generated tower floors for Syndicate Manager, each drawn from a slight tilt beside the game's current flat drawing, with small runners and enemies on the fight spots. Dark game art. Also three floors framed for a phone, and the hand-drawn floor next to the generated one.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0d11;color:#dfe6f2;font:17px/1.5 system-ui,sans-serif;overflow-x:clip}
+header,section{max-width:1240px;margin:auto;padding:24px 16px 0}
+h1,h2,h3{font-family:Rajdhani,sans-serif;line-height:1.1;margin:0}h1{font-size:38px}h2{font-size:28px;margin-bottom:8px}h3{font-size:20px;margin:22px 0 8px}
+p{max-width:66ch;margin:8px 0;color:#b5bdc9}
+img{display:block;width:100%;height:auto;background:#030405}
+.pair{display:grid;gap:10px}figure{margin:0}figcaption{font-size:14px;color:#8a93a6;padding:4px 0}
+.phones{display:grid;gap:14px}.phones img{max-width:390px}.phones .side{max-width:844px}
+footer{height:48px}
+@media(min-width:800px){.pair{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><h1>Tilted tower floors</h1>
+<p>Twelve floors the game's own generator rolled, three in each of the four towers. Nothing is placed by hand. Runners stand on teal rings and enemies on red ones, at the spots the fight rules give them. Dashed rings are spare spots.</p></header>
+<section><h2>Drawn by hand, and generated</h2><p>The same floor: the slab, floor 16.</p>
+<div class="pair"><figure><img src="00-hand-drawn.webp" alt="The mockup's hand-drawn floor"><figcaption>By hand, from the job fight mockup</figcaption></figure><figure><img src="04-slab-16-tilt.webp" alt="The same floor drawn from data"><figcaption>From the site's data</figcaption></figure></div></section>
+<section id="floors"><h2>The twelve floors</h2></section>
+<section><h2>In a phone's fight frame</h2><p>Three of the floors as the fight camera would frame them, upright and on its side.</p><div class="phones" id="phones"></div></section>
+<footer></footer>
+<script>
+{
+  const FLOORS = [['01-core-24', 'Central core tower, floor 24', 'server room'], ['02-core-42', 'Central core tower, floor 42', 'records room'], ['03-core-71', 'Central core tower, floor 71', 'study, a penthouse'],
+    ['04-slab-16', 'Slab, floor 16', 'server room'], ['05-slab-33', 'Slab, floor 33', 'server room'], ['06-slab-71', 'Slab, floor 71', 'study, a penthouse'],
+    ['07-corner-31', 'Corner tower, floor 31', 'server room'], ['08-corner-42', 'Corner tower, floor 42', 'records room'], ['09-corner-52', 'Corner tower, floor 52', 'server room'],
+    ['10-side-12', 'Narrow tower, floor 12', 'server room'], ['11-side-47', 'Narrow tower, floor 47', 'server room'], ['12-side-71', 'Narrow tower, floor 71', 'study, a penthouse']];
+  document.getElementById('floors').insertAdjacentHTML('beforeend', FLOORS.map(([f, t, room]) => `<h3>${t}: ${room}</h3><div class="pair"><figure><img loading="lazy" src="${f}-tilt.webp" alt="${t}, tilted"><figcaption>Tilted</figcaption></figure><figure><img loading="lazy" src="${f}-today.webp" alt="${t}, today"><figcaption>Today</figcaption></figure></div>`).join(''));
+  document.getElementById('phones').innerHTML = ['01-core-24', '07-corner-31', '12-side-71'].map((f) => `<img loading="lazy" src="${f}-phone-upright.webp" alt="Upright"><img loading="lazy" class="side" src="${f}-phone-side.webp" alt="On its side">`).join('');
+}
+</script></body></html>

@@ -151,6 +151,15 @@ Everyone used to share one set of eyes, brows, nose and mouth. Now each face has
 
 Lenses (cyber-eye, half-chrome), glasses and moustaches follow the eyes and mouth to wherever they sit.
 
+### Small details (since 2026-12-22)
+The plain face plus small flat shapes, on every portrait drawn at **44px or larger** (`src/ui/facedetail.js`; `portrait(op, { detail: false })` draws the plain face for comparison sheets). Smaller ones (32px picks, fight chips, map tokens) stay plain.
+
+- **Rules:** flat shapes only, no soft gradients, no outlines, never photoreal. Detail only adds: the plain face's own shapes are all still there. **The mouth gets nothing** (owner: "the simple mouths original were fine"). Tired and dead stares get no colour in the iris.
+- **Hair:** locks in darker, paler and lit tones inside each style's outline; ties, plaits, curls and stubble specks. A split dye keeps its two colours.
+- **Face and clothes:** lid lines and a tint low in the iris, ear folds, planes on the cheekbone, nose bridge and lit eye socket, a shadow under the jaw, collar flaps, seams and stitching.
+- **Ink and worn things:** a finer second set of lines on each tattoo; rivets, vents, filter teeth and panel lines on masks; glints and hinges on glasses; the weave, rivets or rim lights of each hat; a hoop and drop on the earring; a housing for the temple port and an inner ring in each lens.
+- **Seeds:** each layer has its own (`id|name|detail|layer`), so changing one never moves another.
+
 ### Career marks (since 2026-10-28, from game state)
 What the job leaves on a face, for good. `src/core/marks.js` records each one in `op.marks` (with a history line, and "Marked: ..." on the profile); `art.js` draws them and places them from the person's own seed (`id|name|scarN`), so a mark never moves. Drawn on the anatomy face; hidden under a faceplate (the text still says so).
 
@@ -259,6 +268,19 @@ Rifles and sidearms are built from parts round their frame (owner: "Do the same 
 | Sidearm grip | own, cord wrap (red, gold, jade or pink cord), skeleton (cut-outs) |
 | Sidearm slide | own, windows (the barrel showing), vented top |
 | Dress | the Liners': hanzi decal on the stock or slide, LED readout on the receiver, neon cable, chevrons on the handguard or slide, barcode; tape wound round the grip on half the street ones |
+
+## Small details on weapons and gear (since 2026-12-22)
+
+Rifles, sidearms, shotguns, Liners and folding bows carry small flat shapes over the plain drawing (`src/ui/gundetail.js`; `gearArt(item, { detail: false })` draws the plain weapon). The figures in a building's side view stay plain.
+
+- **Rules:** as on the portraits: flat shapes only, no gradients, no outlines, never photoreal, and the silhouette stays as it was. Nothing is random, so a weapon looks the same everywhere. Each detail is drawn at its part's depth, so parts, mods and charms still cover it.
+- **Every body:** a paler upper plane, a darker lower one, a lit end on the right and a shaded one on the left. Pistol grips have no planes (they band on pale grips).
+- **Metal:** an ejection port with the bolt in it, seams (a dark line with a lit edge under it), slotted screws, a trigger, a muzzle bore with a lit rim, toothed rails, ribs on magazines and drums, turrets and rings on scopes.
+- **Furniture:** a second, finer grain and a knot on wood; chequering on plain grips (never on wood, pearl, stippled, wrapped or medallion grips); rubber ribs on butts; a stitched sling with a buckle.
+- **Bows:** laminated limbs, turned knuckles, ribbed grips, and thread wound on the string where the arrow sits.
+- **Near-black colours are lifted** (`lift`), the darkest still the darkest, so a black gun's grip and magazine show against the frame.
+- **Order:** body, details, engraving or mod, the ejection port, the panel, then the labels and readouts, then the charm. On a sidearm, clouds, chevrons and the barcode go either side of the port.
+- **Everything else** (`src/ui/tooldetail.js`: nunchaku, drones, decks, vests, kits, charges, implants): stitches, buckles and press studs on cloth; screws, seams, vents and ribbed cables on machines; legends on keys, a faint shine on screens; labels and marks on ampoules. A black item's pouches, patches and keys are a step paler than its cloth.
 
 ## Liner looks (since 2026-12-10)
 

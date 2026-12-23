@@ -33,6 +33,14 @@ export const FIGHT = {
   // not (null: no limit, the first trial).
   // `open`: the owner's second cost (2026-12-10, "open ground for the suppressor"): a runner suppressing stands in the open that round, so
   // every shot at them that round is against open ground, whether the roll lands or not.
+  // The shotgun's cone (2026-12-16; docs/BATTLES.md "The shotgun's cone"; owner's picks, design log 2026-12-13 and 2026-12-16). From cover:
+  // `half` degrees either side of the line to the target, out to `reach` map units (the map is 360 wide); every enemy up inside is rolled
+  // as a shot; the hit is whole within `full`, falling in a straight line to `edge` of it at `reach`. A target past the reach is fired at
+  // anyway, at `edge`. Stepping out (the runner's call): from `outShort` short of the group's middle, aimed at it, `outHalf` either side.
+  // `steady`/`committed`: the share of their HP a runner must be above to step out on their own; `steadyGroup`: the group size steady wants.
+  // Two switches the sims tried (scripts/sim-shotgun.mjs): `committedGroup`, the group size committed wants too (0: any; little change, left
+  // off); `moveAndFire`, the step out and the shot in one round (owner, 2026-12-17: "Move and fire"; false: a round moving up, then the shot).
+  shotgun: { half: 25, reach: 160, full: 60, edge: 0.25, outShort: 50, outHalf: 30, steady: 0.5, committed: 0.25, steadyGroup: 3, committedGroup: 0, moveAndFire: true },
   suppress: { on: true, mode: 'halve', minus: 0.1, minGroup: 2, cap: 9, uses: 2, open: true, onlyAssault: true },
   // A fight is played this much below the job's difficulty (core/fight.js fightDiff; 2026-11-13, sims/gate-teams-2026-11-13.md).
   ease: 2,
@@ -70,7 +78,8 @@ export const FIGHT = {
   // A hit is strong on this margin over the roll's need, the same for every weapon (owner, 2026-11-18, Q1: damage sets the hit's
   // size, not its odds; 12 is the old margin at damage 2, what every starting runner carries, so a new crew's fights are unchanged).
   strongMargin: 12,
-  patchHeal: 10,
+  patchHeal: 10, sutureHeal: 5, // sutureHeal: HP more from a healer's patch, in a round or on the way out, and from the medic's aura, for a runner with a suture perk (2026-12-22)
+  patchBelow: 0.5, // on the crew's own orders, a healer on Protect patches only a teammate below this share of their HP (2026-12-22)
   medicAura: { heal: 10, stopsBleeding: true }, // while a medic stands in the fight: the most hurt standing runner +heal a round
   // Targeting: the chance a shot goes at the protected runner, then at the lowest-HP runner.
   targetFocus: 0.5, protectFocus: 0.75,
@@ -87,6 +96,8 @@ export const FIGHT = {
   // going down, at wayOutBleed.chance a round; everywhere else as above.
   wayOutBleed: { grace: 3, chance: 0.05 },
   // The van (spec 8).
+  // Run and gun (2026-12-19): the van comes in at the end of the third leg; help's first shot on a boss takes this much (a person goes down).
+  run: { vanRound: 3, helpShotBoss: 25 },
   vanRound: 3, vanEarlyHeat: 1, doorSlots: 3, vanWait: 4, holdRounds: 2, holdHeat: 1, overwatchUsesAtVan: 1,
   // Left behind (spec 8; the owner's numbers). Slice 4 builds the rescue, the ransom and the waiting.
   missingDays: 7, ransomWeeks: 3, missingDeath: 0.1,

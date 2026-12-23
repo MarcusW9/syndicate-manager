@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: the call, four cleaner looks</title>
+<!-- Mockup only: alternatives to screen 3 of hub.html (the same call, "Mei's pinned down"). Nothing in src/ uses this. -->
+<style>
+@font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('../../../node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2') format('woff2'); }
+:root { --bg: #0a0c0f; --line: #2a303b; --text: #e9ecf1; --red: #cf5450; --card: #17161a; --hair: #2c2a30; --dline: #403b41; --panel: #34313a;
+  --teal: #6fb8b0; --amber: #e2a23f; --faint: #8a828b; --green: #5fe0a5; --orange: #ff9a5a; --stealth: #a9b6ff; --tech: #3de8d8; --force: #ff8f86;
+  --display: 'Rajdhani', 'Arial Narrow', system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #050607; color: var(--text); font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.phone { width: 390px; height: 844px; background: var(--bg); background-image: linear-gradient(rgba(61,232,216,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(61,232,216,.025) 1px, transparent 1px); background-size: 32px 32px; display: flex; flex-direction: column; overflow: hidden; }
+.cap { font: 600 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.gbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); position: relative; }
+.gbar::after { content: ''; position: absolute; left: 16px; bottom: -1px; width: 48px; height: 2px; background: var(--red); }
+.clock { display: flex; align-items: center; gap: 8px; } .clock b { font: 700 26px var(--display); letter-spacing: .06em; } .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.speed { display: flex; border: 1px solid var(--dline); } .speed span { font: 600 13px var(--display); letter-spacing: .08em; padding: 0 10px; height: 44px; display: grid; place-items: center; color: var(--faint); border-left: 1px solid var(--dline); } .speed span:first-child { border-left: 0; } .speed span.on { color: var(--text); background: var(--panel); }
+.body { flex: 1; padding: 10px 12px 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.strip { height: 64px; flex: none; background: #0c0e12; border: 1px solid var(--hair); position: relative; overflow: hidden; }
+.strip svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { background: var(--card); border: 1px solid var(--red); position: relative; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.panel::before { content: ''; position: absolute; top: 0; left: 18px; width: 36px; height: 2px; background: var(--red); }
+.ph { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px 7px; border-bottom: 1px solid var(--hair); } .ph .cap b { color: var(--red); font-weight: 600; } .ph .r { font: 600 12px var(--display); letter-spacing: .12em; color: var(--amber); text-transform: uppercase; }
+.title { font: 700 21px var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 10px 12px 2px; }
+.scene { padding: 2px 12px 12px; color: #d6d9df; font-size: 14px; }
+.d { font-family: var(--display); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.c-stealth { color: var(--stealth); } .c-tech { color: var(--tech); } .c-force { color: var(--force); } .c-out { color: var(--faint); }
+.face { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); color: #0b0d10; }
+.f-mei { background: #e8b4a0; } .f-kit { background: #9ec3d8; } .f-ox { background: #c79a6b; } .f-all { background: #3a3740; color: var(--faint); }
+.key { font: 700 15px var(--display); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--red); height: 44px; display: grid; place-items: center; padding: 0 18px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); box-shadow: inset 4px 0 0 rgba(0,0,0,.35); }
+.word { font: 700 12px var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.w-low { color: var(--green); } .w-even { color: var(--amber); } .w-high { color: var(--orange); } .w-safe { color: var(--teal); }
+.gauge { display: flex; gap: 1px; } .gauge i { width: 7px; height: 8px; background: #2a2830; } .g-low i.on { background: var(--green); } .g-even i.on { background: var(--amber); } .g-high i.on { background: var(--orange); } .g-safe i { background: transparent; border: 1px solid rgba(111,184,176,.6); }
+.costs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: #c9cdd6; } .costs span { display: inline-flex; align-items: center; gap: 4px; } .costs .bad { color: var(--force); } .costs svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tabs { display: flex; justify-content: space-around; padding: 10px 6px 14px; border-top: 1px solid var(--line); font: 600 14px var(--display); letter-spacing: .1em; color: var(--faint); } .tabs .on { color: var(--text); } .tabs .on::before { content: '■ '; color: var(--red); font-size: 10px; vertical-align: 2px; }
+.name { font: 700 11px var(--display); letter-spacing: .16em; color: #5d5a62; padding: 0 0 6px; }
+
+/* A: one line a choice; the picked one opens */
+.a-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 12px; border-top: 1px solid var(--hair); }
+.a-row .l { flex: 1; font-size: 15px; } .a-row .l small { display: block; font: 700 11px var(--display); letter-spacing: .14em; text-transform: uppercase; }
+.a-open { background: #1f1e24; box-shadow: inset 3px 0 0 var(--teal); padding: 10px 12px 12px; border-top: 1px solid var(--hair); }
+.a-open .top { display: flex; align-items: center; gap: 10px; }
+.a-open .why { margin: 8px 0 10px 32px; font-size: 13px; color: #c9cdd6; }
+.a-open .costs { margin: 0 0 12px 32px; }
+
+/* B: who does it, by face */
+.b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+.b-tile { border: 1px solid var(--dline); background: #1b1a1f; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-height: 150px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.b-tile.sel { border-color: var(--teal); background: rgba(111,184,176,.08); box-shadow: inset 0 0 0 1px var(--teal); }
+.b-tile .who { display: flex; align-items: center; gap: 8px; } .b-tile .stat { font: 700 26px var(--display); line-height: 1; } .b-tile .stat small { display: block; font-size: 10px; letter-spacing: .14em; color: var(--faint); }
+.b-tile .act { font-size: 13.5px; flex: 1; }
+.b-foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-top: 1px solid var(--hair); font-size: 13px; color: #c9cdd6; }
+
+/* C: odds as a gauge, consequences as marks */
+.c-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 10px; padding: 10px 12px; border-top: 1px solid var(--hair); align-items: center; }
+.c-row.sel { background: #1f1e24; box-shadow: inset 3px 0 0 var(--teal); }
+.c-row .l { font-size: 15px; } .c-row .costs { grid-column: 2 / -1; }
+.c-row .odds { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+
+/* D: the map carries it, choices as chips */
+.bigmap { flex: 1; min-height: 0; background: #0c0e12; border: 1px solid var(--hair); position: relative; overflow: hidden; }
+.bigmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.d-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 0; }
+.d-chip { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 10px; border: 1px solid var(--dline); background: #1b1a1f; }
+.d-chip.sel { border-color: var(--teal); background: rgba(111,184,176,.1); }
+.d-chip .l { flex: 1; font: 700 13px var(--display); letter-spacing: .1em; text-transform: uppercase; } .d-chip .l small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--faint); }
+.d-sum { padding: 10px 12px 12px; display: flex; gap: 10px; align-items: center; } .d-sum p { flex: 1; font-size: 13.5px; color: #d6d9df; }
+</style>
+</head>
+<body>
+
+<!-- shared drawings -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-tech" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-stealth" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></symbol>
+  <symbol id="i-force" viewBox="0 0 24 24"><path d="M5 19L17 7l2-4-4 2L3 17zM14 10l3 3M4 15l5 5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-heat" viewBox="0 0 24 24"><path d="M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-hurt" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+</svg>
+<template id="strip">
+<svg viewBox="0 0 366 64" preserveAspectRatio="xMidYMid slice"><g transform="translate(0,-26) scale(1)" opacity=".55">
+  <polygon points="212,30 282,26 300,58 284,96 236,94 214,70" fill="#1d3436"/><polygon points="110,52 190,50 214,70 200,92 128,100 104,80" fill="#2c2a1e"/>
+  <polygon points="150,96 236,94 262,116 244,148 172,150 150,124" fill="#2a2638"/><polygon points="40,96 128,100 150,124 140,150 70,152 38,128" fill="#2c2b1a"/></g>
+  <circle cx="252" cy="46" r="6" fill="#e2a23f"/><circle cx="252" cy="46" r="12" fill="none" stroke="#e2a23f" opacity=".6"/>
+  <text x="266" y="50" fill="#e2a23f" font-family="Rajdhani" font-weight="700" font-size="11" letter-spacing="1.2">APEX TOWER · 31</text></svg>
+</template>
+<template id="head">
+  <header class="gbar"><div class="clock"><span class="dot"></span><b>16:05</b><span class="cap" style="color:var(--amber)">Paused</span></div><div class="speed"><span class="on">❚❚</span><span>1×</span><span>3×</span><span>NEXT ⏭</span></div></header>
+</template>
+<template id="callhead">
+  <div class="ph"><span class="cap">CALL // <b>APEX TOWER, FLOOR 31</b></span><span class="r">Your call</span></div>
+  <div class="title">Mei's pinned down</div>
+  <p class="scene">Security doubled back. Mei's in a supply cupboard with the keycard; two guards are working down the corridor, door by door. "Four doors away," she whispers. "Three."</p>
+</template>
+
+<!-- ============ A · LINES ============ -->
+<section class="phone" id="a-lines">
+  <div data-t="head"></div>
+  <div class="body">
+    <div class="strip" data-t="strip"></div>
+    <div class="panel">
+      <div data-t="callhead"></div>
+      <div class="a-open">
+        <div class="top"><svg class="ico c-tech"><use href="#i-tech"/></svg><span style="flex:1;font-size:15px"><small class="d c-tech" style="display:block;font-size:11px;letter-spacing:.14em">Tech · Kit 13</small>Kit loops the cameras</span><span class="word w-low">Low risk</span></div>
+        <p class="why">From the van, so nobody moves. The guards lose her trail.</p>
+        <div class="costs"><span><svg><use href="#i-clock"/></svg>No travel</span><span><svg><use href="#i-hurt"/></svg>If it fails: Mei's spotted</span></div>
+        <div style="display:flex;justify-content:flex-end"><span class="key">Loop the cameras ›</span></div>
+      </div>
+      <div class="a-row"><svg class="ico c-stealth"><use href="#i-stealth"/></svg><span class="l"><small class="c-stealth">Stealth · Mei 11</small>Mei waits it out</span><span class="word w-even">Even</span></div>
+      <div class="a-row"><svg class="ico c-force"><use href="#i-force"/></svg><span class="l"><small class="c-force">Force · Ox 14</small>Ox comes over</span><span class="word w-high">High</span></div>
+      <div class="a-row"><svg class="ico c-out"><use href="#i-out"/></svg><span class="l"><small class="c-out">Walk out</small>Mei leaves the card</span><span class="word w-safe">Safe</span></div>
+    </div>
+  </div>
+  <nav class="tabs"><span class="on">TODAY</span><span>CITY</span><span>TONG</span><span>ROSTER</span><span>JOBS</span></nav>
+</section>
+
+<!-- ============ B · FACES ============ -->
+<section class="phone" id="b-faces">
+  <div data-t="head"></div>
+  <div class="body">
+    <div class="panel">
+      <div data-t="callhead"></div>
+      <div class="b-grid">
+        <div class="b-tile sel"><div class="who"><span class="face f-kit">KIT</span><span class="stat c-tech">13<small>TECH</small></span></div><span class="act">Loops the cameras from the van</span><div class="gauge g-low"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="word w-low">Low risk</span></div>
+        <div class="b-tile"><div class="who"><span class="face f-mei">MEI</span><span class="stat c-stealth">11<small>STEALTH</small></span></div><span class="act">Waits it out in the dark</span><div class="gauge g-even"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><span class="word w-even">Even</span></div>
+        <div class="b-tile"><div class="who"><span class="face f-ox">OX</span><span class="stat c-force">14<small>COMBAT</small></span></div><span class="act">Comes over from the Pier: 35 min</span><div class="gauge g-high"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="word w-high">High · Pier left short</span></div>
+        <div class="b-tile"><div class="who"><span class="face f-all"><svg class="ico c-out" style="width:20px;height:20px"><use href="#i-out"/></svg></span><span class="stat c-out">—<small>NO ROLL</small></span></div><span class="act">Mei leaves the card and walks out</span><div class="gauge g-safe"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="word w-safe">Safe · stage fails</span></div>
+      </div>
+      <div class="b-foot"><span>Kit · no travel · guards lose her trail</span><span class="key">Confirm ›</span></div>
+    </div>
+  </div>
+  <nav class="tabs"><span class="on">TODAY</span><span>CITY</span><span>TONG</span><span>ROSTER</span><span>JOBS</span></nav>
+</section>
+
+<!-- ============ C · GAUGES AND MARKS ============ -->
+<section class="phone" id="c-gauges">
+  <div data-t="head"></div>
+  <div class="body">
+    <div class="strip" data-t="strip"></div>
+    <div class="panel">
+      <div data-t="callhead"></div>
+      <div class="c-row sel"><svg class="ico c-tech"><use href="#i-tech"/></svg><span class="l">Kit loops the cameras</span><span class="odds"><span class="gauge g-low"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="word w-low">Low risk</span></span>
+        <div class="costs"><span class="c-tech d" style="font-size:11px">Kit · Tech 13</span><span><svg><use href="#i-clock"/></svg>On site</span></div></div>
+      <div class="c-row"><svg class="ico c-stealth"><use href="#i-stealth"/></svg><span class="l">Mei waits it out</span><span class="odds"><span class="gauge g-even"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="word w-even">Even</span></span>
+        <div class="costs"><span class="c-stealth d" style="font-size:11px">Mei · Stealth 11</span><span><svg><use href="#i-hurt"/></svg>Fail: light injury</span></div></div>
+      <div class="c-row"><svg class="ico c-force"><use href="#i-force"/></svg><span class="l">Ox comes over</span><span class="odds"><span class="gauge g-high"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="word w-high">High</span></span>
+        <div class="costs"><span class="c-force d" style="font-size:11px">Ox · Combat 14</span><span><svg><use href="#i-clock"/></svg>35 min</span><span><svg><use href="#i-heat"/></svg>Heat +1</span><span class="bad"><svg><use href="#i-warn"/></svg>Pier short at 19:00</span></div></div>
+      <div class="c-row"><svg class="ico c-out"><use href="#i-out"/></svg><span class="l">Mei walks out</span><span class="odds"><span class="gauge g-safe"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="word w-safe">Safe</span></span>
+        <div class="costs"><span>Stage 2 fails</span><span><svg><use href="#i-warn"/></svg>Alert +1</span></div></div>
+      <div style="display:flex;justify-content:flex-end;padding:10px 12px;border-top:1px solid var(--hair)"><span class="key">Confirm ›</span></div>
+    </div>
+  </div>
+  <nav class="tabs"><span class="on">TODAY</span><span>CITY</span><span>TONG</span><span>ROSTER</span><span>JOBS</span></nav>
+</section>
+
+<!-- ============ D · THE MAP CARRIES IT ============ -->
+<section class="phone" id="d-map">
+  <div data-t="head"></div>
+  <div class="body" style="padding-bottom:0">
+    <div class="panel" style="display:flex;flex-direction:column">
+      <div class="ph"><span class="cap">CALL // <b>APEX TOWER, FLOOR 31</b></span><span class="r">Your call</span></div>
+      <div class="title" style="padding-bottom:6px">Mei's pinned down</div>
+      <p class="scene" style="padding-bottom:8px">Two guards, door by door. "Four doors away," she whispers. "Three."</p>
+      <div class="bigmap" style="margin:0 12px;flex:none;height:268px">
+        <svg viewBox="0 0 340 250" preserveAspectRatio="xMidYMid meet">
+          <rect x="40" y="30" width="260" height="150" fill="#121419" stroke="#2c2a30"/>
+          <text x="48" y="46" fill="#5d6675" font-family="Rajdhani" font-weight="700" font-size="10" letter-spacing="1.5">APEX TOWER · FLOOR 31</text>
+          <path d="M40 110 H300" stroke="#2c2a30" stroke-width="22"/>
+          <g fill="#1b1a1f" stroke="#2c2a30"><rect x="60" y="60" width="40" height="38"/><rect x="110" y="60" width="40" height="38"/><rect x="160" y="60" width="40" height="38"/><rect x="210" y="60" width="40" height="38"/><rect x="60" y="122" width="40" height="38"/><rect x="110" y="122" width="40" height="38"/><rect x="160" y="122" width="40" height="38"/><rect x="250" y="122" width="40" height="38"/></g>
+          <rect x="260" y="60" width="32" height="38" fill="#2a2638" stroke="#a9b6ff"/><circle cx="276" cy="80" r="7" fill="#e8b4a0"/><text x="262" y="56" fill="#a9b6ff" font-family="Rajdhani" font-weight="700" font-size="9" letter-spacing="1">MEI</text>
+          <circle cx="130" cy="110" r="6" fill="#ff4a4a"/><circle cx="180" cy="110" r="6" fill="#ff4a4a"/><path d="M190 110 h40" stroke="#ff4a4a" stroke-dasharray="3 3"/><text x="122" y="94" fill="#ff8f86" font-family="Rajdhani" font-weight="700" font-size="9" letter-spacing="1">GUARDS →</text>
+          <g stroke="#3de8d8" fill="none" stroke-width="1.5"><path d="M150 110 l-14 -14 M150 110 l-14 14" /><path d="M230 104 l10 -10 l10 10"/></g>
+          <circle cx="150" cy="110" r="22" fill="#3de8d8" opacity=".12"/><circle cx="244" cy="98" r="18" fill="#3de8d8" opacity=".12"/>
+          <text x="196" y="196" fill="#3de8d8" font-family="Rajdhani" font-weight="700" font-size="10" letter-spacing="1">CAMERAS LOOPED BY KIT</text>
+          <rect x="18" y="214" width="46" height="22" fill="none" stroke="#9ec3d8"/><text x="22" y="229" fill="#9ec3d8" font-family="Rajdhani" font-weight="700" font-size="9" letter-spacing="1">VAN · KIT</text>
+          <path d="M64 225 C120 225 160 200 196 192" stroke="#3de8d8" stroke-dasharray="2 3" fill="none"/>
+        </svg>
+      </div>
+      <div class="d-chips">
+        <div class="d-chip sel"><svg class="ico c-tech"><use href="#i-tech"/></svg><span class="l">Loop cameras<small>Kit · low risk</small></span></div>
+        <div class="d-chip"><svg class="ico c-stealth"><use href="#i-stealth"/></svg><span class="l">Wait it out<small>Mei · even</small></span></div>
+        <div class="d-chip"><svg class="ico c-force"><use href="#i-force"/></svg><span class="l">Send Ox<small>35 min · high</small></span></div>
+        <div class="d-chip"><svg class="ico c-out"><use href="#i-out"/></svg><span class="l">Walk out<small>Safe</small></span></div>
+      </div>
+      <div class="d-sum"><p>Kit (Tech 13) blinds the corridor from the van. No travel; if it fails, Mei's spotted.</p><span class="key">Confirm ›</span></div>
+    </div>
+  </div>
+  <nav class="tabs"><span class="on">TODAY</span><span>CITY</span><span>TONG</span><span>ROSTER</span><span>JOBS</span></nav>
+</section>
+
+<script>
+document.querySelectorAll('.strip[data-t]').forEach((el) => { el.innerHTML = document.getElementById('strip').innerHTML; });
+document.querySelectorAll('[data-t]:not(.strip)').forEach((el) => { el.outerHTML = document.getElementById(el.dataset.t).innerHTML; });
+</script>
+</body>
+</html>

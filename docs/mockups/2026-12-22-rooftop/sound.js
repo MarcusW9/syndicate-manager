@@ -1,0 +1,16 @@
+// The mockup's sound: the recordings the game already ships (sounds/LICENSE.md, CC BY 4.0) and guns made in code, as ui/sound.js does.
+(function () {
+  let ac = null, out = null, noise = null; const B = {}; const files = ['punch1', 'punch2', 'harder1', 'hardest', 'metal1', 'wooddrop', 'grunt1', 'grunt2', 'gear', 'whs1', 'step1', 'winE'];
+  const Snd = { on: true,
+    arm() { if (ac) { ac.resume?.(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; ac = new X(); const c = ac.createDynamicsCompressor(); c.threshold.value = -12; c.connect(ac.destination); out = ac.createGain(); out.gain.value = 0.7; out.connect(c);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      if (location.protocol !== 'file:') files.forEach((f) => fetch(`sounds/${f}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => { B[f] = b; }).catch(() => {})); },
+    rec(n, g = 0.8, rate = 1, at = 0) { if (!B[n]) { if (location.protocol === 'file:') { const a = new Audio(`sounds/${n}.mp3`); a.volume = Math.min(1, g * 0.7); a.playbackRate = rate; a.play().catch(() => {}); } return; } const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = B[n]; s.playbackRate.value = rate; v.gain.value = g; s.connect(v); v.connect(out); s.start(ac.currentTime + at); },
+    burst(at, dur, f0, f1, g, type = 'lowpass') { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(v); v.connect(out); s.start(t, Math.random()); s.stop(t + dur + 0.05); },
+    sub(at, f0, f1, dur, g) { const t = ac.currentTime + at, s = ac.createOscillator(), v = ac.createGain(); s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(v); v.connect(out); s.start(t); s.stop(t + dur + 0.05); },
+    play(id) { if (!this.on || !ac || ac.state !== 'running') return; const r = 0.94 + Math.random() * 0.12;
+      ({ shot: () => { this.burst(0, 0.03, 2600, 1800, 0.9, 'highpass'); this.burst(0, 0.5, 1500, 160, 0.6); this.sub(0, 130, 32, 0.32, 1); }, pump: () => { this.rec('gear', 0.6, 1.5); this.rec('gear', 0.5, 1.9, 0.12); }, shell: () => this.rec('gear', 0.4, 1.8), whirl: () => this.rec('whs1', 0.4, 1.3 * r), swing: () => this.rec('whs1', 0.8, r),
+        hit: () => this.rec('punch1', 0.9, r), crack: () => this.rec('punch2', 0.9, 1.1 * r), heavy: () => { this.rec('hardest', 0.95, r); this.sub(0, 70, 28, 0.4, 0.8); }, block: () => this.rec('metal1', 0.6, 1.1 * r), hurt: () => this.rec(Math.random() < 0.5 ? 'grunt1' : 'grunt2', 0.55, r), fall: () => this.rec('wooddrop', 0.8, 0.9), step: () => this.rec('step1', 0.35, r), win: () => this.rec('winE', 0.6),
+        cheer: () => { for (let i = 0; i < 5; i++) this.burst(i * 0.06, 0.5, 900 + i * 130, 700, 0.05, 'bandpass'); } })[id]?.(); } };
+  window.Snd = Snd;
+})();

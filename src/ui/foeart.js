@@ -286,7 +286,7 @@ const secforce = {
   },
 };
 
-// --- a security guard (the district's own at Glass Heights and the Silt): a dark suit, white shirt and tie, an earpiece ------
+// --- a security officer (corp: the district's own at Glass Heights and the Silt): a dark suit, white shirt and tie, an earpiece ------
 const SUIT = '#16181e';
 const corp = {
   face: (f) => {

@@ -2,6 +2,7 @@
 // does on the page) for the Jobs board (jobRead) and the plan screen's other approaches (leanPicks). Its fight caches are its
 // own. The page sends a state once (`state`), then asks for reads on it by its number. ui/boardwork.js is the page's side.
 import { jobRead, leanPicks, planRead, planTries } from '../core/squad.js';
+import { wayOutRead } from '../core/mission.js';
 import { freelancerAsCrew } from '../core/freelance.js';
 import { kitsFor } from '../core/gear.js';
 import { APPROACHES } from '../core/crew.js';
@@ -46,6 +47,7 @@ self.onmessage = ({ data }) => {
   const { id, seq, jobId, kind, approach } = data;
   if (seq !== current.seq) { self.postMessage({ id, ok: false, stale: true }); return; } // a newer state came in: this ask is moot
   try {
+    if (kind === 'backup') { self.postMessage({ id, ok: true, result: wayOutRead(current.state), odds: odds() }); return; } // the way-out call (ui/backupread.js)
     const job = current.state.jobs.find((j) => j.id === jobId);
     if (!job) throw new Error(`no job ${jobId}`);
     if (kind === 'tries') { self.postMessage({ id, ok: true, result: tries(current.state, job, data.plan, data.free), odds: odds() }); return; }

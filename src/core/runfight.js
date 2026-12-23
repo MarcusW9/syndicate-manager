@@ -14,23 +14,32 @@
 //     dead (am.fightDead, finished in mission.js finish), and runners left behind (am.missing, slice 1:
 //     missing for FIGHT.missingDays, back with a serious injury; slice 4 builds the rescue and the ransom).
 
+import { seriousGuard } from './gear.js';
 import { nextRng } from './random.js';
+import { hashRng } from './rng.js';
+import { riskLabel } from './risk.js';
 import { direct } from './director.js';
-import { stageSpots, stageNeed, layoutFight, enemyUnit } from './fightmap.js';
+import { stageSpots, stageNeed, layoutFight, enemyUnit, paneSpots, paneBroken } from './fightmap.js';
 import { runPlace, runSite } from './multimap.js';
+import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
-import { setInjury, worsenInjury, effectiveStat } from './crew.js';
+import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
+import { helpArrival } from './contracts.js';
+import { NAMES } from '../config/names.js';
+import { HOME_HALL } from '../data/halls.js';
+import { templateById } from './jobs.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX, ordersDecision } from './incidents.js';
 import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
-import { FIGHT, FIGHT_JOBS } from '../data/fights.js';
+import { FIGHT, FIGHT_JOBS, ENEMIES } from '../data/fights.js';
+import { FIGHT_TEXT } from '../data/fightText.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { noteBowJob } from './specialisations.js';
 import { ZONES } from '../data/incidents.js';
-import { lineText, nameList, chanceWord } from './fighttext.js';
+import { lineText, nameList, chanceWord, enemyLabel } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
@@ -44,7 +53,14 @@ export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
 /** Everyone's health in the shape the feed, the plan and the call-in card read (enemies are "guards"; hp and max in whole hpUnits, the bar's segments, until the HP display). Kept small: every round of a fight is saved in the report. */
 // Part B's statuses a body wears (burning, marked, exposed, shaken), for the stage's rings; only while it is up, and only when it has one.
 // A pin from Surge Arrow is drawn as its own look, 'shorted' (2026-12-07, the owner's pick "Spark crawl and blackout"): the rule is the same pin.
-const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'surgeArrow' ? 'shorted' : x)); return st.length ? { st } : {}; };
+// knocked: Knocked Back (the shotgun's, 2026-12-17), not a status to the rules but drawn as one while it lasts (the cover badge a step down).
+const statusesOf = (e) => { if (e.out || e.fled) return {}; const st = Fight.STATUSES.filter((x) => x !== 'infected' && e[x]).map((x) => (x === 'pinned' && e.pinned.payload === 'surgeArrow' ? 'shorted' : x)); if (e.knocked != null && e.cover !== 'open') st.push('knocked'); return st.length ? { st } : {}; };
+/** Everyone's health for a fight's call-in card (ui/jobscreen.js fightHealth): the crew, then each enemy by its own name ("Security officer 1", "Drone 2"). */
+export const callinFight = (b) => {
+  const snap = fightSnapshot(b);
+  const kindOf = new Map(b.enemies.map((e) => [e.n, e.kind]));
+  return { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, name: enemyLabel(kindOf.get(g.n), g.n, b.inside), hp: g.hp, max: g.max, out: g.out })) };
+};
 export const fightSnapshot = (b) => ({
   // hpExact/maxExact (2026-11-19): the HP itself, for the map's draining bar; hp/max stay in whole hpUnits for older readers and saved reports.
   guards: b.enemies.map((e) => ({ n: e.n, hp: Fight.hpUnits(e.hp), max: Fight.hpUnits(e.max), hpExact: Math.max(0, e.hp), maxExact: e.max, out: e.out || e.fled, ...(e.absorb > 0 ? { plate: e.absorb } : {}), ...(e.infected && !e.out && !e.fled ? { infected: true } : {}), ...statusesOf(e) })),
@@ -61,13 +77,16 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
+  const panes = paneSpots(b.spots); // glass: the floor's panes, each whole or shot out (ui/fightstage.js)
   // A big raid's help comes in through the back door (2026-12-15, the owner's pick "The door bursts open"): a point behind where the
   // helpers stand, on the far side from the raiders, so their light and their run-in come from behind the crew. Picture only.
+  // On a tower floor (phase 5) the help comes in by the floor's own way, one the enemies don't use (b.spots.helpDoor, core/fightmap.js).
   let door = null;
-  if (b.help) {
+  if (b.help && b.spots?.helpDoor) door = b.spots.helpDoor;
+  else if (b.help) {
     const mid = (us) => (us.length ? [us.reduce((n, u) => n + u.at[0], 0) / us.length, us.reduce((n, u) => n + u.at[1], 0) / us.length] : null);
     const helpIds = new Set((b.reinforce ?? []).filter((h) => h.help).map((h) => h.runner.id));
     const all = Object.entries(units).filter(([, u]) => u.at);
@@ -79,7 +98,7 @@ export function stageOf(b, actions = null) {
       door = [Math.round(near[0] + (dx / L) * 40), Math.round(near[1] + (dy / L) * 40)];
     } else door = p.van;
   }
-  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), units };
+  return { seed: b.showcaseSeed ?? 0, round: b.round, type: b.type, van: p.van, perch: p.perch, target: p.target, ...(door ? { door } : {}), ...(b.spots?.glass ? { glass: b.spots.glass } : {}), ...(panes.length ? { panes: panes.map((at) => ({ at, broken: paneBroken(b, at) })) } : {}), ...(b.run ? { run: true } : {}), units }; // run: the map's letterbox while it plays (ui/siteplan.js)
 }
 
 /** The screens' view of any fight: engine 2 as the snapshot, engine 1 as it is. */
@@ -95,7 +114,7 @@ const GROWS_NO_ROLL = { close: 'speed', board: 'speed', carry: 'speed' };
 export function growsOf(l) {
   if (l.actor && GROWS_NO_ROLL[l.kind]) return [[l.actor, GROWS_NO_ROLL[l.kind]]];
   if (l.kind === 'shot' && l.key === 'shotMiss' && l.targetId) return [[l.targetId, 'agility']];
-  if (!l.actor || !GROWS[l.kind] || !l.roll) return [];
+  if (!l.actor || !GROWS[l.kind] || !(l.roll || l.sure)) return []; // sure: a trauma kit's patch or stabilise, no roll, still practice (2026-12-22)
   const out = [[l.actor, l.stat ?? GROWS[l.kind]]];
   if (l.close && l.success) out.push([l.actor, 'strength']);
   return out;
@@ -105,9 +124,12 @@ const CUE = { attack: 'shoot', shot: 'guard', overwatch: 'overwatch', stabilise:
 // Only what the feed, the plan and the report read, so a year of saved reports stays small.
 export const feedLine = (l) => ({
   kind: CUE[l.kind] ?? 'note', rule: l.kind, key: l.key ?? null, slots: l.slots ?? {}, text: l.text, actor: l.actor ? { id: l.actor, handle: l.actor } : null, guard: l.enemy ?? null, targetId: l.targetId ?? (typeof l.target === 'string' ? l.target : null),
-  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...((l.kind === 'pin' || l.kind === 'expose') && l.payload ? { payload: l.payload } : {}), ...(l.rend ? { rend: true } : {}), ...(l.cashed ? { cashed: l.cashed } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.shatter ? { shatter: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
+  ...(l.burst ? { burst: true } : {}), ...(l.close ? { close: true } : {}), ...(l.counter ? { counter: true } : {}), ...(l.first ? { first: true } : {}), ...(l.beam ? { beam: true } : {}), ...(l.bank ? { bank: true, bankFrom: l.bankFrom } : {}), ...(l.overcharge ? { overcharge: true } : {}), ...((l.kind === 'pin' || l.kind === 'expose') && l.payload ? { payload: l.payload } : {}), ...(l.rend ? { rend: true } : {}), ...(l.cashed ? { cashed: l.cashed } : {}), ...(l.jumpFrom != null ? { jumpFrom: l.jumpFrom } : {}), ...(l.callers?.length ? { callers: l.callers } : {}), ...(l.actors?.length ? { actors: l.actors } : {}), ...(l.targets?.length ? { targets: l.targets } : {}), ...(l.heals ? { heals: l.heals } : {}), ...(l.shieldedBy ? { shieldedBy: l.shieldedBy } : {}), ...(l.covering ? { covering: l.covering } : {}), ...(l.cracked ? { cracked: true } : {}), ...(l.pierced ? { pierced: true } : {}), ...(l.shatter ? { shatter: true } : {}), ...(l.owLeft != null ? { owLeft: l.owLeft, owUses: l.owUses } : {}), ...(l.sniper ? { sniper: true } : {}), ...(l.at ? { at: l.at } : {}),
   success: l.success ?? null, damage: Fight.hpUnits(l.damage ?? 0), heal: Fight.hpUnits(l.heal ?? 0), ...(l.damage > 0 ? { hpDamage: l.damage } : {}), ...(l.heal > 0 ? { hpHeal: l.heal } : {}), ...(l.left != null ? { hpLeft: Math.max(0, l.left) } : {}), ...(l.strong ? { strong: true } : {}), kit: l.kit ?? null, dropped: !!l.dropped, ...(l.left != null && l.max ? { left: Fight.hpUnits(l.left), max: Fight.hpUnits(l.max) } : {}), ...(l.roll ? { die: l.roll.die, need: l.roll.need, value: l.roll.value } : {}),
   ...(l.order ? { order: l.order, from: l.from } : {}), ...(l.reaim ? { reaim: l.reaim } : {}),
+  ...(l.slug ? { slug: true } : {}), // the shotgun's Slug (2026-12-17)
+  ...(l.helpShot ? { helpShot: true, ...(l.saved ? { saved: l.saved } : {}) } : {}), // Dig in's arrival shot (2026-12-19)
+  ...(l.cone != null ? { cone: l.cone } : {}), ...(l.kind === 'cone' ? { aim: l.aim, half: l.half, reach: l.reach, ...(l.out ? { out: true } : {}) } : {}), // the shotgun's cone (2026-12-16)
 });
 
 const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id === id)?.handle ?? id));
@@ -121,6 +143,7 @@ const names = (b, ids) => nameList(ids.map((id) => b.runners.find((r) => r.id ==
  */
 export function fightStage(district, am, zone, crew, tpl = { district }) {
   const p = runPlace(am, tpl);
+  if (p.inside) return stageSpots(runSite(am, tpl), 'target', stageNeed(crew)); // a tower floor's fight is staged at its target's door
   if (!p.kind && !BATTLE.spotsIn.includes(p.district)) return null;
   return stageSpots(runSite(am, tpl), zone, stageNeed(crew));
 }
@@ -131,34 +154,70 @@ export function fightStage(district, am, zone, crew, tpl = { district }) {
  */
 export const fightLead = (state, am, able) => fightLeadOf(am.leaders?.inside ? opById(state, am.leaders.inside) : null, am.leaders?.chair ? opById(state, am.leaders.chair) : null, able);
 
-/** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
-export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false } = {}) {
+/**
+ * The fight as startFight builds it (split out 2026-12-22 for the backup call's read): its type, the crew, the floor or the site's ground
+ * and the help on b.help (not yet sent). Writes nothing into the state or the run, so the read can build it again with each helper;
+ * startFight sets the floor on the run and says the dark's note. `rng` is the run's stream for the real fight, a fixed one for a read.
+ */
+export function buildBreakout(state, am, tpl, id, zone, diff, able, { ambush = false, mode = null, help = null, rng }) {
   // The pickup is the way out: the authored finale, or a fight with nothing but the walk out queued afterwards.
   // A fight earlier in the run is a rout like the yard's: put them down, then carry on.
   const later = am.queue.slice(am.step + 1).some((q) => q.type !== 'zone' || q.zone !== 'out');
-  const wayOut = fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later);
-  const type = fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
+  // A loud run's breakout (mission.js queueBreakout, 2026-12-18) is always the way out: hold until the van comes, then board.
+  const breakout = id === 'breakout';
+  const wayOut = (breakout && mode !== 'hold') || (fightTypeOf(am.templateId) === 'holdExtract' && (id === 'finaleFight' || !later));
+  const type = breakout ? (mode === 'hold' ? 'holdYard' : 'holdExtract') : fightTypeOf(am.templateId) === 'holdExtract' && !wayOut ? 'holdYard' : fightTypeOf(am.templateId);
   const wheels = driver(state, am);
   const sb = type === 'holdExtract' ? standbyReady(state, am) : null; // standby rides with the van
   const ow = overwatchOf(overwatchOp(state, am), am.overwatch, zone);
   if (ow && Fight.everyRound(ow)) { // the sniper's HP on the perch (FIGHT.sniper), as a runner's: their max, less a light wound
-    const op = overwatchOp(state, am); ow.max = Fight.maxHp(op); ow.hp = Math.max(1, ow.max - (op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
+    const op = overwatchOp(state, am); ow.max = Fight.maxHp(op); ow.guard = seriousGuard(op); ow.hp = Math.max(1, ow.max - (op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
   }
-  const rng = nextRng(state);
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
-    job: tpl.finaleFight && id !== 'finaleFight' ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
+    job: breakout || (tpl.finaleFight && id !== 'finaleFight') ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
+    run: mode === 'run', helpShot: mode === 'hold', help,
   }, rng);
   // A passed roll on a loud run's guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
   b.auto = false;
   b.startLines = [];
-  b.spots = fightStage(tpl.district, am, zone, able.length, tpl);
+  // A fight that goes inside (data/towers.js INSIDE_FIGHTS; phase 5 slice 2: Relay Courier's dig-in) is fought on a tower floor: the
+  // run's map is the floor from here on (core/multimap.js runSite), and b.spots carry the floor's ways in and the help's door.
+  // Slice 4 (2026-12-19, save v137): the fight knows its floor (b.inside: the floor's number and the way the help comes in, the lift or
+  // a stair), so it says the floor's own words (core/fight.js: the goal, corporate security's names, the arrivals), and the first fight
+  // inside that the player watches says once how the dark works (state.insideSeen).
+  // 2026-12-20 (the floor is the job's): the floor is set as the crew reaches the zone inside (core/mission.js enterZone), so every fight
+  // from there on is on it, a run to the lift included (the ride is the lift: b.ride). A way-out fight on a run saved before that, still
+  // on the street past the way in, goes up to the floor here as slice 4 had it.
+  const inside = am.insideFloor ?? (mode && am.zone !== 'in' ? insideFloorFor(am.templateId, am.jobId) : null);
+  if (inside) {
+    b.inside = { floor: inside.floor, way: floorSite(inside).fight.helpWay, ...(inside.room ? { room: inside.room } : {}) };
+    b.ride = 'lift'; // on a floor the way out is the passenger lift the crew came up in (the van's rules: core/fight.js; 2026-12-20)
+  }
+  // The way out has no fight spots of its own: it is fought across the inside ground, on the way back to the van (2026-12-19).
+  b.spots = fightStage(tpl.district, am, zone === 'out' ? 'inside' : zone, able.length, tpl);
+  // A run to the lift on a job's floor (2026-12-20): stops along the way to it for the bounding (core/towerfloor.js runSpots; picture only).
+  if (b.run && inside && b.spots) b.spots.crew.push(...runSpots(floorSite(inside), b.spots));
+  return b;
+}
+
+/** An unsaved danger incident on one of the five jobs turns into an engine-2 fight (core/runbattle.js startBattle hands it here). */
+export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush = false, mode = null, helperId = null } = {}) {
+  // The way out after going loud (2026-12-19, mission.js resolvePending 'wayout'): mode 'run' (Run and gun) or 'hold' (Dig in; 2026-12-22,
+  // the backup call: with the one runner picked, helperId, or alone). The fight itself is built by buildBreakout.
+  if (!am.insideFloor && mode && am.zone !== 'in') { const f = insideFloorFor(am.templateId, am.jobId); if (f) am.insideFloor = f; }
+  const help = mode === 'hold' && helperId ? wayOutHelpers(state, am, tpl).filter((h) => h.op.id === helperId) : [];
+  const b = buildBreakout(state, am, tpl, id, zone, diff, able, { ambush, mode, help: help.length ? help : null, rng: nextRng(state) });
+  const breakout = id === 'breakout';
+  const type = b.type;
+  if (b.inside && b.watched && !state.insideSeen) { state.insideSeen = true; b.startLines.push({ kind: 'note', key: 'inside.first', slots: {}, text: lineText('inside.first') }); }
   am.battle = b;
   am.fought = true;
+  if (mode === 'hold' && Fight.canSendHelp(b)) callHelp(state, am); // Dig in: the help is sent for as the choice is made
   // The Firestarter's gate (2026-12-11): a job on which they fought carrying Incendiary Rounds (the payload as the fight plays it), counted as
   // its first such fight starts: once a job however many fights it holds (`am.incendiaryFought`, the ids counted; missing reads as none).
   for (const r of b.runners.filter((x) => Fight.payloadOf(x)?.id === 'incendiary' && !(am.incendiaryFought ?? []).includes(x.id))) {
@@ -166,9 +225,13 @@ export function startFight(state, am, tpl, inc, id, zone, diff, able, { ambush =
     if (op) { noteBowJob(op, 'incendiary'); am.incendiaryFought = [...(am.incendiaryFought ?? []), r.id]; }
   }
   if (am.alert >= ALERT_MAX && !am.wentLoud) am.alertDue = true;
-  const objective = id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
+  const objective = breakout && mode === 'run' ? `Run and gun: they push for the ${b.ride ?? 'van'} cover to cover, and you watch. Anyone who goes down is carried, and nobody is left behind.`
+    : breakout && mode === 'hold' ? `Dig in: put down or scare off every enemy, then make for the ${b.ride ?? 'van'}. More keep coming, ${b.help?.offer.length ? `but ${nameList(b.help.offer.map((o) => o.runner.handle))} ${b.help.offer.length === 1 ? 'is' : 'are'} on the way to help` : 'and nobody is on the way to help'}.`
+    : breakout ? `You went loud, so you fight your way out. Hold them off until the ${b.ride ?? 'van'} pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`
+    : id === 'finaleFight' ? `${tpl.finaleFight.text} Anyone not aboard when it leaves is left behind.`
     : type === 'holdHack' ? `Keep ${b.runners.find((r) => r.id === b.goal.protect)?.handle ?? 'the tech'} working.`
     : type === 'holdYard' ? 'Put them down or break them: more keep coming.'
+    : b.inside ? 'The way out: this is the last stand before the lift. Hold the line until it reaches the floor, then everyone gets in. Anyone not in when its doors close is left behind.'
     : `The way out: this is the last stand before the ${b.ride ?? 'van'}. Hold the line until it pulls in, then everyone boards. Anyone not aboard when it leaves is left behind.`;
   const text = `It's a fight: ${b.enemies.length} against ${b.runners.map((r) => r.handle).join(', ')}.${ambush ? ' You have the jump on them: they get no shot in round one.' : ''} ${objective}`;
   record(am, { kind: 'battle', phase: 'start', from: id, zone, text, report: text, ...fightSnapshot(b), stage: stageOf(b) });
@@ -207,11 +270,12 @@ export function runFight(prev, change = {}) {
   if (change.risk) Fight.setRisk(b, change.risk);
   for (const [id, o] of Object.entries(change.orders ?? {})) Fight.setOrder(b, id, o);
   if (change.sniper) Fight.setSniperOrder(b, change.sniper); // the sniper's order (2026-12-09)
+  for (const [id, s] of Object.entries(change.stepCall ?? {})) Fight.setStepCall(b, id, s === 'call' ? null : s); // the shotgun's stance (2026-12-16)
   const rng = nextRng(state);
   if (!b.drawn) b.startLines.push(...Fight.startRound(b, rng));
   // A dilemma situation that has passed can come up again; one that still holds does not repeat.
   for (const key of Object.keys(b.dilemmasFired)) if (!Fight.dilemmaHolds(b, key.split(':')[0])) delete b.dilemmasFired[key];
-  const due = Fight.dueDilemmas(b)[0];
+  const due = b.run ? null : Fight.dueDilemmas(b)[0]; // a run is watched, not ordered: no call-ins inside it
   if (due) {
     b.dilemmasFired[due.key] = true;
     am.pending = { kind: 'dilemma', id: due.id, key: due.key, day: state.day, slots: slotsFor(b, due), subjects: due.subjects };
@@ -281,6 +345,16 @@ const GOES_ON = new Set(['won', 'lostRunner', 'leftBehind', 'held']);
 function afterRound(state, am) {
   const b = am.battle;
   const end = b.end;
+  // Run and gun (2026-12-19): whoever goes down is carried from the round they fall, whatever the orders and with the van in or not, as long as
+  // someone is standing to carry them (else the usual rules below: the crew pulls back or the player is asked).
+  if (b.run && (!end || end.result === 'extracted')) {
+    const downed = b.runners.filter((x) => x.down && !x.dead && !x.fightOn && !x.aboard);
+    if (downed.length && downed.every((x) => canClear(b, x.id))) {
+      b.end = null;
+      for (const x of downed) carryDowned(state, am, b, x);
+      return afterRound(state, am);
+    }
+  }
   if (!end) { drawAhead(state, am); return state; }
   // Death's door: someone went down and the crew would pull back. A watched crew asks first (the player's call;
   // the death rule); a hands-off one pulls back on its own, as hands-off crews always have.
@@ -320,6 +394,91 @@ function clearDowned(state, am, x, { text = null, choice = null, why = null } = 
   record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
   am.log.push({ kind: 'bad', text: report });
   am.report = [...(am.report ?? []), report];
+}
+
+/** Run and gun: the nearest of the crew still standing gets a downed runner over their shoulder (stable, as clearDowned) and keeps going. */
+function carryDowned(state, am, b, x) {
+  const by = b.runners.filter((r) => r.id !== x.id && !r.down && !r.dead && !r.withdrawn && !r.aboard).sort((p, q) => (q.carrying ? 0 : 1) - (p.carrying ? 0 : 1) || p.seat - q.seat)[0];
+  const op = opById(state, x.id);
+  x.fightOn = true; x.stable = true; x.carriedBy = by?.id ?? null;
+  if (by) by.carrying = x.id;
+  if (by) for (const y of b.runners) if (y.carriedBy === x.id) y.carriedBy = by.id; // a carrier who falls: whoever picks them up takes theirs too
+  setInjury(op, 'serious');
+  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  const report = `${by?.handle ?? 'The crew'} got ${op.handle} over their shoulder and kept going.`;
+  b.startLines.push({ kind: 'standby', key: 'runCarry', slots: { who: by?.handle ?? '', target: op.handle }, actor: by?.id ?? null, target: x.id, text: lineText('runCarry', { who: by?.handle ?? '', target: op.handle }) });
+  am.log.push({ kind: 'bad', text: report });
+  am.report = [...(am.report ?? []), report];
+}
+
+/**
+ * Who can come from home for Dig in (2026-12-19; every one of them since the backup call, 2026-12-22, up to BACKUP.rows): anyone free who
+ * is not on this job (the raids' rule, core/raids.js raidHelpers), the first to get there first, then the best shot, each with the rounds
+ * it takes (contracts.js helpArrival). Not for an away crew.
+ */
+export function wayOutHelpers(state, am, tpl = templateById(am.templateId)) {
+  if (am.away || am.raid) return [];
+  return state.crew.filter((op) => !op.freelance && !am.crewIds.includes(op.id) && op.id !== am.standby?.id && op.id !== am.overwatch?.id && availability(state, op).ok)
+    .map((op) => ({ op, delay: helpArrival(op, tpl.district), from: NAMES.districtsInText[op.hall ?? HOME_HALL] ?? null }))
+    .sort((a, b) => a.delay - b.delay || (b.op.stats.combat ?? 0) - (a.op.stats.combat ?? 0))
+    .slice(0, BACKUP.rows);
+}
+
+/** The backup call's read (2026-12-22): how many runners it lists, and how many line-ups and fights each row's risk is played over. */
+export const BACKUP = { rows: 6, builds: 3, runs: 24 };
+const backupCache = new Map();
+
+/** Who is coming for the crew, as a call names them (2026-12-22; data/fightText.js foes.*): the side by its enemies, else "the enemies". */
+export function foesWord(b) {
+  const kinds = b.enemies.map((e) => e.kind);
+  const machine = (k) => (ENEMIES[k]?.foeTags ?? []).includes('synthetic');
+  const key = kinds.some((k) => ['police', 'riotPolice', 'policeDrone', 'policeGunDrone'].includes(k)) ? 'police'
+    : kinds.length && kinds.every(machine) ? 'drones'
+      : kinds.some((k) => ['corp', 'secforce', 'juggernaut'].includes(k)) ? (kinds.some(machine) ? 'corpDrones' : 'corp')
+        : kinds.length && kinds.every((k) => k === 'hired') ? 'hired' : 'enemies';
+  return FIGHT_TEXT[`foes.${key}`];
+}
+
+/** What the read depends on, as the cache's key: the save, the step, and everyone who could be in the fight. */
+function backupKey(state, am, able, helpers) {
+  const who = (o) => [o.id, o.condition?.injury ?? null, Object.values(o.stats ?? {}), o.gear ?? null, o.build ?? null];
+  return JSON.stringify([state.seed, am.jobId, am.step, state.day, am.orders ?? null, am.insideFloor?.floor ?? null, able.map(who), helpers.map((h) => [...who(h.op), h.delay])]);
+}
+const keepBackup = (key, read) => {
+  if (backupCache.size > 50) backupCache.clear();
+  backupCache.set(key, read);
+  return read;
+};
+/** Keep a read worked out elsewhere (the worker's) for this state. */
+export const addBackupRead = (state, am, tpl, able, read) => { keepBackup(backupKey(state, am, able, wayOutHelpers(state, am, tpl)), read); };
+
+/**
+ * The backup call's read (owner, 2026-12-22; drafts/PLAN-backup-call.md): the dig-in fight played ahead with nobody sent, and with each
+ * runner who could come arriving in their round. Each row's `harm` is the share of fights in which someone (a helper included) goes
+ * down, dies or is left behind, and `risk` its word (core/risk.js riskLabel of the rest). Every row is played on the same line-ups
+ * and seeds, so rows differ only by who comes and when. Luck never counts: nobody uncalled is in it. Never moves the run's stream.
+ * It is slow (a fifth of a second or more with six runners free), so `risks: false` gives what is known without playing a fight: the
+ * whole read if it is kept already, else the rows without their risks and `reading: true` (ui/backupread.js has the worker play it).
+ * Run and gun is read the same way (`run`), so the three ways can be weighed. { run, alone: { harm, risk }, helpers: [{ op, delay, from, harm, risk }], foes, floor }
+ */
+export function backupRead(state, am, tpl, diff, able, { risks = true } = {}) {
+  const helpers = wayOutHelpers(state, am, tpl);
+  const key = backupKey(state, am, able, helpers);
+  if (backupCache.has(key)) return backupCache.get(key);
+  const first = buildBreakout(state, am, tpl, 'breakout', 'out', diff, able, { mode: 'hold', rng: hashRng('backup', am.jobId ?? am.templateId, 0) });
+  const known = { foes: foesWord(first), floor: first.inside?.floor ?? null };
+  if (!risks) return { run: null, alone: null, helpers, ...known, reading: true };
+  const play = (help, mode = 'hold') => {
+    let harm = 0;
+    for (let i = 0; i < BACKUP.builds; i++) {
+      const b = buildBreakout(state, am, tpl, 'breakout', 'out', diff, able, { mode, help: help ? [help] : null, rng: hashRng('backup', am.jobId ?? am.templateId, i) });
+      if (help) Fight.sendForHelp(b);
+      harm += (Fight.fightOdds(b, BACKUP.runs).harm ?? 0) / BACKUP.builds;
+    }
+    return { harm, risk: riskLabel(1 - harm) };
+  };
+  const read = { run: play(null, 'run'), alone: play(null), helpers: helpers.map((h) => ({ ...h, ...play(h) })), ...known };
+  return keepBackup(key, read);
 }
 
 // --- the end ---------------------------------------------------------------------------------------
@@ -482,7 +641,7 @@ export function describeFightPending(state) {
   const snap = fightSnapshot(b);
   return {
     kind: 'dilemma', text: lineText(`dilemma.${am.pending.id}.changed`, am.pending.slots), choices: fightChoices(am.pending, b).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null })),
-    standby: null, outside: pendingOutside(am), fight: { runners: snap.runners.map((r) => ({ handle: r.handle, hp: r.hp, max: r.max, down: r.down })), guards: snap.guards.map((g) => ({ n: g.n, hp: g.hp, max: g.max, out: g.out })) },
+    standby: null, outside: pendingOutside(am), fight: callinFight(b),
   };
 }
 

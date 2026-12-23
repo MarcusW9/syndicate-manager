@@ -1,4 +1,5 @@
 // Tong: the halls list, a hall's own page (compound, raid card, posts), and the tab's header.
+import { keyBtn } from './keybtn.js';
 import { heatIn } from '../core/heat.js';
 import { hallIn, residents, bedsOf, canOpenHall, nextHallExpansion, buyPrice, canMove, freeBeds } from '../core/halls.js';
 import { openRaids, defenceCut, raidOn, defencesIn, defenders, hallShut, raidThreat, postAssignments } from '../core/raids.js';
@@ -18,7 +19,8 @@ import { availability } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
 import { hallMark, raidWhen, hallRaid } from './raidcards.js';
-import { districtArt } from './districtArt.js';
+import { districtArt, districtBackdrop } from './districtArt.js';
+import { billDue } from '../core/week.js';
 import { DISTRICT_CARDS } from '../data/city.js';
 import { unseenGear } from '../core/gear.js';
 import { backroomWages, canOfferSeat, openSeats } from '../core/backroom.js';
@@ -60,7 +62,7 @@ function renderHalls() {
   const lbl = (t) => `<small class="tx-lbl">${t}</small>`;
   return `
     <section class="jx-panel tx-halls" aria-label="Our halls">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Halls // </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre">Our halls · </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
       <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
       <ul class="tx-tbl">${halls.map((h) => {
         const d = h.district;
@@ -85,11 +87,13 @@ function renderHalls() {
       }).join('')}</ul>
     </section>
     ${sites.length ? `<section class="jx-panel tx-open" aria-label="Open a hall">
-      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Open a hall // </span>${sites.length} district${sites.length === 1 ? '' : 's'}</h2></div>
+      <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre">Open a hall · </span>${sites.length} district${sites.length === 1 ? '' : 's'}</h2></div>
       <p class="tx-intro">A hall in another district gives us beds and people there. It also means more rent and more to look after.</p>
-      <div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Upfront</span><span>Rent</span><span>Beds</span><span></span></div>
+      ${sites.some(([d]) => canOpenHall(state, d).ok) ? '<div class="tx-th tx-th--open" aria-hidden="true"><span></span><span>District</span><span>Upfront</span><span>Rent</span><span>Beds</span><span></span></div>' : ''}
       <ul class="tx-tbl">${sites.map(([d, site]) => {
         const can = canOpenHall(state, d);
+        // Not ours to open yet: one line, what it costs and what it takes (2026-12-22).
+        if (!can.ok) return `<li class="tx-lockrow">${hallMark(d, { dim: true })}<span class="tx-cap">${esc(cityName(d))}</span><span class="tx-lockrow__n"><b class="tx-amber">${money(site.deposit)}</b> · ${site.beds} beds</span><span class="tx-why">${esc(can.reason)}</span></li>`;
         return `<li class="tx-tr tx-tr--open">
           ${hallMark(d, { dim: true })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}</span><span class="tx-sub">${esc(site.place)}</span></span>
@@ -98,7 +102,7 @@ function renderHalls() {
             <span class="tx-rd"><span class="tx-num tx-amber">${money(site.rent)}<small class="tx-unit">/wk</small></span></span>
             <span class="tx-rd"><span class="tx-num">${site.beds}</span>${lbl('beds')}</span>
           </span>
-          <span class="tx-act">${can.ok ? `<button class="tx-btn" data-action="open-hall" data-id="${esc(d)}">Open the hall</button>` : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(can.reason)}</span>`}</span>
+          <span class="tx-act"><button class="tx-btn" data-action="open-hall" data-id="${esc(d)}">Open the hall</button></span>
         </li>`;
       }).join('')}</ul>
     </section>` : ''}`;
@@ -142,7 +146,7 @@ export function renderHallPage(d) {
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
     : view ? `<button class="btn btn--block hallpage__start" data-action="build-done">Done</button>`
-    : `<button class="btn btn--primary btn--block hallpage__start" data-action="build-hall" data-id="${esc(d)}">Build defences ›</button><p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
+    : `${keyBtn('Build defences', `data-action="build-hall" data-id="${esc(d)}"`, { cls: 'hallpage__start', wide: true })}<p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
   const movein = free && movers.length ? `
       <details class="hallmove"><summary class="btn btn--ghost btn--block">Move someone in <span class="muted small">· ${free} free ${free === 1 ? 'bed' : 'beds'}</span></summary>
       <p class="muted small">They settle in today and are free tomorrow.</p>
@@ -258,81 +262,73 @@ function postsPanel(d, r) {
 }
 
 /**
- * Tong: what we've built, in the instrument look (2026-12-08; owner's picks in docs/mockups/2026-12-07-tong/: C, the ledger, for
- * Halls and the Armoury; B, cards, for the Elders' Table). The head is Today's week row with the status line and Rename; the side
- * column holds the rank (our division and place, 2026-12-09) as a ladder, the week's costs and Needs you.
+ * Tong, one main thing a screen (2026-12-22, docs/mockups/2026-12-22-today-tong/): the tong's name over its home district, with the
+ * rank (our division and place, as a ladder); a raid, in red; the sub-tabs, which count what is new; then the tab. The weekly bill is
+ * the Halls tab's side column. Halls and the Armoury are ledgers, the Elders' Table cards (2026-12-08).
  */
 export function renderTong() {
   const tab = ['halls', 'armoury', 'office'].includes(V.tongTab) ? V.tongTab : 'halls';
   const halls = (state.halls ?? []).length;
-  const rank = rankOf(state);
-  const place = pyramidOn(state) ? ourPlace(state) : null;
   const body = tab === 'halls' ? renderHalls()
     : tab === 'office' ? renderBackOffice(state)
       : renderArmoury({ ...gearUi, embedded: true, tab: V.armouryTab, stashOpen: V.stashOpen, sellPick: V.sellPick, subTabs, face }, state);
+  const ready = openSeats(state).length ? state.crew.filter((op) => canOfferSeat(state, op).ok).length : 0;
+  const naming = V.tongNaming !== null;
   return `
-    <div class="jx tx">
-      <div class="jx-head">
-        <h1 class="sr-only">Tong</h1>
-        ${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury'], ['office', NAMES.backOffice]], tab)}
-        <p class="jx-status"><b>${esc(tongNameOf(state))}</b> · ${esc(rank.name)} tong${place ? `, ${ordinal(place.place)} of ${place.of}` : ''} · <b>${halls}</b> hall${halls === 1 ? '' : 's'} · <b>${residentsTotal()}/${totalBeds()}</b> beds</p>
-        ${V.tongNaming !== null ? '' : '<button class="tx-rename" data-action="tong-rename" aria-label="Rename the tong"><span class="tx-rename__w">Rename </span>✎</button>'}
-      </div>
-      ${V.tongNaming !== null ? `<div class="tongname tongname--edit tx-naming">
-        <input id="tongname" class="tongname__input" type="text" maxlength="${TONG_NAME_MAX}" autocomplete="off" aria-label="Your tong's name" value="${esc(V.tongNaming)}">
-        <button class="btn btn--primary" data-action="tong-name-save">Save</button>
-        <button class="btn" data-action="tong-name-cancel">Cancel</button>
-      </div>` : ''}
-      <div class="jx-cols tx-cols">
-        <div class="tx-main">${body}</div>
-        ${tongSide(rank, place)}
-      </div>
+    <div class="jx tx tx--tong tx--${tab}">
+      <header class="tx-hero">
+        <span class="tx-hero__art" aria-hidden="true">${districtBackdrop(HOME_HALL) ?? ''}</span>
+        <div class="tx-hero__who">
+          ${naming ? `<h1 class="sr-only">Tong</h1><div class="tongname tongname--edit tx-naming">
+            <input id="tongname" class="tongname__input" type="text" maxlength="${TONG_NAME_MAX}" autocomplete="off" aria-label="Your tong's name" value="${esc(V.tongNaming)}">
+            ${keyBtn('Save', 'data-action="tong-name-save"')}
+            <button class="btn" data-action="tong-name-cancel">Cancel</button>
+          </div>` : `<h1 class="tx-hero__name">${esc(tongNameOf(state))}<button class="tx-rename" data-action="tong-rename" aria-label="Rename the tong">✎</button></h1>`}
+          <p class="tx-hero__line"><b>${halls}</b> hall${halls === 1 ? '' : 's'} · <b>${residentsTotal()}/${totalBeds()}</b> beds</p>
+        </div>
+        ${tongRank()}
+      </header>
+      ${infoText('tong', TONG_EXPLAINER)}
+      ${tongRaids()}
+      <div class="jx-head">${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury', unseenGear(state).length], ['office', NAMES.backOffice, ready]], tab)}</div>
+      ${tab === 'halls' ? `<div class="jx-cols tx-cols"><div class="tx-main">${body}</div><aside class="jx-side tx-side">${tongBill()}</aside></div>` : `<div class="tx-main">${body}</div>`}
     </div>`;
 }
 
-/**
- * Tong's side column: the rank (the division) as a ladder with our place on its table, the week's costs, and Needs you. Nothing here
- * repeats the head or the halls (owner, 2026-12-10): beds are on the status line and each hall's row, cash in the top bar.
- */
-function tongSide(rank, place) {
-  const halls = state.halls ?? [];
+/** The rank: our place in our division, the divisions as a ladder, what comes next. A tap opens our table on City › Tongs. */
+function tongRank() {
+  const rank = rankOf(state);
+  const place = pyramidOn(state) ? ourPlace(state) : null;
   const ri = TONG_RANKS.findIndex((r) => r.id === rank.id);
   const next = TONG_RANKS[ri + 1];
-  const rent = halls.reduce((n, h) => n + (h.owned ? 0 : h.rent), 0);
+  const body = `<span class="tx-hero__place">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ` : ''}<b>${esc(rank.name)}</b>${place ? ' <span aria-hidden="true">›</span>' : ''}</span>
+          <span class="tx-rungs__g" aria-hidden="true">${TONG_RANKS.map((r, i) => `<i class="${i === ri ? 'is-ours' : i < ri ? 'on' : ''}"></i>`).join('')}</span>
+          <span class="tx-hero__next">${next ? `Next up: ${esc(next.name)}` : 'We are as high as a tong goes.'}</span>`;
+  return `<div class="tx-hero__rank">
+        ${place ? `<button class="tx-hero__table" data-action="our-table" aria-label="${esc(`${ordinal(place.place)} of ${place.of} in the ${rank.name}. See the full rankings`)}">${body}</button>` : `<p class="tx-hero__table">${body}</p>`}
+        <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button>
+      </div>`;
+}
+
+/** The raids coming, first on every tab: red with no plan, plain once there is one. */
+function tongRaids() {
+  return openRaids(state).filter((r) => r.answer !== 'paid' && hallIn(state, r.district)).map((r) => `<button class="tx-alert ${r.plan && !r.called ? 'is-planned' : ''}" data-action="hall-page" data-id="${esc(r.district)}">
+        ${hallMark(r.district, { raid: true })}
+        <span class="tx-alert__t"><b>A raid on ${esc(hallLabel(r.district))}</b><small>${esc(raidWhen(r))} · ${r.plan ? 'plan set' : 'no plan yet'}</small></span>
+        <span class="tx-alert__go">${r.plan ? 'See the plan' : 'Set a plan'} ›</span>
+      </button>`).join('');
+}
+
+/** What Sunday takes: the same sum as the top bar's (core/week.js billDue), by what it is for. */
+function tongBill() {
+  const bill = billDue(state);
   const elders = backroomWages(state);
-  const unseen = unseenGear(state).length;
-  const ready = state.crew.filter((op) => canOfferSeat(state, op).ok);
-  const seats = openSeats(state).length;
-  const raids = openRaids(state).filter((r) => r.answer !== 'paid' && hallIn(state, r.district));
-  const needs = [
-    ...raids.map((r) => [hallMark(r.district, { raid: true }), `A raid on ${hallLabel(r.district)}`, raidWhen(r), 'hall-page', r.district, 'Raid', 'is-red']),
-    unseen ? [`<span class="tx-ic" aria-hidden="true">${unseen}</span>`, 'New in the stash', `${unseen} piece${unseen === 1 ? '' : 's'} nobody has looked at`, 'tong-tab', 'armoury', 'Armoury', ''] : null,
-    ready.length && seats ? [face(ready[0], 'sm'), `${ready[0].handle} could take a seat`, `${seats} seat${seats === 1 ? '' : 's'} empty at the table`, 'tong-tab', 'office', 'Table', ''] : null,
-  ].filter(Boolean);
-  return `<aside class="jx-side tx-side">
-      <section class="dsp-needs tx-week" aria-label="What the tong costs a week">
-        <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
-        <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
-        <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
-          <p class="dsp-needs__ch" aria-hidden="true">Week // Due Sunday</p>
-          <h2 class="dsp-needs__h tx-week__h">What the tong costs</h2>
-          <div class="tx-nums"><span><small class="tx-lbl">Rent / wk</small><b class="tx-amber">${esc(money(rent))}</b></span><span><small class="tx-lbl">${esc(NAMES.backOffice.replace(/^The /, '').replace(/' Table$/, ''))} / wk</small><b class="tx-amber">${esc(money(elders))}</b></span><span><small class="tx-lbl">Total / wk</small><b>${esc(money(rent + elders))}</b></span></div>
-        </div></div></div></div>
-      </section>
-      <section class="jx-panel" aria-label="Rankings">
-        <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Tong // </span>Rankings</p>
-          <span class="jx-ph__r">${esc(rank.name)} <button class="infobtn ${openInfo.has('tong') ? 'is-on' : ''}" data-action="info" data-id="tong" aria-expanded="${openInfo.has('tong')}" aria-label="What's a tong?">i</button></span></div>
-        ${infoText('tong', TONG_EXPLAINER)}
-        <div class="tx-rungs" role="img" aria-label="${esc(rank.name)}, division ${ri + 1} of ${TONG_RANKS.length} from the bottom">
-          <div class="tx-rungs__g" aria-hidden="true">${TONG_RANKS.map((r, i) => `<i class="${i === ri ? 'is-ours' : i < ri ? 'on' : ''}"></i>`).join('')}</div>
-          <p class="tx-rungs__ends" aria-hidden="true"><span>${esc(TONG_RANKS[0].name)}</span><span>${esc(TONG_RANKS[TONG_RANKS.length - 1].name)}</span></p>
-        </div>
-        <p class="tx-next">${place ? `<b>${ordinal(place.place)}</b> of ${place.of} in the ${esc(rank.name)}. ` : ''}${next ? `Finish high on the table to move up to the <b>${esc(next.name)}</b>.` : 'We are as high as a tong goes.'}</p>
-        ${place ? '<button class="jx-link" data-action="our-table">See the full rankings ›</button>' : ''}
-      </section>
-      ${needs.length ? `<section class="tx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span></h2>
-        <ul class="dsp-rows">${needs.map(([pic, t, sub, action, id, tag, cls]) => `<li><button class="dsp-row" data-action="${action}" data-id="${esc(id)}">${pic}<span class="dsp-row__text"><span class="dsp-row__title">${esc(t)}</span><span class="dsp-row__sub">${esc(sub)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
-    </aside>`;
+  const row = (name, n, cls = '') => `<p class="${cls}"><span>${name}</span><b>${esc(money(n))}</b></p>`;
+  return `<section class="tx-bill" aria-label="Due Sunday">
+        <h2 class="tx-cap">Due Sunday</h2>
+        ${row('Wages', bill.wages - elders)}${elders ? row('Elders', elders) : ''}${row('Rent', bill.rent)}${row('Total', bill.total, 'tx-bill__sum')}
+        <p class="tx-bill__note ${state.cash < bill.total ? 'tx-red' : ''}">${state.cash < bill.total ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
+      </section>`;
 }
 const totalBeds = () => (state.halls ?? []).reduce((n, h) => n + bedsOf(h), 0);
 const residentsTotal = () => (state.halls ?? []).reduce((n, h) => n + residents(state, h.district).length, 0);

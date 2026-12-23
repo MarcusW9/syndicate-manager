@@ -3,8 +3,8 @@
 // them. Every number is a first value, named and in one place, for the owner to tune by feel (2.6.5); nothing in core hard-codes one.
 //
 // A runner's build is { moves, payload, passives } (`op.build`, save v127, 2026-12-12: five shared slots): `moves` the ids of the moves
-// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` reserved for the always-on kind still to
-// come (empty). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
+// they hold, in the order learned; `payload` one id or null (one payload at most); `passives` the ids of the always-on kind
+// (PASSIVES, 2026-12-22). Moves, payloads and passives share ABILITY_SLOTS places; a specialisation sits outside them. Before v127 it was
 // { move, payload }, one of each; `buildMoves` still reads that older form (the tests' and sims' shorthand). The two axes stay
 // independent: a move is the DELIVERY (how it gets there), a payload is what a hit CARRIES. They never name each other; the
 // combination comes from the rules.
@@ -46,8 +46,11 @@ export const BOW_JOBS = 2;
 //   liner: the Liner's (data/gear.js GEAR.liner, 2026-12-10): learned only after LINER_JOBS jobs on the inside team carrying one
 //   (op.track.liner). Overcharge still works only with a Liner in hand: it is the Liner's cell dumped into one beam, and the vent after it.
 export const LINER_JOBS = 2;
+//   shotgun: the shotgun's (data/gear.js GEAR.shotgun, 2026-12-17): learned only after SHOTGUN_JOBS jobs on the inside team carrying one
+//   (op.track.shotgun), and played only with a shotgun in hand (core/fight.js playable): a slug, a knock-back and two barrels are its own.
+export const SHOTGUN_JOBS = 2;
 /** A weapon-only piece's gate, or null: the kit it needs in hand, and the jobs carrying it before it is offered (op.track[kit]). */
-export const pieceKit = (def) => (def?.bow ? { kit: 'bow', need: BOW_JOBS } : def?.liner ? { kit: 'liner', need: LINER_JOBS } : null);
+export const pieceKit = (def) => (def?.bow ? { kit: 'bow', need: BOW_JOBS } : def?.liner ? { kit: 'liner', need: LINER_JOBS } : def?.shotgun ? { kit: 'shotgun', need: SHOTGUN_JOBS } : null);
 export const MOVES = {
   ricochet: {
     id: 'ricochet', name: 'Ricochet', reach: 3, uses: 1, look: 'ricochet', gun: true,
@@ -130,6 +133,39 @@ export const MOVES = {
     slot: 'move', needs: { marksmanship: 8, cool: 8 },
     desc: 'A hit that gets past the armour pins its target, which loses its next action, usually the shot it had coming this round. Learned after bow jobs; works with any weapon.',
     offer: '{op} could pin a shooter where they stand, before they get their shot off.',
+  },
+  // The shotgun's pieces (2026-12-17; the owner's picks of 2026-12-16, looks picked in the Ability Lab: abilities/slug.js "One heavy round",
+  // knockedback.js "The cover badge drops a step", bothbarrels.js "Double tap"). `shotgun`: learned only after SHOTGUN_JOBS jobs on the inside
+  // team carrying one (op.track.shotgun), and played only with a shotgun in hand: each is the shotgun's own (a slug, its blast, its two barrels).
+  // Slug: once a fight, by itself, on the first shotgun attack from cover at an enemy with a plate: one shot at that enemy instead of the
+  // spread, at the full hit whatever the range, past the plate (the plate cracks as the slug goes through). Rolled as any shot. From cover
+  // only (not when they are out or their call says step out): fired on the first plated shot whatever the stance, it cost the stepped-out
+  // blasts and gained nothing in the sim (docs/sims/shotgun-pieces-2026-12-17.md).
+  slug: {
+    id: 'slug', name: 'Slug', uses: 1, shotgun: true, word: 'Slug',
+    pieces: [{ when: 'onAttack', who: 'target', what: 'heavy' }],
+    slot: 'move', needs: { combat: 9, cool: 7 },
+    desc: 'Once per fight, the first time they fire from cover at an enemy with armour plate, they fire one slug at that enemy instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through the plate, cracking it. Needs a shotgun.',
+    offer: '{op} keeps one slug back for whatever the spread won’t stop. We could make something of that.',
+  },
+  // Knocked Back: every body a blast of their shotgun fired up close (stepped out of cover) hits past the plate and leaves up is knocked
+  // back (first built on the aimed body only; the sim had it rare, as that body up close is mostly dropped or missed): next round its cover counts a step worse (full to half, half to open) for every shot at it (core/fight.js coverOf). A
+  // second such hit while knocked back only restarts it. Not a status (the status-reading pieces never count it). Needs the fight map (the cone).
+  knockedBack: {
+    id: 'knockedBack', name: 'Knocked Back', shotgun: true, word: 'Knocked back',
+    pieces: [{ when: 'onHit', who: 'target', what: 'knock' }],
+    slot: 'move', needs: { combat: 8, strength: 8 },
+    desc: 'When they fire their shotgun from up close, out of cover, everyone in cover the blast hurts and leaves standing is knocked back. For the next round their cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
+    offer: '{op} doesn’t just hit people up close: they move them. We could make something of that.',
+  },
+  // Both Barrels: once a fight, by itself, the first time they fire with at least three enemies up in the target's group: the shotgun fires
+  // twice that round at the same target, each blast its own cone with its own rolls and shares.
+  bothBarrels: {
+    id: 'bothBarrels', name: 'Both Barrels', uses: 1, shotgun: true, word: 'Both barrels',
+    pieces: [{ when: 'onAttack', if: { groupUp: 3 }, who: 'target', what: 'barrels' }],
+    slot: 'move', needs: { combat: 9, strength: 7 },
+    desc: 'Once per fight, the first time they fire at a group with three or more enemies still standing, they fire the shotgun twice that round at that group. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
+    offer: '{op} never fires one barrel when two will do. We could make something of that.',
   },
 };
 
@@ -323,6 +359,19 @@ MOVES.chainReaction = {
   slot: 'move', needs: { combat: 9, tech: 10 },
   desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
   offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
+};
+
+// Passives (2026-12-22, save v143; the owner: Loudmouth "toned down a bit and then the same stronger effect also be an actual ability you select
+// so u can stack it"): always on, no uses, nothing to trigger. `notice`: what it does to whom enemies aim at (core/fight.js noticeOf, pickTarget):
+// `ability` is the chance a shot meant for a crewmate comes to them instead, while over `above` of their HP. It adds to Loudmouth's
+// (data/traits.js). Numbers measured in docs/sims/draw-fire-2026-12-22.md. The name is a draft.
+export const PASSIVES = {
+  overHere: {
+    id: 'overHere', name: 'Over Here', slot: 'passive', needs: { endurance: 10 },
+    notice: { ability: 0.4, above: 0.5 },
+    desc: 'In a fight, a 40% chance to draw each enemy attack aimed at a crewmate, while above half HP. The Loudmouth trait adds 15%. When several runners draw fire, only the highest chance counts, and they share it.',
+    offer: '{op} can take a hit, and could keep the guns pointed that way instead of at the rest of the crew.',
+  },
 };
 
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4). They replaced Joss's offers (slice 3-ii-b, 2026-11-17,

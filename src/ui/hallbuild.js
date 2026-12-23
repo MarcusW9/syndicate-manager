@@ -9,6 +9,7 @@
 // ui: helpers from app.js { esc, money, cityName }. view: { district, cell: [x, y] | null, piece, rot, picked }
 // (picked: a built piece's id).
 
+import { keyBtn } from './keybtn.js';
 import { HALL_BUILD, PIECES } from '../data/hallBuild.js';
 import { roomsIn, dormsOf } from '../core/hallrooms.js';
 import { postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPart, partCells, partAt, canPlace, canRemove, canTurn, floorOf, floorUsed, hallMap, hallSiteFor, pieceAt, pieceCells, refundOf } from '../core/hallbuild.js';
@@ -216,7 +217,7 @@ export function buildSheet(state, view, ui) {
     const isNext = nextPart(site, hall.level)?.id === p?.id;
     if (p) return `<div class="bsheet"><p class="bsheet__head"><strong>${esc(p.name)}</strong> <span class="muted small">level ${p.lvl} · ${partCells(p).length} squares · ${p.inside ? 'inside' : 'outside'}</span></p>
       <p class="small">${esc(p.about)}</p>
-      ${isNext ? `<div class="bsheet__btns"><button class="btn btn--primary" data-action="expand-hall" data-id="${esc(view.district)}" ${state.cash >= p.cost ? '' : 'disabled'}>Expand: take it · ${money(p.cost)}</button></div>` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
+      ${isNext ? `<div class="bsheet__btns">${keyBtn(`Expand: take it · ${money(p.cost)}`, `data-action="expand-hall" data-id="${esc(view.district)}"`, { wide: true, disabled: state.cash < p.cost })}</div>` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
   }
   if (view.keep) return '<div class="bsheet"><p class="bsheet__head"><strong>Kept clear</strong></p><p class="small">A way in or out, or where one side stands when a raid starts. Nothing is built here, so a raid can always be fought.</p></div>';
   const sel = view.picked ? (hall.build ?? []).find((b) => b.id === view.picked) : null;
@@ -239,7 +240,7 @@ export function buildSheet(state, view, ui) {
     const can = canPlacePost(state, view.district, view.piece, view.slot);
     return `<div class="bsheet">${head}<p class="small"><strong>${esc(p.name)}</strong>: ${esc(p.about)}</p>
       ${can.ok ? '' : `<p class="small bsheet__why">${esc(can.reason)}.</p>`}
-      <div class="bsheet__btns"><button class="btn btn--primary" data-action="build-place" ${can.ok ? '' : 'disabled'}>Build · ${money(p.cost)}</button></div></div>`;
+      <div class="bsheet__btns">${keyBtn(`Build · ${money(p.cost)}`, 'data-action="build-place"', { wide: true, disabled: !can.ok })}</div></div>`;
   }
   if (!view.cell) return `<div class="bsheet"><p class="small muted">${view.scope === 'compound' && view.tab !== 'defence' ? 'Tap a place on the plan, then pick a post. Tap a post built to remove it.' : 'Tap a free square on the plan, then pick what goes there. Tap something built to turn or remove it.'}</p></div>`;
   if (!view.piece) return '<div class="bsheet"><p class="small muted">Pick what goes there, below.</p></div>';
@@ -250,7 +251,7 @@ export function buildSheet(state, view, ui) {
     ${can.ok ? '' : `<p class="small bsheet__why">${esc(can.reason)}.</p>`}
     <div class="bsheet__btns">
       ${p.turns ? '<button class="btn" data-action="build-rot">Turn</button>' : ''}
-      <button class="btn btn--primary" data-action="build-place" ${can.ok ? '' : 'disabled'}>Place · ${money(p.cost)}</button>
+      ${keyBtn(`Place · ${money(p.cost)}`, 'data-action="build-place"', { wide: true, disabled: !can.ok })}
     </div></div>`;
 }
 

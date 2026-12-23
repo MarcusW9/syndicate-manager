@@ -1,0 +1,403 @@
+// The small people of a fight (2026-12-22, slice 2 of drafts/PLAN-fight-look.md; the job fight mockup's bodies.js): on a map drawn from a
+// slight tilt (ui/siteplan.js, `siteplan--tilt`) everyone is a side-on figure (ui/fightrig.js) in their own clothes or their side's uniform
+// (ui/fightwear.js), or the machine they are. Picture only: nothing here is read back by the stage or the rules.
+//
+// The game's own tokens stay where they always were and keep the health bar, the numbers and the statuses, above everything. Each body
+// follows its token: it reads where the token is drawn this frame, runs when it travels, falls when it goes down, and takes its blows from
+// the steps the stage plays (ui/fightstage.js calls cue, step, marks, panes). Bodies stand among the map's things (`.tm-stand`, ui/tilt.js),
+// nearest last. Only bodies and loose barriers ever change place there, so nothing that is moving is taken out of the page and put back.
+import { figure } from './figure.js';
+import { gearArt } from './art.js';
+import { Fighter } from './fightrig.js';
+import { WEAR, SMG, SHIELD, MACHINE, bareMachine } from './fightwear.js';
+import { FEET, TILT } from './tilt.js';
+import { paint } from './tiltdraw.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+/** A body's size against the figure's own drawing, and the machines' share of theirs (the mockup's 0.74; the owner is asked again once it can be played). */
+export const SIZE = 0.74;
+const S = 0.178 * SIZE;
+/** How far apart two people walking in file are, in map units. */
+export const FILE_GAP = 13;
+const DEG = 180 / Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const inner = (s) => s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>'));
+const el = (tag, cls, html = '') => { const g = document.createElementNS(NS, tag); if (cls) g.setAttribute('class', cls); if (html) g.innerHTML = html; return g; };
+
+/**
+ * Where n people walking in file stand, the first at the end of the trail and the rest back along it. trail: the points walked, oldest first.
+ * Where the trail is too short (they have just stepped out of the lift) the rest stand side by side at its start.
+ */
+export function fileSpots(trail, n, gap = FILE_GAP) {
+  const out = [], first = trail[0], ahead = trail.find((p) => Math.hypot(p[0] - first[0], p[1] - first[1]) > 1) ?? [first[0], first[1] + 1];
+  const L = Math.hypot(ahead[0] - first[0], ahead[1] - first[1]), side = [-(ahead[1] - first[1]) / L, (ahead[0] - first[0]) / L];
+  let i = trail.length - 1, at = trail[i], left = 0, spare = 0;
+  for (let k = 0; k < n; k++) {
+    left = k ? gap : 0;
+    while (left > 0 && i > 0) {
+      const b = trail[i - 1], d = Math.hypot(b[0] - at[0], b[1] - at[1]);
+      if (d > left) { at = [at[0] + ((b[0] - at[0]) * left) / d, at[1] + ((b[1] - at[1]) * left) / d]; left = 0; } else { at = b; left -= d; i--; }
+    }
+    if (left > 0) { spare++; const s = (spare % 2 ? 1 : -1) * Math.ceil(spare / 2) * gap; out.push([at[0] + side[0] * s, at[1] + side[1] * s]); } else out.push([...at]);
+  }
+  return out;
+}
+
+/** Does this thing cover enough of someone standing at (x, feet) to have to fade? A thing they stand in front of never does, nor one that hangs clear over their head (`low`). `soon`: how little of them it takes, for a thing they could be lost behind (9 of their 24, unless it says). */
+export const hides = (q, x, feet) => feet < q.base && (q.low == null || feet - 22 < q.low) && feet - (q.soon ?? 9) > q.top && x + 5 > q.x && x - 5 < q.x + q.w;
+
+/**
+ * Bind the bodies to a tilted map. things: ui/tilt.js tiltSite's, in the order they are drawn in `.tm-stand`. op(id): a runner, or null.
+ * team(): the ids walking with the crew. perch: the id of whoever is at the next tower's window, or null. walked(): the points walked so far.
+ * reduced(): hold every pose.
+ */
+export function createBodies(svg, { things, op, team, perch = null, walked, reduced }) {
+  const tokens = svg.querySelector('.sp-tokens'), stand = svg.querySelector('.tm-stand'), windowed = svg.querySelector('.tm-perch');
+  const nodes = [...stand.children], tall = things.map((q, i) => ({ q, g: nodes[i], hid: false })).filter((x) => x.q.fades);
+  const all = new Map(), fallen = [], later = [];
+  let slow = false, turnNo = 0; // see frame()
+  let time = 0, uid = 0, seed = 0, trail = [...walked()], was = null, walls = [], plans = [];
+  const after = (ms, f) => later.push({ t: time + ms / 1000, f });
+  // Where a token is drawn now: read off the page while it is on its way, and kept while it stands.
+  const seen = new WeakMap(), rest = (t) => { const m = /^translate\(([-\d.e]+)px, ([-\d.e]+)px\)$/.exec(t); return m ? [Number(m[1]), Number(m[2])] : null; };
+  const where = (g) => {
+    const t = g.style.transform, k = seen.get(g), end = rest(t);
+    if (k && k.t === t && k.still) return k.at;
+    const m = new DOMMatrixReadOnly(getComputedStyle(g).transform), at = [m.e, m.f];
+    seen.set(g, { t, at, still: !!end && Math.abs(at[0] - end[0]) < 0.01 && Math.abs(at[1] - end[1]) < 0.01 && k?.t === t });
+    return at;
+  };
+  const fighting = () => svg.classList.contains('is-fight');
+
+  // ---- making a body
+  function add(id, g) {
+    const who = op(id), cls = g.getAttribute('class'), kind = who ? null : cls.includes('sp-npc') ? 'passer' : cls.includes('fs-knot') ? 'swarmDrone' : (/fs-foe--(?!heavy)(\w+)/.exec(cls) ?? [])[1] ?? 'hired';
+    if (!who && !g.dataset.unit && !g.dataset.met) return;
+    const n = ++uid, m = el('g', 'fb'), ring = el('ellipse', `fb__ring${who ? '' : ' is-foe'}`), body = el('g', 'fb__body');
+    const u = { id, n, g, m, ring, el: body, kind, ours: !!who, v: 0, off: (n * 2.37) % 9, shove: 0, fall: 0, down: false, dx: 0, at: where(g), sx: 0, sy: 0, face: who ? 1 : -1, cls: '' };
+    ring.setAttribute('cy', FEET); ring.setAttribute('rx', 7.4); ring.setAttribute('ry', 3.1);
+    m.append(ring, body);
+    const mach = MACHINE[kind], art = `foe-${seed}-${id.slice(2)}`;
+    if (mach) {
+      Object.assign(u, { mach, tilt: 0, kick: 0, hop: 0, sink: 0 }); const s = mach.size;
+      if (mach.bodies) { // a swarm: one enemy, several small drones, each on its own bob
+        const k = mach.bodies[0] + (n % (mach.bodies[1] - mach.bodies[0] + 1));
+        body.innerHTML = Array.from({ length: k }, (_, i) => { const a = (i / k) * Math.PI * 2 + n, r = i ? 6.5 + (i % 2) * 3 : 0; return `<g data-bx="${(Math.cos(a) * r).toFixed(1)}" data-by="${(Math.sin(a) * r * 0.5).toFixed(1)}"><ellipse rx="3" ry="1.1" fill="#04060a" opacity=".5"/><g class="hull">${mach.art()}</g></g>`; }).join('');
+        u.bits = [...body.children].map((b) => ({ g: b, hull: b.lastChild, x: +b.dataset.bx, y: +b.dataset.by }));
+      } else {
+        body.innerHTML = `<ellipse rx="${s * 0.36}" ry="${s * 0.12}" fill="#04060a" opacity=".5"/><g class="hull">${paint(bareMachine(mach.art(art))).replace('<svg ', `<svg x="${-s / 2}" y="${-s * 0.93}" width="${s}" height="${s}" overflow="visible" `)}</g>`;
+        u.hull = body.querySelector('.hull');
+      }
+    } else {
+      const wear = WEAR[kind], w = who?.gear?.weapon, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', ...(kind === 'passer' ? {} : { wear: wear ?? WEAR.hired }) };
+      const own = who ? w && gearArt(w, { carrier: who, bare: true, detail: false }) : kind === 'drone' ? gearArt({ type: 'assault' }, { bare: true, detail: false }) : null;
+      const hold = w?.type === 'bow' || w?.type === 'pistol' ? w.type : 'long', fig = figure(person, { id: `fb${n}-${Math.round(time * 1000)}`, build: 'sd', style: 'cool', kit: wear?.armour ? 'armour' : 'street' }).replace('<svg ', '<svg x="-60" y="-200" width="120" height="210" ');
+      const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : SMG, own ? hold : 'long');
+      u.w = w?.type ?? 'smg'; f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
+      u.bare = kind === 'passer'; if (u.bare) f.w.gun.style.display = 'none'; // staff, a passer-by: nothing in their hands
+      if (wear?.shield) f.j.root.g.append(el('g', '', SHIELD));
+    }
+    u.perch = id === perch && !!windowed;
+    if (u.perch) { ring.remove(); windowed.append(m); } else stand.append(m);
+    // Already on the ground as the map is drawn: lying there, with no fall to watch.
+    if (u.f && g.classList.contains('is-down')) { u.down = true; u.f.pose(LYING, 240); u.f.update(0, 0, true); body.classList.add('is-shut'); u.dx = u.face * 9; }
+    all.set(id, u);
+  }
+
+  // ---- what a body does. Where the rules say someone has cover, they use it: down on a knee behind it, coming up now and then to aim at
+  // whoever is nearest; told to hunker, or suppressed, they stay down. In the open they stand and aim.
+  const KNEE = { legN: 86, legNk: 90, legF: -8, legFk: 98 }, DUCK = { legN: 104, legNk: 132, legF: -2, legFk: 116 };
+  const LYING = { d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 };
+  const SLUNG = { d: 1, rr: -96, legN: 62, legNk: 30, legF: 48, legFk: 34, armN: 150, armNe: 8, armF: 138, armFe: 10, head: -26, gx: 12, gy: 26, ga: 12 };
+  const inPlan = (u) => plans.find((p) => p[u.id])?.[u.id] ?? null;
+  const covered = (u) => plans.some((p) => { const q = p[u.id]; return q?.at && Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 3 && !!q.cover && q.cover !== 'open'; });
+  const floored = (u) => u.g.classList.contains('is-down') || u.g.classList.contains('is-dead');
+  const out = (u) => u.down || floored(u); // whoever is on the ground stays there, whatever the shot in flight says
+  function ready(u, o, t) {
+    const foe = u.foe, f = u.f, low = u.g.classList.contains('fs-hunker') || u.g.classList.contains('is-ducked'), cov = low || covered(u);
+    u.low = cov;
+    if (!foe) return false;
+    const x = foe.at[0] + foe.sx - u.at[0] - u.sx, dy = foe.at[1] - u.at[1], a = clamp(Math.atan2(dy, Math.max(6, Math.abs(x))) * DEG, u.perch ? -70 : -38, u.perch ? 70 : 38);
+    const c = reduced() ? 4 : (t + u.off * 1.7) % 6.2, b = Math.sin(t * 2.3), near = Math.hypot(x, dy) < 26;
+    if (f.kind === 'nun') {
+      if (!cov) return false;
+      f.whirl = 0; const up = !low && c > 4;
+      Object.assign(o, up ? KNEE : DUCK, { rr: up ? 14 : 24, head: up ? -8 + 7 * Math.sin(t * 1.4) : -14, armN: 58 + 3 * b, armNe: 92, armF: 46, armFe: 96 });
+      return true;
+    }
+    const bow = f.hold === 'bow' ? 13 : 0, gx = f.hold === 'pistol' ? 25 : 14, up = u.perch || (!low && (near || c > 2.4));
+    if (cov) Object.assign(o, up ? KNEE : DUCK, up ? { rr: 7 + a * 0.1, gx, gy: 6 + b * 0.6, ga: a + b * 1.1, head: a * 0.2, pump: bow } : { rr: 24 + b, gx: 9, gy: 19 + b * 0.6, ga: bow ? 34 : -46, head: -15 + 5 * Math.sin(t * 0.9 + u.off) });
+    else if (u.perch || c > 1.5) Object.assign(o, { legN: 40, legNk: 34 + 2 * b, legF: -32, legFk: 16, rr: 6 + a * 0.1, gx, gy: 7 + b * 0.8, ga: a + b * 1.4, head: a * 0.2, pump: bow });
+    else Object.assign(o, { legN: 34, legNk: 32 + 2 * b, legF: -28, legFk: 20, rr: 7, gx: 11, gy: 16 + b, ga: 30, head: 5 * Math.sin(t * 1.7) });
+    return true;
+  }
+  // With nobody to aim at: weight goes from foot to foot, the head looks about, and the nunchaku is swung in slow turns and caught again.
+  function idle(u, o, t) {
+    if (u.down || ready(u, o, t)) return;
+    const w = Math.sin(t * 1.5), b = Math.sin(t * 3.1);
+    o.legN += 7 * w; o.legNk += 9 * Math.max(0, w) + 3 * b; o.legF += 6 * w; o.legFk += 9 * Math.max(0, -w); o.rr += 3 * w; o.head += 9 * Math.sin(t * 0.63 + u.off) * Math.max(0, Math.sin(t * 0.31));
+    if (u.f.kind !== 'nun') { if (u.f.hold === 'pistol') { o.gx += 6; o.ga += 14; } o.gy += 2.4 * b; o.ga += 5 * Math.sin(t * 0.8 + 1); return; }
+    const c = t % 5.4, spin = c < 3.3 && !reduced(), k = c * 3.4;
+    if (!u.swinging) u.f.whirl = spin ? 560 + 160 * w : 0;
+    if (spin) Object.assign(o, { armN: 66 + 16 * Math.sin(k), armNe: 48 + 16 * Math.cos(k), armF: 34 + 6 * w, armFe: 62 });
+    else Object.assign(o, { armN: 40 + 5 * b, armNe: 96, armF: 52, armFe: 88 });
+  }
+  const turn = (u, dx) => { if (Math.abs(dx) > 1.5) { u.face = Math.sign(dx); if (u.f) u.f.face = u.face; } };
+  const look = (u, q) => { const dx = q[0] - u.at[0]; turn(u, dx); return clamp(Math.atan2(q[1] - u.at[1], Math.abs(dx)) * DEG, u.perch ? -70 : -52, u.perch ? 70 : 52); };
+  const still = () => reduced();
+  function aim(u, q, hold = 1.1) {
+    if (out(u)) return;
+    const a = look(u, q), f = u.f;
+    if (u.mach) { u.kick = 1; return; }
+    if (f.kind !== 'gun') return;
+    u.aimed = time + hold;
+    if (f.hold === 'bow') after(170, () => { f.vel.pump = 0; if (f.base) f.base.pump = 0; });
+    f.pose({ pump: f.hold === 'bow' ? 17 : 0, gx: f.hold === 'pistol' ? 26 : 14, gy: 8, ga: a, rr: a * 0.12 + 5, ...(u.low ? KNEE : { legN: 38, legNk: 34, legF: -34, legFk: 12 }), head: a * 0.2 }, 900);
+  }
+  const kick = (u, big) => { if (out(u) || still()) return; if (u.mach) { u.kick = 1.4; return; } if (u.f.hold === 'bow') return; const v = u.f.vel; v.gx -= big ? 460 : 260; v.ga -= big ? 760 : 360; v.rr -= big ? 260 : 90; };
+  const flinch = (u, from, hard) => {
+    if (out(u) || still()) return;
+    if (from) look(u, from);
+    u.m.classList.add('is-hot'); after(70, () => u.m.classList.remove('is-hot')); u.shove = 0.35;
+    if (u.mach) u.tilt = hard ? 20 : 12;
+    else u.f.act([[0, { rr: hard ? -34 : -22, head: -24, gx: 4, gy: 20, ga: 34, armN: 24, armF: -24, ...(u.low ? DUCK : { legN: 48, legF: -10 }) }, 1500]], hard ? 0.22 : 0.12);
+  };
+  const duck = (u, from) => { if (out(u) || still()) return; if (from) look(u, from); if (u.mach) u.hop = 0.4; else u.f.act([[0, { rr: 34, legN: 66, legNk: 104, legF: -24, legFk: 78, head: 10, gy: 18 }, 1300]], 0.22); };
+  function swing(u, ms) {
+    if (out(u) || !u.f || still()) return;
+    if (u.f.kind !== 'nun') { u.f.act([[0, { gx: 2, ga: -50, rr: -14 }, 1400], [0.12, { gx: 20, ga: 30, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200]], 0.2); return; }
+    u.swinging = true; u.f.whirl = 1500;
+    after(ms * 0.35, () => { u.f.whirl = 0; u.f.nv = -1300; u.f.act([[0, { armN: 160, armNe: 30, rr: -14 }, 1500], [0.09, { armN: 40, armNe: 0, armF: 20, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200], [0.24, { armN: 118, armNe: 10, rr: 12, legN: 58, legNk: 50, legF: -42 }, 1800]], 0.14); });
+    after(ms + 500, () => { u.swinging = false; });
+  }
+  const toss = (u, q) => { if (out(u) || still()) return; look(u, q); u.f?.act([[0, { rr: -24, gy: 2, ga: -46, legN: 40, legF: -26, head: -8 }, 700], [0.2, { rr: 26, gy: 16, ga: 24, legN: 54, legNk: 44, legF: -44 }, 1500]], 0.2); };
+  const kneel = (u, q, ms) => { if (out(u) || !u.f || still()) return; if (q) look(u, q); u.f.act([[0, { rr: 34, legN: 62, legNk: 84, legF: -30, legFk: 60, gy: 22, ga: 30 }, 700]], ms / 1000); };
+  const middle = (ids = []) => { const at = ids.map((id) => all.get(id)?.at).filter(Boolean); return at.length ? [0, 1].map((i) => at.reduce((t, q) => t + q[i], 0) / at.length) : null; };
+
+  /** One step of the stage's round (ui/fightstage.js run), as it plays. A hit on a token that flashes (`is-struck`) is met in tick. */
+  function step(s) {
+    const get = (id) => all.get(id === 'perch' ? perch : id), A = get(s.from ?? s.id), B = get(s.to), pa = A && [...A.at], pb = B && [...B.at];
+    if (!(s.dur > 0)) return;
+    switch (s.do) {
+      case 'fire': {
+        if (!A || !B) break;
+        const land = s.hitAt ?? s.dur * (s.close ? 0.8 : 0.9);
+        aim(A, pb);
+        if (s.close || s.counter) { look(B, pa); swing(A, s.hitAt ?? s.dur); } else kick(A, A.w === 'shotgun');
+        B.from = pa; B.hard = !!s.strong;
+        if (!s.hit && !s.fell) after(land, () => duck(B, pa));
+        break;
+      }
+      case 'coneBlast': if (A && s.aim) { aim(A, s.aim); kick(A, true); } break;
+      case 'rake': { const q = middle(s.targets); if (A && q) aim(A, q, s.dur / 1000 + 6); break; } // and keeps firing until the round is over
+      case 'fragBlast': case 'frostCloud': { const q = middle(s.targets); if (A && q) toss(A, q); break; }
+      case 'chainHit': case 'shard': case 'shock': case 'tick': if (B && !s.fell) after(s.dur * 0.45, () => flinch(B, null, false)); break;
+      case 'special': { const t = all.get(s.targets?.[0]); if (A && t) aim(A, t.at); break; }
+      case 'jumpStart': case 'aura': if (A && B) kneel(A, A === B ? null : pb, s.dur); break;
+      case 'patch': if (A) kneel(A, middle(s.targets), s.dur); break;
+      case 'perchShot': if (A && B === undefined) { const w = get('perch'); if (!w) break; aim(A, w.at); kick(A, false); after(s.dur * 0.5, () => { if (s.down) w.lost = true; else if (s.hit) flinch(w, pa, true); else duck(w, pa); }); } break;
+      default: break;
+    }
+  }
+
+  // ---- drawing them
+  function person(u, dt, dx) {
+    const f = u.f, down = floored(u) || !!u.lost, hold = u.by; u.shove = Math.max(0, u.shove - dt);
+    u.hurt ||= down; f.limp = u.hurt && !down ? 0.8 : 0;
+    const lying = down || !!hold;
+    if (lying && !u.down) { if (still() || hold) { u.fall = 0; f.pose(LYING, 240); f.el.classList.add('is-shut'); } else { u.fall = 0.0001; f.clip = null; f.whirl = 0; f.pose({ d: 1, rr: -72, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 160); } }
+    if (!lying && u.down) { f.base = null; f.el.classList.remove('is-shut'); u.fall = 0; }
+    u.down = lying;
+    if (f.w?.gun && !u.bare) f.w.gun.style.display = lying && !u.fall ? 'none' : ''; // whoever fell has dropped it
+    let air = 0;
+    if (lying) {
+      f.run = 0;
+      if (hold) { f.pose(SLUNG, 240); f.el.classList.add('is-shut'); u.fall = 0; }
+      if (u.fall) { u.fall += dt; const k = clamp(u.fall / 0.42, 0, 1); air = 70 * 4 * k * (1 - k); if (k >= 1) { u.fall = 0; f.pose(LYING, 240); f.el.classList.add('is-shut'); } }
+      u.dx += ((hold ? 0 : f.face * 9) - u.dx) * (still() ? 1 : Math.min(1, dt * 7));
+    } else {
+      u.dx *= Math.exp(-dt * 12);
+      const go = u.v > 12 && !u.shove && !still();
+      if (go) { if (Math.abs(dx) / dt > 7 && !f.clip) turn(u, dx); u.aimed = 0; }
+      f.run = go ? clamp(u.v / 90, 0.55, 1) : 0;
+      if (go || !(u.aimed > time)) f.base = null;
+    }
+    if (!u.iced || lying) f.update(dt, still() ? 0 : time + u.off, still());
+    f.el.classList.toggle('is-left', f.face < 0);
+    // Over a shoulder: they ride at the carrier's back, feet first.
+    const lift = hold ? -13 : 0;
+    u.el.setAttribute('transform', `translate(${u.dx.toFixed(2)} ${(FEET + (u.perch ? 5 : 0) - air * S + lift).toFixed(2)}) scale(${(f.face * S).toFixed(4)} ${S.toFixed(4)})`);
+  }
+  function machine(u, dt) {
+    const m = u.mach, down = floored(u), t = still() ? 0 : time; u.down = down;
+    u.tilt *= Math.exp(-dt * 7); u.kick *= Math.exp(-dt * 9); u.hop = Math.max(0, u.hop - dt); u.sink += ((down ? 1 : 0) - u.sink) * (still() ? 1 : Math.min(1, dt * 6));
+    u.el.setAttribute('transform', `translate(0 ${FEET}) scale(${SIZE})`);
+    if (u.bits) {
+      u.bits.forEach((b, i) => {
+        const q = still() ? 0 : Math.sin(t * 1.7 + i * 2.1) * 1.6, y = -(m.hover + (i % 3) * 3 + Math.sin(t * 3.1 + i * 1.7) * 1.3) * (1 - u.sink);
+        b.g.setAttribute('transform', `translate(${(b.x + q * (1 - u.sink)).toFixed(2)} ${b.y})`); b.hull.setAttribute('transform', `translate(0 ${y.toFixed(2)}) rotate(${(u.tilt * (i % 2 ? 1 : -1) + u.sink * (i % 2 ? 24 : -31)).toFixed(1)})`);
+      });
+      return;
+    }
+    const walk = u.v > 8 && !m.hover && !still() ? Math.abs(Math.sin(t * 11)) * 1.6 : 0, fly = m.hover * (1 - u.sink) + (m.hover && !down ? Math.sin(t * 2.6 + u.off) * 1.1 : 0), breathe = down || m.hover ? 0 : Math.sin(t * 2.2 + u.off) * 0.35;
+    u.hull.setAttribute('transform', `translate(${(-u.face * u.kick * 1.8).toFixed(2)} ${(-fly - walk - breathe + (u.hop ? 2 : 0) + u.sink * (m.hover ? 1 : 3)).toFixed(2)}) rotate(${(u.tilt * -u.face + u.sink * 13).toFixed(1)}) scale(${m.side ? m.side * u.face : 1} ${(1 - u.sink * 0.22).toFixed(3)})`);
+  }
+
+  // The loose barriers the rules put down for cover (ui/fightstage.js marks) stand up, and take their turn in depth: one in front of someone
+  // hides their legs.
+  function marks() {
+    for (const w of walls) w.m.remove();
+    walls = [...svg.querySelectorAll('.fs-barrier')].map((r) => {
+      const [, x, y, a] = /translate\(([-\d.e]+) ([-\d.e]+)\) rotate\(([-\d.e]+)/.exec(r.getAttribute('transform')).map(Number), full = r.classList.contains('fs-barrier--full');
+      const c = Math.abs(Math.cos(a / DEG)), s = Math.abs(Math.sin(a / DEG)), l = full ? 16 : 13, w = l * c + 4 * s, deep = l * s * 0.34 + 2.4 * c, h = full ? 15 : 10.5, b = y + 2.6 + deep / 2, x0 = x - w / 2;
+      const m = el('g', 'fb-barrier', `<ellipse cx="${x}" cy="${b}" rx="${w * 0.62}" ry="2.4" fill="#04060a" opacity=".5"/><rect x="${x0}" y="${b - h}" width="${w}" height="${h}" fill="#343c4b"/><rect x="${x0}" y="${b - h - deep}" width="${w}" height="${deep}" fill="#5a657a"/><path d="M${x0} ${b - h}h${w}" stroke="#8995aa" stroke-width=".6"/><path d="M${x0} ${b - h * 0.42}h${w}" stroke="#b08f34" stroke-width="1.2" stroke-dasharray="2.4 1.8"/>`);
+      stand.append(m);
+      return { m, at: [x, b - 6.5], base: b };
+    });
+  }
+
+  // Two fighters in reach of each other stand almost on one spot; side by side their bodies would hide one another. The picture (never the
+  // rules' spot) steps aside, enough to see both. With nothing else to do, everyone faces the nearest person against them.
+  function apart(dt, ease) {
+    const up = [...all.values()].filter((u) => !u.down && !u.hidden && !u.perch);
+    for (const u of all.values()) { u.want = 0; u.high = 0; u.foe = null; }
+    for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
+      const a = up[i], b = up[j], need = ((a.mach?.size > 25 || b.mach?.size > 25) ? 24 : 17) * SIZE, dy = Math.abs(a.at[1] - b.at[1]);
+      if (dy > 15) continue;
+      const dx = b.at[0] - a.at[0], side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx);
+      if (gap > 0) { a.want -= (side * gap) / 2; b.want += (side * gap) / 2; }
+    }
+    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease); }
+    const target = middle([...all.values()].filter((u) => !u.ours && !u.down && !u.hidden).map((u) => u.id));
+    for (const u of all.values()) {
+      if (u.down || u.hidden) continue;
+      if (u.perch) { if (target) u.foe = { at: target, sx: 0 }; } else {
+        const w = u.low && walls.find((q) => Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 14 && Math.abs(q.at[0] - u.at[0]) > 2.5), s = w ? Math.sign(w.at[0] - u.at[0]) : 0; // never with their back to their own barrier
+        let d = 1e9;
+        for (const o of up) if (o.ours !== u.ours) { const e = Math.hypot(o.at[0] - u.at[0], o.at[1] - u.at[1]) + (s && Math.sign(o.at[0] - u.at[0]) !== s ? 500 : 0); if (e < d) { d = e; u.foe = o; } }
+      }
+      if (u.foe && u.v < 6 && !(u.aimed > time) && !u.f?.clip) { const x = u.foe.at[0] + u.foe.sx - u.at[0] - u.sx; if (Math.abs(x) > 5) turn(u, x); }
+    }
+  }
+  function shift(u, ease) {
+    u.sx += ((u.want ?? 0) - u.sx) * ease; u.sy += ((u.high ?? 0) - u.sy) * ease;
+    const v = u.sx || u.sy ? `${u.sx.toFixed(2)}px ${u.sy.toFixed(2)}px` : '';
+    if (v !== u.moved) { u.moved = v; u.g.style.translate = v; } // the bar and the badges go with the body
+  }
+  // Out of a fight the game walks the crew as a tight knot, which bodies would turn into a heap: they go in file instead, back along the way the
+  // first of them came. Whoever went down in the fight is carried.
+  function file(dt, ease) {
+    const ids = team(), crew = ids.map((id) => all.get(id)).filter((u) => u && !u.hidden && !u.perch);
+    if (!crew.length) return;
+    const lead = [crew[0].at[0] + 5, crew[0].at[1] + 5], end = trail.at(-1); // siteplan.js slot: the first of the knot stands 5 up and left of its middle
+    if (!end || Math.hypot(lead[0] - end[0], lead[1] - end[1]) > 60) trail = [lead]; // put somewhere else, not walked there
+    else if (Math.hypot(lead[0] - end[0], lead[1] - end[1]) > 1) trail.push(lead);
+    if (trail.length > 400) trail.splice(0, 100);
+    const lame = crew.filter((u) => u.carry || u.g.classList.contains('is-down')), able = crew.filter((u) => !lame.includes(u));
+    fileSpots(trail, able.length || crew.length).forEach((q, i) => { const u = (able.length ? able : crew)[i]; u.want = q[0] - u.at[0]; u.high = q[1] - u.at[1]; });
+    lame.forEach((u, i) => { u.by = able.length ? able[i % able.length] : null; });
+    for (const u of crew) if (!u.by) { u.foe = null; shift(u, ease); }
+  }
+  /** Whoever the crew meets on a street, out of a fight (siteplan.js spawn): they turn to the nearest of them; a guard close by has their gun up. */
+  function meet() {
+    for (const u of all.values()) if (!u.ours && !u.down && !u.hidden) {
+      let d = 1e9, o = null; for (const c of all.values()) if (c.ours && !c.perch) { const e = Math.hypot(c.at[0] - u.at[0], c.at[1] - u.at[1]); if (e < d) { d = e; o = c; } }
+      u.foe = d < 44 && !u.bare && !u.g.classList.contains('sp-enemy--post') ? o : null; if (o && u.v < 6 && d < 90) turn(u, o.at[0] + o.sx - u.at[0]);
+    }
+  }
+  /** Whoever is carried goes at their carrier's shoulder. */
+  function shoulder(u) { const c = u.by, dx = c.at[0] + c.sx - c.face * 3 - u.at[0], dy = c.at[1] + c.sy + 0.4 - u.at[1]; u.sx = dx; u.sy = dy; u.face = u.f.face = c.face; const v = `${dx.toFixed(2)}px ${dy.toFixed(2)}px`; if (v !== u.moved) { u.moved = v; u.g.style.translate = v; } }
+
+  // Whoever stands lower on the map is nearer and drawn later, people and things alike; the fallen lie a little under anyone beside them.
+  function sort() {
+    const order = [...[...all.values(), ...fallen].filter((u) => !u.perch).map((u) => ({ m: u.m, n: u.n, base: u.at[1] + u.sy + FEET + (u.by ? 0.5 : u.down ? -1 : 0) })), ...walls.map((w, i) => ({ m: w.m, n: -i, base: w.base }))].sort((a, b) => a.base - b.base || a.n - b.n);
+    let next = null, slot = things.length; // from the nearest back: `next` is what the body goes in front of in the page
+    for (const o of order.reverse()) {
+      let i = slot; while (i > 0 && things[i - 1].base > o.base) i--;
+      if (i !== slot) { slot = i; next = nodes[i]; }
+      if (o.m.nextSibling !== next) stand.insertBefore(o.m, next);
+      next = o.m;
+    }
+  }
+  function fade() {
+    const people = [...all.values()].filter((u) => !u.hidden && !u.perch);
+    for (const x of tall) { const hid = people.some((u) => hides(x.q, u.at[0] + u.sx, u.at[1] + u.sy + FEET)); if (hid !== x.hid) { x.hid = hid; x.g.classList.toggle('is-through', hid); } }
+  }
+
+  function tick(dt) {
+    time += dt; turnNo++;
+    for (const x of later.filter((l) => l.t <= time)) { later.splice(later.indexOf(x), 1); x.f(); }
+    const live = new Map([...tokens.children].map((g) => [g.dataset.op ?? g.dataset.unit ?? g.dataset.met, g]).filter(([id]) => id));
+    for (const [id, u] of all) if (live.get(id) !== u.g) { all.delete(id); if (u.down && !live.has(id) && !u.by) { u.m.setAttribute('class', 'fb is-litter'); u.g = null; fallen.push(u); } else u.m.remove(); } // whoever fell stays lying there once the fight is over
+    for (const [id, g] of live) if (!all.has(id)) add(id, g);
+    const fight = fighting(), ease = still() ? 1 : Math.min(1, dt * 7);
+    if (fight !== was) { // the end of a fight: whoever is down is carried from here; the file forms behind the first of them again
+      if (was) { for (const u of all.values()) { u.carry = u.ours && u.down; u.aimed = 0; } trail = [...walked()]; plans = []; marks(); }
+      for (const u of all.values()) if (fight) { u.carry = false; u.by = null; }
+      was = fight;
+    }
+    for (const u of all.values()) { const q = where(u.g); u.px = q[0] - u.at[0]; u.py = q[1] - u.at[1]; u.at = q; const on = u.g.classList; u.hidden = on.contains('fs-hidden') || on.contains('is-gone') || (fight && on.contains('sp-enemy--post')); }
+    if (fight) for (const u of all.values()) { const c = inPlan(u)?.carried, by = c && all.get(c); u.by = by && !by.down && u.g.classList.contains('is-down') && Math.hypot(by.at[0] - u.at[0], by.at[1] - u.at[1]) < 22 ? by : null; }
+    const old = new Map([...all.values()].map((u) => [u, u.sx]));
+    if (fight) apart(dt, ease); else { file(dt, ease); meet(); }
+    for (const u of all.values()) if (u.by) shoulder(u);
+    for (const u of all.values()) {
+      const slide = fight ? 0 : u.sx - old.get(u), dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py) / dt) : 0;
+      u.v += (v - u.v) * Math.min(1, dt * 18);
+      const struck = u.g.classList.contains('is-struck');
+      if (struck && !u.struck) { flinch(u, u.from ?? null, !!u.hard); u.from = null; u.hard = false; }
+      u.struck = struck;
+      u.iced = !!u.g.querySelector(':scope > .fs-st--chilled, :scope > .fs-st--frozen');
+      const cls = `fb${u.hidden ? ' is-hidden' : ''}${u.down ? ' is-down' : ''}${u.by ? ' is-carried' : ''}${u.ours ? '' : ' is-foe'}${u.iced ? ' is-iced' : ''}${u.g.classList.contains('is-lit') ? ' is-lit' : ''}${u.g.classList.contains('fs-hunker') ? ' is-low' : ''}${u.m.classList.contains('is-hot') ? ' is-hot' : ''}`;
+      if (cls !== u.cls) { u.cls = cls; u.m.setAttribute('class', cls); }
+      if (u.hidden) continue;
+      u.m.setAttribute('transform', u.perch ? 'translate(0 0)' : `translate(${(u.at[0] + u.sx).toFixed(2)} ${(u.at[1] + u.sy).toFixed(2)})`);
+      const calm = u.v < 6 && !u.fall && !u.shove && !u.f?.clip && !u.f?.whirl && !(u.aimed > time) && !(u.kick > 0.05) && !(u.hop > 0) && !(Math.abs(u.tilt) > 0.5);
+      u.owed = (u.owed ?? 0) + dt;
+      if (slow && calm && u.drawn && (turnNo + u.n) % 3) continue; // on a phone that can't keep up, whoever only stands there takes turns
+      const d = Math.min(0.15, u.owed); u.owed = 0; u.drawn = true;
+      if (u.mach) machine(u, d); else person(u, d, dx);
+    }
+    sort(); fade();
+  }
+
+  let last = 0, on = true;
+  // People standing about are drawn some 25 times a second, a fight in motion as often as the screen allows, up to about 40: the rest of the
+  // time belongs to the round. A phone that can't keep up gets every other frame free (measured at 4x slowdown, 2026-12-22).
+  const busy = () => [...all.values()].some((u) => u.v > 6 || u.fall || u.shove || u.f?.clip || u.f?.whirl || u.kick > 0.05);
+  let wait = 0, seenAt = 0, gap = 16;
+  const frame = (now) => {
+    if (!on || !svg.isConnected) { on = false; return; }
+    requestAnimationFrame(frame);
+    if (seenAt) gap += (Math.min(100, now - seenAt) - gap) * 0.05;
+    seenAt = now; slow = gap > 23;
+    if (last && now - last < wait - 2) return;
+    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0.016; last = now; tick(dt); wait = still() ? 100 : slow || !busy() ? 40 : 24;
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame);
+
+  // A pane of glass someone stands at is lit; shot out, it is cut from the glass standing there and its frame is left jagged.
+  const lights = svg.querySelector('.fs-glassup'), cuts = svg.appendChild(el('defs')), panes = things.map((q, i) => ({ q, g: nodes[i] })).filter((x) => x.q.kind === 'glass'), Z = TILT.glass;
+  /** list: [{ on: [x, y] on the glass, u: [x, y] along it, broken, held }]; half: half a pane's length. */
+  function glass(list, half) {
+    lights.replaceChildren(...list.filter((p) => p.held && !p.broken).map(({ on: [x, y], u }) => {
+      const g = el('path', 'fs-glassup__lit'); g.setAttribute('d', Math.abs(u[0]) > 0.5 ? `M${x - half} ${y}h${half * 2}v${-Z}h${-half * 2}Z` : `M${x} ${y - half - Z}V${y + half}`); return g;
+    }));
+    cuts.replaceChildren();
+    panes.forEach(({ q, g }, i) => {
+      const flat = q.w > q.h, holes = list.filter((p) => p.broken && (flat ? Math.abs(p.on[1] - q.base) < 3 && p.on[0] > q.x - 1 && p.on[0] < q.x + q.w + 1 : Math.abs(p.on[0] - q.x - q.w / 2) < 3 && p.on[1] > q.y - 1 && p.on[1] < q.base + 1));
+      if (!holes.length) { g.removeAttribute('clip-path'); return; }
+      const cut = holes.map(({ on: [x, y] }) => { const a = x - half, w = half * 2, b = q.base; return flat ? `M${a} ${b - Z - 1}h${w}l-1 ${Z - 8}l2 6L${a + w * 0.7} ${b - 1.6}l${w * -0.2} -2.4L${a + w * 0.3} ${b - 1.4}L${a - 1} ${b - 4}l2 -7Z` : `M${x - 3} ${y - half - Z}h6v${w}h-6Z`; }).join('');
+      const c = el('clipPath', '', `<path clip-rule="evenodd" d="M-300 -300H900V900H-300Z${cut}"/>`); c.id = `fb-cut-${i}`; cuts.append(c); g.setAttribute('clip-path', `url(#fb-cut-${i})`);
+    });
+  }
+
+  return {
+    /** The round's stage, and the one before it: where the rules have everyone, and who has cover. */
+    cue: (stage) => { seed = stage?.seed ?? seed; plans = [stage?.units, plans[0]].filter(Boolean); },
+    step, marks, glass, tick,
+    /** How far this one's body stands aside of their spot, or null. */
+    aside: (id) => { const u = all.get(id); return u && !u.perch && (u.sx || u.sy) ? [u.sx, u.sy] : null; },
+    get all() { return all; },
+  };
+}

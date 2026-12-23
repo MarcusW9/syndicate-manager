@@ -229,7 +229,8 @@ function takeStep(s) {
     return resolveCritical(s, 'extract');
   }
   if (am.pending) {
-    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!describePending(s).standby, canClear: describePending(s).choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle) });
+    const view = describePending(s, { risks: orders !== 'committed' }); // a committed crew runs whatever the risks
+    const { id, why } = am.pending.kind === 'dilemma' ? fightAnswer(am) : ordersDecision(am.pending.kind, orders, { standby: !!view.standby, canClear: view.choices.some((c) => c.id === 'clear'), cleared: clearedIn(am.battle), backup: view.backup ?? null });
     am.nextWhy = why;
     return resolvePending(s, id);
   }

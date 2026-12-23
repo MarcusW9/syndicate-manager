@@ -3,6 +3,7 @@
 // A row is tapped to light it and show its one solid button; the button does the choice (tap, never hover: iOS). With one row it
 // starts lit. Each row's button is always in the page, hidden until its row is lit, so its action and wording stay one place. The
 // button says "Confirm ›" (the row already names the choice); its aria-label names the choice in full.
+import { keyBtn } from './keybtn.js';
 import { V } from './view.js';
 import { portrait } from './art.js';
 import { esc } from './shared.js';
@@ -33,7 +34,7 @@ export function choiceCard({ key, art = '', faces = false, cap = '', sub = '', w
           ${r.cost ? `<span class="chc__cost ${r.tone ? `is-${r.tone}` : ''}">${esc(r.cost)}</span>` : ''}
           ${r.line || r.reason ? `<span class="chc__line">${esc(r.disabled && r.reason ? r.reason : r.line)}</span>` : ''}
         </button>
-        <button class="btn btn--key chc__go" ${r.go} ${r.disabled ? 'disabled' : ''} aria-label="${esc(r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title))}">Confirm<span class="btn__arr" aria-hidden="true">›</span></button>
+        ${keyBtn('Confirm', r.go, { cls: 'chc__go', disabled: r.disabled, aria: r.goLabel ?? (r.cost ? `${r.title} · ${r.cost}` : r.title) })}
       </li>`;
   };
   return `<div class="chcq"><section class="jx-panel chc ${lit ? 'is-picked' : ''}" aria-label="Your call">

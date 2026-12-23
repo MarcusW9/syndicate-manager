@@ -193,9 +193,11 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
 /** The profile figure: an <svg> string with a rig the page animates (ui/figrig.js). `id` must be unique in the page. */
 export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null, style = 'cute' } = {}) {
   const { B, hipH, neck, headC } = buildGeo(build);
-  const f = faceOf(op);
-  const light = lightOf(op);
-  const o = outfitOf(op);
+  // wear: a uniform over the person's own look (ui/fightwear.js WEAR, 2026-12-22): { light, face, clothes, plate, hat, chest }
+  const wear = op.wear ?? null;
+  const f = { ...faceOf(op), ...wear?.face };
+  const light = wear?.light ?? lightOf(op);
+  const o = { ...outfitOf(op), ...wear?.clothes };
   const skin = f.skin;
   const c = {
     light, skin, shade: mix(skin, SHADOW, 0.42), mid: mix(skin, SHADOW, 0.2), lit: mix(skin, light, 0.38), lip: mix(skin, '#2a1210', 0.5),
@@ -212,7 +214,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
   // cool (H): techwear over the same clothes (a high collar, neon piping in their light, cargo pockets, gloves, chunky boots)
   const cool = style === 'cool';
   const neon = (d, w = 1) => `<path d="${d}" stroke="${light}" stroke-width="${n(w * 3)}" opacity=".22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${light}" stroke-width="${n(w)}" fill="none" stroke-linecap="round"/>`;
-  const A = tone(finishOf(op));
+  const A = tone(wear?.plate ?? finishOf(op));
   const plateP = (d, far) => P(d, far ? A.far : A.base);
 
   // a leg: thigh from the hip, the shin from the knee, the shoe from the ankle (2026-12-12: its own joint, so the rig can keep it
@@ -289,7 +291,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     ${rim('rf', FRONT_RIM, c.lit, 1.4)}${rim('rb', 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35', c.lit, 1.4)}
     <g class="pf-face">${faceOfProfile(f, c, 'open', B, cool)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B, cool)}</g>
     ${hurt ? P('M-16.6 -27L13.6 -30L13.9 -25.6L-16.9 -22.6Z', '#e9e4da') + P('M-16.6 -27L13.6 -30L13.7 -28.6L-16.7 -25.6Z', '#fff', 'opacity=".6"') + '<rect x="10" y="-29.6" width="2.6" height="2.6" fill="#c8323f"/>' : ''}
-    ${f.headwear ? '' : hair.top}${hatOf(f, c)}
+    ${f.headwear ? '' : hair.top}${hatOf(f, c)}${wear?.hat ?? ''}
     ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/>${B.head > 1.2 ? '' : '<path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>'}` : ''}
   </g></g>`;
   void eyes;
@@ -306,6 +308,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     torso += `<path d="M5.5 -138.5L14.8 -136.6" stroke="${light}" stroke-width="3.4" opacity=".25"/><path d="M5.5 -138.5L14.8 -136.6" stroke="${light}" stroke-width="1.3"/>`;
     torso += P('M-7.5 -154L8.5 -154L10 -146L-8.5 -146Z', '#1c1f25') + rim('rf', 'M15.8 -141.5L15 -104M17 -113L17 -100', A.lit, 1.5) + rim('rb', 'M-14.8 -143L-14.6 -104M-17 -113L-17 -100', A.lit, 1.5);
   }
+  torso += wear?.chest ?? '';
   if (weapon?.type === 'rifle') torso += `<path class="pf-w-rest" d="M13 -147L-15 -98" stroke="#1a1d22" stroke-width="2.6"/>`;
   torso = `<g transform="translate(0 ${n(-hipH)}) scale(${B.torsoW} ${B.torsoH}) translate(0 92)">${torso}</g>`;
   const defs = `<defs><clipPath id="${id}-hd"><path d="${HEAD}"/></clipPath><clipPath id="${id}-bk"><rect x="-40" y="-60" width="38" height="90"/></clipPath><clipPath id="${id}-lo"><rect x="-30" y="-33" width="40" height="20"/></clipPath></defs>`;
@@ -316,7 +319,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     const a = 28 * B.arm, b = 22 * B.arm + 4.4 * B.hand, L = a + b;
     const Sn = [1 * tw, -hipH - 48 * th], Sf = [-3 * tw, -hipH - 48 * th];
     const add = (p, v) => [n(p[0] + v[0]), n(p[1] + v[1])];
-    const art = inner(gearArt(weapon, { carrier: op, bare: true }) ?? '');
+    const art = inner(gearArt(weapon, { carrier: op, bare: true, detail: false }) ?? '');
     let hn, hf;
     if (weapon.type === 'rifle') {
       wBack = `<g transform="translate(${n(-16 * tw)} ${n(-hipH - 30 * th)}) rotate(-118) scale(${n(ws * 1.1)}) translate(-46 -16)">${art}</g>`;
@@ -326,7 +329,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
       hn = add(Sn, [0.86 * L, -0.2 * L]); hf = add(hn, [-1.5, 2.5]);
       wHeld = `<g transform="translate(${hn[0]} ${hn[1] - 2}) scale(${n(0.5 * ws)}) translate(-30 -23)">${art}</g>`;
     } else if (weapon.type === 'bow') {
-      wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true }) ?? '')}</g>`;
+      wBack = `<g transform="translate(${n(-13 * tw)} ${n(-hipH - 40 * th)}) scale(${n(0.5 * ws)}) translate(-32 -32)">${inner(gearArt(weapon, { carrier: op, bare: true, folded: true, detail: false }) ?? '')}</g>`;
       // drawn to the cheek on a real build; a big head would put the bow and the string across the face (short arms can't
       // reach past it), so there the bow drops below the chin and cants forward, and the string comes back to the chest
       const big = B.head > 1.2, chin = neck[1] - 3.5 * B.head, cant = big ? 12 + 26 * (B.head - 1.2) : 0;

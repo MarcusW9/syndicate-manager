@@ -3,7 +3,7 @@
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
 //   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
-//            --kidnap (add a live generated stop)
+//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers; the arrival on a floor, the walk, a run to the lift), --new-look (those with the new fight look on)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -25,11 +25,13 @@ const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? ar
 const commit = flag('commit');
 const channel = flag('browser-channel');
 const kidnap = args.includes('--kidnap');
+const inside = args.includes('--inside');
+const newLook = args.includes('--new-look'); // the fights on tower floors with the new fight look on (Save > Look)
 let date = flag('date');
 const SEED = Number(flag('seed') ?? 21); // the new game's seed: the same game every run unless --seed says otherwise
 const slug = args[0];
 if (!slug) { console.error('Usage: npm run screenshots -- <slug> [--commit <sha>] [--date YYYY-MM-DD] [--seed <n>]'); process.exit(1); }
-if (kidnap && commit) throw new Error('--kidnap is only available for the working tree');
+if ((kidnap || inside) && commit) throw new Error('--kidnap and --inside are only available for the working tree');
 
 const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8' }).trim();
 if (!date) date = commit ? git('show', '-s', '--format=%ad', '--date=short', commit) : new Date().toISOString().slice(0, 10);
@@ -82,6 +84,8 @@ async function closeRaidCall() {
 }
 async function click(sel) {
   await closeRaidCall();
+  // Today and Tong redraw once when the district's picture has loaded (2026-12-22); a click before that would hit the page being replaced.
+  await page.waitForFunction(() => !document.querySelector('.dsp-sky__art:empty, .tx-hero__art:empty'));
   const el = visible(sel).first();
   if (!(await el.count()) || !(await el.isEnabled())) return false;
   await el.scrollIntoViewIfNeeded();
@@ -345,6 +349,100 @@ try {
     await page.setViewportSize({ width: 844, height: 390 });
     await top();
     await shot('kidnap-lockup-landscape');
+  }
+  if (inside) {
+    // Fights on tower floors (phase 5 slices 2-4, 2026-12-19): a job stepped to its walk out with the breakout queued (gone loud), then
+    // Dig in and send for backup tapped on the way-out call, so the watch moves onto the floor (core/towerfloor.js) with the fight.
+    // Watched, round 1. Slice 4: one job in each of the four towers (data/towers.js INSIDE_FIGHTS, the tower hashed from the job's id),
+    // each at 390x844 and 844x390 (beside the map: the round screen's goal and help line, the floor's own words), the slab's also on a desktop.
+    globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    const { createNewGame } = await import('../src/core/state.js');
+    const { addOffer } = await import('../src/core/jobs.js');
+    const M = await import('../src/core/mission.js');
+    const { autoStep } = await import('../src/core/autorun.js');
+    const atWayOut = (job, seed) => {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
+      s.jobs = [];
+      addOffer(s, job);
+      s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+      const am = s.activeMission;
+      am.step = am.queue.findIndex((q) => q.type === 'zone' && q.zone === 'out');
+      am.wentLoud = true;
+      M.queueBreakout(am);
+      for (let g = 0; g < 10 && !s.activeMission.pending && !s.activeMission.done; g++) s = autoStep(s, { force: true });
+      if (s.activeMission.pending?.kind !== 'wayout') throw new Error(`${job} did not reach the way-out call`);
+      return s;
+    };
+    const toMap = () => page.evaluate(() => { const el = document.querySelector('.watch__map'); const bar = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom ?? 0; if (el) window.scrollBy(0, el.getBoundingClientRect().top - bar - 6); });
+    // [job, seed, name]: relay_courier is in the core tower; job-1 of the others lands data_pull in the slab, keep_one_copy in the corner
+    // tower and a_clean_record (floor 42) in the narrow tower, round its records room; penthouse (floor 71) round its study (2026-12-20).
+    for (const [job, seed, name, desktop] of [['relay_courier', 3, 'inside-floor-fight', false], ['data_pull', 4, 'inside-slab', true], ['keep_one_copy', 6, 'inside-corner', false], ['a_clean_record', 8, 'inside-side', false], ['penthouse', 8, 'inside-study', false]]) {
+      const s = atWayOut(job, seed);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate((state) => {
+        localStorage.clear();
+        localStorage.setItem('syndicate-active-slot', '1');
+        localStorage.setItem('syndicate-slot-1', state);
+        localStorage.setItem('syndicate-pref-fight-watch', '1');
+      }, JSON.stringify(s));
+      if (newLook) await page.evaluate(() => localStorage.setItem('syndicate-pref-fight-look', '1'));
+      await page.reload();
+      await visible('[data-action="backup-pick"][data-id="hold"]').first().waitFor({ timeout: 20000 }); // the backup call (2026-12-22): "They handle it", then its key once the risks are worked out
+      if ((await visible('[data-action="backup-pick"][data-id="hold"]').first().getAttribute('aria-pressed')) !== 'true') await click('[data-action="backup-pick"][data-id="hold"]');
+      await page.locator('[data-bk="go"]:not([disabled])').first().waitFor({ timeout: 20000 });
+      await click('[data-bk="go"]');
+      const floor = page.getByRole('img', { name: /^Site plan of a.* Glass Heights .*, floor \d+$/ });
+      await floor.waitFor({ state: 'visible' });
+      if (newLook ? !(await floor.locator('.tm-thing').count()) || !(await floor.locator('.fb').count()) : !(await floor.locator('.sp-core').count()) || !(await floor.locator('.sp-curtain').count())) throw new Error('the tower floor did not draw its core and glass');
+      await click('[data-action="fs-pace"][data-id="watch"]');
+      await page.waitForTimeout(1500);
+      await toMap(); await shot(name);
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(600);
+      await toMap(); await shot(`${name}-landscape`);
+      if (desktop) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.waitForTimeout(600);
+        await toMap(); await shot(`${name}-desktop`);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    // The floor is the job's (2026-12-20): A Clean Record arriving on floor 42 under its stamp, then its walk to the records room (paused);
+    // and Office Data Pull's run to the lift (Run and gun tapped at the way-out call), mid-run. Each at 390x844, 844x390 and a desktop.
+    const beforeInside = (job, seed) => {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      s.inbox = s.inbox.filter((m) => m.id !== 'welcome');
+      s.jobs = [];
+      addOffer(s, job);
+      s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 3).map((o) => o.id), 'stealth');
+      s.activeMission.step = s.activeMission.queue.findIndex((q) => q.type === 'zone' && q.zone === 'inside') - 1;
+      s.activeMission.zone = 'in';
+      return s;
+    };
+    const load = async (state) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate((st) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', st); localStorage.setItem('syndicate-pref-fight-watch', '1'); }, JSON.stringify(state));
+      if (newLook) await page.evaluate(() => localStorage.setItem('syndicate-pref-fight-look', '1'));
+      await page.reload();
+    };
+    const three = async (name) => {
+      await toMap(); await shot(name);
+      for (const [w, h, tag] of [[844, 390, 'landscape'], [1280, 800, 'desktop']]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(600); await toMap(); await shot(`${name}-${tag}`); }
+      await page.setViewportSize({ width: 390, height: 844 });
+    };
+    await load(beforeInside('a_clean_record', 8));
+    await page.locator('.watch__stamp').waitFor({ timeout: 30000 });
+    await toMap(); await shot('inside-arrival');
+    await click('[data-action="watch-pause"]');
+    await page.waitForTimeout(3500);
+    await three('inside-walk');
+    await load(atWayOut('data_pull', 4));
+    await visible('[data-action="pending"][data-id="run"]:not([disabled])').first().waitFor({ timeout: 20000 }); // waits for its risk
+    await click('[data-action="pending"][data-id="run"]');
+    await page.locator('.siteplan.is-fight').waitFor({ timeout: 20000 });
+    await page.waitForTimeout(6000);
+    await three('inside-run');
   }
 } finally {
   await browser.close();

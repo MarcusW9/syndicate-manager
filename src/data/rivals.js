@@ -194,9 +194,12 @@ export const HEAD_DEAL = {
   line: 'They built {tong}, or kept it standing. With it going under, they would come, at a price.',
 };
 /** The signing read's words for what drew a name to us (the parts of persuasion; ui/tongs.js renderLeadName). */
+// The Word's kinds that are about a runner of ours and one of theirs.
+export const FEUD_KINDS = ['roof', 'needle_theirs', 'needle_ours', 'respect'];
+
 export const PERSUADE_TEXT = {
   lead: 'What draws them:',
-  parts: { momentum: 'a tong on the way up', rooms: 'what our halls have in them', homeRoom: 'what our hall in their district has in it', division: 'our place in the city', stars: 'the names on our crew', lead: 'a leader to follow', bed: 'a bed waiting', cash: 'money in the bank' },
+  parts: { respect: 'the respect between them and one of our runners', momentum: 'a tong on the way up', rooms: 'what our halls have in them', homeRoom: 'what our hall in their district has in it', division: 'our place in the city', stars: 'the names on our crew', lead: 'a leader to follow', bed: 'a bed waiting', cash: 'money in the bank' },
   none: 'Nothing about us draws them yet; it comes down to the money.',
 };
 export const CHANGED_LINE = 'Things have changed since our last look.';
@@ -320,6 +323,11 @@ export const WORD_TEXT = {
   we_passed: ['We passed {tong} on the table this month.', '{tong} is below us on the table now.', 'People have noticed: we are above {tong} this month.'],
   head_signed: ["{tong}'s head has walked out on the house. Word is another tong made the offer.", "{tong} has lost its head to another table. Nobody thought they'd go.", "The head of {tong} has left it. The ones still there are not saying much."],
   div_up: ['{tong} goes up to {division}.', '{tong} has earned a seat in {division}.'],
+  // Our runners and other tongs' (core/feuds.js, 2026-12-22): needle, respect, and a roof. {runner} is ours, {name} theirs. Never who won.
+  needle_theirs: ['{name} has been telling the noodle bar that {runner} only opens doors somebody else unlocked.', '{name} asked in front of everyone whether {runner} still does this for a living.', 'Somebody asked {name} about {runner}. {name} said "Who?" and then said it again, louder.', "{name} says {runner}'s best work is the way they tell it afterwards."],
+  needle_ours: ['{runner} did an impression of {name} at the night stalls. It was a good one. {name} was two tables away.', '{runner} has been saying {name} is quick, for somebody who is always late.', '{runner} sent {name} a map with the way to work marked on it. People are still laughing about it.', 'Ask {runner} about {name} and you will be there an hour. None of it is praise.'],
+  respect: ["{name} asked how {runner}'s last job went, and listened to the answer.", 'Someone at the night stalls was calling {runner} overrated. {name} told them to stop.', '{runner} and {name} shared a table at the noodle bar. The next table went very quiet.', '{name} was asked who is any good these days, and said {runner}.'],
+  roof: ['{name} and {runner} went up to a roof this week. Neither of them is saying how it went.', 'People saw {runner} and {name} come down the same stairs late at night. Whatever it was, it is settled for now.', '{name} and {runner} settled something on a roof. Ask either of them about it and they change the subject.'],
   div_down: ['{tong} drops to {division}.', '{tong} could not hold its place; it is {division} for them now.'],
 };
 
@@ -412,7 +420,7 @@ export const BOOK = {
   topRank: 10, upBy: 3, // Joss mentions one of ours entering the top ten, or climbing this many places
   leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's list-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
 };
-// Our scout's letter on a scouted face (2026-12-13, mockup docs/mockups/2026-12-10-assess-grades): how good they are now against
+// A runner's grade, beside their face (2026-12-13; ours too, and off the face, since 2026-12-22: docs/mockups/2026-12-22-clean-ranks): how good they are now against
 // every runner in the city, by share of the city above them. S the top 5 in 100, A to 20, B to 45, C to 75, D the rest.
 export const SCOUT_GRADE = { grades: ['S', 'A', 'B', 'C', 'D'], cuts: { S: 0.05, A: 0.2, B: 0.45, C: 0.75 } };
 
@@ -438,18 +446,25 @@ export const BOOK_TEXT = {
   empty: "The elders haven't chalked a list yet. They do it on the first Monday of each month.",
   note: "Once a month, the Brass Anchor's elders rank the city's fifty best runners. They go mostly by how good each runner is, then move them up or down for recent form and fame. Because it's their own judgement, some sit a few places too high and others a few too low. To see someone's stats, traits and how far they could grow, scout them yourself.",
   band: '{from} to {to}',
-  none: 'Nobody in this band matches.',
+  // What a filter shows when nobody on the list fits it (2026-12-17).
+  none: {
+    all: 'Nobody is on the list yet.',
+    ours: 'None of our runners made the list this month.',
+    scouted: "We haven't scouted anyone on the list yet.",
+    free: 'Nobody on the list is free this month. Every one of them is signed to a tong.',
+  },
   line: "Number {rank} on the Anchor's list.",
   off: "Not on the Anchor's list this month.",
   short: '#{rank} on the list',
-  letterNote: 'A letter on a face is our scout\'s grade. Only runners we have scouted have one. Tap it to see what it means.',
+  letterNote: 'The letter beside a runner is their grade, from S down to D. A dash means we have not scouted them yet. See what each letter means.',
 };
 // The key that opens when a scout's letter is tapped (2026-12-13).
 export const SCOUT_KEY = {
   title: 'What the letter means',
-  intro: "A letter on a face is our scout's grade: how good that runner is right now, compared with every runner in the city.",
-  rows: { S: 'The top 5 in every 100', A: 'The next 15', B: 'The next 25', C: 'The next 30', D: 'The rest' },
-  only: 'Only runners we have scouted get a letter, and it is exact once we have looked. Our own runners never get one.',
+  intro: 'The letter beside a runner is their grade: how good they are right now, compared with every runner in the city. It counts their skills most, then their fame and the jobs they have done.',
+  rows: { S: 'In the top 5 of every 100', A: 'In the top 20 of every 100', B: 'In the top 45 of every 100', C: 'In the top 75 of every 100', D: 'In the lowest 25 of every 100' },
+  short: { S: 'top 5 in 100', A: 'top 20 in 100', B: 'top 45 in 100', C: 'top 75 in 100', D: 'lowest 25 in 100' },
+  only: 'Runners in your tong always have a letter, and most start at D. A runner in another tong shows a dash until you scout them.',
   list: "The Anchor's list is something else: the elders' ranking of the fifty best, which can put someone a few places too high or too low.",
   close: 'Close',
 };

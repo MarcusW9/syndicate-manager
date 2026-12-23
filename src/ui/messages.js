@@ -1,5 +1,6 @@
 // An open message: reports (summary, timeline, full log) and the decisions that arrive as messages
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
+import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
 import { expeditionById } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
@@ -19,6 +20,9 @@ import { TIERS } from '../data/gear.js';
 import { raidFacts, raidWhen } from './raidcards.js';
 import { esc, face, districtName, andList, hallLabel } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
+import { peopleOf, readyFor, roofChance, oddsInTen } from '../core/feuds.js';
+import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
+import { dossierOf } from '../core/dossier.js';
 import { needsAnswer } from './nav.js';
 import { districtArt } from './districtArt.js';
 import { portrait } from './art.js';
@@ -41,11 +45,14 @@ export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
  * A crew's call as buttons: a fight call offers Watch the fight and Let them fight it (watching is optional: core/away.js
  * letThemFight plays it on their orders); any other call, Take the call (and Read it, where the card is short).
  */
-export function callButtons(m, { read = false } = {}) {
+export function callButtons(m, { read = false, key = false } = {}) {
   const id = esc(m.payload.jobId);
-  if (isFightCall(m)) return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Watch the fight</button>
+  // key: the main answer as the red key (styles.css "The red key"), as on Today's urgent card (2026-12-18).
+  const main = (label) => key ? keyBtn(label, `data-action="take-call" data-id="${id}"`)
+    : `<button class="btn btn--primary" data-action="take-call" data-id="${id}">${label}</button>`;
+  if (isFightCall(m)) return `${main('Watch the fight')}
         <button class="btn btn--ghost" data-action="let-fight" data-id="${id}">Let them fight it</button>`;
-  return `<button class="btn btn--primary" data-action="take-call" data-id="${id}">Take the call</button>${read ? `
+  return `${main('Take the call')}${read ? `
         <button class="btn btn--ghost" data-action="open-message" data-id="${esc(m.id)}">Read it</button>` : ''}`;
 }
 
@@ -76,7 +83,7 @@ export function renderMessage(m) {
   // The welcome message points a new player at their first job. The red key is a message's one main action (owner, 2026-12-16):
   // on a message that still waits for an answer the answer is, so the link stays off it.
   const waits = needsAnswer(state, m);
-  const key = (attrs, label) => `<button class="btn btn--key reader__key" ${attrs}>${label}<span class="btn__arr" aria-hidden="true">›</span></button>`;
+  const key = (attrs, label) => keyBtn(label, attrs, { cls: 'reader__key' });
   const jobLink = waits ? ''
     : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
     : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
@@ -88,11 +95,12 @@ export function renderMessage(m) {
       ${m.kind === 'heat' ? renderHeatNotice(m) : ''}
       ${m.kind === 'spec' ? renderSpecOffer(m) : ''}
       ${m.kind === 'build' ? renderBuildOffer(m) : ''}
-      ${m.kind === 'levelup' ? (m.payload?.learned ? `<p><strong>Learned ${esc(m.payload.learned)}.</strong></p>` : state.crew.some((o) => o.id === m.payload?.opId) ? `<button class="btn btn--primary" data-action="open-op" data-tab="skills" data-id="${esc(m.payload.opId)}">Pick a skill on their page</button>` : '') : ''}
+      ${m.kind === 'levelup' ? (m.payload?.learned ? `<p><strong>Learned ${esc(m.payload.learned)}.</strong></p>` : state.crew.some((o) => o.id === m.payload?.opId) ? keyBtn('Pick a skill on their page', `data-action="open-op" data-tab="skills" data-id="${esc(m.payload.opId)}"`) : '') : ''}
       ${m.kind === 'retirement' ? renderRetirement(m) : ''}
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
+      ${m.kind === 'rooftop' ? renderRooftop(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
       ${m.kind === 'callin' && !m.resolved ? renderCallIn(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
@@ -398,6 +406,7 @@ function renderFullLog(t) {
   let onJob = false;
   const items = events.map((e, i) => {
     if (e.kind === 'stop') { onJob = true; return `<h3 class="flog__phase">${esc(e.text.split('. ')[0])}${e.place ? ` · ${esc(e.place)}` : e.held ? ' · the night' : ''}</h3><p class="flog__beat">${esc(e.text.split('. ').slice(1).join('. '))}</p>`; } // a multi-map job's stop (core/multimap.js)
+    if (e.kind === 'floor') return `<h3 class="flog__phase">${esc(e.title)}</h3><p class="flog__beat">${esc(e.text)}</p>`; // an inside job's floor (core/mission.js enterZone, 2026-12-20)
     let head = '';
     if (zoned) head = e.kind === 'beat' && e.first ? '<h3 class="flog__phase">Getting there</h3>' : '';
     else if (e.kind === 'beat' && e.first) head = '<h3 class="flog__phase">Approach</h3>';
@@ -482,6 +491,28 @@ function renderPoach(m) {
   });
   return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: `Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.` });
+}
+
+/**
+ * Our runner and another tong's want to settle it on a roof (core/feuds.js): both faces, the odds and what each answer costs. Someone
+ * out or hurt can't go yet: the row says why, and the message waits for them.
+ */
+function renderRooftop(m) {
+  if (m.resolved) return m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : '';
+  const p = state.feuds.pairs.find((x) => x.id === m.payload.pairId);
+  const who = p && peopleOf(state, p);
+  if (!who) return `<p><strong>${esc(FEUD_TEXT.gone)}</strong></p>`;
+  const { op, card, tong } = who;
+  const ready = readyFor(state, op);
+  const n = Math.abs(FEUD.dropLoyalty);
+  const vars = { runner: op.handle, n, dinner: money(FEUD.dinner), day: m.payload.expiresDay };
+  const go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${id}"`;
+  const rows = [
+    { id: 'go', title: FEUD_TEXT.go, cost: feudFill(FEUD_TEXT.odds, { n: oddsInTen(roofChance(state, op, card)) }), tone: '', line: feudFill(FEUD_TEXT.goLine, vars), go: go('go'), disabled: !ready.ok, reason: ready.reason },
+    { id: 'drop', title: FEUD_TEXT.drop, cost: feudFill(FEUD_TEXT.dropCost, vars), tone: 'risk', line: feudFill(FEUD_TEXT.dropLine, vars), go: go('drop') },
+  ];
+  return choiceCard({ key: m.id, art: `${portrait(op, { size: 124 })}${portrait(dossierOf(state, card), { size: 124 })}`, faces: true, cap: `${op.handle} and ${card.name}`, sub: tong?.name ?? '',
+    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: feudFill(FEUD_TEXT.foot, vars) });
 }
 
 /** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */

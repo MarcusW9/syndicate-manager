@@ -1,4 +1,5 @@
 // The Save screen (slots, difficulty, look), and a new game's first screen (picking founders).
+import { keyBtn } from './keybtn.js';
 import { BORN_LEADER_LINE } from '../core/recruits.js';
 import { NAMES } from '../config/names.js';
 import { TRAITS } from '../data/traits.js';
@@ -66,7 +67,7 @@ export function renderFounding() {
       ${founderTraits(cands)}
       <div class="planbar founding__bar">
         <p class="small">${n ? `<strong>${esc(names.join(', '))}</strong><br>` : ''}${n === FOUNDERS_TO_PICK ? `Wages ${money(wages)} a week. Rent ${money(state.rent)}, due Sunday.` : `Picked ${n} of ${FOUNDERS_TO_PICK}.`}</p>
-        <button class="btn btn--primary" data-action="found-crew" ${n === FOUNDERS_TO_PICK ? '' : 'disabled'}>${n === FOUNDERS_TO_PICK ? 'Start with these three' : `Pick ${FOUNDERS_TO_PICK - n} more`}</button>
+        ${keyBtn(n === FOUNDERS_TO_PICK ? 'Start with these three' : `Pick ${FOUNDERS_TO_PICK - n} more`, 'data-action="found-crew"', { disabled: n !== FOUNDERS_TO_PICK })}
       </div>
     </section>`;
 }
@@ -182,6 +183,14 @@ export function renderSettings() {
           <button class="seg ${!getPref('today-classic') && !getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="dispatch" aria-pressed="${!getPref('today-classic') && !getPref('today-desk')}"><strong>The dispatcher</strong><span>New</span></button>
           <button class="seg ${!getPref('today-classic') && getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic') && getPref('today-desk')}"><strong>The desk</strong><span>Cards and a log</span></button>
           <button class="seg ${getPref('today-classic') ? 'is-on' : ''}" data-action="today-layout" data-id="classic" aria-pressed="${getPref('today-classic')}"><strong>Classic inbox</strong><span>Every message</span></button>
+        </div>
+      </div>
+      <div class="riskcard">
+        <p>New fight look: <strong>${getPref('fight-look') ? 'on' : 'off'}</strong></p>
+        <p class="muted small">Shows fights inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Fights everywhere else look the same as before. It is still being built. Only changes how fights look, and is kept on this device, not in the save.</p>
+        <div class="segmented segmented--grid">
+          <button class="seg ${getPref('fight-look') ? '' : 'is-on'}" data-action="fight-look" data-id="old" aria-pressed="${!getPref('fight-look')}"><strong>Off</strong><span>Portraits</span></button>
+          <button class="seg ${getPref('fight-look') ? 'is-on' : ''}" data-action="fight-look" data-id="new" aria-pressed="${!!getPref('fight-look')}"><strong>On</strong><span>Small people</span></button>
         </div>
       </div>
       <div class="riskcard">

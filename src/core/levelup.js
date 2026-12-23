@@ -8,12 +8,12 @@
 // op.pickAt   their jobsWithCrew at their last pick (null before the first)
 // op.levelUp  { day } while a level-up is waiting for the player's pick, else null
 import { LEVEL_UP } from '../data/builds.js';
-import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
+import { MOVES, PAYLOADS, PASSIVES, buildMoves } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillMenu } from './abilities.js';
 import { isFreelancer } from './freelance.js';
 
-const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
+const SOURCES = { move: MOVES, payload: PAYLOADS, passive: PASSIVES, spec: SPECIALISATIONS };
 
 /** The skills a runner could learn now: the Ready rows of their skills list. */
 export const readySkills = (op) => skillMenu(op).items.filter((i) => i.state === 'ready');
@@ -55,7 +55,7 @@ export function checkLevelUps(state) {
 
 /**
  * The player's pick: learn a ready skill, any time it is Ready (2026-12-12; was only at an open level-up, which is now just the announcement). Returns new state (unchanged if the pick isn't allowed).
- * slot 'move' | 'payload' | 'spec'.
+ * slot 'move' | 'payload' | 'passive' | 'spec'.
  */
 export function learnSkill(state, opId, slot, id) {
   const op = state.crew.find((o) => o.id === opId);
@@ -66,7 +66,7 @@ export function learnSkill(state, opId, slot, id) {
   else {
     const b = op.build ?? {};
     next.build = { moves: [...buildMoves(b)], payload: b.payload ?? null, passives: [...(b.passives ?? [])] };
-    if (slot === 'move') next.build.moves.push(id); else next.build.payload = id; // a slot of the five (readySkills checked the room)
+    if (slot === 'move') next.build.moves.push(id); else if (slot === 'passive') next.build.passives.push(id); else next.build.payload = id; // a slot of the five (readySkills checked the room)
   }
   const inbox = state.inbox.map((m) => (m.kind === 'levelup' && m.payload?.opId === opId && !m.resolved ? { ...m, resolved: true, read: true, payload: { ...m.payload, learned: def.name } } : m));
   return { ...state, crew: state.crew.map((o) => (o.id === opId ? next : o)), inbox };

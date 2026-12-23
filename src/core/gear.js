@@ -35,7 +35,7 @@ export function mainKeys(type) {
   const out = new Set(Object.keys(g.bonus ?? {}).map((s) => `bonus:${s}`));
   if (g.overwatch) out.add(`bonus:${g.overwatch.stat}`);
   if (g.damage || g.overwatch?.damage) out.add('damage'); // an overwatch kit that shoots (the cyberdeck's overwatch never does, slice 3)
-  for (const k of ['armour', 'serious', 'patch']) if (g[k]) out.add(k);
+  for (const k of ['armour', 'patch']) if (g[k]) out.add(k);
   return out;
 }
 /** The perks an item type can roll: [{ id, ...perk }], in the data's order, none that would add to the item's own stat. */
@@ -221,12 +221,17 @@ export function baseKit(kitId) {
   return g?.overwatch ? { id: kitId, name: g.name, ...g.overwatch, bonus: 0, notes: [], desc: g.desc } : null;
 }
 
-/** How much their armour takes off the chance of a serious wound from an incident. */
-export const seriousGuard = (op) => counted(op).reduce((n, i) => n + (GEAR[i.type]?.serious ?? 0) * (1 + (TIERS[i.tier]?.step ?? 0) * 0.5), 0) + perkSum(counted(op), 'serious');
+/**
+ * How far their perks (Shock padding, Last Word) lower the share of HP a serious wound starts at after a fight, for someone still
+ * standing (core/fight.js injuryFromHp; 2026-12-22). Held to PERK_CAPS.serious, so two never add up.
+ */
+export const seriousGuard = (op) => perkSum(counted(op), 'serious');
+/** Points of suture perks (Suture strip, Generator Coat): a healer's patch and a medic's aura give the wearer FIGHT.sutureHeal HP more a point (core/fight.js). */
+export const sutureOf = (op) => perkSum(counted(op), 'patch');
 
 /**
- * Extra medical counted towards patching a serious wound (a trauma kit, and a suture-strip perk). perks: false
- * leaves the perks out: a perk helps someone who already patches, it does not make a healer of a runner (core/fight.js).
+ * A trauma kit's patch points, which make its carrier a healer (core/fight.js, `perks: false`). With the suture perks they add to the HP
+ * of a patch in engine 1 (core/battle.js), which only finishes fights saved before the battle rework.
  */
 export const patchBonus = (op, { perks = true } = {}) => counted(op).reduce((n, i) => n + (GEAR[i.type]?.patch ?? 0), 0) + (perks ? perkSum(counted(op), 'patch') : 0);
 

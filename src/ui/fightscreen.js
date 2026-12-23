@@ -5,6 +5,7 @@
 //
 // The player's draft (an order or two and a risk level, until Next round) lives here, not in the game state.
 
+import { keyBtn } from './keybtn.js';
 import * as F from '../core/fight.js';
 import { roundView, planView, orderChoices, sniperChoices, RISK_ORDER, riskWords } from '../core/fightview.js';
 import { lineText, nameList } from '../core/fighttext.js';
@@ -14,12 +15,12 @@ import { getPref } from '../save/save.js';
 import { jossIcon } from './art.js';
 import { NAMES } from '../config/names.js';
 
-let draft = { key: null, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+let draft = { key: null, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
 
 const keyOf = (am) => `${am.jobId}:${am.battle.round}:${am.battle.runners.map((r) => r.id).join()}`;
 function current(am) {
   const key = keyOf(am);
-  if (draft.key !== key) draft = { key, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+  if (draft.key !== key) draft = { key, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
   return draft;
 }
 
@@ -28,7 +29,7 @@ function current(am) {
  * (save.js getPref 'fight-watch', never in the save, never read by core); Resolve is the fight handed off (b.auto).
  * Pace never changes what happens, only how long the picture takes and whether Next round waits for a tap.
  */
-export const fightPace = (am) => (am?.battle?.auto ? 'resolve' : getPref('fight-watch', false) ? 'watch' : 'fast');
+export const fightPace = (am) => (am?.battle?.auto ? 'resolve' : am?.battle?.run || getPref('fight-watch', false) ? 'watch' : 'fast'); // a run always plays at Watch speed
 
 /** Is the player changing orders right now (Fast waits for them)? */
 export const editingOrders = (am) => !!am?.battle && draft.key === keyOf(am) && (draft.panel || draft.pullAsk);
@@ -52,7 +53,8 @@ export function fightScreenTap(am, action, { id, duty, target } = {}) {
     d.orders[d.sel] = { duty, target: t };
     return;
   }
-  if (action === 'fs-clear') { delete d.orders[id ?? d.sel]; return; }
+  if (action === 'fs-clear') { delete d.orders[id ?? d.sel]; delete d.step[id ?? d.sel]; return; }
+  if (action === 'fs-step') { const was = am.battle.stepCall?.[d.sel] ?? 'call'; if (id === was) delete d.step[d.sel]; else d.step[d.sel] = id; return; } // the shotgun's stance
   if (action === 'fs-risk') { d.risk = id === am.battle.risk.level ? null : id; return; }
   if (action === 'fs-pull-ask') { d.pullAsk = true; return; }
   if (action === 'fs-pull-no') { d.pullAsk = false; }
@@ -70,7 +72,8 @@ export function takeFightChange(am) {
     else orders[id] = F.editOrder(b, id, o);
   }
   if (Object.keys(orders).length) change.orders = orders;
-  draft = { key: null, sel: null, orders: {}, risk: null, panel: false, pullAsk: false };
+  if (Object.keys(d.step ?? {}).length) change.stepCall = { ...d.step }; // the shotgun's stance (2026-12-16): 'cover', 'out' or 'call'
+  draft = { key: null, sel: null, orders: {}, step: {}, risk: null, panel: false, pullAsk: false };
   return change;
 }
 
@@ -90,8 +93,8 @@ function goalLine(esc, g) {
   }
   if (g.type === 'wayOut') return `<p class="fs-goal"><b>Fighting out</b> <span>${g.up} still standing${g.coming ? `, ${g.coming} on the way` : ''}</span></p>`;
   if (g.type === 'hall') return `<p class="fs-goal"><b>Holding the hall</b> <span>${g.up} still at the door</span>${g.cap ? ` <span>they back off after round ${g.cap}</span>` : ''}${g.turret != null ? ` <span>turret ${g.turret} left</span>` : ''}</p>`;
-  if (g.type === 'yard') return `<p class="fs-goal"><b>Hold the yard</b> <span>${g.up} still standing</span></p>`;
-  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>leaves end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
+  if (g.type === 'yard') return `<p class="fs-goal"><b>${esc(g.label ?? 'Hold the yard')}</b> <span>${g.up} still standing</span></p>`;
+  return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>${g.ride === 'lift' ? 'doors close' : 'leaves'} end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
 }
 
 const STATE_WORD = { down: 'down', stable: 'down, stable', dead: 'dead', out: 'pulled out', aboard: 'aboard' };
@@ -151,7 +154,14 @@ function orderPanel(esc, b, v, d) {
     <div class="fs-chips">${rows.map((x) => `<button class="fs-chip ${x.id === d.sel ? 'is-on' : ''} ${d.orders[x.id] ? 'is-set' : ''}" data-action="fs-sel" data-id="${esc(x.id)}" aria-pressed="${x.id === d.sel}">${esc(x.handle)}${d.orders[x.id] ? ' ✓' : ''}</button>`).join('')}</div>
     ${r ? `<div class="fs-duties">${choices.map((x) => `<button class="fs-duty ${dutyOn(x) ? 'is-on' : ''}" data-action="fs-order" data-duty="${x.duty}" data-target="" aria-pressed="${dutyOn(x)}">${esc(x.label)}</button>`).join('')}</div>
     ${(() => { const sel = choices.find((x) => dutyOn(x) && x.targets.length); return sel ? `<div class="fs-targets" role="group" aria-label="Who">${sel.targets.map((t) => `<button class="fs-chip ${targetOn(sel, t.id) ? 'is-on' : ''}" data-action="fs-order" data-duty="${sel.duty}" data-target="${esc(t.id ?? '')}" aria-pressed="${targetOn(sel, t.id)}">${esc(t.label)}</button>`).join('')}</div>` : ''; })()}
-    ${cur ? `<button class="fs-link" data-action="fs-clear" data-id="${esc(d.sel)}">Hand ${esc(r.handle)} back to the crew's plan</button>` : ''}` : ''}
+    ${(() => { // the shotgun's stance (2026-12-16): the runner's own call, or the player's word for the rounds after
+      const sg = !onSniper && v.runners.find((x) => x.id === d.sel)?.shotgun;
+      if (!sg) return '';
+      const on = d.step[d.sel] ?? sg.said ?? 'call';
+      const chip = (k, label) => `<button class="fs-chip ${on === k ? 'is-on' : ''}" data-action="fs-step" data-id="${k}" aria-pressed="${on === k}">${esc(label)}</button>`;
+      return `<div class="fs-targets" role="group" aria-label="Shotgun">${chip('call', word('order.step.call'))}${chip('cover', word('order.step.cover'))}${chip('out', word('order.step.out'))}</div>`;
+    })()}
+    ${cur || d.step[d.sel] ? `<button class="fs-link" data-action="fs-clear" data-id="${esc(d.sel)}">Hand ${esc(r.handle)} back to the crew's plan</button>` : ''}` : ''}
   </div>`;
 }
 
@@ -172,6 +182,7 @@ export function renderFightRound(state, esc, face = () => '') {
   const b = am.battle;
   const d = current(am);
   const v = roundView(b);
+  if (b.run) return renderRun(esc, face, am, b, d, v);
   const labelOf = (id) => {
     const o = d.orders[id];
     if (!o) return '';
@@ -179,7 +190,7 @@ export function renderFightRound(state, esc, face = () => '') {
     const t = o.target == null ? '' : typeof o.target === 'number' ? ` ${v.enemies.find((e) => e.n === o.target)?.name ?? ''}` : ` ${b.runners.find((r) => r.id === o.target)?.handle ?? ''}`;
     return `${dutyWord}${t}`;
   };
-  const yours = Object.keys(d.orders).length;
+  const yours = new Set([...Object.keys(d.orders), ...Object.keys(d.step ?? {})]).size;
   // A big raid's help (2026-12-15): Send for help while it can, then who is on the way and when.
   const inRounds = (n) => (n <= 1 ? 'next round' : `in ${n} rounds`);
   const offer = F.canSendHelp(b) ? b.help.offer : null;
@@ -189,14 +200,15 @@ export function renderFightRound(state, esc, face = () => '') {
   const comes = (k) => (k > 1 ? 'come' : 'comes');
   const helpBtn = offer ? `<button class="btn btn--ghost fs-helpbtn" data-action="fs-help">Send for help <small>Once a fight. ${esc(byWhen(offer.map((o) => [o.runner.handle, o.delay]), comes))}. They're busy for the rest of the day.</small></button>` : '';
   const coming = (b.reinforce ?? []).filter((h) => h.help && !h.in);
-  const helpLine = coming.length ? `<p class="fs-helpline">Help is coming. ${esc(byWhen(coming.map((h) => [h.runner.handle, h.round - b.round]), () => 'will be here'))}.</p>` : '';
+  // On a tower floor (slice 4) the help climbs to the floor: the feed's words, "Help is coming up: … will be on floor 31 …".
+  const helpLine = coming.length ? `<p class="fs-helpline">${b.inside ? 'Help is coming up.' : 'Help is coming.'} ${esc(byWhen(coming.map((h) => [h.runner.handle, h.round - b.round]), () => (b.inside ? `will be on floor ${b.inside.floor}` : 'will be here')))}.</p>` : '';
   const bar = d.pullAsk
     ? `<div class="fs-confirm" role="alertdialog" aria-label="${esc(word('button.pullBack'))}?">
         <p><strong>${esc(word('button.pullBack'))}?</strong> The job ends and everyone comes home. ${esc(pullCost())}</p>
-        <div class="fs-bar"><button class="btn btn--ghost" data-action="fs-pull-no">Stay in the fight</button><button class="btn btn--primary" data-action="fs-pull">${esc(word('button.pullBack'))}</button></div>
+        <div class="fs-bar"><button class="btn btn--ghost" data-action="fs-pull-no">Stay in the fight</button>${keyBtn(word('button.pullBack'), 'data-action="fs-pull"', { wide: true })}</div>
       </div>`
     : `<div class="fs-bar">
-        <button class="btn btn--primary fs-next" data-action="fs-next">${esc(word('button.nextRound'))}${yours || d.risk ? ` <small>· ${yours ? `${yours} changed` : 'risk changed'}</small>` : ''}</button>
+        ${keyBtn(word('button.nextRound'), 'data-action="fs-next"', { cls: 'fs-next', wide: true, sub: yours || d.risk ? `· ${yours ? `${yours} changed` : 'risk changed'}` : '' })}
         ${helpBtn}
         <div class="fs-bar__more">
           <button class="btn btn--ghost" data-action="fs-panel" aria-expanded="${d.panel}">${esc(word('button.changeOrders'))}</button>
@@ -220,6 +232,30 @@ export function renderFightRound(state, esc, face = () => '') {
       ${d.panel ? orderPanel(esc, b, v, d) : ''}
       ${lastRound(esc, am)}
       ${bar}
+    </div>`;
+}
+
+/**
+ * Run and gun (2026-12-19): the run is watched, not ordered. A small card: the leg and the van, the crew's health, who is carried, and
+ * Skip to the end (the fight handed off, as Auto fight).
+ */
+function renderRun(esc, face, am, b, d, v) {
+  const ride = b.ride ?? 'van';
+  const leg = Math.min(b.goal.vanRound, Math.max(1, b.round + 1));
+  const goal = b.stage === 0
+    ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>${ride === 'lift' ? `the lift reaches the floor at the end of round ${b.goal.vanRound}` /* on a tower floor (2026-12-20) */ : `the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}`}</span></p>`
+    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, the downed carried</span></p>`;
+  const carried = b.runners.filter((r) => r.carriedBy && !r.dead).map((r) => `${b.runners.find((x) => x.id === r.carriedBy)?.handle ?? 'Someone'} is carrying ${r.handle}.`);
+  return `
+    <div class="fs fs--run" data-callin="fs:${esc(d.key)}">
+      <p class="fs-title">Run and gun</p>
+      ${goal}
+      <p class="fs-runnote">You're watching, not giving orders. Each round, half the crew runs for the next cover while the other half covers them. Anyone who goes down is carried.</p>
+      ${carried.length ? `<p class="fs-helpline">${esc(carried.join(' '))}</p>` : ''}
+      <h4 class="fs-h">Crew</h4>
+      <ul class="fs-list">${v.runners.map((r) => runnerRow(esc, face, r, { edited: '', sel: false, panel: false })).join('')}</ul>
+      ${lastRound(esc, am)}
+      <div class="fs-bar"><button class="btn btn--ghost" data-action="fs-handoff">Skip to the end</button></div>
     </div>`;
 }
 
@@ -281,6 +317,7 @@ export function renderFightPlan(esc, args, risk, { adviceOpen = false } = {}) {
       ${p.build ? buildAdvice(esc, p.build, adviceOpen) : ''}
       ${p.gaps.length ? `<ul class="fs-gaps">${p.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
       ${p.jam ? `<p class="fs-muted">${esc(p.jam)}</p>` : ''}
+      ${p.aim ? `<p class="fs-muted">${esc(p.aim)}</p>` : ''}
       <h4 class="fs-h">Orders${extract ? ' (hold, then board)' : ''}</h4>
       <ul class="fs-list">${p.runners.map((r) => `<li class="fs-runner">
         <span class="fs-runner__top"><strong>${esc(r.handle)}</strong>${r.protect ? '<em class="fs-tag">tech</em>' : ''}${hpBar(esc, { pips: r.pips, max: r.pips, hp: r.hp, maxHp: r.hp })}</span>

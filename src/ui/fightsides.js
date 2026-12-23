@@ -14,7 +14,7 @@ import { ENEMIES } from '../data/fights.js';
 /** A heavy enemy (the gun drone, a raid's boss) is drawn bigger, on the map and in the strip (data/fights.js `heavy`). */
 export const isHeavy = (kind) => !!ENEMIES[kind]?.heavy;
 
-const MACHINE_FINISH = {
+export const MACHINE_FINISH = {
   drone: { shell: 'corp white', light: '#3de8d8' },
   gunDrone: { shell: 'gunmetal', light: '#ff3d5f' },
   houndDrone: { shell: 'matte black', light: '#3de8d8' },

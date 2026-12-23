@@ -19,11 +19,13 @@ import { chooseFounders, createNewGame } from '../core/state.js';
 import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core/tongname.js';
 import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
+import { haveWord } from '../core/feuds.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
 import { fightTap, takeOrders } from './fightorders.js';
 import { fightScreenTap, takeFightChange } from './fightscreen.js';
+import { withBackupRead } from './backupread.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
@@ -96,6 +98,7 @@ export function onClick(e) {
     case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
     case 'theme': setPref('theme-red', id === 'red'); break;
+    case 'fight-look': setPref('fight-look', id === 'new'); break; // Save › Look: small people on tilted tower floors (2026-12-22)
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
     case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
@@ -122,7 +125,7 @@ export function onClick(e) {
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
-    case 'pyramid-open': V.pyramidOpen = Number(id); break; // the city pyramid: open a division's table (ui/pyramid.js)
+    case 'pyramid-open': V.pyramidOpen = Number(id); V.pyramidTableDue = true; break; // the city pyramid: open a division's table (ui/pyramid.js)
     case 'our-table': nav.clear(); goHome('tong'); V.tongsView = null; V.cityDistrict = null; V.pyramidOpen = null; break; // the Tong screen's rank: our division's table on City › Tongs (2026-12-09)
     // The Anchor's list is City's Runners tab (2026-12-15): a link to it ('book', from a name's page) changes tab, not a page.
     case 'tong-page': if (id === 'book') { nav.clear(); V.screen = 'city'; V.cityTab = 'runners'; V.tongsView = null; V.cityDistrict = null; break; } remember(action, id); goHome('tong'); V.tongsView = id; break;
@@ -203,6 +206,7 @@ export function onClick(e) {
       break;
     }
     case 'decide': return setState(resolveDecision(state, id, t.dataset.option));
+    case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
@@ -407,7 +411,10 @@ export function onClick(e) {
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
     case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
-    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    // The briefing (2026-12-23): a skill in What it tests opens its events; the team's gaps open under the risk.
+    case 'plan-skill': if (V.plan) { V.plan.skillOpen = V.plan.skillOpen === id ? null : id; V.plan.meetPop = null; } break;
+    case 'team-gaps': if (V.plan) V.plan.gapsOpen = !V.plan.gapsOpen; break;
+    // Joss's plan, What it tests (2026-12-09): an event opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
     case 'meet-pop': if (V.plan) {
       const was = V.plan.meetPop ?? null;
       V.plan.meetPop = id === 'close' || id === was ? null : id;
@@ -551,17 +558,18 @@ export function onClick(e) {
       V.plan = null;
       return setState(next);
     }
-    case 'step': return setState(autoStep(state)); // the next thing the crew does on its own (core/autorun.js)
+    case 'step': return withBackupRead(state, () => state, () => setState(autoStep(state))); // the next thing the crew does on its own (core/autorun.js)
     case 'watch-pause': return togglePause(state);
     case 'watch-speed': return toggleSpeed(state, id);
     case 'watch-latest': return showLatest();
     case 'pending': return setState(resolvePending(state, id));
+    case 'backup-pick': V.backup = { ...(V.backup ?? {}), pick: id }; render(); return; // the backup call's pick, a draft until its key (ui/jobscreen.js renderWayOut)
     // Command fights (ui/fightorders.js): pick, target and order are the player's draft; the rest play the round.
     case 'fight-sel': case 'fight-edit': case 'fight-target': case 'fight-clear': case 'fight-order': case 'fight-pull-ask': case 'fight-pull-no': case 'fight-rules': case 'fight-more': case 'fight-log':
       fightTap(state.activeMission, action, { id, kind: t.dataset.kind, target: t.dataset.target });
       break;
     // Engine 2's screen (ui/fightscreen.js): the draft is an order or two and a risk level; Next round plays on them.
-    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
+    case 'fs-panel': case 'fs-sel': case 'fs-order': case 'fs-clear': case 'fs-step': case 'fs-risk': case 'fs-pull-ask': case 'fs-pull-no':
       fightScreenTap(state.activeMission, action, { id, duty: t.dataset.duty, target: t.dataset.target });
       break;
     // The live battle view's pace (ui/fightscreen.js fightPace): Fast or Watch, a viewing preference; Resolve is fs-handoff.
@@ -589,7 +597,9 @@ export function onClick(e) {
       return setState(markRaidCallSeen(plan === 'later' ? state : setRaidPlan(state, rid, plan)));
     }
     // The heat chip and Today's priority line: the raid's card, on City › Map.
-    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id; break;
+    case 'raid-open': remember(action, id); goHome('district'); V.tongsView = null; V.cityDistrict = id; V.raidCardDue = id;
+      // Its card is the warning's own page: seen there, the warning stops waiting on Today (ui/nav.js raidWarningWaiting).
+      return setState(markRead(state, state.inbox.find((m) => m.kind === 'raid-warning' && m.payload?.district === id && !m.read)?.id));
     case 'raid-pay': return setState(payOffRaid(state, id)); // pay the police off before the day (core/raids.js)
     // A raid at the door, answered from Ops: its call is a message on Today.
     case 'raid-answer': { remember(action, id); V.screen = homeOf('message'); V.openMessageId = id; return setState(markRead(state, id)); }

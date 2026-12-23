@@ -4,9 +4,10 @@
 // keeps its own slot in its column. A read of core/abilities.js `skillMenu`. Since 2026-11-20 it is also where a skill is learned: at a
 // level-up (core/levelup.js) a banner says so and an opened Ready row has a Learn button. Tap a row to open its full text under it
 // (tap, not hover: iOS rule in CLAUDE.md).
+import { keyBtn } from './keybtn.js';
 import { skillMenu } from '../core/abilities.js';
 import { levelUpOpen } from '../core/levelup.js';
-import { MOVES, PAYLOADS, ABILITY_SLOTS } from '../data/builds.js';
+import { MOVES, PAYLOADS, PASSIVES, ABILITY_SLOTS } from '../data/builds.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { skillIcon } from './skillicons.js';
 import { esc, statName } from './shared.js';
@@ -18,10 +19,10 @@ const PILL = { held: ['held', 'Held'], ready: ['ready', 'Ready'], locked: ['lock
 const FULL_WORD = { slots: 'Slots full', payload: 'Has payload', spec: 'Has spec' };
 const NTH = ['1st', '2nd', '3rd', '4th', '5th'];
 
-const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
+const KIT_WORD = { rifle: 'Rifle jobs', drone: 'Drone jobs', bow: 'Bow jobs', liner: 'Liner jobs', shotgun: 'Shotgun jobs', close: 'Close-fighting jobs', any: 'Overwatch jobs', charges: 'Loud jobs with charges', incendiary: 'Jobs fought with Incendiary' };
 // A locked specialisation's jobs gate in its own words, where "<kit jobs> inside" or "on overwatch" reads wrong (2026-12-10, 2026-12-11).
 const KIT_GAP = { any: 'jobs on overwatch', charges: 'loud jobs carrying charges', incendiary: 'jobs fought with Incendiary Rounds' };
-const SOURCES = { move: MOVES, payload: PAYLOADS, spec: SPECIALISATIONS };
+const SOURCES = { move: MOVES, payload: PAYLOADS, passive: PASSIVES, spec: SPECIALISATIONS };
 
 /** Each gate as a chip: green when met, red when short, with what they have beside what it takes. A specialisation's jobs on overwatch too. */
 function gateChips(op, item) {
@@ -38,8 +39,8 @@ function gateChips(op, item) {
 function readyMore(op, item) {
   const joss = SOURCES[item.slot]?.[item.id]?.offer;
   const line = joss ? `<p class="muted small">Joss: "${esc(joss.replaceAll('{op}', op.handle))}"</p>` : '';
-  if (op.freelance) return `${line}<button class="btn btn--primary btn--block skillrow__learn" disabled>Learn ${esc(item.name)}</button><p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
-  return `${line}<button class="btn btn--primary btn--block skillrow__learn" data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}">Learn ${esc(item.name)}</button><p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot} is never replaced.</p>`;
+  if (op.freelance) return `${line}${keyBtn(`Learn ${item.name}`, '', { cls: 'skillrow__learn', wide: true, disabled: true })}<p class="muted small">Freelancers don't learn from us. Swear them in first.</p>`;
+  return `${line}${keyBtn(`Learn ${item.name}`, `data-action="learn" data-id="${esc(`${item.slot}|${item.id}`)}"`, { cls: 'skillrow__learn', wide: true })}<p class="muted small">For good: a ${item.slot === 'spec' ? 'specialisation' : item.slot === 'passive' ? 'skill' : item.slot} is never replaced.</p>`;
 }
 
 // Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's
@@ -74,7 +75,7 @@ function lockedWhy(item) {
 // Since 2026-12-11 (the owner's pick S-A of docs/mockups/2026-12-11-person-tabs/): a column for each kind (Move, Payload,
 // Specialisation), its held slot on top and that kind's skills under it, held first; the head counts the Ready ones. The All /
 // Held / Ready / Locked filter went with it: a kind's column is short enough to read whole.
-const KINDS = [['move', 'Move'], ['payload', 'Payload'], ['spec', 'Specialisation']];
+const KINDS = [['move', 'Move'], ['payload', 'Payload'], ['passive', 'Always on'], ['spec', 'Specialisation']];
 const ORDER = { held: 0, ready: 1, locked: 2 };
 
 export function renderSkills(op) {
@@ -92,8 +93,8 @@ export function renderSkills(op) {
   const used = five.filter((h) => h.id).length;
   const strip = `<div class="opcol skillfive">
         <div class="opcol__h"><h2>Ability slots</h2><span class="opcol__count"><b>${used} of ${ABILITY_SLOTS}</b> used</span></div>
-        <div class="skillslots skillslots--five">${five.map((h) => tile(h, h.slot === 'move' ? `${NTH[nth++]} move` : h.slot === 'payload' ? 'Payload' : 'Slot')).join('')}</div>
-        <p class="muted small skillfive__note">Moves and a payload share these ${ABILITY_SLOTS} slots (one payload at most). In a fight their moves go off by themselves, in the order learned. The specialisation has its own place.</p>
+        <div class="skillslots skillslots--five">${five.map((h) => tile(h, h.slot === 'move' ? `${NTH[nth++]} move` : h.slot === 'payload' ? 'Payload' : h.slot === 'passive' ? 'Always on' : 'Slot')).join('')}</div>
+        <p class="muted small skillfive__note">Moves, a payload and always-on skills share these ${ABILITY_SLOTS} slots (one payload at most). In a fight their moves go off by themselves, in the order learned. The specialisation has its own place.</p>
       </div>`;
   const slot = (kind) => {
     if (kind !== 'spec') return '';
@@ -114,7 +115,7 @@ export function renderSkills(op) {
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
-          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
+          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : i.slot === 'passive' ? '<p class="muted small">No button: it works by itself in a fight.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
   const cols = KINDS.map(([kind, label]) => {

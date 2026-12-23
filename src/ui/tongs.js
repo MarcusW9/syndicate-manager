@@ -2,14 +2,17 @@
 // page (Overview · Deal · Career) and Names on the street, plus The Word's lines for Monday's briefing. Recruiting a name
 // (scouting, what it would take, Sign) is the Deal tab of a name's page, the same page in City and Crew › Leads (namePage, 2026-12-16; leadNames). Reads `rivalView`
 // only: word keys in, wording from data/rivals.js out. No numbers, no order beyond tier.
+import { keyBtn } from './keybtn.js';
 import { rivalView } from '../core/rivals.js';
 import { bookView, bookEntry } from '../core/book.js';
-import { scoutGrade } from '../core/reads.js';
+import { scoutGrade, ownGrade } from '../core/reads.js';
 import { V } from './view.js';
 import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
+import { feudsOf } from '../core/feuds.js';
+import { FEUD_TEXT } from '../data/feuds.js';
 import { portrait } from './art.js';
 import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
@@ -67,12 +70,12 @@ const cap = (w) => String(w ?? '').replace(/^./, (c) => c.toUpperCase());
 /** City's instrument look (2026-12-04): a panel head with Back, a monospace label and a note on the right; a readout. */
 const panelHead = (back, label, right = '', light = '') => `<div class="jx-ph">${back ? `<button class="cx-back" data-action="back">‹ ${esc(back)}</button>` : ''}<p class="jx-ph__t">${light ? `<i class="jx-light" style="background:${light}" aria-hidden="true"></i>` : ''}${label}</p>${right ? `<span class="jx-ph__r">${right}</span>` : ''}</div>`;
 const readout = (label, value) => `<div class="cx-read"><span class="cx-read__l">${esc(label)}</span><span class="cx-read__v">${value}</span></div>`;
-/** One row of the Anchor's list (2026-12-13, mockup round 21): the rank, the face (our scout's letter on it, if scouted), name, seal, role and tong, our read's mark, the move. */
+/** One row of the Anchor's list (2026-12-13, mockup round 21): the rank, the face (the grade beside it, a dash if not scouted), name, seal, role and tong, our read's mark, the move. */
 function rankRow(state, n) {
   const sealOf = n.yours ? seal({ ours: true, name: tongNameOf(state) }, 18) : n.free ? seal('free', 18) : n.tong ? seal({ name: n.tong, style: n.style }, 18) : '';
   const [mark, cls] = moveMark(n.move, n.by);
   const moveWord = fill(BOOK_TEXT.moves[n.move] ?? '', { by: n.by });
-  const face = n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44) : '';
+  const face = n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44, { dash: true }) : '';
   const op = n.yours ? state.crew.find((o) => o.id === n.opId) : null;
   const name = op ? `${esc(op.name)} <q>"${esc(op.handle)}"</q>` : esc(n.name);
   const where = n.yours ? 'one of ours' : n.tong ?? (n.free ? 'between tongs' : '');
@@ -113,12 +116,12 @@ function bookPage(state, back, filter = 'all') {
   const list = bands.map((b) => (filter !== 'all' || open.includes(b.from)
     ? `<div class="rband"><button class="rband__h" data-action="book-band" data-id="${b.from}" aria-expanded="true"${filter !== 'all' ? ' disabled' : ''}>${esc(head(b))}</button><ul class="list list--plain rrows">${b.entries.map((n) => rankRow(state, n)).join('')}</ul></div>`
     : `<button class="rband rband--shut" data-action="book-band" data-id="${b.from}" aria-expanded="false"><span class="rband__h">${esc(head(b))}</span><span class="rband__note">${esc(bandNote(b.entries))}</span><span class="rband__go" aria-hidden="true">›</span></button>`)).join('')
-    || `<p class="small muted">${esc(BOOK_TEXT.none)}</p>`;
+    || `<p class="small muted">${esc(BOOK_TEXT.none[filter] ?? BOOK_TEXT.none.all)}</p>`;
   const key = `<button class="linkbtn rkey" data-action="scout-key">${esc(BOOK_TEXT.letterNote)} ›</button>`;
   const watch = v.watch.length ? `
     <ul class="list list--plain watchrows" aria-label="Ones to watch">${v.watch.map((n) => `
       <li class="watchrow ${n.yours ? 'is-own' : ''}">
-        ${n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44) : ''}
+        ${n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44, { dash: true }) : ''}
         <span class="watchrow__who">${nameBtn(n)}<span class="small muted">${esc(where(n))}</span></span>
         ${n.id && !n.yours ? `<button class="btn" data-action="tong-name" data-id="${esc(n.id)}" data-tab="deal">Scout ›</button>` : ''}
       </li>`).join('')}</ul>` : '';
@@ -143,12 +146,12 @@ export function bookLine(state, runnerId) {
   return e ? `${fill(BOOK_TEXT.line, { rank: e.rank })} ${fill(BOOK_TEXT.movesLong[e.move] ?? '', { by: e.by === 1 ? '1 place' : `${e.by} places` })}.` : '';
 }
 
-/** Our scout's letter in a face's bottom-right corner (2026-12-13): a bare letter in its grade's colour. `tap` makes it open the key. */
-export function scoutLetter(g, size = 44, tap = false) {
-  const cls = `sgl sgl--${g}${g === 'S' ? '' : ' sgl--cut'}${size >= 100 ? ' sgl--lg' : size <= 36 ? ' sgl--sm' : ''}`;
-  return tap ? `<button class="${cls} sgl--tap" data-action="scout-key" aria-label="Our scout's grade: ${g}. What it means"><b>${g}</b></button>`
-    : `<span class="${cls}" aria-hidden="true"><b>${g}</b></span>`;
+/** A runner's grade in its own place beside the face (2026-12-22): a plain letter in its colour; `dash` shows – when we don't know it. */
+export function gradeMark(g, dash = false) {
+  return g || dash ? `<span class="rgrade rgrade--${g ?? 'none'}" aria-hidden="true">${g ?? '–'}</span>` : '';
 }
+/** A face with the grade beside it. */
+const graded = (face, g, dash) => { const m = gradeMark(g, dash); return m ? `<span class="facegrade">${face}${m}</span>` : face; };
 
 /** The key to our scout's letters, opened by a tap (iOS: nothing on hover). '' when shut. */
 export function scoutKeySheet(open) {
@@ -158,24 +161,32 @@ export function scoutKeySheet(open) {
     <div class="sheet scoutkey" role="dialog" aria-modal="true" aria-label="${esc(K.title)}">
       <div class="sheet__head"><h2 class="sheet__title">${esc(K.title)}</h2><button class="btn btn--ghost sheet__x" data-action="close-scout-key" aria-label="${esc(K.close)}">✕</button></div>
       <p class="small">${esc(K.intro)}</p>
-      <ul class="list list--plain scoutkey__rows">${Object.entries(K.rows).map(([g, t]) => `<li><span class="scoutkey__g">${scoutLetter(g, 44)}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+      <ul class="list list--plain scoutkey__rows">${Object.entries(K.rows).map(([g, t]) => `<li><span class="scoutkey__g">${gradeMark(g)}</span><span>${esc(t)}</span></li>`).join('')}</ul>
       <p class="small muted">${esc(K.only)}</p>
       <p class="small muted">${esc(K.list)}</p>
     </div>`;
 }
 
 /** A name's portrait, drawn from the runner they would be (the same hash as when signed, so the face doesn't change). */
-function faceOfCard(state, ref, size = 48, tap = false) {
+function faceOfCard(state, ref, size = 48, { grade = true, dash = false } = {}) {
   const card = findCard(state, ref);
   if (!card) return '';
   const cls = size >= 100 ? ' face--lg' : size <= 32 ? ' face--sm' : '';
-  const g = scoutGrade(state, card); // our scout's letter, only on a name we have scouted (never one of ours)
-  return `<span class="face${cls}${g ? ' face--graded' : ''}">${portrait(dossierOf(state, card), { size })}${g ? scoutLetter(g, size, tap) : ''}</span>`;
+  const pic = `<span class="face${cls}">${portrait(dossierOf(state, card), { size })}</span>`;
+  return grade ? graded(pic, scoutGrade(state, card), dash) : pic; // only a name we have scouted has a letter
+}
+/** The Grade readout on a name's page: the letter and what it means; a tap opens the key. */
+const gradeRead = (g) => `<button class="cx-read cx-read--tap" data-action="scout-key" aria-label="Grade: ${g ? `${g}, ${SCOUT_KEY.short[g]}` : 'not scouted yet'}. What it means"><span class="cx-read__l">Grade ›</span><span class="cx-read__v">${gradeMark(g, true)}<small>${g ? esc(SCOUT_KEY.short[g]) : 'not scouted'}</small></span></button>`;
+/** Their place on the Anchor's list and the month's move; a tap opens the list. */
+function listRead(state, runnerId) {
+  const e = bookEntry(state, runnerId);
+  const move = e ? fill(BOOK_TEXT.moves[e.move] ?? '', { by: e.by }).toLowerCase() : 'not on it';
+  return `<button class="cx-read cx-read--tap" data-action="tong-page" data-id="book" aria-label="${esc(bookLine(state, runnerId) || BOOK_TEXT.off)}"><span class="cx-read__l">Anchor's list ›</span><span class="cx-read__v"><b class="cx-read__n">${e ? e.rank : '–'}</b><small>${esc(move)}</small></span></button>`;
 }
 /** Someone of ours in Names on the street: their own face. */
 function faceOfOurs(state, name, size = 48) {
   const op = state.crew.find((o) => o.name === name);
-  return op ? `<span class="face${size <= 32 ? ' face--sm' : ''}">${portrait(op, { size })}</span>` : '';
+  return op ? graded(`<span class="face${size <= 32 ? ' face--sm' : ''}">${portrait(op, { size })}</span>`, ownGrade(state, op)) : '';
 }
 
 const ratingLine = (n) => fill(RATING_WORDS[n.word] ?? '', { role: n.role, home: inText(n.home) });
@@ -231,7 +242,7 @@ function tongCard(state, t) {
   </li>`;
 }
 
-/** A face tile for a table: portrait (our scout's letter on it, if scouted), first name, role. Opens the name's profile. */
+/** A face tile for a table: portrait (the grade beside it, if scouted), first name, role. Opens the name's profile. */
 function tableTile(state, n) {
   const note = n.quiet ? QUIET_LINE : n.unsettled ? UNSETTLED_LINE : '';
   return `<button class="tile${n.unsettled ? ' tile--unsettled' : ''}${n.quiet ? ' tile--quiet' : ''}" aria-label="${esc(n.name)}${note ? `, ${esc(note)}` : ''}" data-action="tong-name" data-id="${esc(n.id)}">${faceOfCard(state, n.id, 44)}
@@ -405,7 +416,6 @@ function nameProfile(state, slugId, back) {
  */
 function namePanel(state, card, r, k, back, readHere = true) {
   const where = r.tong ? `with ${r.tong}` : r.from ? `lately of ${r.from}` : 'between tongs';
-  const slate = bookLine(state, card.runnerId ?? card.id);
   const word = fill(RATING_WORDS[r.word] ?? '', { role: r.role, home: inText(r.home) }).replace(/^./, (c) => c.toUpperCase());
   const cap = (t) => esc(String(t ?? '?').replace(/^./, (c) => c.toUpperCase()));
   const house = rivalView(state).tiers.flatMap((g) => g.tongs).find((t) => t.name === (r.tong ?? r.from));
@@ -414,9 +424,9 @@ function namePanel(state, card, r, k, back, readHere = true) {
   const from = originLine(card); // the intake (2026-12-06): where a new name comes from
   return `<section class="jx-panel tongs namepage cx-name" style="--t:${colour}" aria-label="${esc(r.name)}">
     ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
-    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104, true)}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
-      ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p>${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : ''}</div></div>
-    <div class="cx-reads">${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
+    <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104, { grade: false })}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
+      ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p></div></div>
+    <div class="cx-reads">${gradeRead(scoutGrade(state, card))}${listRead(state, card.runnerId ?? card.id)}${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
     ${readHere ? `<div class="cx-file__body">${readBody(r, k)}</div>` : ''}
   </section>`;
 }
@@ -445,7 +455,7 @@ function dealParts(state, card, r) {
     : out ? scoutBar(state, card.id)
     : free.length ? `<h2>Send someone to watch them (two days)</h2><div class="namebtns">${free.map((o) => `<button class="btn" data-action="scout-send" data-id="${esc(`${r.id}|${o.id}`)}">${esc(o.handle)}</button>`).join('')}</div>`
     : '<p class="small muted">Nobody is free to go and watch them.</p>';
-  const sign = a.ok ? `<button class="btn btn--primary signbtn" data-action="sign-name" data-id="${esc(r.id)}">Sign ${esc(r.name)} · ${money(a.total)}</button>` : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
+  const sign = a.ok ? keyBtn(`Sign ${r.name} · ${money(a.total)}`, `data-action="sign-name" data-id="${esc(r.id)}"`, { cls: 'signbtn', wide: true }) : `<p class="small cx-deal__no">${esc(SIGN_REASON[a.reason] ?? '')}${a.reason === 'no_cash' ? ` We are short ${money(a.total - state.cash)}.` : ''}</p>`;
   const headLine = r.head ? `<p class="small cx-deal__head">${esc(fill(HEAD_DEAL.line, { tong: r.tong ?? '' }))}</p>` : '';
   return { a, premium, drew, want, scout, sign, headLine, status: a.ok ? 'Can sign today' : 'Not today', light: a.ok ? 'var(--dsp-teal)' : '#e2a23f' };
 }
@@ -480,6 +490,7 @@ function priceBox(r, d) {
 function careerPanel(state, card, r) {
   const slate = bookLine(state, card.runnerId ?? card.id);
   const from = originLine(card);
+  const feuds = feudsOf(state, { rivalId: card.runnerId ?? card.id }); // core/feuds.js
   const before = r.from && r.tong !== r.from ? `Lately of ${r.from}.` : from ? `${from.replace(/^./, (c) => c.toUpperCase())}.` : 'Not known yet.';
   return `<section class="jx-panel tongs cx-file cx-career" aria-label="Career">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Career // </span>What the street remembers', r.stats ? 'Scouted' : 'Street word only')}
@@ -487,6 +498,7 @@ function careerPanel(state, card, r) {
       <div class="cx-reads cx-career__reads">${readout('Standing', esc(String(FAME_LINE[r.fame] ?? '?').replace(/^./, (c) => c.toUpperCase())))}${readout('Running with', esc(r.tong ?? 'Between tongs'))}</div>
       <h2>The Anchor's Book</h2><p class="small">${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : 'Not on the list this month.'}</p>
       <h2>Before</h2><p class="small">${esc(before)}</p>
+      ${feuds.length ? `<h2>${esc(FEUD_TEXT.titleTheirs)}</h2>${feuds.map((f) => `<p class="small"><button class="linkbtn" data-action="open-op" data-id="${esc(f.opId)}">${esc(f.runner)} · ${esc(FEUD_TEXT.state[f.kind])} ›</button><br>${esc(f.line)}</p>`).join('')}` : ''}
       <p class="small muted">Their jobs, wins and the rest of their record show once they are ours.</p>
     </div>
   </section>`;
@@ -567,7 +579,6 @@ export function renderTongs(state, openId = null, back = 'City', bookFilter = 'a
     const pyr = pyramidBlock(state, pyramidOpen, more); // empty without rivals (pyramidView is null)
     if (pyr) return `<section class="tongs tongs--pyr">
     <h2 class="tongs__title">The other tongs</h2>
-    <p class="small muted tongs__intro">${esc(PYRAMID_TEXT.intro)}</p>
     ${pyr}
   </section>`;
   }

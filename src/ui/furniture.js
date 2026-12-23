@@ -117,6 +117,15 @@ export const FURNITURE_ART = {
       ${Array.from({ length: k }, (_, i) => { const t = 1 + i * (len - 2) / k; const s = (len - 2) / k - 1.2; return across ? box(x + t, y + 1.2, s, h - 2.4, pickC(CRATE, x, i)) : box(x + 1.2, y + t, w - 2.4, s, pickC(CRATE, y, i)); }).join('')}${lit(x, y, w, h)}`; } },
   barrels: { draw: (x, y, w, h) => Array.from({ length: Math.max(1, Math.floor(w / 9)) }, (_, i) => `<circle cx="${x + 4.5 + i * 9 - 2}" cy="${y + h / 2 + 1.2}" r="4.2" fill="${NAVY}" opacity="0.8"/><circle cx="${x + 4.5 + i * 9}" cy="${y + h / 2}" r="4.2" fill="${pickC(['#7a3030', '#2f4a5a', '#4d4430'], x, i)}"/><circle cx="${x + 4.5 + i * 9}" cy="${y + h / 2}" r="2.6" fill="none" stroke="#000" stroke-width="0.4" opacity="0.4"/><circle cx="${x + 6 + i * 9}" cy="${y + h / 2 - 1.5}" r="0.6" fill="#c9c3b0"/>`).join('') },
   gunLocker: { draw: (x, y, w, h) => `${shade(x, y, w, h, 5)}${box(x, y, w, h, '#262c37')}${box(x + w / 2 - 0.3, y, 0.6, h, '#141922')}${box(x + 1.5, y + h - 2, w - 3, 0.8, '#ff3d5f')}${halo(x, y + h - 1, w, 1, '#ff3d5f', 0.2, 1.5)}${dot(x + w / 2 + 1.4, y + 3, '#5fe0a5', 0.5)}${lit(x, y, w, h)}` },
+  // The vault door (2026-12-20): a steel frame along the wall and the round door bulging from it, its wheel and bolts; a green lock light.
+  vaultDoor: { draw: (x, y, w, h) => { const across = w >= h; const len = across ? w : h; const r = Math.min(len * 0.3, Math.min(w, h) / 2 + 2); /* the door stands a little proud of its frame */ const cx = x + w / 2; const cy = y + h / 2;
+    return `${shade(x, y, w, h, 4)}${box(x, y, w, h, '#2f3542')}${box(x + 1, y + 1, w - 2, h - 2, '#3a4152')}
+      <circle cx="${n(cx - 1.4)}" cy="${n(cy + 1.4)}" r="${n(r)}" fill="${NAVY}" opacity="0.7"/><circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="#4a5264"/>
+      <circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r * 0.78)}" fill="#3a4152" stroke="#9aa3b2" stroke-width="0.5"/>
+      ${[0, 60, 120].map((a) => { const t = (a * Math.PI) / 180; const dx = Math.cos(t) * r * 0.6; const dy = Math.sin(t) * r * 0.6; return `<line x1="${n(cx - dx)}" y1="${n(cy - dy)}" x2="${n(cx + dx)}" y2="${n(cy + dy)}" stroke="#c9c3b0" stroke-width="0.8"/>`; }).join('')}
+      <circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r * 0.18)}" fill="#c9c3b0"/>
+      ${[0, 90, 180, 270].map((a) => { const t = (a * Math.PI) / 180; return dot(cx + Math.cos(t) * r * 0.9, cy + Math.sin(t) * r * 0.9, '#9aa3b2', 0.6); }).join('')}
+      ${across ? box(x + w - 4, y + 1.5, 1.6, 1.2, '#5fe0a5') : box(x + 1.5, y + h - 4, 1.2, 1.6, '#5fe0a5')}${lit(x, y, w, h)}`; } },
   safe: { draw: (x, y, w, h) => `${shade(x, y, w, h, 3)}${box(x, y, w, h, '#3a4152')}${box(x + 1, y + 1, w - 2, h - 2, '#2a303b')}<circle cx="${x + w / 2}" cy="${y + h / 2}" r="2" fill="none" stroke="#9aa3b2" stroke-width="0.6"/>${box(x + w - 3, y + 2, 1.4, 1, '#3de8d8')}${lit(x, y, w, h)}` },
 
   // ---- the body shop ----
@@ -137,6 +146,19 @@ export const FURNITURE_ART = {
       ${dot(x + w * 0.3, y + h / 2, '#ff8a3c', 0.9)}${dot(x + w * 0.65, y + h / 2 + 1, '#f2d541', 0.7)}${dot(x + w * 0.8, y + h / 2 - 1, '#ff8a3c', 0.6)}` },
   plant: { draw: (x, y, w, h) => `<circle cx="${x + w / 2 - 1.5}" cy="${y + h / 2 + 1.2}" r="${w / 2}" fill="${NAVY}" opacity="0.7"/><circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w / 3}" fill="#6a4a3a"/>
       ${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="${x + w / 2 + Math.cos(i * 1.26) * 2.6}" cy="${y + h / 2 + Math.sin(i * 1.26) * 2.6}" rx="2.6" ry="1.4" transform="rotate(${i * 72} ${x + w / 2 + Math.cos(i * 1.26) * 2.6} ${y + h / 2 + Math.sin(i * 1.26) * 2.6})" fill="${i % 2 ? '#2f6a4a' : '#3a7a52'}"/>`).join('')}` },
+  // The scroll painting (2026-12-20): a long hanging scroll flat to the wall, dark rods at each end, a pale silk with a few strokes and a red seal.
+  scrollPainting: { draw: (x, y, w, h) => { const across = w >= h;
+    return across
+      ? `${box(x, y + 0.6, w, h - 1.2, '#e8e0c8')}${box(x, y, 1.4, h, '#2a2230')}${box(x + w - 1.4, y, 1.4, h, '#2a2230')}${box(x + w * 0.3, y + h / 2 - 0.3, w * 0.35, 0.6, '#3a3a4a')}${dot(x + w * 0.78, y + h / 2, '#c0303a', 0.6)}`
+      : `${box(x + 0.6, y, w - 1.2, h, '#e8e0c8')}${box(x, y, w, 1.4, '#2a2230')}${box(x, y + h - 1.4, w, 1.4, '#2a2230')}${box(x + w / 2 - 0.3, y + h * 0.3, 0.6, h * 0.35, '#3a3a4a')}${dot(x + w / 2, y + h * 0.78, '#c0303a', 0.6)}`; } },
+  // The dining table (2026-12-20, the penthouse): a long dark table, its chairs down both sides, a runner and a low light over it.
+  diningTable: { draw: (x, y, w, h) => { const across = w >= h; const len = across ? w : h; const k = Math.max(2, Math.floor((len - 8) / 9));
+    const chairs = Array.from({ length: k }, (_, i) => { const t = 6 + i * ((len - 12) / Math.max(1, k - 1)); return across ? box(x + t - 2.5, y, 5, 3, '#5a4a3a') + box(x + t - 2.5, y + h - 3, 5, 3, '#5a4a3a') : box(x, y + t - 2.5, 3, 5, '#5a4a3a') + box(x + w - 3, y + t - 2.5, 3, 5, '#5a4a3a'); }).join('');
+    return `${chairs}${shade(x + 3, y + 3, w - 6, h - 6, 2.5)}${box(x + 3, y + 3, w - 6, h - 6, '#3a2a22')}${across ? box(x + 6, y + h / 2 - 1, w - 12, 2, '#8a4052', ' opacity="0.7"') : box(x + w / 2 - 1, y + 6, 2, h - 12, '#8a4052', ' opacity="0.7"')}
+      ${pool(x + w / 2, y + h / 2, w * 0.4, h * 0.4, '#f7efc8', 0.1)}${lit(x + 3, y + 3, w - 6, h - 6)}`; } },
+  // The double bed (2026-12-20, the penthouse): a headboard against the wall, two pillows, a folded-back cover.
+  bed: { draw: (x, y, w, h) => `${shade(x, y, w, h, 3)}${box(x, y, w, h, '#2f2c42')}${box(x, y, w, 3, '#1f1c2e')}${box(x + 1.5, y + 3, w - 3, h - 4.5, '#d8d2c0')}
+      ${box(x + 3, y + 4.5, w / 2 - 4, 5, '#f2ede0')}${box(x + w / 2 + 1, y + 4.5, w / 2 - 4, 5, '#f2ede0')}${box(x + 1.5, y + h * 0.45, w - 3, h * 0.55 - 1.5, '#3d3a52')}${box(x + 1.5, y + h * 0.45, w - 3, 1.4, '#5a5672')}${lit(x, y, w, h)}` },
   rug: { draw: (x, y, w, h) => { const c = pickC(['#4a2a3a', '#2a3a4a', '#3a3a2a'], x, y); return `${box(x, y, w, h, c, ' opacity="0.7"')}${box(x + 2, y + 2, w - 4, h - 4, 'none', ` stroke="${mix(c, '#f2d541', 0.4)}" stroke-width="0.5" opacity="0.6"`)}<polygon points="${x + w / 2},${y + 4} ${x + w - 6},${y + h / 2} ${x + w / 2},${y + h - 4} ${x + 6},${y + h / 2}" fill="none" stroke="${mix(c, '#ff5fae', 0.4)}" stroke-width="0.5" opacity="0.6"/>`; } },
   washer: { draw: (x, y, w, h) => `${shade(x, y, w, h, 3)}${Array.from({ length: Math.max(1, Math.floor(w / 12)) }, (_, i) => box(x + i * 12, y, 11.4, h, '#d8dde6') + `<circle cx="${x + i * 12 + 5.7}" cy="${y + h / 2 + 0.5}" r="3.2" fill="#3a4a5a"/><circle cx="${x + i * 12 + 5.7}" cy="${y + h / 2 + 0.5}" r="1.8" fill="#5a8ab0" opacity="0.6"/>` + dot(x + i * 12 + 9.5, y + 1.6, '#5fe0a5', 0.45)).join('')}${lit(x, y, w, h)}` },
   toilet: { draw: (x, y, w, h) => `${box(x, y, w, 3.5, '#c9c3b0')}<ellipse cx="${x + w / 2}" cy="${y + 7}" rx="${w / 2 - 0.5}" ry="3.6" fill="#d8dde6"/><ellipse cx="${x + w / 2}" cy="${y + 7}" rx="${w / 2 - 2}" ry="2.2" fill="#9aa3b2"/>` },

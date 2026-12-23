@@ -34,6 +34,7 @@ const PATHS = {
   nunchaku: '<path d="M3 15l8 0M15 9l6-5"/><path d="M11 15q2 0 2-2t2-4"/>', // two rods on a chain (2026-12-02)
   bow: '<path d="M7 3q9 9 0 18"/><path d="M7 3v18"/><path d="M4 12h17l-3-2.5M21 12l-3 2.5"/>', // a strung bow and an arrow (2026-12-07)
   liner: '<path d="M3 9h11v5H3z"/><path d="M6 14l-1 5h3l1-5M14 11.5h7"/><path d="M17 9.5l1.5 2-1.5 2"/>', // a blaster and its beam (2026-12-10)
+  shotgun: '<path d="M2 11h4l1-1h14v3H9l-1 1H6l-1.5 5h-3L3 13H2z"/><path d="M11 13v2h6v-2"/>', // a pump gun: stock, barrel, the pump under it (2026-12-16)
   vest: '<path d="M8 3L4 6v14h16V6l-4-3-4 3z"/><path d="M12 6v14M7 11h3M14 11h3"/>', // plates on a vest
   drone: '<rect x="9" y="10" width="6" height="4" rx="1"/><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 7.5l2 2.5M17 7.5l-2 2.5M12 14v3"/>', // a quadcopter
   deck: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18M8 9h4M8 12h6"/>', // a deck
@@ -69,6 +70,7 @@ const PATHS = {
   sheet: '<rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 12h3M15 15h2"/>', // a booking sheet with a mugshot: Has a Sheet
   clean: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 14l2 2 4-4"/>', // a blank record ticked clean: Clean Record
   opener: '<path d="M4 20l7-7M11 13l3-3 4 4-3 3zM14 10l2-6M18 14l6-2"/><path d="M8 6l1 2M3 11l2 1"/>', // a starting shot: Opener
+  loud: '<path d="M4 9.5v5h3l7 4.5V5L7 9.5zM17 9l3-2M17.5 12H21M17 15l3 2"/>', // a loudhailer: Loudmouth
   crowd: '<circle cx="12" cy="7" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20c0-4 2-6 4.5-6s4.5 2 4.5 6M1.5 19c0-3 1.5-5 3.5-5M22.5 19c0-3-1.5-5-3.5-5"/>', // a crowd closing in: Crowd Fighter
   plate: '<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6z"/><path d="M13 7l-3 5 3 1-2 5"/>', // an armour plate with its weak seam: Plate Reader
   learn: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M21 9v6"/>', // a mortarboard: Learner

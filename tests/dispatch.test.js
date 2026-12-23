@@ -85,7 +85,11 @@ test('the week marks only what costs you if ignored: the bills with their amount
   if (toSun > 0) {
     const { total, wages, rent } = billDue(s);
     assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
-    assert.match(html, /class="week__note">[^<]*due Sun/, 'the top bar says what Sunday costs (the days are Today\'s row, not the bar\'s)');
+    // Owner, 2026-12-22 (docs/mockups/2026-12-22-today-tong/): on Today the week and the bill are right under the bar, so the bar drops its own.
+    assert.doesNotMatch(html, /class="week__note"/, 'the bill is said once on Today');
+    app.click('nav', 'tong');
+    assert.match(app.html(), /class="week__note">[^<]*due Sun/, 'and the top bar says it on every other tab');
+    app.click('nav', 'inbox');
     app.click('week-bills');
     html = app.html();
     assert.match(html, /class="dsp-billpop"/);
@@ -267,4 +271,79 @@ test('a phone has no Inbox tab: the page falls back to Today', async () => {
   app.click('nav', 'mail'); // matchMedia is false: narrow
   assert.match(app.html(), /class="dispatch[ "]/, 'Today draws instead');
   assert.doesNotMatch(app.html(), /<div class="mail">/);
+});
+
+// Owner, 2026-12-22 (A of docs/mockups/2026-12-22-today-priority/): too much on Today fought for attention. The call leads, then the raid,
+// then loot as one row; reports sit under the frame; a job shows once while its report waits; a planned raid goes quiet.
+test('Needs you is in priority order: the call, the raid, loot as a row, and reports under the frame', async () => {
+  const s = callWaiting();
+  const { followHome } = await import('../src/core/raids.js');
+  const { makeItem } = await import('../src/core/gear.js');
+  const district = s.halls[0].district;
+  s.raidCallSeen = true;
+  followHome(s, district, undefined, 'bad'); // unshifted: the raid warning is newer than the call
+  const item = { ...makeItem(s, 'picks', 'standard'), unseen: true };
+  s.stash = [...(s.stash ?? []), item];
+  const ids = s.crew.slice(0, 1).map((o) => o.id);
+  s.inbox.push({ id: 'r-seal', type: 'report', day: s.day, subject: 'Seal', body: '', read: false, back: { crewIds: ids, pay: 1500, away: true, templateId: 'eyes_on_the_seal' } },
+    { id: 'talk-1', type: 'rumour', day: s.day, subject: 'A clean job', body: 'People are talking about the Eyes on the Seal run.', read: false });
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  const warning = s.inbox.find((m) => m.kind === 'raid-warning');
+  assert.equal(dispatchPrimary(s).first.id, call.id, 'a call comes before a raid warning');
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; V.deskAllNews = false; app.click('nav', 'inbox');
+  let html = app.html();
+  const order = ['class="dsp-urgent ', 'threatline"', 'class="lootrow"', 'class="dsp-reports"'].map((x) => html.indexOf(x));
+  assert.ok(order.every((x) => x > 0) && order.every((x, i) => !i || x > order[i - 1]), `in order: ${order}`);
+  assert.match(html, /outnow is-raid threatline/); assert.match(html, /Set a plan&nbsp;›/);
+  assert.doesNotMatch(html, new RegExp(`dsp-row[^>]*data-action="open-message" data-id="${warning.id}"`), 'the raid is its line, not a decision row too');
+  assert.match(html, /Review decisions \(2\)/); assert.match(html, /then the raid\./);
+  assert.doesNotMatch(html, /Where they went today/, 'its report is on the screen already');
+  assert.doesNotMatch(html, /A clean job/, 'and so is the talk about it');
+  app.click('raid-open', district);
+  app.click('nav', 'inbox');
+  html = app.html();
+  assert.match(html, /Review decisions \(1\)/, 'looked at, the raid no longer holds the main button');
+  assert.match(html, /outnow is-raid threatline/, 'but it stays red until it has a plan');
+  app.click('raid-plan', `${warning.payload.raidId}|hold`);
+  app.click('nav', 'inbox');
+  html = app.html();
+  assert.match(html, /outnow is-planned threatline/); assert.match(html, /Change&nbsp;›/);
+  app.click('open-message', 'r-seal'); app.click('msg-close');
+  html = app.html();
+  assert.match(html, /Where they went today/, 'read, the job moves to the feed');
+  assert.match(html, /A clean job/);
+  app.click('gear-seen');
+  assert.doesNotMatch(app.html(), /class="lootrow"/, 'the ✕ hides the loot row');
+});
+
+test('a fight call\'s card says who against how many in a line, with a +1 for a fourth face', async () => {
+  const s = callWaiting();
+  const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
+  Object.assign(call, { blocking: false, payload: { ...call.payload, fight: true }, body: 'The long text.' });
+  const am = s.awayJobs[0].mission;
+  am.crewIds = s.crew.slice(0, 4).map((o) => o.id);
+  am.battle = { ...(am.battle ?? {}), enemies: [{ id: 'e1' }, { id: 'e2' }, { id: 'e3' }] };
+  const app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; app.click('nav', 'inbox');
+  const html = app.html();
+  assert.match(html, /against 3 enemies\. If you carry on, they fight it on their own orders\./);
+  assert.match(html, /class="dsp-urgent__plus">\+1</);
+});
+
+// Owner, 2026-12-22 (docs/mockups/2026-12-22-today-tong/): the red frame is only for what waits on an answer.
+test('with nothing waiting the card is calm and says so; a raid with no plan brings the red frame back', async () => {
+  const s = quiet();
+  s.raidCallSeen = true; s.cash = 90000;
+  let app = await boot({ state: s });
+  const { V } = await import('../src/ui/view.js');
+  V.openMessageId = null; V.deskAllNews = false; app.click('nav', 'inbox');
+  assert.match(app.html(), /class="dsp-needs is-calm" aria-label="(All quiet|Nothing urgent)"/);
+  const { followHome } = await import('../src/core/raids.js');
+  followHome(s, s.halls[0].district, undefined, 'bad');
+  app = await boot({ state: s });
+  V.openMessageId = null; app.click('nav', 'inbox');
+  assert.match(app.html(), /class="dsp-needs " aria-label="Needs you"/);
 });

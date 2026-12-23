@@ -22,7 +22,7 @@ import { addHighlight } from './milestones.js';
 export const fameOf = (op) => op.fame ?? 'unknown';
 export const standingOf = (op) => op.standing ?? STANDING_START;
 export const fameName = (fame) => FAME_NAMES[fame] ?? fame;
-const clampStanding = (n) => Math.max(0, Math.min(100, Math.round(n)));
+export const clampStanding = (n) => Math.max(0, Math.min(100, Math.round(n)));
 
 /** How the street rates them, in words (shown for Elite). */
 export function standingWord(op) {

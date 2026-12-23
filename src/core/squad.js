@@ -16,6 +16,10 @@ import { battleOdds, overwatchOf, battleTally, stepBattleTally, battleWinRange }
 import { fightOddsFor, fightDiff, fightTallies, stepTallies, winRange } from './fight.js';
 import { FIGHT_JOBS } from '../data/fights.js';
 import { spotsForJob } from './fightspots.js';
+import { stageSpots, stageNeed } from './fightmap.js';
+import { pickSite } from '../data/sites.js';
+import { BATTLE } from '../data/battle.js';
+import { weaponOf } from './battle.js';
 import { crewValue } from './worth.js';
 
 const ZONE_NOTE = { in: 'The way in', inside: 'Inside', target: 'The target' };
@@ -56,6 +60,8 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}),
     lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null,
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null,
+    // The shotgun's cone reads the map (2026-12-16): with one in the crew the read plays on the job's site, as the run will (core/runfight.js fightStage).
+    ...(crew.some((op) => weaponOf(op)?.shotgun) && BATTLE.spotsIn.includes(template.district) ? { spots: stageSpots(pickSite(template.district, jobId, template.id), zone, stageNeed(crew.length)) } : {}),
   });
   const rows = likelyIncidents(approach).filter(({ zone }) => !template.finaleFight || zone !== 'target').map(({ id, zone, sometimes }) => {
     const inc = incidentById(id);
@@ -279,6 +285,32 @@ export function jossPicks(template, candidates, approach, { threat = template.th
   // bad moment (a fighter, then a medic). They drive and stand by.
   const van = wheels ?? [...pool].sort((a, b) => (b.stats.combat + b.stats.medical / 2) - (a.stats.combat + a.stats.medical / 2))[0] ?? null;
   return { crew: team.map((o) => o.id), overwatch: over?.op.id ?? null, kit: over?.kit ?? null, wheels: van?.id ?? null, standby: van?.id ?? null };
+}
+
+/**
+ * What a job tests, by skill (2026-12-23, the briefing): the events this approach can draw (cov.rows) and the job's own crises,
+ * grouped by the stat whoever handles each would roll. Riskiest first, in the groups and inside them.
+ * crises: { name, level } or null, with weakest = assessJob's { op, stat }. An event nobody can handle groups under stat null.
+ * Returns [{ stat, level, who: [{ op, value }], events: [{ key, name, level, danger }] }]: value is the runner's own stat on
+ * this approach (as on the board's cards), before the job's roll rules; key is 'crises' or the row's index in cov.rows.
+ */
+export function skillRead(cov, approach, { crises = null, weakest = null } = {}) {
+  const events = cov.rows.map((r, i) => ({ key: String(i), name: r.name, level: r.effective, danger: r.danger, op: r.handler?.op ?? null, stat: r.handler?.stat ?? null }));
+  if (crises && weakest) events.unshift({ key: 'crises', name: crises.name, level: crises.level, danger: false, op: weakest.op, stat: weakest.stat });
+  const worse = (a, b) => RISK_ORDER.indexOf(b.level) - RISK_ORDER.indexOf(a.level);
+  const groups = new Map();
+  for (const e of events.sort(worse)) groups.set(e.stat, [...(groups.get(e.stat) ?? []), e]);
+  return [...groups].map(([stat, list]) => ({
+    stat, level: list[0].level,
+    who: [...new Set(list.map((e) => e.op).filter(Boolean))].map((op) => ({ op, value: effectiveStat(op, stat, { approach }).value })),
+    events: list.map(({ key, name, level, danger }) => ({ key, name, level, danger })),
+  }));
+}
+
+/** What a runner covers on this job: their riskiest skill in skillRead's groups, else the line their card shows. */
+export function coversLine(op, approach, skills) {
+  for (const g of skills) { const w = g.who.find((x) => x.op.id === op.id); if (w) return { stat: g.stat, value: w.value }; }
+  return bestLine(op, approach);
 }
 
 /** The line a dossier card shows: the stat this person brings to this approach. */
