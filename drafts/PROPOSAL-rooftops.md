@@ -134,6 +134,10 @@ Respect and rivalry are kept in the same shape as the agreed ties (`{ id, kind }
 
 Contested jobs, once built, become a second source: a named house at the same door more often.
 
+## Built in slice 2 (2026-12-23, save v146)
+
+The fight, blow by blow (`core/roofduel.js`), watched side on over the page (`ui/roofduel.js`), with three ways to fight it and each one's odds. Rivals fight close or shoot by their better skill and bring a weapon by their rating. Not in it: abilities for either side (slice 3).
+
 ## Built in slice 1
 
 As above, with these differences:

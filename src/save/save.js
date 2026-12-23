@@ -39,7 +39,7 @@ import { specialLook } from '../core/fightmap.js';
 import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
-import { newFeuds } from '../core/feuds.js';
+import { newFeuds, peopleOf, rooftopOptions } from '../core/feuds.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { fillStatLine } from '../core/statline.js';
@@ -1640,6 +1640,16 @@ function migrate(state) {
       delete b.places; // this round's places, kept by number on the old list
     }
     state.version = 145;
+  }
+  if (state.version === 145) {
+    // v146 (2026-12-23; DESIGN.md "The one against one, watched"): a challenge has four answers (how to fight, or drop it), and one that was
+    // fought keeps its fight on the message (`payload.duel`, core/roofduel.js). An open one gets the new answers; an old one has no fight to show.
+    for (const m of state.inbox ?? []) {
+      if (m?.kind !== 'rooftop' || m.resolved) continue;
+      const p = state.feuds?.pairs?.find((x) => x.id === m.payload?.pairId); const who = p && peopleOf(state, p);
+      if (who) m.options = rooftopOptions({ runner: who.op.handle, rival: who.card.name });
+    }
+    state.version = 146;
   }
   repairCrewsOut(state);
   return state;

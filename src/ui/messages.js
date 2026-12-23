@@ -20,7 +20,10 @@ import { TIERS } from '../data/gear.js';
 import { raidFacts, raidWhen } from './raidcards.js';
 import { esc, face, districtName, andList, hallLabel } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
-import { peopleOf, readyFor, roofChance, oddsInTen } from '../core/feuds.js';
+import { peopleOf, readyFor, roofChance, oddsInTen, GO } from '../core/feuds.js';
+import { weaponItemOf } from '../core/battle.js';
+import { isAway } from '../core/crew.js';
+import { playRoofDuel } from './roofduel.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
 import { dossierOf } from '../core/dossier.js';
 import { needsAnswer } from './nav.js';
@@ -493,22 +496,39 @@ function renderPoach(m) {
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: `Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.` });
 }
 
+/** The fight kept on an answered challenge, with both people still about to draw, or null. */
+function duelOf(m) {
+  const duel = m?.payload?.duel; if (!duel) return null;
+  const op = state.crew.find((o) => o.id === duel.opId), card = state.rivals.cards.find((c) => c.id === duel.cardId);
+  return op && card ? { duel, op, card } : null;
+}
+
+/** Watch it (ui/roofduel.js): right after the answer, or again from the message. Everything about it is already settled and saved. */
+export function watchDuel(id) {
+  const m = state.inbox.find((x) => x.id === id), who = duelOf(m); if (!who) return;
+  const { duel, op, card } = who; const theirs = state.rivals.cards.filter((c) => c.tongId && c.tongId === card.tongId && c.id !== card.id).slice(0, 4);
+  const ours = state.crew.filter((o) => o.id !== op.id && !o.freelance && !isAway(state, o) && ['healthy', 'light'].includes(o.condition.injury)).slice(0, 4);
+  playRoofDuel({ duel, ops: [op, dossierOf(state, card)], names: [op.handle, card.name], items: [weaponItemOf(op), null], crowd: [ours, theirs.map((c) => dossierOf(state, c))], result: { won: duel.won, text: m.payload.outcome } })
+    .catch((e) => console.error(e));
+}
+
 /**
  * Our runner and another tong's want to settle it on a roof (core/feuds.js): both faces, the odds and what each answer costs. Someone
  * out or hurt can't go yet: the row says why, and the message waits for them.
  */
 function renderRooftop(m) {
-  if (m.resolved) return m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : '';
+  if (m.resolved) return `${m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : ''}${duelOf(m) ? `<p><button class="btn" data-action="duel-watch" data-id="${esc(m.id)}">${esc(FEUD_TEXT.watch.again)}</button></p>` : ''}`;
   const p = state.feuds.pairs.find((x) => x.id === m.payload.pairId);
   const who = p && peopleOf(state, p);
   if (!who) return `<p><strong>${esc(FEUD_TEXT.gone)}</strong></p>`;
   const { op, card, tong } = who;
   const ready = readyFor(state, op);
   const n = Math.abs(FEUD.dropLoyalty);
-  const vars = { runner: op.handle, n, dinner: money(FEUD.dinner), day: m.payload.expiresDay };
+  const vars = { runner: op.handle, rival: card.name, n, dinner: money(FEUD.dinner), day: m.payload.expiresDay };
   const go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${id}"`;
   const rows = [
-    { id: 'go', title: FEUD_TEXT.go, cost: feudFill(FEUD_TEXT.odds, { n: oddsInTen(roofChance(state, op, card)) }), tone: '', line: feudFill(FEUD_TEXT.goLine, vars), go: go('go'), disabled: !ready.ok, reason: ready.reason },
+    ...Object.entries({ go: ['go', 'goLine'], 'go:press': ['press', 'pressLine'], 'go:wait': ['wait', 'waitLine'] }).map(([id, [title, line]]) => ({
+      id, title: feudFill(FEUD_TEXT[title], vars), cost: feudFill(FEUD_TEXT.odds, { n: oddsInTen(roofChance(state, op, card, GO[id])) }), tone: '', line: feudFill(FEUD_TEXT[line], vars), go: go(id), disabled: !ready.ok, reason: ready.reason })),
     { id: 'drop', title: FEUD_TEXT.drop, cost: feudFill(FEUD_TEXT.dropCost, vars), tone: 'risk', line: feudFill(FEUD_TEXT.dropLine, vars), go: go('drop') },
   ];
   return choiceCard({ key: m.id, art: `${portrait(op, { size: 124 })}${portrait(dossierOf(state, card), { size: 124 })}`, faces: true, cap: `${op.handle} and ${card.name}`, sub: tong?.name ?? '',

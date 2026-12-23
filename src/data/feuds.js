@@ -22,10 +22,25 @@ export const FEUD = {
   dinner: 200, // what losing costs us
   fatigue: 20,
   persuasion: 15, // respect: that runner is easier to sign
-  odds: { rating: 0.45, stats: 2.2, tired: 0.12, wound: 8, perPoint: 0.009, min: 0.15, max: 0.85 }, // see core/feuds.js roofChance
-  close: 0.6, // how often an even match is a close one; less the further from even
+  // The fight itself (slice 2, 2026-12-23; core/roofduel.js). Both runners are read by the fight engine's own runnerOf, so health, a hit's size, armour,
+  // close-weapon extras and the wound are the engine's; these are what one against one adds.
+  duel: {
+    perPoint: 0.04, // a point of attack over dodge, on the chance to hit (a job fight's is 0.05)
+    gap: 6, // attack over dodge counts up to this many points either way
+    dose: 0.05, // a hit that lands puts the whole knockout dose in this often, whatever health is left: nobody is ever safe on a roof
+    dulled: 0.5, // dulled rounds and blunt wood: a weapon keeps this share of what it hits harder than bare hands do
+    calls: { // what the player tells them: hit and open are added to our chance and to theirs; counter is the chance to answer a miss up close
+      press: { hit: 0.12, open: 0.12, counter: 0 },
+      read: { hit: 0, open: 0, counter: 0.12 },
+      wait: { hit: -0.14, open: -0.14, counter: 0.3 },
+    },
+    theirCounter: 0.12, // theirs always read ours
+    close: 0.5, // the winner under this share of their health: it was close, and it ends in respect
+    rounds: 24, // a backstop: then whoever has more of their health left
+    odds: 200, // fights played to say "about n in 10"
+    pro: 30, veteran: 55, // from these ratings a rival brings a real weapon, and then a heavy one
+  },
 };
-export const FIGHT_STATS = ['shooting', 'closeCombat', 'agility', 'speed', 'endurance', 'cool'];
 
 export const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 
@@ -39,36 +54,52 @@ export const FEUD_TEXT = {
     rivalry: 'Rivalry',
   },
   why: {
-    split: '{runner} offered {rival} half a job, and got a shove in the doorway for it.',
-    raceLost: '{runner} and {rival} reached the same door at once. It ended in a brawl.',
-    raceWon: '{runner} got to a job before {rival} did.',
-    walked: '{runner} left a job to {rival}, and {rival} keeps bringing it up.',
+    split: '{runner} offered {rival} half a job and got a shove in the doorway for it.',
+    raceLost: '{runner} and {rival} reached the same door at once on a job, and it ended in a brawl.',
+    raceWon: '{runner} and {rival} were after the same job, and {runner} got there first.',
+    walked: '{runner} left a job to {rival}, who keeps bringing it up.',
     deal: '{runner} and {rival} split a job, and both kept their word.',
     book: "The Anchor's list put {runner} and {rival} close together, and both of them have read it.",
-    former: '{rival} used to run with our tong.',
-    district: '{runner} and {rival} drink in the same places.',
-    close: '{runner} and {rival} met on a roof. There was very little in it.',
+    former: '{rival} used to run with our tong, and {runner} knows the name.',
+    district: '{runner} and {rival} drink in the same places and keep running into each other.',
+    close: '{runner} and {rival} fought on a roof, and there was very little in it.',
     beatThem: '{runner} beat {rival} on a roof, and it was not close.',
     beatUs: '{rival} beat {runner} on a roof, and it was not close.',
   },
-  ask: { subject: '{runner} wants to settle it with {rival}', body: "{why} There's bad blood between them now. {runner} has found a roof where they can settle it, one against one, and {rival} has said yes." },
-  asked: { subject: '{rival} is calling {runner} out', body: "{why} There's bad blood between them now. {rival}, of {tong}, wants to settle it on a roof, one against one, and {runner} wants to go." },
-  friendly: { subject: '{rival} has a friendly challenge for {runner}', body: "{why} {rival}, of {tong}, wants to see which of them is better, one against one on a roof. No bad blood, and the loser buys dinner. {runner} wants to go." },
-  rematch: { subject: '{rival} and {runner}, once more', body: '{why} That was last season. {rival}, of {tong}, will meet {runner} on the same roof one last time, and after that it is finished.' },
+  ask: { subject: '{runner} wants to settle it with {rival}', body: "{why} There's bad blood between them now, so {runner} has found a roof where they can fight it out, one against one. {rival} has already said yes." },
+  asked: { subject: '{rival} is calling {runner} out', body: "{why} There's bad blood between them, and now {rival} of {tong} wants to fight it out on a roof, one against one. {runner} is keen to go." },
+  friendly: { subject: '{rival} has a friendly challenge for {runner}', body: "{why} Now {rival} of {tong} wants to see which of them is better, one against one on a roof. There's no bad blood in it and the loser buys dinner, so {runner} is keen to go." },
+  rematch: { subject: '{rival} and {runner}, once more', body: '{why} That was last season, and now {rival} of {tong} is ready to meet {runner} on the same roof one last time. Win or lose, after that it is finished.' },
   go: 'Let them settle it', // not "Let them go": on an offer from another tong that means leaving us
+  press: 'Tell {runner} to press hard',
+  wait: 'Tell {runner} to let {rival} come',
   drop: 'Tell them to drop it',
-  goLine: "A win raises {runner}'s standing. A loss costs a light wound and a {dinner} dinner. Either way they come back tired, with no job today.",
-  dropLine: 'It ends here. {runner} will not like it.',
+  goLine: "A win raises {runner}'s standing, while a loss costs a light wound and a {dinner} dinner. Either way, {runner} comes back tired and can't take a job today.",
+  pressLine: 'Both of them land more hits and it is over sooner, which helps if {runner} is the weaker fighter.',
+  waitLine: 'Both of them land fewer hits, but {runner} gets more chances to answer a miss, which helps if {runner} is the better fighter.',
+  dropLine: 'It ends here, but {runner} will not like it.',
   dropCost: '−{n} loyalty', odds: 'about {n} in 10 to win',
-  foot: 'Nobody dies: both sides load knockout doses. If there is no answer by day {day}, the matter is dropped and {runner} loses {n} loyalty.',
+  foot: "Nobody dies, because both sides load knockout doses. If you don't answer by day {day}, the matter is dropped and {runner} loses {n} loyalty.",
   // What happened.
-  won: { close: '{runner} beat {rival}, just. They walked down the stairs together.', onesided: '{runner} beat {rival}, and it was not close. {rival} will want another go.', friendly: '{runner} beat {rival}, and it was not close. No bad blood. {rival} bought dinner.' },
-  lost: { close: '{rival} beat {runner}, just. They talked all the way down the stairs.', onesided: '{rival} beat {runner}, and it was not close. {runner} will want another go.', friendly: '{rival} beat {runner}, and it was not close. No bad blood.' },
-  lastRound: { won: '{runner} beat {rival}. That was the last time, and both of them know it.', lost: '{rival} beat {runner}. That was the last time, and both of them know it.' },
-  cost: 'It cost us a light wound, and {dinner} for dinner.',
+  won: { close: '{runner} beat {rival}, but only just, and they walked down the stairs together.', onesided: '{runner} beat {rival} and it was not close, so {rival} will want another go.', friendly: "{runner} beat {rival} and it was not close. There's no bad blood, though, and {rival} bought dinner." },
+  lost: { close: '{rival} beat {runner}, but only just, and they talked all the way down the stairs.', onesided: '{rival} beat {runner} and it was not close, so {runner} will want another go.', friendly: "{rival} beat {runner} and it was not close, but there's no bad blood between them." },
+  lastRound: { won: '{runner} beat {rival}, and both of them know that was the last time.', lost: '{rival} beat {runner}, and both of them know that was the last time.' },
+  cost: 'Losing cost us a light wound and {dinner} for dinner.',
   dropped: '{runner} let it go because you said so, and is not happy about it.',
-  lapsed: 'Nobody gave {runner} an answer, so nobody went. {runner} noticed.',
+  lapsed: 'You never gave {runner} an answer, so nobody went, and {runner} took it badly.',
   gone: 'Nothing came of it.',
+  // The fight, watched (ui/roofduel.js). {a} does it, {b} has it done to them.
+  watch: {
+    start: 'Knockout doses only, so nobody dies up here.',
+    shot: { hit: ['{a} catches {b} on the move.', '{a} picks the moment, and the shot lands.'], miss: ['{a} fires at where {b} was a moment ago.', '{b} is already moving, and the shot goes wide.'] },
+    swing: { hit: ['{a} finds a gap and lands one.', '{a} steps in close and connects.'], miss: ['{b} sees it coming and blocks it.', '{a} is fast, but {b} reads it.'] },
+    rush: { hit: ['{a} runs straight in and lands a hit.', '{a} is on {b} before {b} can react.'], miss: ['{a} comes in hard, but {b} is ready for it.'] },
+    counter: { hit: ['{b} misses, and {a} makes it count.'], miss: ['{a} tries to hit back, but {b} blocks it.'] },
+    ko: '{b} goes down, out cold but breathing easy.',
+    strong: 'Clean hit', dose: 'Full dose', counter_: 'Counter', missed: 'missed',
+    ours: 'Your rooftop', theirs: 'Their rooftop', damage: 'Damage', landed: 'Landed',
+    again: 'Watch it again', skip: 'Skip', done: 'Done', pause: 'Pause', play: 'Play', fast: 'Faster', normal: 'Normal speed', label: '{runner} against {rival}, on a roof',
+  },
   history: { won: 'beat {rival} on a roof', lost: 'lost to {rival} on a roof', dropped: 'was told to drop it with {rival}' },
   word: 'Have a word with {runner}', wordLine: '{runner} drops it, and loses {n} loyalty.',
   title: 'Runners in other tongs',
