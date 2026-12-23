@@ -256,6 +256,8 @@ function reportCrew(m) {
  * The standout first, in a panel shaped like the wall panel but yellow, with what they did; then a card per runner (face, place, word, a short line said plainly, what grew, badges), standby in one line. Drawn as two pages (reportPages).
  */
 const PLACE = { inside: '', overwatch: 'Overwatch', wheels: 'In the van', standby: 'From standby' };
+/** Letters in a name's longest word: the standout's name shrinks by it to stay on its card (styles.css .rstar__handle). */
+const longestWord = (name) => Math.max(1, ...String(name).split(/\s+/).map((w) => w.length));
 const placeText = (p) => [PLACE[p.place], p.place === 'inside' && p.role ? p.role[0].toUpperCase() + p.role.slice(1) : ''].filter(Boolean).join(' · ');
 const opFor = (id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id) ?? { id };
 const grewList = (grew = []) => (grew.length ? `<ul class="rgrew">${grew.map((g) => `<li class="${g.bad ? 'is-bad' : ''}">${esc(g.text)}</li>`).join('')}</ul>` : '');
@@ -274,9 +276,9 @@ function badgeFoot(ids = [], max = 2) {
  */
 function crewPage(people) {
   const p = people.people?.find((x) => x.id === people.standout);
-  const star = p ? `<section class="rstar" aria-label="Standout: ${esc(p.handle)}">
+  const star = p ? `<section class="rstar${longestWord(p.handle) > 9 ? ' rstar--long' : ''}" aria-label="Standout: ${esc(p.handle)}">
       <span class="rstar__crest">${badgeGlyph('standout', 56)}</span>
-      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span><span class="rstar__label">★ Standout</span><span class="rstar__handle">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
+      <button class="rstar__who" data-action="op-link" data-id="${esc(p.id)}">${face(opFor(p.id), 'md')}<span><span class="rstar__label">★ Standout</span><span class="rstar__handle" style="--len:${longestWord(p.handle)}">${esc(p.handle)}</span><span class="rstar__place">${esc(placeText(p))}</span></span></button>
       <p class="rstar__line">${crewLinks(p.line)}</p>
       ${grewList(p.grew)}
       ${badgeFoot(p.badges, 9)}
@@ -294,7 +296,7 @@ function crewPage(people) {
 function numbersPage(people) {
   const handle = (id) => people.people?.find((x) => x.id === id)?.handle ?? opFor(id).handle ?? id;
   const sp = people.people?.find((x) => x.id === people.standout);
-  const star = sp ? `<section class="rtile"><span>${badgeGlyph('standout', 52)}</span><div><span class="rstar__label">Standout</span><span class="rstar__handle">${esc(sp.handle)}</span><p class="rtile__why">The job turned on ${esc(sp.handle)} most.</p></div></section>` : '';
+  const star = sp ? `<section class="rtile"><span>${badgeGlyph('standout', 52)}</span><div><span class="rstar__label">Standout</span><span class="rstar__handle" style="--len:${longestWord(sp.handle)}">${esc(sp.handle)}</span><p class="rtile__why">The job turned on ${esc(sp.handle)} most.</p></div></section>` : '';
   const badges = people.badges ?? [];
   const awards = badges.map((b) => `<div class="raward" style="--bc:${badgeColour(b.id)}">
       ${badgeGlyph(b.id, 34)}<span class="raward__txt"><span class="raward__name">${esc(badgeName(b.id))}</span><span class="raward__who">${b.holders.map((id) => esc(handle(id))).join(' · ')}</span><span class="raward__why">${esc(b.text)}</span></span>

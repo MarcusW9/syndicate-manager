@@ -2185,11 +2185,13 @@ button.ffo-tag > span { color: var(--muted); font-size: 0.7rem; }
 .rstar { position: relative; margin: 0 0 10px; padding: 14px 14px 0 16px; border: 1px solid rgba(242, 213, 65, 0.38); background: linear-gradient(115deg, rgba(242, 213, 65, 0.09), transparent 60%), var(--panel-2); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
 .rstar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--warn); }
 .rstar__crest { position: absolute; top: 6px; right: 8px; pointer-events: none; }
-.rstar__who { display: flex; gap: 12px; align-items: center; padding: 0 64px 0 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: var(--tap); }
+.rstar__who { display: flex; width: 100%; gap: 12px; align-items: center; padding: 0 64px 0 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; min-height: var(--tap); }
 .rstar__who .face { box-shadow: 0 0 0 2px var(--warn); }
-.rstar__who > span, .rtile > div { display: grid; gap: 1px; justify-items: start; }
+.rstar--long .rstar__who .face { width: 52px; height: 52px; } /* room for a long name */
+.rstar__who > span:last-child, .rtile > div { flex: 1; min-width: 0; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; justify-items: start; }
 .rstar__label { font: 700 0.66rem var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--warn); }
-.rstar__handle { font: 700 1.6rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+/* A long name shrinks to fit beside the crest (--len: its longest word; about 0.68em a letter); past the smallest size it wraps. */
+.rstar__handle { max-width: 100%; font: 700 1.6rem/1 var(--display); font-size: clamp(0.8rem, calc(100cqi / (var(--len, 1) * 0.68)), 1.6rem); letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
 .rstar__place { font: 600 0.66rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .rstar__line { margin: 12px 0 0; font-size: 1rem; line-height: 1.5; }
 .rstar > .rgrew { margin-top: 8px; }
