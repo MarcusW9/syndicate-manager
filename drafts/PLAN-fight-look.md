@@ -49,7 +49,7 @@ The rules' 27-by-14 crates can't be drawn as real containers. Join each row into
 - It is its own pull request, so it can be undone alone.
 
 ### 4. The streets (large)
-**The Docks and Old Town built 2026-12-23** (owner: "overall looks ok"). The owner on the same pictures: "refer more to Hong Kong style buildings I mean this is ok too so don't throw it away but have some assets as more high rises and rooftop sort of maps also refer to the fact it's cyberpunk so we can have random drone flying around maybe flying vehicles and other futuristic ideas". High-rises, roofs, drones and flying vehicles: built 2026-12-23 (`src/ui/tiltCity.js`). Rooftop maps: a concept in `docs/mockups/2026-12-23-rooftop-maps/`, the owner: "Yes build".
+**The Docks and Old Town built 2026-12-23** (owner: "overall looks ok"). The owner on the same pictures: "refer more to Hong Kong style buildings I mean this is ok too so don't throw it away but have some assets as more high rises and rooftop sort of maps also refer to the fact it's cyberpunk so we can have random drone flying around maybe flying vehicles and other futuristic ideas". High-rises, roofs, drones and flying vehicles: built 2026-12-23 (`src/ui/tiltCity.js`). Rooftop maps: built 2026-12-23 for *Eviction Notice* and *Before the Fault* (`src/data/rooftops.js`, `src/ui/tiltRoof.js`).
 - Docks and Old Town first (both mocked up), then Night Market, Glass Heights streets and the Basin, then the Silt and the plain site. Two or three pull requests.
 - Night and rain (`sitemood.js`) redone for the tilt: light pools on the ground, the darkening under the people.
 - The rifle's perch and the drone on a roof that now has height.
