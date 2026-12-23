@@ -92,6 +92,7 @@ Runners live in the same city, so they run into each other when nobody is workin
 
 ## The fight
 
+- **Decided 2026-12-23: the one against one is side on throughout, on the 1v1 mockup's screen** (`docs/mockups/2026-12-22-rooftop/`; owner: "The one on one can be that other screen u had that was cool"). This replaces the next point for that fight.
 - **Seen from above, with a side-on finish**, as in the 3v3 mockup. The 1v1 mockup was side on throughout, but the owner's later point holds: two views would mean two pictures for every ability.
 - **On today's fight engine.** A test lent it a rival as a single enemy, with the rival's own health and fighting stats: 12,880 fights between random pairs, all finished, 3.7 rounds on average, the longest 16.
 

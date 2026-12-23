@@ -1631,9 +1631,20 @@ function migrate(state) {
     state.version = 144;
   }
   if (state.version === 144) {
-    // v145 (2026-12-23; DESIGN.md "Traits do what their cards say"): a runner in a fight may hold `steady` (Steady Hands: core/fight.js mend).
-    // A fight under way has none and plays on as it was; nothing to change.
+    // v145 (2026-12-23; DESIGN.md "Rooftop maps"): two Old Town jobs are now on the roofs (data/rooftops.js). A fight of theirs under way was
+    // laid out on the street it had; everyone gets a place on the roof for the same part of the job, or they would be drawn over the drop.
+    for (const am of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) {
+      const b = am?.battle;
+      if (!['eviction', 'before_the_fault'].includes(am?.templateId) || !b?.spots?.zone) continue;
+      b.spots = fightStage(templateById(am.templateId).district, am, b.spots.zone, b.runners.length);
+      delete b.places; // this round's places, kept by number on the old list
+    }
     state.version = 145;
+  }
+  if (state.version === 145) {
+    // v146 (2026-12-23; DESIGN.md "Traits do what their cards say"): a runner in a fight may hold `steady` (Steady Hands: core/fight.js mend).
+    // A fight under way has none and plays on as it was; nothing to change.
+    state.version = 146;
   }
   repairCrewsOut(state);
   return state;

@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITES, PLOTS, allSites, pickSite, targetsFor } from '../src/data/sites.js';
+import { ROOFTOPS } from '../src/data/rooftops.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { DISTRICTS } from '../src/data/districts.js';
 import { ZONES, INCIDENTS } from '../src/data/incidents.js';
@@ -183,7 +184,7 @@ test('a job\'s own target is always its place; every other job in the district g
         for (let n = 1; n <= 30; n++) assert.equal(pickSite(district, `job-${n}`, job).parts.target, t.id, `${job} always gets ${t.id}`);
       }
     }
-    for (const m of MISSIONS.filter((x) => x.district === district && !plot.targets.some((t) => t.jobs?.includes(x.id)))) {
+    for (const m of MISSIONS.filter((x) => x.district === district && !ROOFTOPS.some((r) => r.jobs.includes(x.id)) && !plot.targets.some((t) => t.jobs?.includes(x.id)))) {
       const usual = new Set(targetsFor(plot, m.id).map((t) => t.id));
       for (let n = 1; n <= 30; n++) assert.ok(usual.has(pickSite(district, `job-${n}`, m.id).parts.target), `${m.id} gets a usual target`);
     }

@@ -17,6 +17,7 @@
 
 import { buildShapes } from './hallBuild.js';
 import { placeSite } from './places.js';
+import { ROOFTOPS } from './rooftops.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -1151,6 +1152,7 @@ export function assemble(plot, approach, cover, target) {
     name: target.name ?? plot.name,
     look: plot.look, light: plot.light, paving: plot.paving, texture: plot.texture, glow: plot.glow,
     props: plot.props,
+    ...(plot.grounds && { grounds: plot.grounds }), // where each zone's fight keeps to (data/rooftops.js)
     aria: `${plot.aria}: ${approach.aria}, ${cover.aria}, ${target.aria}`,
     parts: { approach: approach.id, cover: cover.id, target: target.id },
     points: { van: approach.van, perch: plot.perch, target: target.point },
@@ -1232,20 +1234,19 @@ export const MOOD_LOOK = {
 
 export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN), silt: SILT };
 
-/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. */
-export const allSites = () => Object.entries(SITES).flatMap(([key, base]) => {
-  const plot = PLOTS[key];
-  if (!plot) return [{ key, variant: 'base', site: base }];
-  return plot.approaches.flatMap((a) => plot.covers.flatMap((c) => plot.targets.map((t) => ({ key, variant: `${a.id}+${c.id}+${t.id}`, site: assemble(plot, a, c, t) }))));
-});
+const layouts = (key, plot) => plot.approaches.flatMap((a) => plot.covers.flatMap((c) => plot.targets.map((t) => ({ key, variant: `${a.id}+${c.id}+${t.id}`, site: assemble(plot, a, c, t) }))));
+/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. A rooftop's key is its jobs' district. */
+export const allSites = () => [...Object.entries(SITES).flatMap(([key, base]) => (PLOTS[key] ? layouts(key, PLOTS[key]) : [{ key, variant: 'base', site: base }])),
+  ...ROOFTOPS.flatMap((p) => layouts('oldTown', p))];
 
 const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
+const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35); return (v ^ (v >>> 16)) >>> 0; };
 
 /**
  * The site for a job: in a district drawn as parts, an approach, a cover and a target picked from
  * the job's id (the job's own target if it has one), so the same job always shows the same place
  * and two offers of the same work can differ. Nothing is stored: the id is the seed. Anywhere else,
- * the district's site or the generic one.
+ * the district's site or the generic one. A job fought on the roofs (data/rooftops.js) gets them instead of the district's plot.
  */
 export function pickSite(district, jobId = '', templateId = null, build = null, placeKind = null) {
   if (String(templateId).startsWith('raid:')) { // a raid is fought in the hall itself, with what's built there (data/hallBuild.js)
@@ -1257,8 +1258,10 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
   if (placeKind != null) return placeSite(placeKind, jobId, district);
-  const plot = PLOTS[district];
+  const roof = ROOFTOPS.find((p) => p.jobs.includes(templateId)), plot = roof ?? PLOTS[district];
   if (!plot) return SITES[district] ?? SITES.generic;
-  const pick = (list, salt) => list[hash(`${jobId}:${salt}`) % list.length];
+  // The hash's low bits move together from one salt to the next, so some of a street's layouts never come up (their maps are as they are);
+  // the roofs stir it once more first, and every layout does.
+  const pick = (list, salt) => { const h = hash(`${jobId}:${salt}`); return list[(roof ? stir(h) : h) % list.length]; };
   return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(targetsFor(plot, templateId), 't'));
 }
