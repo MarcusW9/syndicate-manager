@@ -84,6 +84,8 @@ async function closeRaidCall() {
 }
 async function click(sel) {
   await closeRaidCall();
+  // Today and Tong redraw once when the district's picture has loaded (2026-12-22); a click before that would hit the page being replaced.
+  await page.waitForFunction(() => !document.querySelector('.dsp-sky__art:empty, .tx-hero__art:empty'));
   const el = visible(sel).first();
   if (!(await el.count()) || !(await el.isEnabled())) return false;
   await el.scrollIntoViewIfNeeded();

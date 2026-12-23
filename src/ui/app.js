@@ -279,14 +279,15 @@ function renderWhen() {
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
   // The week's days left the top bar (owner, 2026-12-16: "takes up visual attention but I don't use it often"); they are a row on
-  // Today only. The bar keeps the seven blocks and the bills note (what Sunday will cost) on every tab.
-  const note = true;
+  // Today only. The bar keeps the seven blocks and the bills note (what Sunday will cost) on every other tab.
+  // Today draws the week and its bills right under the bar (2026-12-22), so there the bar keeps only the date.
+  const own = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding;
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
   return `<div class="topbar__when">
       <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      <div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
-      ${note ? `<div class="week__note">${bills}</div>` : ''}
+      ${own ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
+      <div class="week__note">${bills}</div>`}
     </div>`;
 }
 

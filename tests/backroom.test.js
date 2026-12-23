@@ -140,3 +140,17 @@ test('a v98 save gets four empty seats', async () => {
   assert.equal(loaded.version, SAVE_VERSION);
   assert.deepEqual(loaded.backroom, { seats: { scout: null, trainer: null, medic: null, fixer: null }, reserved: {} });
 });
+
+// 2026-12-22: the screens' bill left out the elders' pay, so Sunday took more than the top bar said.
+test('the bill the screens show includes the elders, and is what Sunday takes', async () => {
+  const { billDue } = await import('../src/core/week.js');
+  const { seatIn, backroomWages } = await import('../src/core/backroom.js');
+  const { createNewGame } = await import('../src/core/state.js');
+  const s = structuredClone(createNewGame({ seed: 11, startCrew: 'fresh' }));
+  s.crew[0].wage = 800;
+  const before = billDue(s).total;
+  seatIn(s, s.crew.shift(), 'scout');
+  assert.equal(backroomWages(s), 200);
+  assert.equal(billDue(s).total, before - 800 + 200);
+  assert.deepEqual(billDue(s), weeklyBill(s));
+});
