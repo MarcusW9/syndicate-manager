@@ -97,6 +97,7 @@ test('nobody dies on a roof: a loss is a light wound and dinner, a win is standi
 });
 
 test('a rivalry gets one rematch, in a later season, and then it is over or respect', () => {
+  let over = 0;
   for (let seed = 1; seed <= 60; seed++) {
     let { s, msg } = asking(seed);
     if (!msg) continue;
@@ -112,7 +113,15 @@ test('a rivalry gets one rematch, in a later season, and then it is over or resp
     s = resolveDecision(s, again.id, 'go');
     assert.ok(!s.feuds.pairs.length || s.feuds.pairs[0].kind === 'respect');
     assert.ok(!s.feuds.pairs[0]?.due);
+    if (s.feuds.pairs.length) continue;
+    over += 1; // "that was the last time" holds: the same two are never drawn together again, on a job or off
+    assert.deepEqual(s.feuds.done, [p.id]);
+    const card = s.rivals.cards.find((c) => (c.runnerId ?? c.id) === p.rivalId);
+    const am = { jobId: 'j', crewIds: [p.opId], rival: { name: card.name, tongId: card.tongId }, events: [{ crisis: 'twist_rival_crew', choiceId: 'abort', actor: { id: p.opId } }] };
+    noteJobMeeting(s, am); assert.equal(s.feuds.pairs.length, 0);
+    s.feuds.done = []; noteJobMeeting(s, am); assert.equal(s.feuds.pairs.length, 1, 'it would have, without the memory');
   }
+  assert.ok(over > 0);
 });
 
 test('the better runner usually wins, an upset is always possible, and tired or hurt counts', () => {
@@ -188,7 +197,7 @@ test('the day tick carries it, and a v142 save loads with nobody holding anythin
   const S = await import('../src/save/save.js');
   const old = game(6); old.version = 142; delete old.feuds;
   const loaded = await S.importSave({ text: async () => JSON.stringify(old) });
-  assert.equal(loaded.version, SAVE_VERSION); assert.deepEqual(loaded.feuds, { pairs: [], asked: 0 });
+  assert.equal(loaded.version, SAVE_VERSION); assert.deepEqual(loaded.feuds, { pairs: [], asked: 0, done: [] });
 });
 
 test('the message is a card with both faces, the odds and the cost; the runner\'s Career says what stands and offers a word', async () => {

@@ -495,7 +495,7 @@ function feudBlock(op) {
   const n = Math.abs(FEUD.dropLoyalty);
   return `${opSub(FEUD_TEXT.title)}<div class="stack">${list.map((f) => `<div class="feud"><p><button class="namelink" data-action="lead-name" data-id="${esc(f.cardId)}">${esc(f.rival)}</button> · <strong>${esc(FEUD_TEXT.state[f.kind])}</strong>${f.tongName ? `<span class="muted small"> · ${esc(f.tongName)}</span>` : ''}</p>
       <p class="small muted">${esc(f.line)}</p>
-      ${f.open ? `<button class="btn btn--ghost" data-action="open-message" data-id="${esc(f.open)}">Answer them ›</button>` : ''}
+      ${f.open ? `<button class="btn btn--ghost" data-action="open-message" data-id="${esc(f.open)}">Answer the challenge ›</button>` : ''}
       ${f.word ? `<button class="btn btn--ghost" data-action="feud-word" data-id="${esc(f.id)}">${esc(feudFill(FEUD_TEXT.word, f))} <span class="muted small">· ${esc(feudFill(FEUD_TEXT.wordLine, { ...f, n }))}</span></button>` : ''}</div>`).join('')}</div>`;
 }
 

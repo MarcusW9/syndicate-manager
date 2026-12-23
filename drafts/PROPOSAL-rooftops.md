@@ -10,9 +10,9 @@ Two runners from different tongs fall out on a job, and later settle it on a roo
 
 ## Why tongs do this (new canon, needs the `add-lore` skill)
 
-Tongs are registered associations. They don't raid each other, clients won't hire people who brawl on a job, and lawyers cost more than most arguments are worth. So two runners borrow a roof. Both sides load a dose that knocks a person out instead of killing them. Whoever is standing has the last word, and the loser's side buys dinner. The tongs set it up between themselves: no host, no crowd money.
+Tongs work for different clients, and those clients can want opposite things. So crews meet on a job, and sometimes it ends in a brawl (owner, 2026-12-23: "they can brawl and that can lead to discontent or rivalries etc after all they are serving clients who might have competing asks"). Bad feeling stays behind, and now and then a rivalry. When two runners want it finished, they borrow a roof. Both sides load a dose that knocks a person out instead of killing them. Whoever is standing has the last word, and the loser's side buys dinner. The tongs set it up between themselves: no host, no crowd money.
 
-It is personal, between two runners. The rule that rival tongs hold no grudge stands.
+As built it is personal, between two runners: in the game's rules a tong's own regard for us still doesn't move because of it.
 
 ## How it plays
 

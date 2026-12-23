@@ -5,7 +5,8 @@
 //
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
 // State (save v143): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
-// 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts), rematch }], asked }.
+// 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts) }], asked, done: [pair ids that
+// had their last round: these two are never drawn together again] }.
 // Message kind 'rooftop'. Pure logic.
 
 import { FEUD, FEUD_TEXT, FIGHT_STATS, fill } from '../data/feuds.js';
@@ -24,7 +25,7 @@ import { trainerRate } from './seats.js';
 import { moveCash, money } from './money.js';
 
 const DAYS_PER_SEASON = 364;
-export const newFeuds = () => ({ pairs: [], asked: 0 });
+export const newFeuds = () => ({ pairs: [], asked: 0, done: [] });
 const idOf = (card) => card.runnerId ?? card.id;
 const roll = (state, ...key) => hashRng(state.seed ?? 0, 'feud', ...key)();
 const within = (state, [lo, hi], ...key) => lo + Math.floor(roll(state, ...key) * (hi - lo + 1));
@@ -47,9 +48,9 @@ const outOnWork = (state, op) => isAway(state, op) || !!state.activeMission?.cre
 
 /** Can they go tonight? { ok, reason }. A light wound is no bar: they know the odds. */
 export function readyFor(state, op) {
-  if (outOnWork(state, op)) return { ok: false, reason: 'Out on a job. This waits until they are back.' };
+  if (outOnWork(state, op)) return { ok: false, reason: `${op.handle} is away. This can wait until they are back.` };
   const a = availability(state, op);
-  return a.ok ? { ok: true, reason: '' } : { ok: false, reason: `Not today: ${a.reason}. This waits.` };
+  return a.ok ? { ok: true, reason: '' } : { ok: false, reason: `Not today: ${a.reason}. This can wait until they are ready.` };
 }
 
 /** Talk for The Word, unless the same was said of the same runner in the last four weeks (as core/rivals.js say). */
@@ -87,9 +88,11 @@ export function noteJobMeeting(state, am) {
   const e = (am.events ?? []).find((x) => x.crisis === 'twist_rival_crew' && x.choiceId);
   const card = state.rivals.cards.find((c) => c.name === am.rival.name && c.tongId === am.rival.tongId);
   if (!e || !card) return null;
+  const over = (op) => state.feuds.done?.includes(`${op.id}~${idOf(card)}`);
   const crew = ours(state).filter((o) => am.crewIds.includes(o.id) && !(am.missing ?? []).some((m) => m.id === o.id));
   if (!crew.length) return null;
   const op = crew.find((o) => o.id === e.actor?.id) ?? crew[Math.floor(roll(state, 'who', am.jobId) * crew.length)];
+  if (over(op)) return null; // they had their last round, and both know it
   const had = state.feuds.pairs.find((p) => p.opId === op.id && p.rivalId === idOf(card));
   if (e.choiceId === 'deal' && e.success) return had && had.kind !== 'needle' ? had : setPair(state, op, card, { kind: 'respect', why: 'deal', by: 'ours', due: null });
   const why = { deal: 'split', race: e.success ? 'raceWon' : 'raceLost', abort: 'walked' }[e.choiceId];
@@ -103,7 +106,7 @@ export function noteJobMeeting(state, am) {
 function strangers(state) {
   const heads = new Set(state.rivals.tongs.map((t) => t.headId)); // a head is never drawn into it (C.12)
   const active = new Set(state.rivals.tongs.filter((t) => t.status === 'active').map((t) => t.id));
-  const known = new Set(state.feuds.pairs.map((p) => p.id));
+  const known = new Set([...state.feuds.pairs.map((p) => p.id), ...(state.feuds.done ?? [])]);
   const out = [];
   for (const op of ours(state)) {
     if (outOnWork(state, op)) continue;
@@ -238,10 +241,10 @@ function settle(state, p, who) {
   say(state, 'roof', card, op);
   const last = p.kind === 'rivalry';
   if (near) Object.assign(p, { kind: 'respect', why: 'close', proven: true, due: null, last: state.day });
-  else if (last || p.kind === 'respect') { if (last) drop(state, p); else p.due = null; } // a friendly one leaves no bad blood
+  else if (last || p.kind === 'respect') { if (last) { drop(state, p); (state.feuds.done ??= []).push(p.id); } else p.due = null; } // a friendly one leaves no bad blood
   else {
     const next = (Math.floor((state.day - 1) / DAYS_PER_SEASON) + 1) * DAYS_PER_SEASON;
-    Object.assign(p, { kind: 'rivalry', why: 'onesided', due: next + within(state, FEUD.rematchDays, 'rematch', p.id), by: won ? 'theirs' : 'ours', last: state.day });
+    Object.assign(p, { kind: 'rivalry', why: won ? 'beatThem' : 'beatUs', due: next + within(state, FEUD.rematchDays, 'rematch', p.id), by: won ? 'theirs' : 'ours', last: state.day });
   }
   const set = FEUD_TEXT[last && !near ? 'lastRound' : won ? 'won' : 'lost'];
   const text = last && !near ? set[won ? 'won' : 'lost'] : near ? set.close : p.kind === 'respect' ? set.friendly : set.onesided;
