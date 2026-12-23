@@ -555,6 +555,15 @@ export const FIGHT_TEXT = {
   'plan.noJammer': 'No jammer on the team, so the only way to stop a radio call is to hit the caller first.',
   'plan.noMedic': 'No medic on the team, so nobody will keep the wounded on their feet.',
   'plan.noTechArmour': 'No armour on {tech}, so every hit on them lands in full.',
+  // Who enemies will aim at (2026-12-22; core/fightview.js aimLine, from core/fight.js targetShares: the start of the fight).
+  'plan.aim.tech': 'At the start of a fight, enemies will shoot at {who} most often, because {who} is working the hack.',
+  'plan.aim.low': 'At the start of a fight, enemies will shoot at {who} most often, because {who} has the least HP.',
+  'plan.aim.tied': 'At the start of a fight, enemies will shoot at {who} most often, because no one has less HP.', // another runner is as low: the first by seat is picked
+  'plan.aim.quiet': 'At the start of a fight, enemies will shoot at {who} most often, because {other} is easy to overlook.', // the weakest has Quiet Company
+  'plan.aim.loud': 'At the start of a fight, enemies will shoot at {who} most often, because {who} draws their fire.',
+  'plan.aim.even': 'At the start of a fight, enemies will split most of their shots between {who}.',
+  'plan.aim.all': 'At the start of a fight, enemies will shoot at everyone about equally often.',
+  'plan.aim.draws': '{who} will draw some of the shots.',
   'plan.canJam': '{who} can jam radio calls.',
   'plan.techJamStops': 'Jamming means no hack progress that round.',
   // The planning read's build advice (builds slice 3-iii, 2026-11-17). DRAFT wording by Claude, the owner's to rewrite (drafts/writing-tasks.md).

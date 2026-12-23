@@ -387,7 +387,7 @@ export function renderPlan() {
   const fp = cov.fight2 ? planView(cov.fight2, ordersNow) : null;
   const lossHtml = fp ? (() => {
     const text = fp.loss[ordersNow]; const at = text.indexOf(':');
-    return `<p class="ploss">${at > 0 ? `${esc(text.slice(0, at))}: <b>${esc(text.slice(at + 1).trim())}</b> on ${esc(ORDERS[ordersNow].name)}` : esc(text)}</p>`;
+    return `<p class="ploss">${at > 0 ? `${esc(text.slice(0, at))}: <b>${esc(text.slice(at + 1).trim())}</b> on ${esc(ORDERS[ordersNow].name)}` : esc(text)}</p>${fp.aim ? `<p class="ploss">${esc(fp.aim)}</p>` : ''}`; // who will be shot at (2026-12-22)
   })() : '';
   const fightWarnings = fp ? [...fp.gaps, fp.jam].filter(Boolean) : [];
   const warnHtml = fightWarnings.length ? `<ul class="pwarn">${fightWarnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';

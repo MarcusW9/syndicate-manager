@@ -105,7 +105,9 @@ test('run and gun: a van fight played without orders; nobody dies or is left beh
       // Nobody wades in on a run, and everyone who fell was seen carried (the van waits a round for one who falls as it goes), not slid aboard.
       assert.ok(!lines.some((l) => l.key === 'closeIn'), `seed ${seed} ${orders}: nobody closes in on a run`);
       const fell = new Set(am.events.filter((e) => e.kind === 'battle' && e.stage?.units).flatMap((e) => Object.entries(e.stage.units).filter(([id, u]) => !id.startsWith('e:') && u.stance === 'down').map(([id]) => id)));
-      const lifted = new Set(lines.filter((l) => l.key === 'runCarry').map((l) => l.targetId));
+      // Two ways to be carried: over a shoulder on the run (runCarry), or by someone who climbs back out of the van for whoever fell last
+      // (carry; about one fall in six over 400 seeds, on main too, first met here when Loudmouth moved the recruits' rolls, 2026-12-22).
+      const lifted = new Set(lines.filter((l) => ['runCarry', 'carry'].includes(l.key)).map((l) => l.targetId));
       for (const id of fell) assert.ok(lifted.has(id), `seed ${seed} ${orders}: ${id} went down and was carried`);
       fights++;
     }
