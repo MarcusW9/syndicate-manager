@@ -20,7 +20,7 @@ import { NAMES } from '../config/names.js';
 import { rollRumour } from './rumours.js';
 import { moveCash, startCashDay, money } from './money.js';
 import { advanceAway } from './away.js';
-import { weekSummary, weekStartOf } from './week.js';
+import { billDue, weekSummary, weekStartOf } from './week.js';
 import { refreshSideBoard, returnSideTasks } from './sidetasks.js';
 import { tickExpeditions } from './expeditions.js';
 import { dailyTraits } from './earned.js';
@@ -153,13 +153,8 @@ function newSeason(state) {
   });
 }
 
-/** What Sunday will cost: wages for everyone alive, plus rent. */
-export function weeklyBill(state) {
-  const wages = state.crew
-    .filter((op) => op.condition.injury !== 'dead')
-    .reduce((sum, op) => sum + op.wage, 0) + backroomWages(state); // the back room draws a share of its wages
-  return { wages, rent: state.rent, total: wages + state.rent };
-}
+/** What Sunday will cost: the same sum the screens show (core/week.js billDue). */
+export const weeklyBill = (state) => billDue(state);
 
 function settleWeek(state) {
   const brokered = brokerWeek(state); // the work boards' week, before the bills (core/broker.js)

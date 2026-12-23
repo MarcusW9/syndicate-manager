@@ -1,8 +1,8 @@
 # Today and Tong: one main thing a screen (2026-12-22)
 
 The owner, on whether the design is good in general, was told: every block has the same weight, red means too many things, small labels are
-too small and dim, and the screens you use most have no art. Then: "Yes please" to a mockup of Today and Tong. **Mockup only, not decided;
-nothing in `src/` changes.**
+too small and dim, and the screens you use most have no art. Then: "Yes please" to a mockup of Today and Tong. **Built 2026-12-22** (the owner:
+"Yes please"). `build.mjs` swaps text in the source of commit e10773f, so it no longer runs on the built version.
 
 Drawn by the real game with the swaps in `proposal.mjs` as the page loads: `node docs/mockups/2026-12-22-today-tong/build.mjs`
 makes `shots/` (`ipad` at 1210x834, `phone` at 390x844, each `-now` and `-new`; the halls also `-whole`) `sheet-phone.png` and the three `sheet-ipad-*.png`.

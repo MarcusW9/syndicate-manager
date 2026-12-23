@@ -23,7 +23,9 @@ import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
 import { renderMessage, readerHead, callButtons, isFightCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
-import { districtArt } from './districtArt.js';
+import { openRaids } from '../core/raids.js';
+import { backroomWages } from '../core/backroom.js';
+import { districtArt, districtBackdrop } from './districtArt.js';
 import { cityMapSvg, FULL_VIEW } from './citymap.js';
 import { mapDistricts } from './city.js';
 import { newGearRow } from './gear.js';
@@ -32,8 +34,6 @@ import { needsAnswer, freshReport, firstUrgent, isDecision } from './nav.js';
 import { inboxView, renderOutLine, jossDay, answerLabel, callProgress, deskJobs, freeToday, shortFor, shortHandedLine, paidOutLine, wantYou } from './today.js';
 import { state, V } from './view.js';
 
-const LONG_DAY = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
-const longDay = (d) => LONG_DAY[calendar(d).weekday] ?? calendar(d).weekday;
 /** Days whose first thing is a real deadline (amber), or a raid (red); everything else on the row is plain. */
 const WARN_ICON = '<svg class="dsp-urgent__icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2zM12 10v5M12 18v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -41,17 +41,13 @@ const WARN_ICON = '<svg class="dsp-urgent__icon" viewBox="0 0 24 24" width="14" 
 const opsOf = (ids = []) => ids.map((id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id)).filter(Boolean);
 const faces = (ops, size = 'sm') => (ops.length ? `<span class="dsp-faces">${ops.slice(0, 3).map((op) => face(op, size)).join('')}</span>` : '');
 
-/** The status line: cash, the next bill and whether it's covered, and who is free. */
+/** The status line: who is free, and the next bill when the cash won't cover it (the top bar has the cash, the week row the bill). */
 function statusLine() {
   const bill = upcoming(state).find((i) => i.kind === 'bills');
   const crew = state.crew.filter((op) => !op.freelance);
   const free = freeToday().filter((op) => !op.freelance).length;
   const short = bill && state.cash < bill.total;
-  return `<p class="dsp-status" aria-label="Status">
-      <strong class="dsp-status__cash">${money(state.cash)}</strong>
-      ${bill ? `<span class="dsp-status__sep" aria-hidden="true">·</span><span class="dsp-status__bills ${short ? 'is-shortline' : ''}">Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)} <span class="${short ? 'is-short' : 'muted'}">(${short ? `${money(bill.total - state.cash)} short` : 'covered'})</span></span>` : ''}
-      <span class="dsp-status__sep dsp-status__sep--crew" aria-hidden="true">·</span><span class="dsp-status__crew">Crew ${free} of ${crew.length} free</span>
-    </p>`;
+  return `<p class="dsp-status" aria-label="Status"><span>${free} of ${crew.length} runners free</span>${short ? ` <span class="is-short">Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)}, ${money(bill.total - state.cash)} short</span>` : ''}</p>`;
 }
 
 /** A message named for the caption: "the call from Submerged Cable", "the raid warning", or its subject in quotes. */
@@ -110,11 +106,13 @@ function weekParts() {
   return { days: `<ol class="dsp-days" aria-label="The week">${cells}</ol>`, next: '' };
 }
 
-/** The bills cell opened: wages, rent, the total, and whether the cash covers it. */
+/** The bills cell opened: wages, the elders' pay if any, rent, the total, and whether the cash covers it. */
 function billsPop(bill, short) {
+  const elders = backroomWages(state);
   return `<div class="dsp-billpop" role="note">
       <p class="dsp-billpop__h">Sunday's bills</p>
-      <p><span>Wages</span><span>${esc(money(bill.wages))}</span></p>
+      <p><span>Wages</span><span>${esc(money(bill.wages - elders))}</span></p>
+      ${elders ? `<p><span>Elders</span><span>${esc(money(elders))}</span></p>` : ''}
       <p><span>Rent</span><span>${esc(money(bill.rent))}</span></p>
       <p class="dsp-billpop__sum"><span>Total</span><span>${esc(money(bill.total))}</span></p>
       <p class="dsp-billpop__note ${short ? 'is-short' : ''}">${short ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
@@ -136,7 +134,7 @@ function urgentCard(msg, alertList) {
     const call = msg.kind === 'callin' && msg.resolved === false && msg.payload?.jobId;
     const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
     // The picture fills the card and is cropped (an SVG keeps its whole 2:1 picture inside the box unless told to slice).
-    const art = out ? districtArt(out.district)?.replace(/^<svg(?![^>]*preserveAspectRatio)/, '<svg preserveAspectRatio="xMidYMid slice"') : null;
+    const art = out ? districtBackdrop(out.district) : null;
     const kick = call ? (isFightCall(msg) ? 'Fight' : 'Call-in') : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
     return `<div class="dsp-urgent ${out ? 'dsp-urgent--art' : ''} ${call && isFightCall(msg) ? 'dsp-urgent--fight' : ''}">
         ${art ? `<span class="dsp-urgent__bg" aria-hidden="true">${art}</span>` : ''}
@@ -192,7 +190,8 @@ function reportRow(m) {
 /**
  * Needs you, in the red frame, most pressing first (owner, 2026-12-22, A of docs/mockups/2026-12-22-today-priority/): Joss's line, the
  * urgent card, the raids coming, the alerts that aren't messages, decisions, then loot as one row. Reports sit under the frame: they
- * are for reading, not answering.
+ * are for reading, not answering. The frame is red only while something waits (an answer, a raid with no plan, money short); else the
+ * card is plain and its title says so (B, docs/mockups/2026-12-22-today-tong/).
  */
 function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
   const urgent = firstUrgent(answers);
@@ -206,21 +205,25 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
     const [text, action, id] = line(a) ?? [];
     return text ? `<li><button class="alert alert--${a.tone}" data-action="${action}" data-id="${esc(id)}">${esc(text)} <span aria-hidden="true">›</span></button></li>` : '';
   }).join('');
-  return `<section class="dsp-needs" aria-label="Needs you">
+  // What waits: the answers, a raid with no plan whose warning is already read, and money short. Joss's count and the frame agree.
+  const raids = answers.some((m) => m.kind === 'raid-warning') ? 0 : openRaids(state).filter((r) => !r.called && !r.plan && r.answer !== 'paid').length;
+  const waits = count + raids + notes.filter((a) => a.tone === 'danger').length;
+  const calm = !waits;
+  const title = !calm ? 'Needs you' : noteRows ? 'Nothing urgent' : 'All quiet';
+  return `<section class="dsp-needs ${calm ? 'is-calm' : ''}" aria-label="${title}">
       <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
       <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
       <div class="dsp-frame"><div class="dsp-frame__in"><div class="dsp-frame__line"><div class="dsp-frame__card">
         <div class="dsp-needs__head">
-          <p class="dsp-needs__ch" aria-hidden="true">CH.01 // Dispatch // ${esc(NAMES.partner)} on the line</p>
-          <h1 class="dsp-needs__h">Needs you</h1>
-          <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(count))}</span></p>
+          <h1 class="dsp-needs__h">${title}</h1>
+          <p class="dsp-needs__joss"><span class="dsp-needs__face">${jossIcon({ mood, size: 26 })}</span><span><span class="muted">${esc(NAMES.partner)}:</span> ${esc(opener)} ${esc(wantYou(waits))}</span></p>
         </div>
         ${urgentCard(urgent, alertList)}
         ${renderThreatLines({ except: raidCard })}
         ${noteRows ? `<ul class="alerts">${noteRows}</ul>` : ''}
         ${rest.length ? `<h2 class="dsp-h">Decisions <span class="dsp-h__n">${rest.length} to answer</span></h2><ul class="dsp-rows">${rest.map(decisionRow).join('')}</ul>` : ''}
         ${gear}${paidOut}
-        ${!count && !noteRows && !gear && !paidOut ? '<p class="muted dsp-clear">All answered. Nothing is waiting on you today.</p>' : ''}
+        ${calm && !noteRows && !gear && !paidOut ? '<p class="muted dsp-clear">All answered. Nothing is waiting on you today.</p>' : ''}
       </div></div></div></div>
     </section>
     ${reports.length ? `<section class="dsp-reports" aria-label="Reports"><h2 class="dsp-h">Reports <span class="dsp-h__n">${reports.length} unread</span></h2><ul class="dsp-rows">${reports.map(reportRow).join('')}</ul></section>` : ''}`;
@@ -431,18 +434,25 @@ export function renderDispatch() {
           <button class="reader__btn" data-action="msg-close" aria-label="Close message">✕</button>`)}
         <div class="reader__body" data-msg="${esc(open.id)}">${renderMessage(open)}</div>
       </section>` : '';
+  // Updates sit under Needs you on a wide screen and last on a phone; with nothing for the side column, they take it.
+  const side = open || V.deskAllNews ? '' : `${renderOutLine({ crews: false })}${feed()}`;
+  const news = !!side.trim();
   return `
     ${backupBanner()}
     <div class="dispatch ${open ? 'has-open' : ''}">
-      <header class="dsp-head">
-        <p class="dsp-head__day"><strong>${esc(longDay(state.day))}</strong> <span class="muted">· Day ${state.day}</span></p>
-        ${statusLine()}
-        <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
-      </header>
-      <div class="dsp-week">${weekParts().days}</div>
-      <div class="dispatch__grid">
+      <section class="dsp-sky" aria-label="This week">
+        <span class="dsp-sky__art" aria-hidden="true">${districtBackdrop(SAFEHOUSE_DISTRICT) ?? ''}</span>
+        <header class="dsp-head">
+          <p class="dsp-sky__place">${esc(cityName(SAFEHOUSE_DISTRICT))}</p>
+          ${statusLine()}
+          <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
+        </header>
+        <div class="dsp-week">${weekParts().days}</div>
+      </section>
+      <div class="dispatch__grid ${news ? 'has-news' : ''}">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
-        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${renderOutLine({ crews: false })}${feed()}${updatesList()}`}</div>
+        <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${side}${news ? '' : updatesList()}`}</div>
+        ${news ? `<div class="dispatch__news">${updatesList()}</div>` : ''}
       </div>
     </div>`;
 }

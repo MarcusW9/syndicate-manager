@@ -1,4 +1,4 @@
-// The Anchor's top fifty and our scout's letter (2026-12-13): the list (first band open, then a second band opened), a scouted
+// The Anchor's top fifty and the runners' grades (2026-12-13; our own runners too since 2026-12-22, on Roster and a runner's page): the list (first band open, then a second band opened), a scouted
 // name's page with the letter, the key that opens on a tap, a tong's table with letters on its faces, and the same at 844x390.
 // From a staged seed-1234 save with a spread of names scouted. Run: node scripts/capture-top50.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
@@ -31,7 +31,7 @@ await new Promise((res) => setTimeout(res, 4000));
 const b = await chromium.launch();
 const slugOf = (n) => n.toLowerCase().replace(/&/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 try {
-  for (const [w, h, tag] of [[390, 844, ''], [844, 390, '-landscape']]) {
+  for (const [w, h, tag] of [[390, 844, ''], [844, 390, '-landscape'], [360, 740, '-small'], [1280, 800, '-desktop']]) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     await p.goto('http://localhost:5188/');
     await p.evaluate((st) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(st)); }, s);
@@ -39,8 +39,7 @@ try {
     const go = async (sel) => { // the app redraws its root on every change, so a found element can go stale: try again
       for (let i = 0; i < 4; i++) { try { const l = p.locator(sel).filter({ visible: true }).first(); await l.scrollIntoViewIfNeeded({ timeout: 3000 }); await l.click({ timeout: 3000 }); await p.waitForTimeout(400); return; } catch (e) { if (i === 3) throw e; await p.waitForTimeout(500); } }
     };
-    await go('[data-action="nav"][data-id="city"]'); await go('[data-action="city-tab"][data-id="tongs"]');
-    await go('[data-action="tong-page"][data-id="book"]');
+    await go('[data-action="nav"][data-id="city"]'); await go('[data-action="city-tab"][data-id="runners"]');
     await p.screenshot({ path: `${out}/01-list${tag}.png`, fullPage: !tag });
     if (!tag) {
       await go('[data-action="book-band"][data-id="11"]');
@@ -51,11 +50,14 @@ try {
     }
     await go(`[data-action="tong-name"][data-id="${slugOf(top.name)}"]`); await p.evaluate(() => window.scrollTo(0, 0));
     await p.screenshot({ path: `${out}/04-name-letter${tag}.png` });
-    await go('.sgl--tap'); await p.screenshot({ path: `${out}/05-key${tag}.png` });
+    await go('.cx-read--tap[data-action="scout-key"]'); await p.screenshot({ path: `${out}/05-key${tag}.png` });
     await go('[data-action="close-scout-key"].sheet__x');
-    await go('[data-action="back"]'); await go('[data-action="back"]');
+    await go('[data-action="nav"][data-id="city"]'); await go('[data-action="city-tab"][data-id="tongs"]');
     await go(`[data-action="tong-page"][data-id="${tong.id}"]`);
     await p.screenshot({ path: `${out}/06-tong-table${tag}.png`, fullPage: !tag });
+    await go('[data-action="nav"][data-id="crew"]'); await p.screenshot({ path: `${out}/07-crew${tag}.png` });
+    await go('[data-action="crew-pick"]'); await p.screenshot({ path: `${out}/08-runner${tag}.png` });
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) console.log('sideways scroll', tag, over);
     await p.close();
   }
 } finally {
