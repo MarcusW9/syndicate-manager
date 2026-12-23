@@ -5,6 +5,7 @@
 //
 // The player's draft (an order or two and a risk level, until Next round) lives here, not in the game state.
 
+import { keyBtn } from './keybtn.js';
 import * as F from '../core/fight.js';
 import { roundView, planView, orderChoices, sniperChoices, RISK_ORDER, riskWords } from '../core/fightview.js';
 import { lineText, nameList } from '../core/fighttext.js';
@@ -204,10 +205,10 @@ export function renderFightRound(state, esc, face = () => '') {
   const bar = d.pullAsk
     ? `<div class="fs-confirm" role="alertdialog" aria-label="${esc(word('button.pullBack'))}?">
         <p><strong>${esc(word('button.pullBack'))}?</strong> The job ends and everyone comes home. ${esc(pullCost())}</p>
-        <div class="fs-bar"><button class="btn btn--ghost" data-action="fs-pull-no">Stay in the fight</button><button class="btn btn--primary" data-action="fs-pull">${esc(word('button.pullBack'))}</button></div>
+        <div class="fs-bar"><button class="btn btn--ghost" data-action="fs-pull-no">Stay in the fight</button>${keyBtn(word('button.pullBack'), 'data-action="fs-pull"', { wide: true })}</div>
       </div>`
     : `<div class="fs-bar">
-        <button class="btn btn--primary fs-next" data-action="fs-next">${esc(word('button.nextRound'))}${yours || d.risk ? ` <small>· ${yours ? `${yours} changed` : 'risk changed'}</small>` : ''}</button>
+        ${keyBtn(word('button.nextRound'), 'data-action="fs-next"', { cls: 'fs-next', wide: true, sub: yours || d.risk ? `· ${yours ? `${yours} changed` : 'risk changed'}` : '' })}
         ${helpBtn}
         <div class="fs-bar__more">
           <button class="btn btn--ghost" data-action="fs-panel" aria-expanded="${d.panel}">${esc(word('button.changeOrders'))}</button>

@@ -1,4 +1,5 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
+import { keyBtn } from './keybtn.js';
 import { heistEffects } from '../core/heists.js';
 import { heistById } from '../data/heists.js';
 import { callsFor } from '../core/lead.js';
@@ -151,7 +152,7 @@ export function renderMission() {
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
         <p class="muted small">The full report, step by step, is on Today.</p>
-        <button class="btn btn--primary btn--block" data-action="close-mission">Head home</button>
+        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>` : `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
@@ -162,7 +163,7 @@ export function renderMission() {
         ${levelUpCards(r)}
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
-        <button class="btn btn--primary btn--block" data-action="close-mission">Head home</button>
+        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>`;
   }
   return `
@@ -244,7 +245,7 @@ function renderFinale(s) {
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
           <button class="btn btn--ghost" data-action="finale-close">Report</button>
-          <button class="btn btn--primary finale__go" data-action="close-mission">Head home</button>
+          ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'finale__go', wide: true })}
         </div>
       </div>
     </div>`;
@@ -278,7 +279,7 @@ export function renderBuzz() {
         <span class="buzz__face">${callerFace(def)}</span>
         <h2 class="buzz__who">${esc(who)}</h2>
         <p class="buzz__joss"><b>${esc(NAMES.partner)}:</b> ${esc(finale ? `${who} again, on the direct line. It's tonight's business.` : `${who}, on the direct line. That line only rings for the big ones.`)}</p>
-        <button class="btn btn--primary btn--block buzz__pick" data-action="buzz-pickup">Pick up</button>
+        ${keyBtn('Pick up', 'data-action="buzz-pickup"', { cls: 'btn--block buzz__pick', wide: true })}
         <button class="btn btn--ghost" data-action="buzz-later" data-id="${esc(m.id)}">Let it ring</button>
       </div>
     </div>`;
@@ -300,7 +301,7 @@ export function renderBuzz() {
         <div class="buzz__stakes">${stakes}</div>
         <div class="buzz__btns">
           <button class="btn btn--ghost" data-action="buzz-think" data-id="${esc(m.id)}">${finale ? 'Later' : 'Let me think'}</button>
-          <button class="btn btn--primary" data-action="buzz-in" data-id="${esc(m.id)}">${finale ? 'Open the board' : "We're in"}</button>
+          ${keyBtn(finale ? 'Open the board' : "We're in", `data-action="buzz-in" data-id="${esc(m.id)}"`, { wide: true })}
         </div>
       </div>
     </div>`;
@@ -325,7 +326,7 @@ function renderCallIn(s) {
         <p class="crisis__title">That's day ${am.away.day ?? 1} of ${days} done</p>
         <p>${am.watch ? 'They\'ll call you to the next stop on its day. Or stay on the line with them and play the rest now.' : 'They\'ll pick it up again tomorrow, and call if they need us. Or stay on the line with them and play the rest now.'}</p>
         <div class="stack">
-          <button class="btn btn--primary" data-action="let-run">Let them carry on</button>
+          ${keyBtn('Let them carry on', 'data-action="let-run"', { wide: true })}
           <button class="btn btn--ghost" data-action="take-command">Take command: play the rest now</button>
         </div>
       </div>`;
@@ -417,7 +418,7 @@ function renderWayOut(s, v) {
           ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk, c.id)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
         </div>
         <p class="small muted bk__why" data-bk="why">${esc(pick?.cost ?? '')} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
-        <div class="bk__go" role="status">${wait ? `<button class="btn btn--key" data-bk="go" disabled aria-busy="true">${esc(calculating)}</button>` : `<button class="btn btn--key" data-bk="go" data-action="pending" data-id="${esc(pick?.id ?? '')}" ${pick ? '' : 'disabled'}>${esc(go)}</button>`}</div>
+        <div class="bk__go" role="status">${wait ? keyBtn(calculating, 'data-bk="go"', { busy: true }) : keyBtn(go, `data-bk="go" data-action="pending" data-id="${esc(pick?.id ?? '')}"`, { disabled: !pick })}</div>
         <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
       </div>`;
 }

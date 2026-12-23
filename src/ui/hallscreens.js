@@ -1,4 +1,5 @@
 // Tong: the halls list, a hall's own page (compound, raid card, posts), and the tab's header.
+import { keyBtn } from './keybtn.js';
 import { heatIn } from '../core/heat.js';
 import { hallIn, residents, bedsOf, canOpenHall, nextHallExpansion, buyPrice, canMove, freeBeds } from '../core/halls.js';
 import { openRaids, defenceCut, raidOn, defencesIn, defenders, hallShut, raidThreat, postAssignments } from '../core/raids.js';
@@ -142,7 +143,7 @@ export function renderHallPage(d) {
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
     : view ? `<button class="btn btn--block hallpage__start" data-action="build-done">Done</button>`
-    : `<button class="btn btn--primary btn--block hallpage__start" data-action="build-hall" data-id="${esc(d)}">Build defences ›</button><p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
+    : `${keyBtn('Build defences', `data-action="build-hall" data-id="${esc(d)}"`, { cls: 'hallpage__start', wide: true })}<p class="small muted">Defences go on the compound outside. To build rooms, open a building.</p>`;
   const movein = free && movers.length ? `
       <details class="hallmove"><summary class="btn btn--ghost btn--block">Move someone in <span class="muted small">· ${free} free ${free === 1 ? 'bed' : 'beds'}</span></summary>
       <p class="muted small">They settle in today and are free tomorrow.</p>
@@ -280,7 +281,7 @@ export function renderTong() {
       </div>
       ${V.tongNaming !== null ? `<div class="tongname tongname--edit tx-naming">
         <input id="tongname" class="tongname__input" type="text" maxlength="${TONG_NAME_MAX}" autocomplete="off" aria-label="Your tong's name" value="${esc(V.tongNaming)}">
-        <button class="btn btn--primary" data-action="tong-name-save">Save</button>
+        ${keyBtn('Save', 'data-action="tong-name-save"')}
         <button class="btn" data-action="tong-name-cancel">Cancel</button>
       </div>` : ''}
       <div class="jx-cols tx-cols">

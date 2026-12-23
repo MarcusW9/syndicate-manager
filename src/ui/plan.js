@@ -1,5 +1,6 @@
 // Planning a main job: the plan screen around the squad board (ui/board.js), the picker's reads,
 // the plan bar and "What they'll likely meet".
+import { keyBtn } from './keybtn.js';
 import { statLabel } from '../data/stats.js';
 import { openingFor } from '../core/halls.js';
 import { jobGrudge, grudgeOf, GANGS, GRUDGE } from '../core/gangs.js';
@@ -357,13 +358,12 @@ export function renderPlan() {
   const watchWord = watchByDay(state, job) ? 'Watch each stop' : 'Watch live';
   // While Joss reads the job (startPlan) or picks a squad ("Joss's picks"), nothing goes out without his read (owner, 2026-12-09).
   const reading = !!V.plan.reading;
-  const sendGo = reading ? `<div class="planbar__go"><button class="btn btn--primary is-reading" disabled aria-busy="true">${esc(`${NAMES.partner} is calculating…`)}</button></div>` : (() => {
+  const sendGo = reading ? `<div class="planbar__go">${keyBtn(`${NAMES.partner} is calculating…`, '', { cls: 'is-reading', busy: true })}</div>` : (() => {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
     const away = V.plan.mode !== 'live' && canSend;
-    const main = `<button class="btn btn--primary" data-action="${away ? 'send-job' : 'start-job'}" ${V.plan.crew.length ? '' : 'disabled'}>
-        ${V.plan.crew.length ? (away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord) : 'Pick a crew'}
-      </button>`;
+    const main = keyBtn(V.plan.crew.length ? (away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord) : 'Pick a crew',
+      `data-action="${away ? 'send-job' : 'start-job'}"`, { disabled: !V.plan.crew.length });
     const other = !canSend ? '' : `<button class="btn btn--ghost planbar__alt" data-action="${away ? 'start-job' : 'send-job'}" ${V.plan.crew.length ? '' : 'disabled'}>${away ? watchWord : 'Send them'}</button>`;
     return `<div class="planbar__go">${main}${other}</div>`;
   })();
