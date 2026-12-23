@@ -7,6 +7,8 @@ import { templateById } from './jobs.js';
 import { NOTICE_COOLDOWN_DAYS } from './renewals.js';
 import { awayJobs } from './autorun.js';
 import { sideTasksOut } from './sidetasks.js';
+import { contractsOf } from './contracts.js';
+import { expeditionsOut } from './expeditions.js';
 
 /** Why someone can't work today, in a few words: "hurt", "exhausted", "unlucky day". */
 export function outReason(reason = '') {
@@ -74,18 +76,25 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   }
 
   // A hands-off crew coming back is one line with its report, not one line per person.
+  // Whoever is on overwatch, driving or standing by comes back with them.
   const reporting = new Set();
+  // Due home today but still out: they wait on a call, and are free the moment it's answered. `awayUntil` says tomorrow only to
+  // hold them until then, so it is no day to promise (#402).
+  const waiting = new Set();
+  const posts = contractsOf(state).active.filter((c) => !c.ended).map((c) => ({ returnDay: c.endDay, crewIds: c.crewIds }));
+  for (const j of [...awayJobs(state), ...expeditionsOut(state), ...posts]) if (j.returnDay <= state.day) (j.allIds ?? j.crewIds).forEach((id) => waiting.add(id));
   for (const j of [...awayJobs(state), ...sideTasksOut(state)]) {
     if (!within(j.returnDay)) continue;
-    const names = j.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean).map((o) => o.handle);
-    j.crewIds.forEach((id) => reporting.add(`${id}@${j.returnDay}`));
+    const ids = j.allIds ?? j.crewIds;
+    const names = ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean).map((o) => o.handle);
+    ids.forEach((id) => reporting.add(`${id}@${j.returnDay}`));
     items.push({ day: j.returnDay, kind: 'report', name: j.name, names });
   }
 
   for (const op of state.crew) {
     const c = op.condition;
     if (c.injury === 'dead') continue;
-    if (isAway(state, op) && within(c.awayUntil) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
+    if (isAway(state, op) && within(c.awayUntil) && !waiting.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
     if (c.injury !== 'healthy' && c.injuryDays > 0 && within(state.day + c.injuryDays)) {
       items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.injury });
     }

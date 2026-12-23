@@ -11,6 +11,7 @@ import { addOffer } from '../src/core/jobs.js';
 import { sendOff, needsPlayer, autoStep, fightCallDue } from '../src/core/autorun.js';
 import { takeCall, letThemFight, letThemRun, canLetRun, fightCallOpen } from '../src/core/away.js';
 import { advanceDay, isBlocked } from '../src/core/time.js';
+import { upcoming } from '../src/core/upcoming.js';
 import { closeMission, currentStep, resolvePending, resolveCritical, describePending, chooseOption, crisisOdds } from '../src/core/mission.js';
 import { handOffFight } from '../src/core/runbattle.js';
 
@@ -161,4 +162,28 @@ test('a v128 save: crews already out keep fighting on their own', async () => {
   const loaded = await importSave(blob);
   assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(loaded.awayJobs[0].mission.watchFights, false);
+});
+
+test('a crew held on a fight call on its last day is never promised for tomorrow: it is free the day the call is answered (#402)', () => {
+  let held = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    let s = createNewGame({ seed, startCrew: 'fresh' });
+    s.jobs = [];
+    addOffer(s, 'clinic'); // the job in the report: two runners, and the fight comes on its last day
+    s = untilCall(sendOff(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'loud', 'steady', { callIn: 'risky', watchFights: true }));
+    const job = s.awayJobs[0];
+    if (!openCall(s)?.payload?.fight || job.returnDay > s.day) continue;
+    held += 1;
+    const ids = job.mission.crewIds;
+    const names = ids.map((id) => s.crew.find((o) => o.id === id).handle);
+    assert.ok(ids.every((id) => s.crew.find((o) => o.id === id).condition.awayUntil === s.day + 1), 'held out until the call is answered');
+    assert.deepEqual(upcoming(s).filter((i) => i.kind === 'back' && names.includes(i.name)), [], `seed ${seed}`);
+    const after = letThemFight(s, job.mission.jobId);
+    if (after.awayJobs.length) continue; // it called again
+    for (const id of ids) {
+      const op = after.crew.find((o) => o.id === id);
+      if (op && !op.condition.missing) assert.ok(op.condition.awayUntil <= after.day, 'home the same day');
+    }
+  }
+  assert.ok(held, 'some crew called on its last day');
 });

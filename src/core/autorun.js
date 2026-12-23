@@ -291,7 +291,7 @@ export function sendOff(prev, jobId, crewIds, approach, ordersId, opts = {}) {
   am.away = { beats: 0 }; // beats reached so far (core/away.js)
   const days = am.days ?? tpl.days;
   const returnDay = s.day + days;
-  const crew = [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
+  const crew = everyoneOn(am).map((id) => s.crew.find((o) => o.id === id)).filter(Boolean);
   for (const op of crew) op.condition.awayUntil = returnDay;
   s.awayJobs = [...(s.awayJobs ?? []), { returnDay, mission: am }];
   s.activeMission = null;
@@ -331,5 +331,8 @@ export function watchOff(prev, jobId, crewIds, approach, ordersId, opts = {}) {
 
 /** Hands-off jobs still out: [{ returnDay, name, crewIds }]. */
 export function awayJobs(state) {
-  return (state.awayJobs ?? []).map((j) => ({ returnDay: j.returnDay, name: templateById(j.mission.templateId)?.name ?? j.mission.templateId, crewIds: j.mission.crewIds }));
+  return (state.awayJobs ?? []).map((j) => ({ returnDay: j.returnDay, name: templateById(j.mission.templateId)?.name ?? j.mission.templateId, crewIds: j.mission.crewIds, allIds: everyoneOn(j.mission) }));
 }
+
+/** Everyone out on a job: the inside team, and whoever is on overwatch, driving or standing by. */
+const everyoneOn = (am) => [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id])].filter(Boolean);
