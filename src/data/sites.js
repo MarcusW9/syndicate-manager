@@ -641,18 +641,21 @@ const DOCKS = {
   covers: [
     {
       id: 'stacks', aria: 'rows of containers',
+      // Each row of crates is one long container (2026-12-22, the fight look slice 3), so what the tilted map draws is what the
+      // fight uses. Rows close together are one block where both sides keep their cover: nobody fits behind the middle pair
+      // joined (core/fightspots.js measures from a block's middle), so that pair and the south-west one stay two containers each.
       shapes: [
-        { t: 'row', cls: 'sp-cover', x: 16, y: 100, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES },
-        { t: 'row', cls: 'sp-cover', x: 16, y: 150, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 1 },
-        { t: 'row', cls: 'sp-cover', x: 130, y: 156, w: 27, h: 14, step: 31, n: 3, tones: CONTAINER_TONES, shift: 2 },
-        { t: 'row', cls: 'sp-cover', x: 114, y: 44, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 3 },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 100, w: 58, h: 38, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 150, w: 58, h: 14, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 172, w: 58, h: 14, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 130, y: 156, w: 89, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 130, y: 176, w: 89, h: 14, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 114, y: 44, w: 58, h: 14, fill: CONTAINER_TONES[3] },
         { t: 'rect', cls: 'sp-cover', x: 250, y: 160, w: 22, h: 12, fill: CONTAINER_TONES[1] },
-        { t: 'row', cls: 'sp-cover', x: 16, y: 124, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 2 },
-        { t: 'row', cls: 'sp-cover', x: 130, y: 176, w: 27, h: 14, step: 31, n: 3, tones: CONTAINER_TONES, shift: 1 },
-        { t: 'row', cls: 'sp-cover', x: 16, y: 172, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 3 },
-        { t: 'row', cls: 'sp-cover', x: 140, y: 70, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 1 },
+        { t: 'rect', cls: 'sp-cover', x: 140, y: 70, w: 58, h: 14, fill: CONTAINER_TONES[1] },
         { t: 'rect', cls: 'sp-cover', x: 208, y: 48, w: 27, h: 14, fill: CONTAINER_TONES[0] },
-        { t: 'row', cls: 'sp-cover', x: 292, y: 120, w: 20, h: 12, step: 22, n: 3, axis: 'y', tones: CONTAINER_TONES, shift: 2 },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 120, w: 20, h: 12, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 142, w: 20, h: 34, fill: CONTAINER_TONES[3] },
         { t: 'rect', cls: 'sp-cover', x: 18, y: 66, w: 22, h: 12, fill: CONTAINER_TONES[3] },
         { t: 'rect', cls: 'sp-cover', x: 18, y: 82, w: 22, h: 10, fill: CONTAINER_TONES[1] },
       ],
@@ -661,8 +664,8 @@ const DOCKS = {
     {
       id: 'open', aria: 'a few containers and loose crates',
       shapes: [
-        { t: 'row', cls: 'sp-cover', x: 16, y: 150, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES, shift: 2 },
-        { t: 'row', cls: 'sp-cover', x: 140, y: 160, w: 27, h: 14, step: 31, n: 2, tones: CONTAINER_TONES },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 150, w: 58, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 140, y: 160, w: 58, h: 14, fill: CONTAINER_TONES[0] },
         { t: 'rect', cls: 'sp-cover', x: 208, y: 48, w: 27, h: 14, fill: CONTAINER_TONES[3] },
         { t: 'rect', cls: 'sp-cover', x: 24, y: 104, w: 18, h: 12, fill: CONTAINER_TONES[1] },
         { t: 'rect', cls: 'sp-cover', x: 60, y: 176, w: 18, h: 12, fill: CONTAINER_TONES[2] },
@@ -707,8 +710,7 @@ const DOCKS = {
       post: [62, 76],
       rifle: [[176, 24], [118, 58], [118, 194], [300, 194], [300, 40]],
       shapes: [
-        { t: 'rect', cls: 'sp-cover', x: 50, y: 40, w: 27, h: 14, fill: CONTAINER_TONES[0] },
-        { t: 'rect', cls: 'sp-cover', x: 80, y: 40, w: 27, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 50, y: 40, w: 57, h: 14, fill: CONTAINER_TONES[0] },
         { t: 'rect', cls: 'sp-building', x: 50, y: 62, w: 50, h: 24 },
         { t: 'rect', cls: 'sp-door', x: 98, y: 68, w: 5, h: 12 },
       ],
