@@ -54,7 +54,7 @@ s.crew.slice(6).forEach((o) => { o.hall = 'nightMarket'; });
 s.rent = s.halls.reduce((n, h) => n + h.rent, 0);
 s.halls[0].beds = 8; s.rosterCap = 12;
 const news = (id, type, subject, body, day = s.day, read = true) => ({ id, type, day, subject, body, read });
-s.inbox = [news('n1', 'rumour', 'The Red Lantern is hiring', 'Two of their runners walked last week.', s.day, false), news('n2', 'finance', 'Side work paid', 'Ledger and Anvil brought in ¥1,050.'), news('n3', 'crew', 'Padlock is on the mend', 'Ten more days in bed, the medic says.', s.day - 1), news('n4', 'rumour', 'Quiet on the Docks', 'Nobody has seen a patrol there since Monday.', s.day - 1), news('n5', 'finance', 'Side work paid', 'Tram brought in ¥400.', s.day - 2)];
+s.inbox = [news('n1', 'rumour', 'The Red Lantern is hiring', 'Two of their runners walked last week and nobody on the street will say where they went or who is paying them now', s.day, false), news('n2', 'finance', 'Side work paid', 'Ledger and Anvil brought in ¥1,050.'), news('n3', 'crew', 'Padlock is on the mend', 'Ten more days in bed, the medic says.', s.day - 1), news('n4', 'rumour', 'Quiet on the Docks', 'Nobody has seen a patrol there since Monday.', s.day - 1), news('n5', 'finance', 'Side work paid', 'Tram brought in ¥400.', s.day - 2)];
 for (const [t, tier] of [['vest', 'verified'], ['medkit', 'standard'], ['picks', 'standard']]) { const it = makeItem(s, t, tier); it.uid ??= `mock-${t}`; if (t === 'vest') it.unseen = true; s.stash = [...(s.stash ?? []), it]; }
 const quiet = structuredClone(s);
 followHome(s, 'nightMarket', undefined, 'bad');
