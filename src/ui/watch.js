@@ -16,6 +16,7 @@
 import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
+import { cityFor } from './tiltCity.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
@@ -92,7 +93,7 @@ export function renderWatch(ui, state, end = '') {
 const watchKey = (am) => `${am.jobId}|${am.maps?.at ?? ''}${am.insideFloor ? `|floor${am.insideFloor.floor}` : ''}`;
 /** The map's lighting mood (ui/sitemood.js): from the place's key, so a job (or a stop) always looks the same; never rain on a tower
  *  floor (it's indoors). Picture only. */
-const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: p.inside ? 'plain' : moodFor(p.key), district: p.district }; };
+const placeMood = (am) => { const p = runPlace(am, templateById(am.templateId)); return { mood: p.inside ? 'plain' : moodFor(p.key), district: p.district, city: cityFor(p.key, p.district) }; };
 const placeSite = (am) => runSite(am, templateById(am.templateId));
 /** The street an inside job came up from (its own map, as before the floor): where the walk out ends (2026-12-20). */
 const streetOf = (am) => ({ ...am, insideFloor: null });
@@ -306,7 +307,7 @@ async function downToStreet(el, state, me) {
   const street = streetOf(am);
   const tpl = templateById(am.templateId);
   const p = runPlace(street, tpl), place = runSite(street, tpl);
-  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: place, mood: moodFor(p.key), district: p.district, tilt: getPref('fight-look') });
+  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: place, mood: moodFor(p.key), district: p.district, city: cityFor(p.key, p.district), tilt: getPref('fight-look') });
   map.querySelector('.watch__floortag')?.remove();
   const out = am.out ?? [];
   me.plan = bindSitePlan(map.querySelector('.siteplan'), {

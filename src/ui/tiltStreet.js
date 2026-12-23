@@ -7,7 +7,9 @@
 // into is solid, with a front. What hides someone fades (`fades`); what hangs overhead says how low it comes (`low`). Cars and the van stand
 // on the near lane, past the last place anyone in a fight can stand (core/fightspots.js), so no one is ever drawn inside one.
 //
-// tiltStreet(site, { mood, district }) returns { ground, dark, things, far, labels, box, perch, over } (see ui/tilt.js), and
+// What is past the map's edge, how tall the blocks stand and what flies over is the place's city (ui/tiltCity.js), `low` unless told.
+//
+// tiltStreet(site, { mood, district, city }) returns { ground, dark, things, far, labels, box, perch, over } (see ui/tilt.js), and
 //   perch   where the overwatch's token goes: on top of the crane or the roof. The body goes in the `.tm-perch` group inside that thing.
 //   over    the rain, over everything that stands
 // Night and rain are paint, not layers: every colour that is not a light is mixed towards the night (dusk), so nothing is blended while a
@@ -17,6 +19,7 @@ import { MOOD_LOOK, siteHeight } from '../data/sites.js';
 import { COVER } from '../core/fightspots.js';
 import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
+import { tower, tallSign, roofVillage, beyond, sky, passing } from './tiltCity.js';
 
 /** The districts drawn here so far; any other keeps today's map. */
 export const STREETS = new Set(['docks', 'oldTown']);
@@ -122,11 +125,21 @@ function block(q, z, rows, K, r, light, extra) {
   s += P(times((w * (z - 18)) / 30, () => `M${x + 1 + r() * (w - 6)} ${top + 3 + r() * (z - 22)}h3.6v1.2h-3.6Z`), brick[0], op(0.4));
   rows.forEach((s0, j) => { for (let i = 0; i < s0.n; i++) s += pane(s0.x + i * s0.step, top + 4 + j * TALL.floor, 6, 6.4, LIT[s0.tones[i % s0.tones.length]]); });
   for (let i = 0; i < 2; i++) { const ax = x + 10 + r() * (w - 24), ay = top + 5 + Math.floor(r() * rows.length) * TALL.floor; s += R(ax, ay, 7, 5, '#8a94a6') + R(ax, ay + 3.6, 7, 1.4, '#59616f') + C(ax + 2.8, ay + 2.2, 1.6, '#2b323e'); }
-  s += R(x, b - TALL.shop - 1, w, TALL.shop + 1, '#1d1b22');
+  return s + shops(q, r, light) + extra;
+}
+/** The shops along the foot of a block. */
+function shops(q, r, light) {
+  const { x, y, w, h } = q, b = y + h; let s = R(x, b - TALL.shop - 1, w, TALL.shop + 1, '#1d1b22');
   const kinds = r() < 0.5 ? ['noodles', 'shutter', 'door', 'chemist'] : ['chemist', 'door', 'shutter', 'noodles'], row = []; let used = 0;
   for (const k of [...kinds, 'shutter', 'door']) if (used + SHOPS[k].w <= w - 2) { row.push(k); used += SHOPS[k].w; }
   let u = x + 1; const gap = (w - 2 - used) / Math.max(1, row.length); for (const k of row) { const d = SHOPS[k]; s += d.draw(u, b, d.w, r); if (d.light) light(u + d.w / 2, b + 9, d.w * 0.8, 12, d.light, 0.5); u += d.w + gap; }
-  return s + extra;
+  return s;
+}
+/** A high-rise in a block's place (city `towers`): it goes up past the top of the picture. */
+const RISE = 162;
+function highrise(q, r, light) {
+  const { x, y, w, h } = q, b = y + h, c = r() < 0.5 ? ['#ff8098', '#5a1226', '#ff3d5f'] : [CYAN, '#0f3b40', '#3de8d8']; light(x + w - 8, b + 12, 20, 9, c[2], 0.5);
+  return tower(x, b - RISE, w, RISE - TALL.shop, r) + shops(q, r, light) + R(x - 2, b - TALL.shop - 3, w + 4, 2.4, '#59616f') + R(x - 2, b - TALL.shop - 3, w + 4, 0.8, '#98a4b8') + tallSign(x + w - 13, b - 76, 48, c[0], c[1]);
 }
 const tank = (x, b, r0) => E(x, b, r0 + 2, 3, '#0c1018') + R(x - r0, b - 14, r0 * 2, 14, '#6d5a3a') + R(x - r0, b - 14, r0 * 0.6, 14, '#93794c') + E(x, b, r0, 2.8, '#6d5a3a') + E(x, b - 14, r0, 3.2, '#a88b58') + L(`M${x - r0} ${b - 9}h${r0 * 2}M${x - r0} ${b - 4}h${r0 * 2}`, '#3f331f', 0.7);
 const dish = (x, b) => R(x - 0.6, b - 5, 1.2, 5, '#59616f') + E(x, b - 8, 4.4, 3.8, '#59616f') + E(x + 0.8, b - 8.4, 3.2, 2.9, '#8a94a6') + L(`M${x} ${b - 8}l4 -3`, '#c4cad3', 0.6) + C(x + 4, b - 11, 0.8, RED);
@@ -135,7 +148,7 @@ const mast = (x, b) => L(`M${x} ${b}v-20M${x - 3} ${b - 16}h6M${x - 2} ${b - 12}
 /** The overwatch's body goes here (ui/fightbodies.js), their feet at (x, feet): it draws them 5 lower than a body on the ground. */
 const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(${x} ${feet - FEET - 5})"></g>`;
 
-export function tiltStreet(site, { mood = 'plain', district = site.look } = {}) {
+export function tiltStreet(site, { mood = 'plain', district = site.look, city = 'low' } = {}) {
   const look = site.look, K = LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
   const all = [], pools = [], solid = rects(site), of = (...cls) => solid.filter((q) => cls.includes(q.cls)), lines = site.shapes.filter((s) => s.t === 'line' || s.t === 'poly'), props = site.props ?? [];
   const seedAt = (q, k) => hashRng('street', look, k, q.x, q.y);
@@ -149,7 +162,9 @@ export function tiltStreet(site, { mood = 'plain', district = site.look } = {}) 
   // ---- the ground, out past the edge of the map, and what is beyond it
   const road = of('sp-road')[0], kerb = road?.y ?? 212, all0 = { x: -198, y: 2, w: edge + 198, h: kerb - 2 };
   let g = R(-200, -200, 760, 720, '#05070a') + R(all0.x, all0.y, all0.w, all0.h, K.floor) + P(tiles(all0, K.cell, 0, () => r() < 0.17), K.alt[0]) + P(tiles(all0, K.cell, 0, () => r() < 0.17), K.alt[1]) + L(grid(all0, K.cell), K.line, 0.6);
-  g += look === 'docks' ? skyline(edge, r) : backStreet(r);
+  g += city !== 'low' ? beyond(city, look, look === 'docks' ? edge : 560, 2, hashRng('city', look, city, id)) : look === 'docks' ? skyline(edge, r) : backStreet(r);
+  if (city !== 'low' && look === 'docks') g += R(edge, -200, 300, 204, '#080d18') + R(edge, -12, 300, 16, '#1c2c4c', op(0.4)) + P(times(14, () => `M${edge + r() * 90} ${-14 - r() * 12}h1.4v1h-1.4Z`), '#f2c85a', op(0.5));
+  g += sky(city, look, look === 'docks' ? edge : 560, hashRng('sky', look, id));
   for (const q of of('sp-yard')) {
     if (q.h < 20) { g += R(q.x, q.y, q.w, q.h, '#1b1f27') + L(`M${q.x + 1} ${q.y + 1}h${q.w - 2}v${q.h - 2}h${2 - q.w}Z`, '#d8a92c', 1, op(0.6)) + L(times(q.w / 10, (i) => `M${q.x + 6 + i * 10} ${q.y + q.h - 3}l6 ${6 - q.h}`), '#d8a92c', 0.8, op(0.22)); continue; } // a bay painted on the road
     let d = ['', '', '']; for (let j = 0; j < Math.floor(q.h / 3); j++) for (let x = q.x + (j % 2) * 2.5; x < q.x + q.w - 4; x += 5) if (r() < 0.6) d[Math.floor(r() * 3)] += `M${x + 0.4} ${q.y + 1.6 + j * 3}a2.1 1.1 0 0 1 4.2 0a2.1 1.1 0 0 1 -4.2 0Z`;
@@ -214,11 +229,17 @@ export function tiltStreet(site, { mood = 'plain', district = site.look } = {}) 
   // ---- the blocks nobody goes into, what is on their roofs, and the overwatch where the roof is their perch
   const P0 = site.points.perch, aloft = new Set(), up = (q) => T.shop + 4 + T.floor * Math.max(1, site.shapes.filter((s) => s.cls === 'sp-window' && s.t === 'row' && within(q, s.x, s.y)).length);
   for (const q of blocks) {
-    const z = up(q), r1 = seedAt(q, 'block'), rows = site.shapes.filter((s) => s.cls === 'sp-window' && s.t === 'row' && within(q, s.x, s.y)); let on = '';
+    const z = up(q), r1 = seedAt(q, 'block'), rows = site.shapes.filter((s) => s.cls === 'sp-window' && s.t === 'row' && within(q, s.x, s.y)), home = within(q, P0[0], P0[1]); let on = '';
+    if (city === 'towers' && !home) { put('block', q, z, highrise(q, hashRng('rise', q.x, q.y), light), { up: RISE - z - q.h, fades: true, shade: 24 }); for (const p of props.filter((k) => k.kind === 'dish' && within(q, k.x, k.y))) aloft.add(p); continue; }
+    if (city === 'towers') { const b = q.y + q.h - z - 24, r2 = hashRng('rise', q.x, q.y); on += tower(q.x + 6, b - 100, q.w - 12, 100, r2, { s: 0.9, lit: 0.22 }) + R(q.x + 6, b - 2, q.w - 12, 2, '#0b0d12', op(0.6)) + tallSign(q.x + q.w - 17, b - 52, 39, '#5fd8cc', '#0f3b40', 7); } // the shops' roof is the foot of a tower: the overwatch kneels at its edge
+    else if (city === 'roofs') on += roofVillage(q.x, q.y - z, q.w, q.h, hashRng('roof', q.x, q.y), home ? [P0[0] - 18, P0[0] + 18] : null);
+    else {
     on += box(q.x + 8, q.y + 14 - z, 16, 12, 7, '#4b5262', '#2f3541', '#7d8799') + C(q.x + 16, q.y + 13 - z, 3.4, '#1d222b') + mast(q.x + 32, q.y + q.h - z - 14) + (q.w < 86 ? box(q.x + q.w - 28, q.y + 16 - z, 14, 12, 13, '#5d4a44', '#3a2e2b', '#93796d') + R(q.x + q.w - 24, q.y + 18 - z, 6, 10, '#241c1a') : '');
     for (const s of site.shapes.filter((k) => k.cls === 'sp-tank' && within(q, k.cx, k.cy))) on += tank(s.cx, s.cy + 4 - z, s.r + 1);
     for (const p of props.filter((k) => k.kind === 'dish' && within(q, k.x, k.y))) { aloft.add(p); on += dish(p.x + 4, p.y + 9 - z); }
-    if (within(q, P0[0], P0[1])) { const feet = q.y + q.h - z - 3; perch = [P0[0], feet - FEET]; on += perchHere(P0[0], feet) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 4.4, K.wall[1]) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 1.2, K.wall[2]); } // they kneel at the low wall over the street
+    }
+    if (city !== 'low') for (const p of props.filter((k) => k.kind === 'dish' && within(q, k.x, k.y))) aloft.add(p);
+    if (home) { const feet = q.y + q.h - z - 3; perch = [P0[0], feet - FEET]; on += perchHere(P0[0], feet) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 4.4, K.wall[1]) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 1.2, K.wall[2]); } // they kneel at the low wall over the street
     put('block', q, z, block(q, z, rows, K, r1, light, on), { fades: true, shade: 24 });
   }
   // ---- the gantry crane: the plan's three lines are its beam and its two legs
@@ -306,7 +327,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look } = {}) 
   all.sort((a, b) => a.base - b.base || a.x - b.x);
   let shade = ''; for (const q of all) if (q.shade) shade += cast(q.x, q.y, q.w, q.h, q.shade);
   const night = mood === 'night', rain = mood === 'rain', M = MOOD_LOOK[district] ?? MOOD_LOOK.generic, paint = (s) => (rain ? dusk(s, M.night, 0.4, M.tint, 0.1) : night ? dusk(s, '#0a1024', 0.42) : s);
-  const flat = paint(tidy(g + P(shade, '#020306', `${op(night || rain ? 0.6 : 0.45)} class="tm-shade"`))) + lightsOver(pools, `${look}-${id}-${mood}`, night || rain) + (rain ? wet(pools, kerb, edge) : '') + (water && (night || rain) ? shimmer(water, M.water) : '');
+  const flat = paint(tidy(g + P(shade, '#020306', `${op(night || rain ? 0.6 : 0.45)} class="tm-shade"`))) + passing(look) + lightsOver(pools, `${look}-${id}-${mood}`, night || rain) + (rain ? wet(pools, kerb, edge) : '') + (water && (night || rain) ? shimmer(water, M.water) : '');
   const bare = ({ svg, shade: s, ...q }) => q; // eslint-disable-line no-unused-vars
   const things = all.map((q) => ({ ...bare(q), svg: paint(tidy(q.svg)) })), area = [0, -66, 360, H + 66 + 18];
   const roofed = blocks.flatMap((q) => site.labels.filter((l) => within(q, l.x, l.y)).map((l) => [l, { ...l, y: Math.max(l.y, q.y + 12) - up(q) }])), high = new Map(roofed), crane = beam && site.labels.find((l) => Math.hypot(l.x - beam.x2, l.y - beam.y1) < 12);
