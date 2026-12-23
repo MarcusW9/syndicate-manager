@@ -8,7 +8,7 @@ Builds on the two mockups (`docs/mockups/2026-12-22-rooftop/`, `docs/mockups/202
 
 Two runners from different tongs fall out on a job, and later settle it on a roof, where nobody dies.
 
-## Why tongs do this (new canon, needs the `add-lore` skill)
+## Why tongs do this (canon since 2026-12-23, `WORLD.md` "The other tongs")
 
 Tongs work for different clients, and those clients can want opposite things. So crews meet on a job, and sometimes it ends in a brawl (owner, 2026-12-23: "they can brawl and that can lead to discontent or rivalries etc after all they are serving clients who might have competing asks"). Bad feeling stays behind, and now and then a rivalry. When two runners want it finished, they borrow a roof. Both sides load a dose that knocks a person out instead of killing them. Whoever is standing has the last word, and the loser's side buys dinner. The tongs set it up between themselves: no host, no crowd money.
 
@@ -142,7 +142,7 @@ As above, with these differences:
 - **The choice reads "Let them settle it"**, because "Let them go" means leaving us on another tong's offer.
 - **A friendly challenge** that isn't close leaves no rivalry.
 - **Left out:** "did something the street noticed" as a trigger, and an easier split after respect (the same runner almost never turns up at a second job).
-- **Not canon yet:** the custom itself (above) is not in `WORLD.md` until the owner agrees its wording.
+- **Canon:** the custom is in `WORLD.md` since 2026-12-23, in the wording the owner agreed.
 
 ## For the owner to settle
 
