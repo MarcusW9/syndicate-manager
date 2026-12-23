@@ -786,14 +786,14 @@ h1, h2, .btn, .nav__btn, .row__tag, .tier, .risk, .status, .pill, .stat__label, 
 h1 { font-size: 1.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 h2 { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-2); }
 h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
-/* A heading that folds its section (the plan's "What they'll likely meet"): the whole line is the tap target, the arrow sits on the right. */
+/* A heading that folds its section (the plan's "What they might meet"): the whole line is the tap target, the arrow sits on the right. */
 .foldh2::after { display: none; }
 .foldh2__btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
 .foldh2__line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
 .foldh2__peek { color: var(--danger, #ff3d5f); font-size: 0.75rem; }
 .foldh2__arrow { font-size: 0.9rem; color: var(--muted); transition: transform 0.15s; }
 .foldh2__btn[aria-expanded="false"] .foldh2__arrow { transform: rotate(-90deg); }
-span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they'll likely meet as its own column) */
+span.foldh2__btn { cursor: default; } /* a heading that does not fold (What they might meet as its own column) */
 @media (prefers-reduced-motion: reduce) { .foldh2__arrow { transition: none; } }
 .stats dd { font-size: 1.5rem; font-weight: 700; }
 .stats dt { letter-spacing: 0.08em; text-transform: uppercase; }
@@ -4681,8 +4681,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .psheet__notes > * { margin: 0; }
 .pplan { padding-bottom: 12px; }
 .pplan__cols { display: grid; gap: 12px 24px; }
-@media (min-width: 1100px) { .pplan__cols { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.9fr); } }
-@media (min-width: 700px) and (max-width: 1099px) { .pplan__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pplan__col--meet { grid-column: 1 / -1; } .pplan__col--meet .pmeet { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 700px) { .pplan__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
 .plbl { display: block; margin: 0 0 7px; font: 600 0.6rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #6a6470; }
 .plbl i { font-style: normal; color: var(--dsp-teal); margin-left: 6px; }
 .pplan__col > .plbl ~ .plbl { margin-top: 12px; }
@@ -4699,11 +4698,22 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pgoes li > span { display: grid; }
 .pgoes b { font: 700 0.9rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; }
 .pgoes li > span > span { font-size: 0.8rem; color: var(--muted); }
-.pplan__read { display: grid; gap: 4px; justify-items: start; } .pplan__read p { margin: 0; font-size: 0.88rem; color: var(--muted); }
-.pplan__orders { margin: 0; font-size: 0.88rem; }
+/* The verdict over Send them (2026-12-23): the risk, the chance of losing someone, the gaps on a tap, the orders. */
+.pverdict { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--dsp-hair); }
+.pverdict .prisk { font-size: 1rem; min-height: 32px; }
+.pverdict p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.pverdict .is-loss { color: var(--text); } .pverdict .is-loss b { color: #ff5a6e; }
+.pverdict__gaps { order: 2; min-height: var(--tap); margin-left: auto; padding: 0; border: 0; background: none; color: var(--dsp-amber); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.pverdict__loss { order: 1; } .pverdict__aim, .pverdict__orders { order: 3; flex: 1 1 100%; } .pverdict .pwarn { order: 4; flex: 1 1 100%; margin: 6px 0 0; }
+@media (max-width: 699px) { .pverdict__gaps { order: 1; } .pverdict__loss { order: 2; flex: 1 1 100%; } }
 .pmeet { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 16px; }
 .pmeet li { border-bottom: 1px dashed var(--dsp-hair); }
 /* Each row a button (2026-12-09, owner): the risk as four lit bars, the whole row the tap target; it opens its box (ui/meetpop.js). */
+.pskill { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 2px 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pskill:hover { background: #222027; } .pskill > i { font-style: normal; font-size: 0.7rem; color: var(--muted); }
+.pskill__t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; font-size: 0.88rem; }
+.pskill__t b { font: 700 0.95rem var(--display, inherit); letter-spacing: 0.08em; text-transform: uppercase; } .pskill__t small { flex: 1 1 100%; font-size: 0.8rem; color: var(--muted); }
+.pskill__ev { list-style: none; margin: 0 0 6px; padding: 0 0 0 12px; border-left: 1px solid var(--dsp-hair); } .pskill__ev .pmeet__row { padding-right: 22px; } .pmeet .pskill__ev li { border: 0; }
 .pmeet__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 2px 0 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
 .pmeet__row:hover, .pmeet__row.is-on { background: #222027; box-shadow: inset 2px 0 0 var(--dsp-teal); padding-left: 8px; }
 /* The lit bars, in the plan (the Read and these rows): each level's neon, a tight glow, no glow on text (UI-SKIN: glow kept to a minimum). */
@@ -4739,7 +4749,7 @@ html.dispatch { --dsp-card: #17161a; --dsp-hair: #2c2a30; --dsp-panel: #34313a; 
 .pmeetpop__key b { font: 700 0.66rem var(--display, inherit); letter-spacing: 0.14em; text-transform: uppercase; color: #c9c4cc; }
 .pmeetpop__key .is-on { color: #fff; }
 .pmeet .cover__danger { color: #e8766b; }
-.pplan__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--dsp-hair); }
+.pplan__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
 .pplan__go .planbar__go { display: flex; gap: 10px; }
 .pplan__go .btn--primary { min-width: 220px; }
 .pjob .btn--primary { background: var(--dsp-red); border-color: var(--dsp-red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
