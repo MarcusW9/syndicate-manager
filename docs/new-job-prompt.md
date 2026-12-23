@@ -181,6 +181,9 @@ Anchor Society stands beside the ladder, not on it; on the first Monday of each 
 elders rank the city's runners on ability, recent form and fame. It is only their opinion,
 so our own scouting may disagree. The Word is hedged street talk, never
 results or numbers; when the table settles, it says who went up and who went down.
+Their clients can want opposite things, so crews sometimes brawl on a job and bad feeling
+or a rivalry stays behind; two runners settle it on a borrowed roof, one against one, with
+doses that knock out and never kill, and the loser's side buys dinner.
 TONGS AS WORK (2026-11-22): running is a respectable career; a tong (elsewhere, a guild)
 is the alternative to a lifelong corporate post: less security, more independence and a
 say in the work. Tongs range from three people in a damp room to great halls that outlast
