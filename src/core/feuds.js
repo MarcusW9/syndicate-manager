@@ -245,7 +245,7 @@ function settle(state, p, who, call) {
   say(state, 'roof', card, op);
   const last = p.kind === 'rivalry';
   if (near) Object.assign(p, { kind: 'respect', why: 'close', proven: true, due: null, last: state.day });
-  else if (last || p.kind === 'respect') { if (last) { drop(state, p); (state.feuds.done ??= []).push(p.id); } else p.due = null; } // a friendly one leaves no bad blood
+  else if (last || p.kind === 'respect') { if (last) { drop(state, p); (state.feuds.done ??= []).push(p.id); } else Object.assign(p, { why: won ? 'beatThem' : 'beatUs', due: null, last: state.day }); } // a friendly one leaves no bad blood, but both pages say how it went
   else {
     const next = (Math.floor((state.day - 1) / DAYS_PER_SEASON) + 1) * DAYS_PER_SEASON;
     Object.assign(p, { kind: 'rivalry', why: won ? 'beatThem' : 'beatUs', due: next + within(state, FEUD.rematchDays, 'rematch', p.id), by: won ? 'theirs' : 'ours', last: state.day });

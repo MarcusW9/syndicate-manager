@@ -246,8 +246,9 @@ export function playRoofDuel(o) {
   }
 
   function finish() { // the end card, however they got there
-    cut(); slow = 1; paused = false; bars(d.hp); stage.classList.remove('is-barred');
-    if (!F.some((f) => f.out)) { const v = F[d.won ? 1 : 0]; if (d.hp[v.i] <= 0) { v.out = true; v.clip = null; v.air = v.spin = 0; v.run = 0; v.pose(LYING, 240); v.el.classList.add('is-shut'); } }
+    cut(); slow = 1; paused = false; bars(d.hp); stage.classList.remove('is-barred'); cam.push = 0; cam.on = null;
+    for (const f of F) f.air = f.spin = f.run = f.whirl = 0; // skipped in the middle of a jump or a fall: feet, or backs, on the roof
+    const v = F.find((f) => d.hp[f.i] <= 0); if (v) { v.out = true; v.clip = null; v.pose(LYING, 240); v.el.classList.add('is-shut'); say(fill(T.ko, { b: o.names[v.i] })); }
     hear(d.won ? 'win' : 'lose'); root.classList.add('is-over'); $('.rd-end').hidden = false; $('[data-rd="done"]').focus({ preventScroll: true });
   }
   async function play() {

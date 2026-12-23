@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { CALLS, duelOdds, playDuel, rivalFighter, rivalWeapon } from '../src/core/roofduel.js';
-import { noteJobMeeting, tickFeuds, roofChance } from '../src/core/feuds.js';
+import { feudsOf, noteJobMeeting, tickFeuds, roofChance } from '../src/core/feuds.js';
+import { mondayWord } from '../src/core/rivals.js';
 import { resolveDecision } from '../src/core/decisions.js';
 import { dossierOf } from '../src/core/dossier.js';
 import { importSave } from '../src/save/save.js';
 import { FEUD, FEUD_TEXT, fill } from '../src/data/feuds.js';
+import { WORD_TEXT as RIVAL_WORD } from '../src/data/rivals.js';
 import { roofDuelHtml, heldArt, playRoofDuel } from '../src/ui/roofduel.js';
 import { HOLDS } from '../src/ui/roofrig.js';
 
@@ -55,6 +57,55 @@ test('nobody dies on a roof: the worst of it is one light wound, ours', () => {
     assert.equal(d.call, go === 'go' ? 'read' : go.slice(3));
   }
   assert.ok(lost > 0);
+});
+
+/** An open challenge changed first, answered `go`: { before, after, d, m, op, rival, pair }. */
+const fought = (seed, go, change = () => {}) => {
+  const { s, msg } = asking(seed); const pair = s.feuds.pairs[0]; const op = s.crew.find((o) => o.id === pair.opId); change(s, op, pair);
+  const after = resolveDecision(s, msg.id, go), m = after.inbox.find((x) => x.id === msg.id), d = m.payload.duel;
+  return { before: s, after, d, m, op: after.crew.find((o) => o.id === pair.opId), rival: after.rivals.cards.find((c) => c.id === d.cardId), pair: after.feuds.pairs.find((p) => p.id === pair.id) };
+};
+
+test('nobody dies whichever way they fight: any weapon, already hurt, worn out and outclassed', () => {
+  const count = { 'go': 0, 'go:press': 0, 'go:wait': 0 }; let doses = 0;
+  for (const kind of KINDS) for (const go of Object.keys(count)) for (let seed = 1; seed <= 8; seed++) {
+    const { before, after, d, op, rival } = fought(seed, go, (s, o) => {
+      o.gear.bag = arm(o, kind).gear.bag; for (const k of Object.keys(o.stats)) o.stats[k] = 1; // the weakest there could be
+      o.condition.injury = 'light'; o.condition.injuryDays = 5; o.condition.fatigue = 60;
+    });
+    if (!d.won) count[go]++; doses += d.beats.filter((b) => b.dose).length;
+    assert.ok(op, 'still ours'); assert.equal(op.condition.injury, 'light'); assert.ok(op.condition.injuryDays >= 5);
+    assert.ok(rival, 'and theirs still runs'); assert.equal(rival.tongId, before.rivals.cards.find((c) => c.id === rival.id).tongId);
+    assert.deepEqual(after.crew.map((o) => o.id), before.crew.map((o) => o.id)); assert.ok(!after.crew.some((o) => o.condition.injury === 'dead'));
+    assert.deepEqual(after.memorial, before.memorial);
+  }
+  for (const [go, n] of Object.entries(count)) assert.ok(n > 20, `${go}: ${n} losses is too few to prove it`); assert.ok(doses > 0);
+});
+
+test('the result is the same everywhere, and The Word never says who won', () => {
+  const seen = new Set(); const telling = /\b(beat|beaten|won|wins?|winner|lost|lose|loser|victory|defeat\w*|better)\b/i;
+  for (const l of RIVAL_WORD.roof) assert.doesNotMatch(l, telling);
+  for (const kind of ['unfinished', 'respect', 'rivalry']) for (const go of ['go', 'go:press', 'go:wait']) for (let seed = 1; seed <= 24; seed++) {
+    const { before, after, d, m, op, rival, pair } = fought(seed, go, (s, o, p) => { p.kind = kind; });
+    const [up, down] = d.won ? [op.handle, rival.name] : [rival.name, op.handle];
+    assert.ok(m.payload.outcome.startsWith(`${up} beat ${down}`), m.payload.outcome);
+    assert.equal(op.history.at(-1), `Day ${after.day}: ${d.won ? 'beat' : 'lost to'} ${rival.name} on a roof`);
+    const ours = feudsOf(after, { opId: op.id }), theirs = feudsOf(after, { rivalId: rival.runnerId ?? rival.id }); assert.deepEqual(ours, theirs);
+    if (!pair) assert.ok(kind === 'rivalry' && !d.near && !ours.length, 'only the last round ends it');
+    else assert.equal(ours[0].line, d.near ? `${op.handle} and ${rival.name} fought on a roof, and there was very little in it.` : `${up} beat ${down} on a roof, and it was not close.`);
+    const told = after.rivals.word.slice(before.rivals.word.length); assert.deepEqual(told, [{ day: after.day, kind: 'roof', refs: [rival.id, `ours:${op.id}`] }]); // the same entry, whoever won
+    assert.ok(mondayWord(after).some((w) => w.kind === 'roof'));
+    seen.add(`${kind} ${d.near ? 'close' : 'clear'} ${d.won ? 'won' : 'lost'}`);
+  }
+  assert.equal(seen.size, 12, [...seen].join(', '));
+});
+
+test('closed or reloaded in the middle: the saved game already holds the whole fight, and it cannot be fought twice', async () => {
+  for (const go of ['go', 'go:press', 'go:wait']) {
+    const { after, m } = fought(5, go); const back = await importSave({ text: async () => JSON.stringify(after) });
+    assert.deepEqual(back.inbox.find((x) => x.id === m.id), m); assert.deepEqual(back.crew.map((o) => o.condition), after.crew.map((o) => o.condition));
+    for (const other of ['go', 'go:press', 'go:wait', 'drop']) assert.equal(resolveDecision(back, m.id, other), back);
+  }
 });
 
 test('the same answer always gives the same fight, and the odds shown are the fight’s own', () => {
