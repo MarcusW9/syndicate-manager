@@ -25,7 +25,7 @@ export const SPECIALISATIONS = {
     // ghost: heat off when the crew fired no gun in the fight and a bow put someone down (the owner's picks 1 and 3).
     name: 'Stringer', kit: 'bow', inside: true, needs: { marksmanship: 10 }, jobs: 3,
     effect: { firstArrow: true, ghost: 1 },
-    desc: 'Inside, with a folding bow: on a stealth approach they loose one free arrow before the fight starts, and a fight where the crew fires no gun and a bow drops someone leaves one less heat.',
+    desc: 'Inside, with a folding bow: on a stealth approach, the runner looses one free arrow before the fight starts. A fight where the crew fires no gun and a bow drops someone draws 1 less heat.',
     offer: '{op} has carried that bow on three jobs now and never once reached for a gun. There\'s an old archer down on the flood steps who teaches the quiet way: they\'d come back a Stringer.',
   },
   // The first archetypes after Lone Wolf (2026-12-10; drafts/PROPOSAL-traits-and-archetypes.md section 3a). The Duelist: an inside one, as the
@@ -35,7 +35,7 @@ export const SPECIALISATIONS = {
   duelist: {
     name: 'Duelist', kit: 'close', inside: true, needs: { closeCombat: 10, agility: 10 }, jobs: 3,
     effect: { duelHit: 2, duelNerve: 2 },
-    desc: 'At their best fighting close, one on one: when the enemy in front of them is the last one standing, or the last one left in its group, +2 to hit it and +2 nerve against its shots.',
+    desc: 'At their best fighting close, one on one. When the enemy in front of the runner is the last one standing, or the last one left in its group, +2 to hit that enemy and +2 Nerve against its shots.',
     offer: '{op} picks the one who matters and stays on them until it\'s over. Someone I know in Old Town teaches that one-on-one: they\'d come back a Duelist.',
   },
   // The Lookout: on overwatch with any kit (`kit: 'any'`: every overwatch job counts, core/specialisations.js kitJobs; no kit's own numbers
@@ -45,7 +45,7 @@ export const SPECIALISATIONS = {
   lookout: {
     name: 'Lookout', kit: 'any', needs: { awareness: 10 }, jobs: 3,
     effect: { mark: true, callFlanks: true },
-    desc: 'On overwatch with any kit: at the start of a fight they mark the enemy most likely to land a shot (a mark does nothing alone, but a crewmate\'s Breacher or Rout can use it), and while they are up, a flank is called in time and leaves nobody in the open.',
+    desc: 'On overwatch with any kit: at the start of a fight, the runner marks the enemy most likely to land a shot. A mark does nothing alone, but a crewmate\'s Breacher or Rout can use it. While the runner is up, flanks are called in time and leave nobody in the open.',
     offer: '{op} watches the whole yard from up there, not just what\'s in front of the kit. Three jobs outside and they call things before the crew sees them. A bit more practice and they\'d be a Lookout.',
   },
   // The second batch's archetypes (2026-12-11; the draft's section 3a). The Sapper: inside, carrying breaching charges (`kit: 'charges'`: the jobs
@@ -55,7 +55,7 @@ export const SPECIALISATIONS = {
   sapper: {
     name: 'Sapper', kit: 'charges', inside: true, needs: { demolitions: 10 }, jobs: 3,
     effect: { crack: 1, shake: true, heat: 1 },
-    desc: 'Inside, carrying breaching charges: at the start of a fight they throw one into the biggest group of enemies. It cracks a plate on every one of them wearing armour and shakes the ones who might run, so they give up sooner. The fight draws 1 more heat.',
+    desc: 'Inside, carrying breaching charges: at the start of a fight, the runner throws one into the biggest group of enemies. It cracks a plate on every enemy there wearing armour and shakes the ones who might run, so they give up sooner. The fight draws 1 more heat.',
     offer: '{op} has carried charges on three loud jobs now and never once fumbled the det cord. An old demolitions hand at the shipyard could teach them to open a fight with one: they\'d come back a Sapper.',
   },
   // The Firestarter: inside, with the Incendiary Rounds payload (`kit: 'incendiary'`: the jobs gate counts jobs on which they fought carrying it,
@@ -64,13 +64,13 @@ export const SPECIALISATIONS = {
   firestarter: {
     name: 'Firestarter', kit: 'incendiary', inside: true, needs: { demolitions: 8, combat: 10 }, jobs: 3,
     effect: { burnMore: 1, fireShake: true },
-    desc: 'With Incendiary Rounds: a fire they start burns one round longer. When an enemy burning from their fire goes down, the rest of its group are shaken, so the ones who might run give up sooner.',
+    desc: 'With Incendiary Rounds: a fire the runner starts burns one round longer. When an enemy burning from that fire goes down, the rest of its group are shaken, so the ones who might run give up sooner.',
     offer: '{op} has fought on three jobs with incendiary rounds and knows what a fire does to people watching it. A bit more practice and they\'d be a Firestarter.',
   },
   droneJockey: {
     name: 'Drone Jockey', kit: 'drone', needs: { piloting: 10 }, jobs: 3,
     effect: { uses: 1, bonus: 1, neural: 5 },
-    desc: 'On overwatch with a drone: one more action, +1, and half the neural load per action.',
+    desc: 'On overwatch with a drone: one more action, +1 on each roll, and half the neural load per action.',
     offer: '{op} flies that drone like it\'s part of them. A racing crew I know could sharpen them up, and they\'d be a Drone Jockey: longer in the air, less of it in their head.',
   },
 };

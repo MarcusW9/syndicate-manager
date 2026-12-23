@@ -186,7 +186,7 @@ export function renderArmoury(ui, state) {
       const offers = state.armoury?.offers ?? [];
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
-      <p class="muted small">${money(state.cash)} in hand. Overwatch needs a long rifle or a drone.</p>
+      <p class="muted small">${money(state.cash)} in hand. Overwatch needs a long rifle, a drone or a cyberdeck.</p>
       ${[[['rifle', 'assault'], "This week's rifles"], [['pistol'], "This week's sidearms"], [['bow'], "This week's bows"], [['liner'], "This week's Liners"], [['shotgun'], "This week's shotguns"]].map(([types, title]) => {
         const shelf = offers.filter((o) => types.includes(o.type)); // long and assault rifles on one shelf (2026-12-10)
         return `<h3 class="gear__slot">${title}</h3>
@@ -246,7 +246,7 @@ function armouryPanel(ui, state, { tab, stash, groups, crew, worn }) {
       const offers = state.armoury?.offers ?? [];
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
-      <p class="tx-intro">Overwatch needs a rifle or a drone. New guns, bows, Liners and shotguns come in every Monday, each one different.</p>
+      <p class="tx-intro">Overwatch needs a long rifle, a drone or a cyberdeck. New guns, bows, Liners and shotguns come in every Monday, each one different.</p>
       ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"], ['bow', "This week's bows"], ['liner', "This week's Liners"], ['shotgun', "This week's shotguns"]].map(([type, t]) => {
         const shelf = offers.filter((o) => o.type === type);
         return `${grp(t, shelf.length)}${shelf.length ? `<ul class="tx-tbl tx-shop">${shelf.map((o) => offerRow(ui, state, o)).join('')}</ul>` : '<p class="tx-intro">Sold out.</p>'}`;
@@ -386,7 +386,7 @@ export function renderLoadout(ui, state, op, { picked = null } = {}) {
       ${col('What they carry', `${bag.length ? `<ul class="list list--plain bag__list">${bag.map((b) => `<li><strong>${esc(itemTitle(b.item))}</strong> ${tierTag(b.item)} <span class="loadout__eff">${esc(itemEffect(b.item))}</span>${apexHistory(b.item) ? `<br>${apexHistory(b.item)}` : ''}${perkList(b.item)}</li>`).join('')}</ul>`
         : '<p class="muted small">Nothing carried. Tap a space to pack a weapon or a tool.</p>'}
       ${can.ok ? '' : `<p class="muted small">Their gear can't change while they're ${esc(can.reason)}.</p>`}
-      ${kitsFor(op).length ? '' : '<p class="muted small">No rifle or drone: they can\'t take overwatch.</p>'}`)}
+      ${kitsFor(op).length ? '' : '<p class="muted small">No long rifle, drone or cyberdeck: they can\'t take overwatch.</p>'}`)}
     </div>`;
 }
 
@@ -490,8 +490,8 @@ export function renderGearSheet(ui, state, op, slot) {
   };
   const stash = (state.stash ?? []).filter(fits);
   const others = state.crew.filter((o) => o.id !== op.id).flatMap((o) => carried(o).filter(fits).map((item) => ({ item, o })));
-  const why = place.kind === 'bag' ? 'Weapons and tools that fit here: a rifle, sidearm, drone or deck takes 3 spaces, a trauma kit or ghost kit 1.'
-    : place.kind === 'implant' ? `${otherImplant ? `Not a second ${esc(itemName(otherImplant).toLowerCase())}: the same implant twice does nothing twice. ` : ''}Each implant keeps neural load up; two keep it higher.`
+  const why = place.kind === 'bag' ? 'Weapons and tools that fit here: a long rifle, drone or deck takes 3 spaces, a sidearm 2, a trauma kit or ghost kit 1.'
+    : place.kind === 'implant' ? `${otherImplant ? `Not a second ${esc(itemName(otherImplant).toLowerCase())}: wearing the same implant twice adds nothing. ` : ''}Each implant keeps neural load up; two keep it higher.`
     : current ? `Wearing: ${esc(itemTitle(current))}. Whatever you pick swaps with it.` : 'Nothing worn.';
   const swapOut = [...stash, ...others.map((x) => x.item)].map((i) => apexSwapOut(op, i, current)).find(Boolean) ?? null;
   return `

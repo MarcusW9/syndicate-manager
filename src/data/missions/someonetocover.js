@@ -102,7 +102,7 @@ export const SOMEONE_TO_COVER = {
           failure: 'The accountant releases the balance only after the crew absorbs an expedited-processing deduction.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} secured immediate payment of the supervisor\'s outstanding wages.', failure: '{op} absorbed a processing deduction to secure immediate wage payment. Pay -15%.' } },
-        { id: 'bridge_payment', label: 'Advance the disputed balance through Rao', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
+        { id: 'bridge_payment', label: 'Advance the unpaid balance through Rao', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
           cost: { cash: -700 },
           success: '{rao} records the casino\'s debt separately while the supervisor receives the money she earned.',
           failure: '', failureInjury: 'none',

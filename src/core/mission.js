@@ -797,9 +797,9 @@ function canTake(state, am, crew, choice) {
 
 function meetsRequirement(crew, req) {
   if (!req) return { ok: true };
-  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs a ${req.value} on the job` };
+  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs ${/^[aeiou]/.test(req.value) ? 'an' : 'a'} ${req.value} on the job` };
   if (req.kind === 'trait') return crew.some((o) => o.traits.includes(req.value)) ? { ok: true } : { ok: false, reason: 'Nobody on the crew can do this' };
-  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${req.value} ${req.min}+` };
+  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${statLabel(req.value)} ${req.min}+` };
   return { ok: true };
 }
 
@@ -993,7 +993,7 @@ function lawAndRecords(am, crisis, crew, spent, firstPolice, event) {
   const sheets = firstPolice ? crew.filter((o) => bornFx(o, 'has_a_sheet')?.sheetHeat) : [];
   if (!clean && !sheets.length) return;
   const said = [];
-  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so it draws 1 less heat (Clean Record).`); }
+  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so the job draws 1 less heat (Clean Record).`); }
   for (const o of sheets) { am.extraHeat += bornFx(o, 'has_a_sheet').sheetHeat; said.push(`The police know ${o.handle}'s face, so heat goes up by 1 more (Has a Sheet).`); }
   for (const text of said) am.log.push({ kind: clean && text.startsWith(clean.handle) ? 'good' : 'bad', text });
   const line = said.join(' ');
@@ -1126,7 +1126,7 @@ export function chooseOption(prev, choiceId) {
         am.judged = (am.judged ?? 0) + 1;
         hurts = softerInjury(hurts);
         event.judged = { from: choice.failureInjury, to: hurts, die: j.die, value: j.value, need: j.need };
-        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head: it lands softer (judgement).` });
+        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head, so ${hurts === 'none' ? 'nobody is hurt' : 'the injury is lighter'} (judgement).` });
       }
     }
     if (hurts !== 'none') {
@@ -1213,7 +1213,7 @@ export function resolveCritical(prev, option) {
     am.aborted = true;
     am.critical = null;
     am.log.push({ kind: 'choice', text: `You drop the job and get ${op.handle} out.` });
-    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. Pay -50%.` });
+    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. It cost half the pay.` });
     am.log.push({ kind: 'good', text: `${op.handle} makes it to a clinic. Alive.` });
     am.step = am.queue.length;
     finish(state);
@@ -1347,7 +1347,7 @@ function finish(state) {
     g.hall = raid ? hall.district : null;
     const text = g.result === 'clean' ? `${g.pilot.handle} gets them out clean: heat −${g.shed}.`
       : g.result === 'good' ? `${g.pilot.handle} gets them out: heat −${g.shed}.`
-      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was on them lost them before our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
+      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was following lost them before they reached our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
     am.getaway = { handle: g.pilot.handle, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, die: g.die, value: g.value, need: g.need, text };
     am.log.push({ kind: g.tail ? 'bad' : 'good', text });
     record(am, { kind: 'getaway', stat: 'piloting', actor: { id: g.pilot.id, handle: g.pilot.handle }, die: g.die, value: g.value, need: g.need, success: g.margin >= 0, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, follow: g.followed, text, outcomeCost: {} });
@@ -1431,7 +1431,7 @@ function finish(state) {
     op.history.push(`Day ${state.day}: became a veteran`);
     state.inbox.unshift({ id: `veteran-${op.id}-${state.day}`, type: 'crew', day: state.day,
       subject: `${op.handle} is a veteran now`,
-      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. A veteran: from now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Same wage.`, blocking: false, read: false });
+      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
   }
 
   // Growth can mean a pay rise: graduation or main stat +2 since the last deal (core/renewals.js).

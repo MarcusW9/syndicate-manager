@@ -72,14 +72,14 @@ export const KEEP_ONE_COPY = {
     },
     {
       id: 'keep_one_copy_patrol', situations: ['escape'], after: 2,
-      text: 'Corporate security starts closing the floor. One runner is still at the terminal, and one of its officers has stopped beside the bridge door.',
+      text: 'Corporate security starts closing the floor. One runner is still at the terminal, and an officer has stopped beside the bridge door.',
       choices: [
         { id: 'walk', label: 'Ask for time to close the terminal and leave together', kind: 'adapt', stat: 'cool', difficulty: 11, failureInjury: 'none', failureCost: { payCut: 0.25 },
           success: 'The officer holds the bridge door while the crew closes the terminal and walks out.', failure: 'The officer insists the crew step away at once. They leave with the approval number, but the signed copy is still on the terminal.',
-          report: { success: '{op} got the crew and the approved copy off the floor before it closed.', failure: 'Security cleared the floor before the crew could take the signed copy. Pay -25%.' } },
+          report: { success: '{op} got the crew and the signed copy off the floor before it closed.', failure: 'Security cleared the floor before the crew could take the signed copy. Pay -25%.' } },
         { id: 'call_down', label: 'Ask the subcontractor downstairs to call the officer', kind: 'adapt', stat: 'social', difficulty: 10, failureInjury: 'none', failureCost: { payCut: 0.25 },
           success: 'The officer takes her call, checks the visit entry and gives the crew time to close the terminal.', failure: 'The officer will not wait. The crew leaves the signed copy on the terminal and meets the subcontractor outside.',
-          report: { success: '{op} gained time to take the approved copy by asking the subcontractor to vouch for the visit.', failure: 'Security cleared the floor before the subcontractor could help. Pay -25%.' } },
+          report: { success: '{op} gained time to take the signed copy by asking the subcontractor to vouch for the visit.', failure: 'Security cleared the floor before the subcontractor could help. Pay -25%.' } },
         { id: 'abort', label: 'Abort: leave through the bridge door without the copy', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 }, failureInjury: 'none', failure: '',
           success: 'The crew steps away from the terminal. The officer lets them through the bridge door.', report: { success: 'The crew left safely without the records when security closed the floor.' } },
       ],

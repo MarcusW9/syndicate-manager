@@ -23,14 +23,14 @@ export default {
       "A repair listing mentioned {itemFull} among the uncollected work. {who} arranged to inspect the records at {place}.",
     ],
     stealth: [
-      "{who} watched a case matching {itemFull} change hands outside {place}. We stayed far enough behind to look uninterested.",
+      "{who} watched a case the right size for {itemFull} change hands at {place}. We stayed far enough behind to look uninterested.",
       "A seller advertising {itemFull} had stopped answering messages. {who} picked up the trail at {place}.",
     ],
   },
 
   lead: {
     any: [
-      "{who} found the person who had carried the case. They remembered the buyer because the buyer had refused to pay for the stairs.",
+      "{who} found the person who had carried the case. They remembered the buyer because the buyer had refused to pay extra for the stairs.",
       "The seller's old number still worked. We had a collection window to check.",
       "A repair receipt put the gun in a workshop rather than a private collection. {who} arranged to ask about unclaimed work.",
       "Someone recognised the wrapping on the case. We had the name of the business that packed it.",
@@ -115,7 +115,7 @@ export default {
     ],
     gear: [
       "A repairer let {who} take a box of spare springs from the discard shelf. Several were still wrapped.",
-      "{who} found an unopened packet of ammunition in a clearance tray. The owner waved it through with the empty packaging.",
+      "{who} found an unopened packet of ammunition in a clearance tray. The owner said to take it along with the empty packaging.",
       "Someone had thrown out a sound carrying case because its handle had split. {who} kept it for the fittings.",
     ],
     rumour: [
@@ -156,15 +156,15 @@ export default {
       "A fresh collection notice had appeared at {place}. {who} copied the reference before it was taken down.",
       "{who} checked the delivery book at {place}. The case had been signed for under a business name.",
       "Someone at {place} recognised the seller's description. We left with a working number.",
-      "The attendant at {place} agreed to forward our offer. A reply arrived before the desk closed.",
+      "Someone at {place} agreed to forward our offer. A reply arrived before the end of the day.",
     ],
     deadEnd: [
       "The appointment at {place} turned out to concern an empty case. Nobody had thought to mention that.",
       "{who} checked the old notices at {place}. Every useful number had been disconnected.",
     ],
     snag: [
-      "The desk at {place} charged a handling fee before letting us inspect the records. We paid and kept the receipt.",
-      "{who} slipped on a wet step outside {place}. A bruised hip made the rest of the walk less cheerful.",
+      "Someone at {place} charged us a handling fee before letting us inspect the records. We paid and kept the receipt.",
+      "{who} slipped on a wet step near {place}. A bruised hip made the rest of the walk less cheerful.",
     ],
   },
 

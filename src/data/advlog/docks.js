@@ -39,14 +39,14 @@ export default {
     "A canteen queue formed around the arrival board. Nobody left when the times changed.",
     "The tide lifted a tyre against a pier post at regular intervals. {who} began anticipating the squeak.",
     "An empty container rang every time the wind caught its loose door. Nothing else interrupted the wait.",
-    "The crew watched a crane operator eat lunch high above the yard. The lunch break ended; theirs didn't.",
+    "The crew watched a crane operator eat lunch high above the yard. The lunch break ended; the wait didn't.",
     "A dockside radio repeated the same weather bulletin between freight announcements. Nobody had news for the crew.",
     "Someone had put a plastic stool beneath the departure display. {who} watched three different people claim it.", // fixed: smoother end
   ],
 
   snag: [
     "Saltwater had got into the public charging point. Replacing a damaged charging lead cost the crew cash.",
-    "A Red Lantern toll collector noticed the crew asking freight questions. Their interest in the yard stopped being private.",
+    "A Red Lantern toll collector noticed the crew asking freight questions. The crew's interest in the yard stopped being private.",
     "The Wet Sleeve stopped {who} for a neural-load check. The paperwork disappeared after a cash payment.",
     "A loose edge on a loading-bay barrier scraped {who}'s arm. The canteen owner supplied a dressing.",
     "A truck sprayed dirty water across the crew's paperwork. Replacing the damaged copies cost cash.",

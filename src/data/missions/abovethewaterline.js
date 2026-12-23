@@ -48,7 +48,7 @@ export const ABOVE_THE_WATERLINE = {
       id: 'wrapping_torn',
       situations: ['weather', 'street-tech'],
       after: 1, order: 0,
-      text: 'A damaged wrapping exposes one crate to spray from the passing punts. Wet filters are worth nothing, and the cost is not the crew’s to lose.',
+      text: 'A damaged wrapping exposes one crate to spray from the passing punts. Wet filters are worth nothing, and these are not the crew’s to lose.',
       choices: [
         { id: 'reseal_the_wrap', label: '{op} reseals the wrap with a battery-warmed seam', kind: 'push', stat: 'tech', difficulty: 12, neural: 10,
           success: '{op} welds the torn seam with the heat from a scrap battery and the spray beads off.',
@@ -57,7 +57,7 @@ export const ABOVE_THE_WATERLINE = {
           report: { success: '{op} resealed the torn wrapping.', failure: '{op} fused the seam unevenly and damp reached the crate. Pay -15%.' } },
         { id: 'shield_it', label: '{op} shields the crate with their own coat and keeps it moving', kind: 'adapt', stat: 'cool', difficulty: 11,
           success: '{op} walks the crate through the spray without slowing and delivers it dry.',
-          failure: '{op} slows to adjust the coat, and the next punt’s wash soaks the sleeve and the corner.',
+          failure: '{op} slows to adjust the coat, and the next punt’s wash soaks the sleeve and the corner of the crate.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} shielded the crate with a coat and kept moving.', failure: '{op} slowed in the spray and the crate got damp. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave the damp crate for the pump people to judge', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.6 },
@@ -74,7 +74,7 @@ export const ABOVE_THE_WATERLINE = {
       choices: [
         { id: 'check_the_fit', label: '{op} checks the thread and the seal against the old part', kind: 'push', stat: 'tech', difficulty: 13,
           success: '{op} measures the thread, finds it is a half-turn off and says so before anyone fits it.',
-          failure: '{op} misjudges the fit, and the operator spends a quarter hour trying it anyway.',
+          failure: '{op} misjudges the fit, and the operator spends a quarter of an hour trying it anyway.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} identified the mismatched coupling before it was fitted.', failure: '{op} misjudged the fit and the operator tried the filter anyway. Pay -15%.' } },
         { id: 'ask_the_pump_people', label: '{op} asks the pump people to decide whether it is safe to fit', kind: 'adapt', stat: 'social', difficulty: 11,

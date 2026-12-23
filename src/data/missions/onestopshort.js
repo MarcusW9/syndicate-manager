@@ -62,7 +62,7 @@ export const ONE_STOP_SHORT = {
       id: 'one_stop_short_drop', situations: ['threat'], after: 0,
       text: 'A delivery truck blocks the bay at the Old Town stop. There is a marked set-down point one lane over, but the driver has never used it.',
       choices: [
-        { id: 'guide', label: 'Guide the driver to the alternate set-down point', kind: 'adapt', stat: 'piloting', difficulty: 9, failureInjury: 'none', failureCost: { payCut: 0.1 },
+        { id: 'guide', label: 'Guide the driver to the alternative set-down point', kind: 'adapt', stat: 'piloting', difficulty: 9, failureInjury: 'none', failureCost: { payCut: 0.1 },
           success: '{op} gets the van beside a dropped kerb without blocking the lane.', failure: 'The driver waits for the truck to move. The depot adds the waiting charge to the crew’s bill.',
           report: { success: '{op} guided the van to a clear kerb.', failure: 'The van waited for the blocked bay to clear. Pay -10%.' } },
         { id: 'wait', label: 'Keep the passengers aboard until the bay clears', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 }, failureInjury: 'none', failure: '',

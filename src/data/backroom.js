@@ -5,7 +5,7 @@
 
 /** The seats, in the order the screen shows them. `reads`: the stats the seat's strength is the average of ('best': their best job stat). */
 export const SEATS = {
-  scout: { name: 'Scout', reads: ['judgement', 'awareness'], does: 'Reads recruits and other tongs\' names closer: their ceiling is read with less error.' },
+  scout: { name: 'Scout', reads: ['judgement', 'awareness'], does: 'Better at judging how good a recruit or another tong\'s runner can become.' },
   trainer: { name: 'Trainer', reads: ['best', 'leadership'], does: 'Training focus grows faster for everyone on the crew.' },
   medic: { name: 'Medic', reads: ['medical'], does: 'Injuries heal faster at home.' },
   fixer: { name: 'Broker', reads: ['social'], does: 'Bribes, the fixer\'s fee and buyouts cost less, and one more job comes in each week.' }, // id 'fixer' (save v99); named Broker on screen (owner, 2026-12-02: the player is the fixer)
@@ -31,11 +31,11 @@ export const BACKROOM = {
 export const SEAT_WORDS = [[16, 'Exceptional'], [12, 'Good'], [8, 'Capable'], [0, 'Green']];
 
 export const BACKROOM_TEXT = {
-  seated: '{op} takes the {seat}\'s seat in the back room.',
+  seated: '{op} stops taking jobs and takes the {seat}\'s seat.',
   lastJob: '{op} is back for one last job. They return to the {seat}\'s seat when it is done.',
   back: '{op} is back in the {seat}\'s seat after their last job.',
-  letGo: '{op} leaves the back room.',
+  letGo: '{op} gives up their seat.',
   retireSeat: 'Keep them on as {seat}',
-  historySeated: 'Day {day}: took the {seat}\'s seat in the back room',
-  historyLastJob: 'Day {day}: came out of the back room for one last job',
+  historySeated: 'Day {day}: took the {seat}\'s seat',
+  historyLastJob: 'Day {day}: left their seat for one last job',
 };

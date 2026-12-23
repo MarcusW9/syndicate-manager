@@ -161,7 +161,7 @@ export const EXIT_INTERVIEW = {
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} secured the personal documents using the arrival inventory.',
-            failure: '{op} incurred a storage charge to recover the clerk\'s documents. Pay -15%.',
+            failure: '{op} got the clerk\'s documents back, but the desk charged the crew for storage. Pay -15%.',
           },
         },
         {
@@ -189,19 +189,19 @@ export const EXIT_INTERVIEW = {
       choices: [
         {
           id: 'implant_route',
-          label: '{tech} requests a lift service journey',
+          label: '{tech} calls the lift for a service run',
           kind: 'push',
           stat: 'tech',
           difficulty: 15,
           requires: { kind: 'role', value: 'tech' },
           neural: 15,
-          success: '{tech} obtains a service journey to the ground-floor lift lobby.',
-          failure: 'A rejected connection sends a feedback spike through {tech}; the lift accepts a logged emergency service journey.',
+          success: '{tech} gets the lift to make a service run to the ground-floor lobby.',
+          failure: 'A rejected connection sends a feedback spike through {tech}; the lift still goes down, but logs it as an emergency service run.',
           failureInjury: 'serious',
           failureCost: { heat: 1 },
           report: {
-            success: '{tech} secured a lift service journey to ground level.',
-            failure: '{tech} suffered neural feedback before obtaining a logged service journey. Heat +1.',
+            success: '{tech} got the lift to make a service run to the ground floor.',
+            failure: '{tech} suffered neural feedback, and the lift logged an emergency service run. Heat +1.',
           },
         },
         {
@@ -259,7 +259,7 @@ export const EXIT_INTERVIEW = {
         },
         {
           id: 'device_escrow',
-          label: 'Buy sealed device escrow with an independent courier',
+          label: 'Pay an independent courier to hold the phone, sealed',
           kind: 'adapt',
           sure: true,
           stat: 'cool',
@@ -269,7 +269,7 @@ export const EXIT_INTERVIEW = {
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew purchased independent sealed escrow for the clerk\'s phone. Cash -¥1000.',
+            success: 'The crew paid an independent courier to hold the clerk\'s phone, sealed. Cash -¥1,000.',
           },
         },
         {
@@ -312,7 +312,7 @@ export const EXIT_INTERVIEW = {
         },
         {
           id: 'disputed_deposit',
-          label: 'Post a disputed accommodation deposit',
+          label: 'Pay the room charge as a disputed deposit',
           kind: 'adapt',
           sure: true,
           stat: 'cool',
@@ -322,7 +322,7 @@ export const EXIT_INTERVIEW = {
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew posted a disputed accommodation deposit to complete the escort. Pay -25%.',
+            success: 'The crew paid the room charge as a disputed deposit to complete the escort. Pay -25%.',
           },
         },
         {

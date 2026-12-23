@@ -101,7 +101,7 @@ export const WHOSE_BOOK = {
           success: 'She chooses who goes with her and asks the room to leave her place open.',
           failure: '', failureInjury: 'none',
           report: { success: 'A runner went with {numb} to the clinic. Pay -25%.' } },
-        { id: 'abort', label: 'Abort: end the meeting and take her to care', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+        { id: 'abort', label: 'Abort: end the meeting and take her to a clinic', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'The stallholders gather their slips and clear the stairs for her.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew ended the meeting and took {numb} to a clinic. Pay -100%.' } },

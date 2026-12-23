@@ -35,12 +35,12 @@ export const LAST_SITTING = {
           stat: 'social',
           difficulty: 12,
           success: '{op} puts an empty tile case on the table; the regular closes it himself.',
-          failure: 'The players finally stand, but the argument runs into the van hire extension.',
+          failure: 'The players finally stand, but the argument has gone on so long that the van hire has to be extended.',
           failureInjury: 'none',
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} ended the game and cleared the table for packing.',
-            failure: '{op} incurred additional van hire while clearing the final table. Pay -10%.',
+            failure: '{op} cleared the final table, but the argument ran on and the crew paid for extra van hire. Pay -10%.',
           },
         },
         {
@@ -246,7 +246,7 @@ export const LAST_SITTING = {
           stat: 'social',
           difficulty: 11,
           success: '{op} gets a licensed passenger driver to collect them from the tea shop next door.',
-          failure: 'Only a premium booking accepts the pickup; the crew covers the difference.',
+          failure: 'Only a driver charging a premium will take the pickup; the crew covers the difference.',
           failureInjury: 'none',
           failureCost: { cash: -280 },
           report: {
@@ -266,7 +266,7 @@ export const LAST_SITTING = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} escorted the remaining regulars safely to the replacement room.',
-            failure: '{op} incurred additional van hire after a flooded passage delayed the escort. Pay -10%.',
+            failure: 'A flooded passage delayed {op}\'s escort, and the crew paid for extra van hire. Pay -10%.',
           },
         },
         {

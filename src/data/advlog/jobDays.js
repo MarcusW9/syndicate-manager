@@ -25,7 +25,7 @@ export default {
     ],
     stealth: [
       '{who} went over the back wall after dark, looked, and came out the same way. Nobody the wiser.',
-      '{who} followed the night guard on their round and timed every stop, including the one for noodles.',
+      '{who} followed night security on their round and timed every stop, including the one for noodles.',
     ],
     tech: [
       '{who} mapped what was networked in the building from a bench across the road. More than it should be.',
@@ -50,7 +50,7 @@ export default {
       '{who} spent the afternoon teaching a cheap lock decoder about one particular lock.',
     ],
     piloting: [
-      '{who} drove the route at night time, twice, and found the one junction that never clears.',
+      '{who} drove the route at night, twice, and found the one junction that never clears.',
       '{who} borrowed a delivery van and drove it round the block until it stopped feeling borrowed.',
     ],
     social: [
@@ -72,7 +72,7 @@ export default {
   snag: {
     any: [
       'A street sweeper parked across the route out all afternoon. {who} found another one.',
-      'The guard rota changed without warning. {who} spent the day timing it all over again.',
+      'The security rota changed without warning. {who} spent the day timing it all over again.',
       'Somebody at {place} started asking who the crew were waiting for. {who} moved on before the answer mattered.',
       'Rain shorted the streetlight the crew were counting on. {who} says the dark is better anyway, and nearly means it.',
       'A delivery came early and blocked the back door for hours. The crew lost the day and kept the plan.',
@@ -91,7 +91,7 @@ export default {
     ],
     warm: [
       '{who} came away with a bag of egg tarts and an invitation to somebody\'s birthday.',
-      '{who} bought the night guard a coffee. "They looked like they needed it."',
+      '{who} bought someone on night security a coffee. "They looked like they needed it."',
     ],
     hot: [
       '{who} told a taxi driver exactly what they thought of them, in two languages.',

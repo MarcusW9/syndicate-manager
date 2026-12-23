@@ -248,7 +248,7 @@ export function resolveBattleDecision(state, am, choice, view) {
     return afterRound(state, am, { orders: false });
   }
   // Push past the guards still standing.
-  const report = am.raid ? 'You told them to hold the door.' : 'The crew pushed past the guards still standing.';
+  const report = am.raid ? 'You told them to hold the door.' : 'The crew pushed past the enemies still standing.';
   record(am, { kind: 'decision', text: view.text, choice: choice.label, why, report, choiceCost: { heat: BATTLE.press.heat } });
   am.report = [...(am.report ?? []), report];
   am.pending = null;

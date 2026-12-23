@@ -161,7 +161,7 @@ function becomeHothead(state, op) {
 export function fade(state, op, entry, why = '', newId = null) {
   op.earned = (op.earned ?? []).filter((e) => e !== entry);
   const name = EARNED_TRAITS[entry.id].name;
-  op.history.push(`Day ${state.day}: no longer ${name}${why ? ` (${why})` : ''}.`);
+  op.history.push(`Day ${state.day}: no longer ${name}${why ? ` (${why === 'makes room' ? 'made room for a newer trait' : why})` : ''}.`);
   const about = entry.district ? ` (${districtText(entry.district)})` : entry.client ? ` (${clientName(entry.client)})` : '';
   const body = why === 'makes room' && newId
     ? `${op.handle} carries two passing traits at most, and ${EARNED_TRAITS[newId].name} has pushed out ${name}, the older one.`
@@ -227,7 +227,7 @@ export function jobMods(op, { stat, job }) {
   if (sit.has('neural') && earnedOf(op, 'burned_out')) out.push({ value: -1, note: 'Burned Out (neural work) −1' });
   if (earnedOf(op, 'overconfident')) {
     if ((job.difficulty ?? 0) >= 6) out.push({ value: 1, note: 'Overconfident +1' });
-    if (job.safest) out.push({ value: -1, note: 'Overconfident (thinks this beneath them) −1' });
+    if (job.safest) out.push({ value: -1, note: 'Overconfident (thinks this is beneath them) −1' });
   }
   if (!job.side && op.condition?.injury === 'light' && earnedOf(op, 'second_wind') && !(job.secondWindUsed ?? []).includes(op.id)) out.push({ value: 2, note: 'Second Wind (shrugs off the hurt) +2' });
   if (job.side && job.solo && earnedOf(op, 'shaky')) out.push({ value: -1, note: 'Shaky, alone −1' });

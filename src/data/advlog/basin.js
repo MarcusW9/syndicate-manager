@@ -95,12 +95,12 @@ export default {
   ],
 
   snag: [
-    "The cheap bar introduced a race-night table minimum while we waited. We paid it rather than lose the agreed meeting spot.",
+    "A cheap bar introduced a race-night table minimum while we waited. We paid it rather than lose the agreed meeting spot.",
     "{who} caught a finger on a bent staple beneath a tack-shop counter. A shallow cut needed cleaning before we continued.",
     "The course tram stop closed for crowd control. We paid a shared-van fare to move the load round the perimeter.",
     "A hospitality trolley clipped our tea table beneath the footbridge. We paid for the broken pot while the catering staff argued about whose route it was.",
     "The parcel counter charged an extra holding fee once the race-night shutters went down. We paid to keep the collection available.",
-    "{who} slipped on wet betting slips outside the Old Stand. A bruised knee made the steps slower.",
+    "{who} slipped on wet betting slips outside the Old Stand. A bruised knee made the rest of the walk slower.",
     "The handcart hire ran past its return time while a course delivery blocked the lane. We paid for another period.",
     "A Silver Fan collector charged us for waiting beside an Undercroft counter. We paid rather than turn the appointment into a dispute.",
     "A loose buckle on a workshop display tore our bag. The tack repairer charged a little to stitch the seam.",
@@ -112,7 +112,7 @@ export default {
     "A delivery trolley rolled over the corner of our bag outside the laundry depot. We paid the alterations counter to replace the fastening.",
     "The handcart depot charged a cleaning fee for the wet paper caught round its wheels. We paid after the attendant pointed to the sign.",
     "{who} bumped a shoulder against a low beam beneath the betting-hall stairs. A small bruise was enough to make the return trip more careful.",
-    "The café beside the licensed betting shop switched to race-night prices before bringing the bill. We paid and kept the menu photograph.",
+    "The café beside the licensed betting shop switched to race-night prices before bringing the bill. We paid and kept a photo of the menu.",
     "A passing trolley knocked our document wallet into a gutter outside the course. We paid to reprint the pages the water had reached.",
     "The public collection counter closed while we waited in its queue. We paid for overnight storage rather than move the load again.",
     "{who} caught a thumb beneath a folding bench outside the Old Stand. A small scrape interrupted the wait.",

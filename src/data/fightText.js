@@ -384,15 +384,15 @@ export const FIGHT_TEXT = {
   // Cash In as a move (2026-12-13; Claude's DRAFT wording, drafts/writing-tasks.md): the burst's own lines.
   'corrode': "{who}'s round eats into {enemy}'s armour.", // Corrosive Rounds exposes the body it hit (2026-12-15, owner-approved)
   'corrodeNext': "The acid spreads to {enemy}'s armour.", // ... and the next armoured body in its group
-  'rendHit': "{who} spikes {enemy} while their load is weak.",
+  'rendHit': "{who} spikes {enemy} at a weak moment.",
   'rendCrack': "{who} spikes {enemy} and splits their armour.",
   'rendOut': "{who} spikes {enemy} and finishes them.",
   'rendMiss': "{who} goes for the spike, but {enemy} twists clear.",
-  'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
-  'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
+  'cashHit': "{who}'s round goes through {enemy}, already in trouble, and hits all the harder.",
+  'cashCrack': "{who}'s round cracks the armour on {enemy}, who was already in trouble.",
   'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
   'cashMiss': "{who}'s round goes just wide of {enemy}.",
-  'blast': '{enemy} goes up as they fall, and it hits the ones beside them.',
+  'blast': '{enemy} goes up as they fall, and the blast hits the ones beside them.',
   'blastHit': 'The burst catches {enemy}.',
   'blastCrack': 'The burst cracks {enemy}\'s armour.',
   'blastOut': 'The burst takes {enemy} down too.',
@@ -401,7 +401,7 @@ export const FIGHT_TEXT = {
   'callsOne': '{enemy} makes a call, and one more {kind} is on the way.', // the White Paper Fan (2026-12-15)
   'alarmClock': 'Time is up on the alarm: more of them are on the way.',
   'withdrew': '{who} pulls out of the fight.',
-  'enemyFled': 'The remaining hired guns break and run.',
+  'enemyFled': 'Enemies break and run, with too few of their group left to hold.',
   'bossDownFled': '{enemy} is down, and the rest of them break and run.', // a big raid's boss (2026-12-15)
   'bossDownFledDrones': '{enemy} is down, and the rest of them break and run. The drones fight on.',
   'bossDown': '{enemy} is down.',
@@ -454,8 +454,8 @@ export const FIGHT_TEXT = {
   'view.lead.insideDown': '{who} is down: nobody is steadying the crew.',
   'view.lead.cut': "{who}'s link is cut this round: a radio call got through.",
   'view.lead.directed': '{who} moved {mover} to cover {target}.',
-  'view.lead.left': '{who} in the chair can re-order {n} more this fight.',
-  'view.lead.spent': '{who} in the chair has used their re-orders.',
+  'view.lead.left': '{who}, directing the fight, can send a runner to protect a crewmate {n} more {n:time|times} this fight.',
+  'view.lead.spent': '{who}, directing the fight, cannot send anyone else to protect a crewmate.',
   'view.lead.coming': 'Coming: {what}.',
   'view.lead.nothing': 'Nothing more is coming that the chair can see.',
   'view.lead.arriving': '{n} called in, here round {round}',
@@ -482,7 +482,7 @@ export const FIGHT_TEXT = {
   'order.holdFire': 'Hold fire',
   'order.relocate': 'Relocate',
   'order.sniperTag': '{who} · perch',
-  'view.deck.drone': '{who} on the deck goes for {enemy}: disable it, or take it over on a strong roll.',
+  'view.deck.drone': '{who} on the deck goes for {enemy}: a success disables it, and a strong roll takes it over.',
   'view.deck.jam': "{who} on the deck will jam {enemy}'s call.",
   'view.deck.blind': '{who} on the deck will loop the cameras on {enemy}: their shot is harder.',
   'intent.shield': '{who} shields {target} ({why}).',
@@ -494,7 +494,7 @@ export const FIGHT_TEXT = {
   'intent.carry': '{who} tries to carry {target} to the {ride} ({why}).',
   'intent.move': '{who} moves back into cover ({why}).',
   'intent.hunker': '{who} stays behind cover ({why}).',
-  'intent.suppress': '{who} lays down fire on {enemies}: their shots at half if it lands, and {who} is in the open this round{left} ({why}).', // 2026-12-10
+  'intent.suppress': '{who} steps into the open to lay down fire on {enemies}. If it lands, their chance to hit is halved this round{left} ({why}).', // 2026-12-10
   'view.magazine': '; one magazine left after this',
   'view.magazineLast': '; the last magazine',
   'view.magazines': '; {n} magazines left after this',
@@ -526,9 +526,9 @@ export const FIGHT_TEXT = {
   'dilemma.techUnderFire.cover': 'Cover {protected}',
   'dilemma.techUnderFire.cover.tradeoff': 'This round everyone else covers {protected}, then goes back to their orders. {protected} stays on theirs.',
   'dilemma.techUnderFire.radio': 'Hit the caller',
-  'dilemma.techUnderFire.radio.tradeoff': 'This round your best shot goes for the radio caller, if one is shown, then back to their orders. Shots can miss, so the call may still go out.',
+  'dilemma.techUnderFire.radio.tradeoff': 'This round your best shot goes for the radio caller, if one is shown, then goes back to their orders. Shots can miss, so the call may still go out.',
   'dilemma.techUnderFire.jam': 'Have {protected} jam',
-  'dilemma.techUnderFire.jam.tradeoff': 'This round {protected} stops working the hack to jam the radio: no hack progress. The jam can fail. Then back to their orders.',
+  'dilemma.techUnderFire.jam.tradeoff': '{protected} uses this round to jam the radio, so the hack makes no progress. After that, they go back to their orders. The jam can fail.',
   'dilemma.techUnderFire.carryOn': 'Keep current orders',
   'dilemma.pullOutPoint.changed': '{who} {n:is|are} at the point where a {level} crew pulls out.',
   'dilemma.pullOutPoint.pullOut': 'Pull {who} out',
@@ -698,9 +698,9 @@ export const FIGHT_TEXT_VARIANTS = {
     "Some of it splashes onto {enemy}'s armour and eats in.",
   ],
   'rendHit': [
-    "{who} spikes {enemy} while their load is weak.",
+    "{who} spikes {enemy} at a weak moment.",
     '{who} sends a spike through {enemy}, already in trouble.',
-    '{who} takes the opening the crew made, and the spike tells on {enemy}.',
+    '{who} takes the opening the crew made, and the spike bites into {enemy}.',
   ],
   'rendCrack': [
     "{who} spikes {enemy} and splits their armour.",
@@ -718,18 +718,18 @@ export const FIGHT_TEXT_VARIANTS = {
     '{who} goes to spike {enemy}, and they slip it.',
   ],
   'cashHit': [
-    "{who}'s round goes through {enemy}, already in trouble, and it tells.",
+    "{who}'s round goes through {enemy}, already in trouble, and hits all the harder.",
     "{who}'s round finds {enemy} where the crew has already hurt them.",
     "{who}'s round lands on {enemy}, and everything the crew did to them counts.",
   ],
   'cashCrack': [
-    "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
-    "{who}'s round splits {enemy}'s armour, and the crew's work on them tells.",
-    "{who}'s round breaks a plate on {enemy}, and the damage already done tells.",
+    "{who}'s round cracks the armour on {enemy}, who was already in trouble.",
+    "{who}'s round splits {enemy}'s armour, on top of what the crew has already done to them.",
+    "{who}'s round breaks a plate on {enemy}, adding to the trouble they were in.",
   ],
   'cashOut': [
     "{who}'s round finishes {enemy}, who was already in trouble.",
-    "{who}'s round puts down {enemy}, whom the crew had already marked.",
+    "{who}'s round puts down {enemy}, whom the crew had already softened up.",
     "{who}'s round ends {enemy}, and the crew's work on them is paid in full.",
   ],
   'cashMiss': [
@@ -738,9 +738,9 @@ export const FIGHT_TEXT_VARIANTS = {
     "{who}'s round goes past {enemy} without connecting.",
   ],
   'blast': [
-    '{enemy} goes up as they fall, and it hits the ones beside them.',
+    '{enemy} goes up as they fall, and the blast hits the ones beside them.',
     '{enemy} bursts as they drop, and the rest of them are too close.',
-    'When {enemy} drops, it takes the ground around them with it.',
+    'When {enemy} drops, the blast tears through the rest of the group.',
   ],
   'blastHit': [
     'The burst catches {enemy}.',
@@ -754,7 +754,7 @@ export const FIGHT_TEXT_VARIANTS = {
   ],
   'blastOut': [
     'The burst takes {enemy} down too.',
-    '{enemy} is caught in it and goes down.',
+    '{enemy} is caught in the burst and goes down.',
     'The blast is too much for {enemy}.',
   ],
   'refresh': [

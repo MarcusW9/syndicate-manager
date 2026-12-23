@@ -120,7 +120,7 @@ export const INCIDENTS = {
     name: 'The contact', situations: ['crowd', 'threat'], stats: ['social', 'cool'], diff: 0,
     text: 'The one person with access has to believe {op}.',
     hOk: '{op} sells it', ok: '{op} gets the access and a handshake.',
-    hBad: 'The contact gets suspicious', bad: 'The contact hesitates, then makes a call. {op} gets half of what you came for.',
+    hBad: 'The contact gets suspicious', bad: 'The contact hesitates, then makes a call. {op} only gets part of what you came for.',
     fail: { alert: 1, payCut: 0.15 },
   },
 };

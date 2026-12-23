@@ -42,7 +42,7 @@ export const QUARTER_TO_TWO = {
           stat: 'cool',
           difficulty: 8,
           success: `He shows you where the fibres have gone pale inside the twist, then hands you a sound length to feel the difference.`,
-          failure: `{op} glances towards the clock above the landing; he puts the rope away without finishing.`,
+          failure: `{op} glances towards the clock above the landing; {ferryman} puts the rope away without finishing.`,
           failureInjury: 'none',
           failureCost: { clientTrust: -5 },
           report: {
@@ -323,7 +323,7 @@ export const QUARTER_TO_TWO = {
         },
         {
           id: 'row',
-          label: 'Row the stern clear while the Ferryman repairs',
+          label: 'Row the stern clear while the Ferryman fixes the engine',
           kind: 'adapt',
           stat: 'piloting',
           difficulty: 11,
@@ -338,7 +338,7 @@ export const QUARTER_TO_TWO = {
         },
         {
           id: 'wait',
-          label: 'Hold at anchor and let the Ferryman repair',
+          label: 'Hold at anchor and let the Ferryman fix the engine',
           kind: 'adapt',
           sure: true,
           stat: 'cool',

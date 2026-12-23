@@ -114,7 +114,7 @@ export function openHall(prev, district) {
   state.inbox.unshift({
     id: `hall-${district}-${state.day}`, type: 'finance', day: state.day,
     subject: `A hall in ${districtInText(district)}`,
-    body: `${site.introducer ?? CLIENTS.find((c) => c.id === site.contact)?.name ?? 'Our contact'} put in a word, and we've taken ${site.place}. ${site.beds} beds, ${money(site.rent)} a week. Paid ${money(site.deposit)}. Nobody lives there yet: move someone in from their page on the Crew screen.`,
+    body: `${site.introducer ?? CLIENTS.find((c) => c.id === site.contact)?.name ?? 'Our contact'} put in a word, and we've taken ${site.place}. ${site.beds} beds, ${money(site.rent)} a week. Paid ${money(site.deposit)}. Nobody lives there yet: move someone in from their page in Roster.`,
     blocking: false, read: false,
   });
   postSiltLead(state);
@@ -185,7 +185,7 @@ export function expandHall(prev, district) {
 /** Can this runner move into that hall today? { ok, reason }. */
 export function canMove(state, opId, district) {
   const op = state.crew.find((o) => o.id === opId);
-  if (!op || op.freelance) return { ok: false, reason: 'Not one of ours' };
+  if (!op || op.freelance) return { ok: false, reason: 'Not one of our runners' };
   if (!hallIn(state, district)) return { ok: false, reason: 'No hall there' };
   if ((op.hall ?? HOME_HALL) === district) return { ok: false, reason: 'Already lives there' };
   if ((op.condition.awayUntil ?? 0) > state.day) return { ok: false, reason: 'Out on a job' };
@@ -260,7 +260,7 @@ function offerHall(state, district) {
   state.inbox.unshift({
     id: `hall-offer-${district}`, type: 'crew', kind: 'hall-offer', day: state.day,
     subject: `${name ?? 'A contact'} has a place for us in ${districtInText(district)}`,
-    body: `${name ?? 'They'} can put us in ${site.place}: ${site.beds} beds, ${money(site.rent)} a week, ${money(site.deposit)} down. A hall there means people of ours living in ${districtInText(district)}, more rent, and somewhere else to look after. No rush; the offer stands.`,
+    body: `${name ?? 'They'} can put us in ${site.place}: ${site.beds} beds, ${money(site.rent)} a week, ${money(site.deposit)} down. A hall there means some of our runners living in ${districtInText(district)}, more rent, and somewhere else to look after. No rush; the offer stands.`,
     payload: { district }, blocking: false, read: false,
   });
 }

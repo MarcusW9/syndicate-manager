@@ -11,7 +11,7 @@ export const LAST_TETHER = {
   days: 2,
   crewSize: 4,
   keyStats: ['cool', 'social', 'stealth'],
-  brief: '{rao} turns the shop sign to CLOSED. "Signal 8, beta. The Hei Lok should be coming down. Instead, it\'s casting off with every Silver Fan marker in the market. Burn them before it clears the harbour and half these stalls wake up owing nothing."',
+  brief: '{rao} turns the shop sign to CLOSED. "Signal 8, beta. The Hei Lok should be coming down. Instead, it\'s casting off with every Silver Fan marker in the market. Burn them before it clears the harbour, and half these stalls wake up owing nothing."',
   maps: {
     start: 'winch',
     heading: 'Getting aboard the Hei Lok',

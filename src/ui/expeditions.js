@@ -53,8 +53,8 @@ export function renderExpeditionPlan() {
       <p class="body">${esc(g.pitch)}</p>
       <div class="riskcard">
         <p><strong>Brings home:</strong> ${esc(g.met)} if it goes well; ${esc(g.partial)} if it half works; ${esc(g.failed)} if not. Cash, gear or a rumour can turn up on any day.</p>
-        <p><strong>If a deal goes wrong:</strong> they call you. Watch the fight, let them fight it, or pull out (everyone home). Cautious and steady lose nobody without asking you.</p>
-        <p class="muted small">Rolled on ${g.stats.map(statName).join(', ')}, whoever is best at each. A snag can cost a little cash or a light injury. You can pull them out any day.</p>
+        <p><strong>If a deal goes wrong:</strong> they call you. Watch the fight, let them fight it, or pull out (everyone comes home). A crew on cautious or steady orders never loses anyone without asking you.</p>
+        <p class="muted small">The trip tests ${g.stats.map(statName).join(', ')}. Whoever is best at each one rolls. A snag can cost a little cash or a light injury. You can pull them out any day.</p>
       </div>
       <h2>Where</h2>
       <div class="expwhere" role="group" aria-label="District">

@@ -57,7 +57,7 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
     beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
-    desc: 'Once per fight, when they shoot with at least two enemies standing, the shot ricochets by itself through up to three of them. Each hit is rolled as a normal shot. It works with any weapon except a close weapon.',
+    desc: 'Once per fight, when the runner shoots with at least two enemies standing, the shot ricochets by itself through up to three of them. Each hit is rolled as a normal shot. It works with any weapon except a close weapon.',
     offer: '{op} has the eye for Ricochet: one shot through several targets. We could make something of that.',
   },
   // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
@@ -68,7 +68,7 @@ export const MOVES = {
     id: 'counter', name: 'Counter', uses: 1, look: 'slash',
     pieces: [{ when: 'onMissed', who: 'shooter', what: 'strike' }],
     slot: 'move', needs: { agility: 10 },
-    desc: 'Once per fight, when an enemy\'s shot misses them, they step in and strike the shooter in close combat. Agility adds to the blow, on top of Strength.',
+    desc: 'Once per fight, when an enemy\'s shot misses the runner, the runner steps in and strikes the shooter in close combat. Agility adds to the blow, on top of Strength.',
     offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
   },
   // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"; any weapon once learned,
@@ -79,7 +79,7 @@ export const MOVES = {
     id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
     slot: 'move', needs: { marksmanship: 10 },
-    desc: 'Once per fight, any attack of theirs that drops its target carries on into the next enemy of the same group, as a second attack. Learned after bow jobs; works with any weapon.',
+    desc: 'Once per fight, an attack that drops its target carries on into the next enemy of the same group, as a second attack. Learned after bow jobs; works with any weapon.',
     offer: '{op} could put an arrow through one of them and into the one behind.',
   },
   // Pinning Shot: a hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
@@ -91,7 +91,7 @@ export const MOVES = {
     id: 'overcharge', name: 'Overcharge', uses: 1, look: 'overcharge', liner: true,
     pieces: [{ when: 'onAttack', who: 'target', what: 'charge' }],
     slot: 'move', needs: { marksmanship: 9, tech: 7 },
-    desc: 'Once per fight, with a Liner, they fire one beam for 6 HP more than a plain shot, at a target a plain shot would not drop. Then the Liner vents and they sit out the next round.',
+    desc: 'Once per fight, with a Liner, the runner fires one beam for 6 HP more than a plain shot, at a target a plain shot would not drop. Then the Liner vents and the runner sits out the next round.',
     offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
   },
   // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
@@ -114,7 +114,7 @@ export const MOVES = {
     id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
     slot: 'move', needs: { combat: 5 },
-    desc: 'Once per fight, instead of a shot at a group of two or more, they throw a frag grenade. It needs no roll and hits every enemy in that group for about 8 HP. A plated enemy only has its plate cracked.',
+    desc: 'Once per fight, instead of shooting, the runner throws a frag grenade at a group of two or more enemies. It needs no roll and hits every enemy in that group for about 8 HP. A plated enemy only has its plate cracked.',
     offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
   },
   // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
@@ -124,7 +124,7 @@ export const MOVES = {
     id: 'jumpStart', name: 'Jump Start', uses: 1, word: 'Jolt',
     pieces: [{ when: 'onDowned', who: 'downed', what: { revive: 10 } }],
     slot: 'move', needs: { tech: 8, medical: 8 },
-    desc: 'Once per fight, the moment a crewmate goes down, they jolt that crewmate straight back to their feet with 10 HP. It takes no roll and none of their own action, and it never works on themselves.',
+    desc: 'Once per fight, the moment a crewmate goes down, the runner jolts that crewmate straight back to their feet with 10 HP. It needs no roll and doesn\'t use up the runner\'s action. It never works on the runner who has it.',
     offer: '{op} has rigged a shock glove off a defib pack. If someone drops, one jolt and they are back up.',
   },
   pinningShot: {
@@ -145,7 +145,7 @@ export const MOVES = {
     id: 'slug', name: 'Slug', uses: 1, shotgun: true, word: 'Slug',
     pieces: [{ when: 'onAttack', who: 'target', what: 'heavy' }],
     slot: 'move', needs: { combat: 9, cool: 7 },
-    desc: 'Once per fight, the first time they fire from cover at an enemy with armour plate, they fire one slug at that enemy instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through the plate, cracking it. Needs a shotgun.',
+    desc: 'Once per fight, the first time the runner fires from cover at an enemy with armour plate, the shot is one slug instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through the plate, cracking it. Needs a shotgun.',
     offer: '{op} keeps one slug back for whatever the spread won’t stop. We could make something of that.',
   },
   // Knocked Back: every body a blast of their shotgun fired up close (stepped out of cover) hits past the plate and leaves up is knocked
@@ -155,7 +155,7 @@ export const MOVES = {
     id: 'knockedBack', name: 'Knocked Back', shotgun: true, word: 'Knocked back',
     pieces: [{ when: 'onHit', who: 'target', what: 'knock' }],
     slot: 'move', needs: { combat: 8, strength: 8 },
-    desc: 'When they fire their shotgun from up close, out of cover, everyone in cover the blast hurts and leaves standing is knocked back. For the next round their cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
+    desc: 'When the runner fires a shotgun from up close, out of cover, every enemy in cover that the blast hurts and leaves standing is knocked back. For the next round that enemy\'s cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
     offer: '{op} doesn’t just hit people up close: they move them. We could make something of that.',
   },
   // Both Barrels: once a fight, by itself, the first time they fire with at least three enemies up in the target's group: the shotgun fires
@@ -164,7 +164,7 @@ export const MOVES = {
     id: 'bothBarrels', name: 'Both Barrels', uses: 1, shotgun: true, word: 'Both barrels',
     pieces: [{ when: 'onAttack', if: { groupUp: 3 }, who: 'target', what: 'barrels' }],
     slot: 'move', needs: { combat: 9, strength: 7 },
-    desc: 'Once per fight, the first time they fire at a group with three or more enemies still standing, they fire the shotgun twice that round at that group. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
+    desc: 'Once per fight, the first time the runner fires at a group with three or more enemies still standing, the shotgun fires twice at that group in the same round. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
     offer: '{op} never fires one barrel when two will do. We could make something of that.',
   },
 };
@@ -241,7 +241,7 @@ Object.assign(PAYLOADS, {
     id: 'rout', name: 'Rout', family: 'fear', word: 'Fear', immune: [],
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'shaken' } }, { when: 'onKill', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'shaken' } }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'Each enemy they drop shakes the next one in its group who might run, and a marked one shakes two. A shaken enemy counts as gone when its group decides whether to run. Security guards, enforcers and machines never run.',
+    desc: 'Each enemy they drop shakes the next one in its group who might run, and a marked one shakes two. A shaken enemy counts as gone when its group decides whether to run. Security officers, enforcers and machines never run.',
     offer: '{op} could make a fall shake the others, if they’re the kind who run.',
   },
 });
@@ -305,7 +305,7 @@ Object.assign(PAYLOADS, {
     id: 'cashIn', name: 'Cash In (rider)', family: 'payoff', word: 'Cash', immune: [], draft: true,
     pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }, { when: 'onAim', who: 'loaded', what: 'aim' }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), up to 30. Unless told who to shoot, they go for the enemy with the most. Does nothing on a clean target.',
+    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), up to 30. Without an order to shoot someone else, the runner goes for the enemy with the most statuses. Does nothing on a clean target.',
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {

@@ -111,7 +111,7 @@ export const UNCLAIMED_FREIGHT = {
       choices: [
         { id: 'check_steps', label: 'Check the upper landing before signalling', kind: 'push', stat: 'cool', difficulty: 14,
           success: '{op} finds a dry step wide enough to board from.',
-          failure: 'A wave washes over the check point and the launch has to swing round again.', failureInjury: 'none', failureCost: { payCut: 0.15 },
+          failure: 'A wave washes over the step {op} picked, and the launch has to swing round again.', failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} picked a dry boarding step.', failure: 'The launch had to make a second pass. Pay -15%.' } },
         { id: 'bring_plank', label: 'Pay for a plank from the repair shed', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 },
           success: 'A yard hand brings a plank with a good grip strip still on it.', failure: '', failureInjury: 'none',

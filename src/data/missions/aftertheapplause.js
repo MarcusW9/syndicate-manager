@@ -109,7 +109,7 @@ export const AFTER_THE_APPLAUSE = {
           report: { success: 'The crew covered the disputed bowls to release the catering deposit. Cash -¥350.' } },
         { id: 'abort', label: 'Abort: leave the deposit dispute unresolved', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1, clientTrust: -5 },
-          success: 'You return the running sheet; the supervisor keeps her promised briefing until her side of the agreement is met.',
+          success: 'You return the running sheet; the supervisor holds back the briefing she promised, because her deposit is still frozen.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew abandoned the agreement without resolving the catering deposit. Pay -100%; client trust -5.' } },
       ],

@@ -15,12 +15,12 @@ export const THE_REPLACEMENT_VISIT = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'stealth', 'tech'],
-  brief: '{szeto} taps the service diary. "The first arrangement is no longer useful. Find another way onto the list. A contractor’s worker walked off an installation and left a booking behind. Finish that booking, and nothing else."',
+  brief: '{szeto} taps the service diary. "The first arrangement is no longer useful. Find another way onto the tower’s list. A contractor’s worker walked off an installation and left a booking behind. Finish that booking, and nothing else."',
   beats: [
     'The installation floor is being cleared; wall panels lean in stacks and a vacuum runs in an empty room.',
     'Beside a bin marked for disposal, a roll of cable still has the contractor’s tag on it.',
     'At the Late Counter, the contractor’s worker sits with a cold tea and a handset full of unpaid-visit messages.',
-    'A shared-tower coordinator’s keys jingle past the counter, and {poon} stops to ask who is on this list.',
+    'Keys jingle past the counter. {poon}, who coordinates the shared tower, stops to ask who is on this list.',
     'The tower’s system takes the replacement party and prints a booking that nobody is arguing about. "{szeto:approve}"',
   ],
   crises: [
@@ -36,7 +36,7 @@ export const THE_REPLACEMENT_VISIT = {
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} reached the booking materials in the cleared area.', failure: 'A cleaner saw {op} in the cleared area. Heat +1.' } },
         { id: 'ask_supervisor', label: '{op} asks the clearance supervisor for ten minutes', kind: 'adapt', stat: 'social', difficulty: 12,
-          success: '{op} gets ten minutes and a hand to the right room.',
+          success: '{op} gets ten minutes and is pointed to the right room.',
           failure: 'The supervisor gives the minutes, then stands in the doorway to count them.',
           failureInjury: 'none', failureCost: { payCut: 0.1 },
           report: { success: '{op} got ten minutes in the cleared area.', failure: '{op} got the minutes, but the supervisor watched every one. Pay -10%.' } },
@@ -115,7 +115,7 @@ export const THE_REPLACEMENT_VISIT = {
       id: 'missing_evidence',
       situations: ['entry', 'threat'],
       after: 2, order: 0,
-      text: 'The missing evidence is in the installation’s control closet, behind a door that the clearance crew has just locked.',
+      text: 'The install log, the only proof of what the worker did, is in the installation’s control closet, behind a door that the clearance crew has just locked.',
       choices: [
         { id: 'back_corridor', label: '{op} takes the back corridor to the closet', kind: 'push', stat: 'stealth', difficulty: 13,
           success: '{op} reaches the closet through the service corridor and copies the install log by hand.',

@@ -22,7 +22,7 @@ export const LEGEND_TEXT = {
   call: {
     subject: '{op}: the city is asking',
     subjectFinale: '{op}: the finale is theirs',
-    body: "Across Lantern Bay people have started asking the same thing about {op}: can they really do it? The {heist} wants {op} by name, hard enough to settle it. It pays half as much again, and it's on the board for a week. Do it with {op} on the crew and {name} is a Legend. If it goes wrong, the city will ask again in four weeks.",
+    body: "Across Lantern Bay people have started asking the same thing about {op}: can they really do it? The {heist} wants {op} by name, and it's hard enough to settle the question. It pays 50% more, and it's on the board for a week. Do it with {op} on the crew and {name} is a Legend. If it goes wrong, the city will ask again in four weeks.",
     byPath: {
       ghost: "Lantern Bay's grid is humming your name tonight, {op}. The {heist} is wide open, and nobody else can slip through the wire without tripping the alarms. Get clean, get quiet, and let them wonder who let the ghosts in.",
       enforcer: "Word from the pavement is the heavy hitters want a reckoning, {op}. The {heist} needs someone who doesn't blink when the lead starts flying. Lock down your gear, show 'em why your name makes the corridors sweat, and leave the street talking.",
@@ -59,5 +59,5 @@ export const LEGEND_TEXT = {
   skipped: { report: "{op} wasn't on the {job}, so the city's question about them stands. It will ask again in four weeks." },
   history: { earned: 'became a Legend on the {job}', posthumous: 'became a Legend, for good, on the {job}' },
   chip: 'Their moment: {op}',
-  plan: "A defining job: {op}'s moment. It pays half as much again and runs one step harder. Do it with them on the crew (inside or outside) and they become a Legend. Without them it is an ordinary job.",
+  plan: "A defining job: {op}'s moment. It pays 50% more and is one step harder. Do it with them on the crew (inside or outside) and they become a Legend. Without them it is an ordinary job.",
 };

@@ -79,10 +79,10 @@ export const PENTHOUSE = {
       text: 'The study has a laser grid across the floor, invisible until {tech} sprays the air.',
       choices: [
         { id: 'thread', label: 'Thread through the beams', kind: 'push', stat: 'stealth', difficulty: 13,
-          success: 'Slow, twisting, holding breath. Nobody touches a beam.', failure: 'An elbow clips a beam. Alarms start counting down.', failureInjury: 'none', failureCost: { heat: 2, payCut: 0.3 },
+          success: 'Slow, twisting, breath held. Nobody touches a beam.', failure: 'An elbow clips a beam. Alarms start counting down.', failureInjury: 'none', failureCost: { heat: 2, payCut: 0.3 },
           report: { success: 'The crew twisted carefully through the laser grid without touching a beam.', failure: 'An elbow clipped a beam, starting the alarm countdown. Pay -30%, heat +2.' } },
         { id: 'loop', label: '{tech} loops the sensor feed', kind: 'adapt', stat: 'tech', difficulty: 12, requires: { kind: 'role', value: 'tech' }, neural: 10,
-          success: 'The grid stays on, but it\'s watching a recording now. You walk straight through.', failure: 'The loop glitches and the grid resets louder.', failureInjury: 'none', failureCost: { heat: 2 },
+          success: 'The grid stays on, but it\'s watching a recording now. You walk straight through.', failure: 'The loop glitches, and the grid resets with an alarm.', failureInjury: 'none', failureCost: { heat: 2 },
           report: { success: '{tech} looped the sensor feed, leaving the grid watching an empty recording.', failure: 'The sensor loop glitched, and the laser grid reset with an alarm. Heat +2.' } },
         { id: 'abort', label: 'Abort: back out of the study', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -10 },
           success: 'You leave the vault untouched and the beams unbroken.', failure: '', failureInjury: 'none',
@@ -145,7 +145,7 @@ export const PENTHOUSE = {
     {
       id: 'lockdown_tower',
       situations: ['escape', 'corp-tech'],
-      text: 'Tower security locks down the lobby. The only way out is the roof, or the loading dock past two security officers.',
+      text: 'Tower security locks down the lobby. The only ways out are over the roof, or through the loading dock past two security officers.',
       focusRole: 'driver',
       choices: [
         { id: 'dock', label: '{driver} rams the loading dock gate', kind: 'push', stat: 'piloting', difficulty: 13, cost: { heat: 2 },

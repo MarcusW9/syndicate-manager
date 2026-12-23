@@ -147,7 +147,7 @@ export const GEAR = {
     // shotgun first, even beside a sidearm) and its own pieces. Looks built from parts (data/gearLooks.js SHOTGUN_LOOKS, SHOTGUN_PARTS),
     // from the weekly shelf. Not in the loot pools. No overwatch. Two bag cells.
     name: 'Shotgun', slot: 'weapon', price: 1200, damage: 5, closeRange: 0, heat: 1, shotgun: true,
-    desc: 'A loud gun on Shooting that sprays a cone of shot: everyone in it can be hit, and the nearer they are, the harder. Its holder may leave cover to fire up close, out in the open. A fight where it fires adds 1 heat.',
+    desc: 'A loud gun that uses Shooting and sprays a cone of shot. Every enemy in the cone can be hit, and nearer enemies are hit harder. The runner may leave cover to fire up close, out in the open. +1 heat for any fight where it is fired.',
   },
   vest: {
     name: 'Armoured vest', slot: 'armour', price: 1200, armour: 1,

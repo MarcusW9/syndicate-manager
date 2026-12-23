@@ -30,7 +30,7 @@ export const SERVICE_INCLUDED = {
       id: 'depot_release',
       situations: ['entry', 'law'],
       after: 0, order: -1,
-      text: 'The depot clerk points at the employer\'s unpaid account. "They release this without clearance, they take it from my wages."',
+      text: 'The depot clerk points at the employer\'s unpaid account. "I release this without clearance, they take it from my wages."',
       choices: [
         { id: 'separate_ownership', label: 'Establish the technician\'s personal ownership', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} matches the purchase receipt to the collection slip, giving the clerk grounds to release the case.',
@@ -56,7 +56,7 @@ export const SERVICE_INCLUDED = {
       text: 'Two identical cases carry the same customer number. One belongs to a clinic repairer whose collection is booked for tomorrow.',
       choices: [
         { id: 'verify_serials', label: 'Verify the tools against the technician\'s inventory', kind: 'push', stat: 'tech', difficulty: 11,
-          success: '{op} matches the diagnostic unit and leads to the technician\'s inventory.',
+          success: '{op} matches the diagnostic unit and its leads to the technician\'s inventory.',
           failure: 'The serial labels need a paid depot archive check before the cases can be distinguished.',
           failureInjury: 'none', failureCost: { cash: -200 },
           report: { success: '{op} identified the correct kit without disturbing the clinic repairer\'s case.', failure: '{op} paid for an archive check to distinguish the cases. Cash -¥200.' } },

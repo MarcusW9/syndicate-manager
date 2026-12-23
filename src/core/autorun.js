@@ -103,7 +103,7 @@ export function leadDecide(state) {
   const c = pick.choice;
   const how = `On ${judgementWord(j).toLowerCase()} judgement`;
   if (!pick.roller) return { id: c.id, why: `${how}: no roll needed.` };
-  const sure = Math.abs(pick.read - pick.chance) < 0.1 ? 'and read the odds right' : pick.read > pick.chance ? 'and liked the odds more than they were' : 'and liked the odds less than they were';
+  const sure = Math.abs(pick.read - pick.chance) < 0.1 ? 'the lead read the odds right' : pick.read > pick.chance ? 'the lead thought the odds were better than they were' : 'the lead thought the odds were worse than they were';
   return { id: c.id, why: `${how}, ${sure}: ${pick.roller.op.handle} on ${statLabel(c.stat).toLowerCase()} (${pick.roller.value}).` };
 }
 

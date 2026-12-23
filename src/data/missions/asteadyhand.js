@@ -36,7 +36,7 @@ export const A_STEADY_HAND = {
           stat: 'social',
           difficulty: 4,
           success: '{op} puts {siu} on speaker; after a short argument about scissors, the chain comes off.',
-          failure: 'She accepts the introduction after the crew agrees to replace the sharpening fee {siu} still owes.',
+          failure: 'She accepts the introduction after the crew agrees to pay the sharpening fee {siu} still owes.',
           failureInjury: 'none',
           failureCost: { cash: -100 },
           report: {
@@ -56,7 +56,7 @@ export const A_STEADY_HAND = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} established the connection by identifying her repair mark.',
-            failure: '{op} incurred a verification charge before gaining entry. Pay -10%.',
+            failure: '{op} paid for a call to her former apprentice before she let the crew in. Pay -10%.',
           },
         },
         {
@@ -66,7 +66,7 @@ export const A_STEADY_HAND = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 1 },
-          success: 'You leave {siu}\'s number through the letter slot and tell {siu} the maker wants a familiar face.',
+          success: 'You push {siu}\'s number through the letter slot and tell {siu} the maker wants a familiar face.',
           failure: '',
           failureInjury: 'none',
           report: {
@@ -247,7 +247,7 @@ export const A_STEADY_HAND = {
           kind: 'push',
           stat: 'social',
           difficulty: 7,
-          success: '{op} gets two cages shifted and walks beside her through the cleared pavement.',
+          success: '{op} gets two cages shifted and walks beside her along the cleared pavement.',
           failure: 'The porters clear a route only after the crew pays for interrupted unloading.',
           failureInjury: 'none',
           failureCost: { cash: -100 },
@@ -264,11 +264,11 @@ export const A_STEADY_HAND = {
           stat: 'cool',
           difficulty: 0,
           cost: { cash: -120 },
-          success: 'The tea shopkeeper opens the level rear passage in exchange for buying the porters a round of tea.',
+          success: 'The tea shopkeeper opens the level rear passage once the crew buys the porters a round of tea.',
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew purchased tea to secure a safe rear-passage route. Cash -¥120.',
+            success: 'The crew bought a round of tea to use the shop\'s rear passage. Cash -¥120.',
           },
         },
         {
@@ -301,7 +301,7 @@ export const A_STEADY_HAND = {
           stat: 'medical',
           difficulty: 6,
           success: '{op} follows her pace and offers a steady arm until she reaches the clinic door.',
-          failure: 'She tires on the first landing; the crew pays for trained assistance to complete the approach.',
+          failure: 'She tires on the first landing; the crew pays for trained help to get her up the rest.',
           failureInjury: 'none',
           failureCost: { cash: -150 },
           report: {
@@ -321,7 +321,7 @@ export const A_STEADY_HAND = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} arranged level access through the adjoining premises.',
-            failure: '{op} incurred an early-closing charge to secure level access. Pay -10%.',
+            failure: '{op} got the level entrance opened, but the crew paid the tenant for closing early. Pay -10%.',
           },
         },
         {
@@ -331,7 +331,7 @@ export const A_STEADY_HAND = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 0.2 },
-          success: '{siu} comes outside with a chair and takes over; the maker tells her the lift is now on her repair list.',
+          success: '{siu} comes outside with a chair and takes over; the instrument maker adds the clinic lift to her own repair list.',
           failure: '',
           failureInjury: 'none',
           report: {

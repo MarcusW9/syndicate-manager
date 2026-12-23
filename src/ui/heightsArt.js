@@ -313,6 +313,6 @@ export function heightsScene() {
   s += `<path d="${far}" stroke="#b9c4e6" stroke-width="0.4" opacity="0.1" /><path d="${near}" stroke="#c9d6f0" stroke-width="0.6" opacity="0.24" />`;
   s += rect(0, 0, W, H, '#ff8a3d', 'opacity="0.08" style="mix-blend-mode:soft-light"');
   s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
-  cache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="Glass Heights at 3am: glass towers of every shape under a warm haze, Veridian-Apex Central Tower with circuit veins up its face, Morrow &amp; Venn and Hang Yuen Systems lit on towers behind, a drone's light on the wet plaza, a few people far below, one of them yours" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  cache = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="Glass Heights at 3am: glass towers of every shape under a warm haze, Veridian-Apex Central Tower with circuit veins up its face, Morrow &amp; Venn and Hang Yuen Systems lit on towers behind, a drone's light on the wet plaza, a few people far below, one of your runners among them" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache;
 }

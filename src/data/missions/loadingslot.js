@@ -75,8 +75,8 @@ export const LOADING_SLOT = {
       text: 'A security officer watches the three of you around one trolley. "Forty boxes of lamp parts," he says. "Why does that take three?"',
       choices: [
         { id: 'two_man_lift', label: 'Explain the lift needs two on the load and one as spotter', kind: 'push', stat: 'cool', difficulty: 12,
-          success: '{op} gives the answer flat and bored, the way real couriers do. He loses interest at the word "spotter".',
-          failure: 'He decides to help. The delivery takes twice as long, and he asks questions on every floor.',
+          success: '{op} gives the answer flat and bored, the way real couriers do. The officer loses interest at the word "spotter".',
+          failure: 'The officer decides to help. The delivery takes twice as long, and he asks questions on every floor.',
           failureInjury: 'none', failureCost: { payCut: 0.2 },
           report: { success: '{op} explained the three-person load to the officer.', failure: 'The officer tagged along on the delivery and slowed it. Pay -20%.' } },
         { id: 'split_party', label: 'Split up: one with the trolley, two up the Service Steps', kind: 'adapt', stat: 'stealth', difficulty: 13,
@@ -118,7 +118,7 @@ export const LOADING_SLOT = {
       id: 'poon_called',
       situations: ['law'],
       after: 2, order: 1,
-      text: '{poon}\'s handset buzzes halfway through the handover. Something on the twelfth floor is leaking, and he takes two steps toward the stairwell.',
+      text: '{poon}\'s handset buzzes halfway through the handover. Something on the twelfth floor is leaking, and he takes two steps towards the stairwell.',
       choices: [
         { id: 'ask_stay', label: 'Ask him for five more minutes at the dock', kind: 'push', stat: 'social', difficulty: 12,
           success: '"Five," says {poon}, and ignores the handset for exactly that long. The supervisor never sees him leave.',
@@ -153,7 +153,7 @@ export const LOADING_SLOT = {
           failure: 'The second trip passes the supervisor twice, and she asks why the crew changed their minds.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: 'The crew carried the load up the Service Steps by hand.', failure: 'The supervisor saw the crew carry the load twice. Heat +1.' } },
-        { id: 'abort', label: 'Abort: leave the stack and get the face out', kind: 'abort', stat: 'cool', difficulty: 0,
+        { id: 'abort', label: 'Abort: leave the stack and walk out', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.6 },
           success: 'You leave the boxes at the foot of the steps with a note for the day shift.',
           failure: '', failureInjury: 'none',

@@ -126,7 +126,7 @@ export function sendExpedition(prev, { goal, district, crewIds }) {
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} In ${districtText(district)}, back in ${g.days} days unless you pull them out. Their log comes in a line a day (Jobs › Expeditions).`,
+    body: `${g.pitch} They'll be in ${districtText(district)} for ${g.days} days unless you pull them out. Each day adds a line to their log (Jobs › Expeditions).`,
     blocking: false, read: true,
   });
   return state;
@@ -410,14 +410,14 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false 
   // Who grew out there (2026-12-04; docs/research/ac-brotherhood-recruits.md point 1): the trip's rises, for anyone still on the crew.
   const grew = (e.grew ?? []).filter((r) => crew.some((o) => o.id === r.opId));
   if (grew.length) results.push({ tone: 'good', text: `Improved: ${risesText(grew)}.` });
+  const word = { met: 'got it', partial: 'part of it', failed: 'came back without it' }[outcome];
   for (const op of crew) {
     if (!op.condition.missing) op.condition.awayUntil = Math.min(op.condition.awayUntil ?? state.day, state.day); // home today
-    op.history.push(`Day ${state.day}: ${g.name.toLowerCase()} expedition in ${districtText(e.district)} (${outcome})`);
+    op.history.push(`Day ${state.day}: went after ${g.name.toLowerCase()} in ${districtText(e.district)} (${word})`);
   }
   const ex = expeditionsOf(state);
   ex.active = ex.active.filter((x) => x !== e);
   state.expeditions = ex;
-  const word = { met: 'got it', partial: 'part of it', failed: 'came back without it' }[outcome];
   state.inbox.unshift({
     id: `exp-${e.id}-${state.day}`, type: 'report', day: state.day,
     subject: `${g.name}, ${districtText(e.district)}: ${word}`,

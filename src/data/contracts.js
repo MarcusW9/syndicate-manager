@@ -22,7 +22,7 @@ export const CONTRACT_KINDS = {
     slots: 2, days: [7, 7], payShape: 1,
     blurb: 'Keep a door. Look like trouble so trouble goes elsewhere.',
     posts: [
-      'Stand the back door of {client}\'s place in {district} for the week.',
+      'Stand at the back door of {client}\'s place in {district} for the week.',
       'Keep the stairwell at {client}\'s stockroom in {district} clear of visitors.',
       'Sit on {client}\'s loading bay in {district} until the shipment is counted.',
     ],

@@ -41,7 +41,7 @@ export const ORDINARY_WEAR = {
       id: 'ordinary_wear_tray', situations: ['injury', 'weather'], after: 1, order: 0,
       text: 'Water runs under the lower rack. An inspection tray starts to slide towards a salvage worker kneeling at the next bay.',
       choices: [
-        { id: 'clear', label: 'Call the worker clear of the rack', kind: 'push', stat: 'cool', difficulty: 15, success: 'The worker steps clear before the tray comes off its runners.', failure: 'The worker gets clear but the tray catches {op}’s hand against the rack.', failureInjury: 'serious', report: { success: 'The worker cleared the falling tray.', failure: '{op} hurt a hand getting the worker clear.' } },
+        { id: 'clear', label: 'Call the worker clear of the rack', kind: 'push', stat: 'cool', difficulty: 15, success: 'The worker steps clear before the tray comes off its runners.', failure: 'The worker gets clear but the tray catches {op}’s hand against the rack.', failureInjury: 'serious', report: { success: 'The worker got clear of the falling tray.', failure: '{op} hurt a hand getting the worker clear.' } },
         { id: 'halt', label: 'Ask the marshal to close the bay', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { heat: 1 }, success: 'The marshal clears the rack and writes up the closure.', failure: '', failureInjury: 'none', report: { success: 'The marshal logged a bay closure. Heat +1.' } },
         { id: 'abort', label: 'Abort: flag the tray and step out', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 }, success: 'The marshal clears the worker and the crew leaves together.', failure: '', failureInjury: 'none', report: { success: 'The crew flagged the hazard and withdrew. Pay -100%.' } },
       ],
