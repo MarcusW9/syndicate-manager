@@ -1,4 +1,4 @@
-// Joss's plan, What they'll meet (2026-12-09, owner): each row shows its risk as four lit bars (the Read's gauge), and a tap
+// Joss's plan, the events under What it tests (2026-12-09, owner; by skill since 2026-12-23): each row shows its risk as four lit bars (the Read's gauge), and a tap
 // on the row opens a box over the panel saying why it is rated so: who handles it, what a failure costs, what would lift it,
 // the dice, and a key to the four levels. Mockup: docs/mockups/2026-12-09-risk-labels/why.html.
 import { statLabel } from '../data/stats.js';

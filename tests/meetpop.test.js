@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
-import { planRead } from '../src/core/squad.js';
+import { planRead, skillRead, coversLine } from '../src/core/squad.js';
 import { incidentById } from '../src/core/incidents.js';
 import { meetPop, meetBars, gauge, RISK_STEPS, lowNeeds } from '../src/ui/meetpop.js';
 import { crisesRow } from '../src/ui/plan.js';
@@ -63,4 +63,33 @@ test('a box for a row that is gone draws nothing', () => {
   const { cov } = planRead(s, s.jobs[0], { crew: s.crew.slice(0, 3), approach: 'stealth' });
   assert.equal(meetPop(String(cov.rows.length + 3), cov, null), '');
   assert.equal(meetPop('crises', cov, null), '');
+});
+
+test('what a job tests: every event once, under the skill its handler rolls, riskiest first (2026-12-23)', () => {
+  const s = createNewGame({ seed: 7 });
+  const rank = (l) => ['low', 'moderate', 'high', 'extreme'].indexOf(l);
+  for (const job of s.jobs) for (const approach of ['stealth', 'tech', 'loud', 'con']) {
+    const crew = s.crew.slice(0, 3);
+    const { cov, read, level } = planRead(s, job, { crew, approach });
+    const crises = crisesRow(read);
+    const skills = skillRead(cov, approach, { crises, weakest: read.weakest });
+    const events = skills.flatMap((g) => g.events);
+    assert.deepEqual(events.map((e) => e.key).sort(), [...cov.rows.map((_, i) => String(i)), ...(crises ? ['crises'] : [])].sort());
+    assert.equal(skills[0].level, level, 'the first skill carries the plan\'s risk');
+    skills.forEach((g, i) => {
+      assert.equal(rank(g.level), Math.max(...g.events.map((e) => rank(e.level))), 'a skill shows its worst event');
+      if (i) assert.ok(rank(g.level) <= rank(skills[i - 1].level), 'riskiest first');
+      for (const e of g.events) if (e.key !== 'crises') assert.equal(cov.rows[Number(e.key)].handler?.stat ?? null, g.stat);
+    });
+    // Who goes gives the number its skill row gives.
+    for (const g of skills) for (const w of g.who) {
+      const line = coversLine(w.op, approach, skills);
+      assert.ok(skills.some((x) => x.stat === line.stat && x.who.some((y) => y.op.id === w.op.id && y.value === line.value)));
+    }
+  }
+});
+
+test('an event nobody can handle still shows, at the top', () => {
+  const row = { name: 'Locked door', effective: 'extreme', danger: false, handler: null };
+  assert.deepEqual(skillRead({ rows: [row] }, 'stealth'), [{ stat: null, level: 'extreme', who: [], events: [{ key: '0', name: 'Locked door', level: 'extreme', danger: false }] }]);
 });
