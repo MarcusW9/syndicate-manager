@@ -1,8 +1,8 @@
-# The briefing without its middle column (2026-12-22, mockup, not decided)
+# The briefing without its middle column (2026-12-22, mockup, built 2026-12-23: A with round 2)
 
 Owner, on Joss's plan's middle column (The read, Orders): "Is this middle column on the bottom necessary? Right now I'm not sure I look at it too much".
 
-`capture.mjs` rearranges the live game (seed 7's first two jobs); nothing here is in the game. Look at `sheet-ipad.png` and `sheet-phone.png`.
+`capture.mjs` rearranges the live game (seed 7's first two jobs). Look at `sheet-ipad.png` and `sheet-phone.png`.
 
 - **Cut:** the "Biggest risk" line (the bars in What they'll meet show it; a row's box says who handles it).
 - **Folded:** the team's gaps (no jammer, medic, armour) become "2 gaps in the team", a tap opens them. They stay in full on the setup. Good news in the same list ("can jam radio calls") is not counted.

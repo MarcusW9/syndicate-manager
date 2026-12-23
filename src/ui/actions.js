@@ -409,7 +409,10 @@ export function onClick(e) {
     // A job's two steps (2026-12-01): the briefing (Joss's plan, send at once) and the setup. The step is kept with the plan, so a
     // shortcut and Back (Plan › Armoury › Back) return to the step you were on.
     case 'plan-step': if (V.plan && !(id === 'setup' && V.plan.reading === 'job')) { V.plan.step = id === 'setup' ? 'setup' : 'brief'; V.plan.meetPop = null; } break;
-    // Joss's plan, What they'll meet (2026-12-09): a row opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
+    // The briefing (2026-12-23): a skill in What it tests opens its events; the team's gaps open under the risk.
+    case 'plan-skill': if (V.plan) { V.plan.skillOpen = V.plan.skillOpen === id ? null : id; V.plan.meetPop = null; } break;
+    case 'team-gaps': if (V.plan) V.plan.gapsOpen = !V.plan.gapsOpen; break;
+    // Joss's plan, What it tests (2026-12-09): an event opens its box (ui/meetpop.js); the row again, ✕ or a tap outside closes it.
     case 'meet-pop': if (V.plan) {
       const was = V.plan.meetPop ?? null;
       V.plan.meetPop = id === 'close' || id === was ? null : id;

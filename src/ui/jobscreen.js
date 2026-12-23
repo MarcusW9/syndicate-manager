@@ -33,7 +33,7 @@ export const WATCH_FIGHTS = {
 /** The call-ins and orders as a sentence (2026-12-10: was "call me in: when it's risky · steady on their own"). */
 export const ordersLine = (callIn, orders) => callIn === 'every' ? 'They call you in for every crisis.'
   : callIn === 'never' ? `They never call you in. ${ORDERS[orders].name} orders decide everything.`
-  : `They call you in ${CALL_IN[callIn].name.toLowerCase()}. The rest of the time they follow ${ORDERS[orders].name} orders.`;
+  : `They follow ${ORDERS[orders].name} orders and call you ${CALL_IN[callIn].name.toLowerCase()}.`;
 
 export function renderCallIns(t, days = t.days) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
