@@ -35,14 +35,14 @@ export function tower(x, top, w, h, r, { s = 1, lit = 0.3, paint = choose(r, PAI
   for (let j = 0; j < floors; j++) for (let i = 0; i < bays; i++) {
     const a = x + i * bw + bw * 0.16, b = top + j * FH + 2.6 * s, ww = bw * 0.62, wh = 5.6 * s; if (b + wh > top + h) continue;
     const k = r(); d[k < lit * 0.6 ? 'warm' : k < lit * 0.8 ? 'amber' : k < lit ? 'teal' : 'dark'] += `M${a} ${b}h${ww}v${wh}h${-ww}Z`;
-    d.shade += `M${a + ww * 0.48} ${b}h${0.7 * s}v${wh}h${-0.7 * s}Z`;
+    if (s > 0.8) d.shade += `M${a + ww * 0.48} ${b}h${0.7 * s}v${wh}h${-0.7 * s}Z`;
     if (plain) continue;
-    if (caged[i]) { d.cage += `M${a - 1} ${b + 1.6}h${ww + 2}v${wh}h${-ww - 2}ZM${a - 1} ${b + 1.6 + wh / 2}h${ww + 2}`; for (let u = a + 0.6; u < a + ww; u += 2) d.cage += `M${u} ${b + 1.6}v${wh}`; }
+    if (caged[i]) { d.cage += `M${a - 1} ${b + 1.6}h${ww + 2}v${wh}h${-ww - 2}ZM${a - 1} ${b + 1.6 + wh / 2}h${ww + 2}`; if (s > 0.8) for (let u = a + 1.4; u < a + ww; u += 2.6) d.cage += `M${u} ${b + 1.6}v${wh}`; }
     else if (r() < 0.45) { const u = a + ww * 0.55; d.ac += `M${u} ${b + wh - 0.6}h4.4v3.4h-4.4Z`; d.fan += `M${u + 1} ${b + wh + 0.5}h1.6v1.4h-1.6Z`; }
     if (r() < 0.12) { d.pole += `M${a} ${b + wh + 1}l${bw * 0.7} 1.6`; for (let u = 0; u < 3; u++) { const c = choose(r, CLOTHES); wash[c] = `${wash[c] ?? ''}M${a + 1 + u * 3.2} ${b + wh + 1.2 + u * 0.5}h2.4v${2.6 + r() * 1.6}h-2.4Z`; } }
   }
   return R(x, top, w, h, paint[1]) + P(times(bays, (i) => (i % 2 ? '' : `M${x + i * bw} ${top}h${bw}v${h}h${-bw}Z`)), paint[0]) + P(times(floors, (j) => `M${x} ${top + j * FH}h${w}v${0.9 * s}h${-w}Z`), paint[2], op(0.5))
-    + P(d.dark, '#141b26') + P(d.warm, WARM, op(0.85)) + P(d.amber, AMBER, op(0.8)) + P(d.teal, TEAL, op(0.75)) + P(d.shade, '#0c0f15', op(0.7)) + (d.ac && P(d.ac, '#8a94a6') + P(d.fan, '#2b323e')) + (d.cage && L(d.cage, '#a3adbd', 0.35, op(0.75))) + (d.pole && L(d.pole, '#aab3c4', 0.4)) + Object.entries(wash).map(([c, p]) => P(p, c)).join('')
+    + P(d.dark, '#141b26') + P(d.warm, WARM, op(0.85)) + P(d.amber, AMBER, op(0.8)) + P(d.teal, TEAL, op(0.75)) + (d.shade && P(d.shade, '#0c0f15', op(0.7))) + (d.ac && P(d.ac, '#8a94a6') + P(d.fan, '#2b323e')) + (d.cage && L(d.cage, '#a3adbd', 0.35, op(0.75))) + (d.pole && L(d.pole, '#aab3c4', 0.4)) + Object.entries(wash).map(([c, p]) => P(p, c)).join('')
     + L(`M${x + w * 0.5} ${top}v${h}`, '#23282f', 1.1 * s) + R(x, top, 1, h, paint[2], op(0.6)) + R(x + w - 3 * s, top, 3 * s, h, '#000', op(0.22));
 }
 /** A tall lit sign on a bracket, bars of light for its characters. */
@@ -89,7 +89,7 @@ function roofsBehind(to, foot, r) {
   let s = R(-200, -200, to + 200, 200 + foot, '#0a0e1a');
   for (let x = -200; x < to;) { const w = 20 + r() * 22, t = -72 + r() * 14; s += tower(x, t, Math.min(w, to - x), foot - t, r, { s: 0.55, lit: 0.36, plain: true }); x += w + 4 + r() * 12; }
   s += haze(-66, 66 + foot, '#1c2c4c', 0.42, to + 200);
-  for (let x = -200; x < to;) { const w = 58 + r() * 34, t = -36 + r() * 12, d = 17; s += tower(x, t + d, w, foot - t - d, r, { s: 0.8, lit: 0.26, plain: aside(x, w) }) + R(x, t, w, d, '#232a36') + L(`M${x + 0.7} ${t + d}V${t + 0.7}H${x + w - 0.7}V${t + d}`, '#6a7389', 1.2) + hut(x + 5, t + 4, 16, 8, 9, r) + (r() < 0.7 ? hut(x + w - 24, t + 5, 18, 8, 12, r) : pad(x + w - 14, t + 10)) + aerial(x + w * 0.45, t + 9, 15) + aerial(x + w * 0.56, t + 8, 11) + plants(x + 26, t + d - 1, 3); x += w + 3 + r() * 5; }
+  for (let x = -200; x < to;) { const w = 58 + r() * 34, t = -36 + r() * 12, d = 17; s += tower(x, t + d, w, foot - t - d, r, { s: 0.78, lit: 0.26, plain: aside(x, w) }) + R(x, t, w, d, '#232a36') + L(`M${x + 0.7} ${t + d}V${t + 0.7}H${x + w - 0.7}V${t + d}`, '#6a7389', 1.2) + hut(x + 5, t + 4, 16, 8, 9, r) + (r() < 0.7 ? hut(x + w - 24, t + 5, 18, 8, 12, r) : pad(x + w - 14, t + 10)) + aerial(x + w * 0.45, t + 9, 15) + aerial(x + w * 0.56, t + 8, 11) + plants(x + 26, t + d - 1, 3); x += w + 3 + r() * 5; }
   return s + haze(-72, 74 + foot, '#0c1426', 0.3, to + 200);
 }
 
@@ -113,12 +113,12 @@ export const FLY = { // each flies to the right, its middle at 0,0
 };
 /** Which fly over each district: [what, how high (y), seconds to cross, seconds late, to the left]. */
 const LANES = {
-  docks: [['lifter', -46, 38, 27], ['taxi', -31, 23, 4, true], ['parcel', -22, 27, 9], ['police', -57, 19, 13, true]],
-  oldTown: [['taxi', -34, 23, 8], ['minibus', -48, 31, 19, true], ['parcel', -24, 26, 4, true], ['parcel', -40, 33, 24]],
+  docks: [['taxi', -31, 23, 4, true], ['parcel', -22, 27, 9], ['lifter', -46, 38, 27], ['police', -57, 19, 13, true]],
+  oldTown: [['taxi', -34, 23, 8], ['parcel', -24, 26, 4, true], ['minibus', -48, 31, 19, true], ['parcel', -40, 33, 24]],
 };
-/** What flies past beyond the far edge, and the shadow one of them drags over the street. rail: a tram on its viaduct; carp: the big advertisement. Moved by styles.css `tm-fly`. */
+/** What flies past beyond the far edge, and the shadow one of them drags over the street. The first two of LANES fly in a fight too, the rest only on the walk. Moved by styles.css `tm-fly`. */
 export function sky(city, look, to, r) {
-  const at = r() * 40, fly = ([kind, y, secs, late, left]) => `<g class="tm-fly${left ? ' tm-fly--left' : ''}" style="animation-duration:${secs}s;animation-delay:-${Math.round((at + late) % secs)}s"><g transform="translate(0 ${y})${left ? ' scale(-1 1)' : ''}">${FLY[kind]()}</g></g>`;
+  const at = r() * 40, fly = ([kind, y, secs, late, left], i) => `<g class="tm-fly${left ? ' tm-fly--left' : ''}${i > 1 ? ' tm-fly--walk' : ''}" style="animation-duration:${secs}s;animation-delay:-${Math.round((at + late) % secs)}s"><g transform="translate(0 ${y})${left ? ' scale(-1 1)' : ''}">${FLY[kind]()}</g></g>`;
   return (city === 'towers' ? `<g class="tm-fly" style="animation-duration:19s;animation-delay:-${Math.round(at % 19)}s"><g transform="translate(0 -17)">${tram}</g></g>` : '') + (city === 'low' ? '' : carp(look === 'docks' ? 96 : 118, -40)) + LANES[look].map(fly).join('');
 }
 /** The shadow of something overhead, crossing the street. */

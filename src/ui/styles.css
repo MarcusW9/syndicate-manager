@@ -6557,6 +6557,8 @@ button.rband__h:disabled { cursor: default; }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }
+/* While a fight plays: about eight steps a second, and no shadow over the street; each move makes the browser draw the map under it again. */
+.siteplan.is-fight .tm-fly { animation-timing-function: steps(200); } .siteplan.is-fight :is(.tm-fly--shade, .tm-fly--walk) { display: none; }
 @keyframes tm-fly { from { transform: translateX(-110px); } to { transform: translateX(440px); } }
 @keyframes tm-fly-left { from { transform: translateX(440px); } to { transform: translateX(-60px); } }
 .tm-beacon rect { animation: tm-beacon 0.8s steps(1) infinite; } .tm-beacon rect + rect { animation-delay: -0.4s; }

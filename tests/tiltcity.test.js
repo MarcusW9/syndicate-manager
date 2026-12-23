@@ -30,7 +30,7 @@ test('the city changes the picture and no place: the same things on the same foo
 
 test('what flies keeps to the sky past the far edge, clear of everyone in a fight and of the overwatch', () => {
   for (const { where, site, map } of ALL) {
-    const air = [...map.ground.matchAll(/<g class="tm-fly(?: tm-fly--left)?"[^>]*><g transform="translate\(0 (-?[\d.]+)\)/g)].map((m) => Number(m[1]));
+    const air = [...map.ground.matchAll(/<g class="tm-fly(?: tm-fly--\w+)*"[^>]*><g transform="translate\(0 (-?[\d.]+)\)/g)].map((m) => Number(m[1]));
     assert.ok(air.length >= 4, where); for (const y of air) assert.ok(y <= -17 && y >= -60, `${where}: ${y}`);
     for (const zone of ['in', 'inside', 'target']) { const s = stageSpots(site, zone, stageNeed(4)); for (const { at } of [...s.crew, ...s.guards]) assert.ok(at[1] + FEET - 26 > -17, `${where}: ${at}`); }
     assert.ok(map.things.every((q) => !q.svg.includes('tm-fly')), `${where}: behind everything that stands`);
