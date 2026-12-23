@@ -187,7 +187,7 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>New fight look: <strong>${getPref('fight-look') ? 'on' : 'off'}</strong></p>
-        <p class="muted small">Shows fights inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Fights everywhere else look the same as before. It is still being built. Only changes how fights look, and is kept on this device, not in the save.</p>
+        <p class="muted small">Shows jobs in the Docks, in Old Town and inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Jobs everywhere else look the same as before. It is still being built. Only changes how fights look, and is kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           <button class="seg ${getPref('fight-look') ? '' : 'is-on'}" data-action="fight-look" data-id="old" aria-pressed="${!getPref('fight-look')}"><strong>Off</strong><span>Portraits</span></button>
           <button class="seg ${getPref('fight-look') ? 'is-on' : ''}" data-action="fight-look" data-id="new" aria-pressed="${!!getPref('fight-look')}"><strong>On</strong><span>Small people</span></button>
