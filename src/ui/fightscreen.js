@@ -317,6 +317,7 @@ export function renderFightPlan(esc, args, risk, { adviceOpen = false } = {}) {
       ${p.build ? buildAdvice(esc, p.build, adviceOpen) : ''}
       ${p.gaps.length ? `<ul class="fs-gaps">${p.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
       ${p.jam ? `<p class="fs-muted">${esc(p.jam)}</p>` : ''}
+      ${p.aim ? `<p class="fs-muted">${esc(p.aim)}</p>` : ''}
       <h4 class="fs-h">Orders${extract ? ' (hold, then board)' : ''}</h4>
       <ul class="fs-list">${p.runners.map((r) => `<li class="fs-runner">
         <span class="fs-runner__top"><strong>${esc(r.handle)}</strong>${r.protect ? '<em class="fs-tag">tech</em>' : ''}${hpBar(esc, { pips: r.pips, max: r.pips, hp: r.hp, maxHp: r.hp })}</span>

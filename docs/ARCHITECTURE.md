@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 134 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v134 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v143 (2026-12-22): who enemies shoot at: a fight runner may hold `notice` (`{ draw, ability, above, evade }`, `core/fight.js noticeOf`; missing reads as none), and `build.passives` holds ids from `data/builds.js PASSIVES` (it was always empty).
 - v134 (2026-12-17): the shotgun's pieces: a runner's `track.shotgun` (jobs on the inside team carrying a shotgun, the pieces' gate) and an enemy's `knocked` in a fight (the round its cover is a step worse); missing reads as 0 and not knocked back.
 - v133 (2026-12-16): the shotgun's cone in fights: a fight may hold `stepCall` (the player's word on a shotgun's stance) and a runner `stepOut` and `inOpen` (missing reads as none: in cover, on their own call).
 - v132 (2026-12-16): the shotgun (`GEAR.shotgun`, `SHOTGUN_LOOKS`, built from parts by `core/looks.js shotgunParts`): migration stocks this week's shotguns on the armoury's shelf; a fight's runners may carry `shotgun` and the fight `shotgunHeard` (missing reads as none).

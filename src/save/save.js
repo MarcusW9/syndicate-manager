@@ -1617,6 +1617,12 @@ function migrate(state) {
     for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)]) if (m?.battle?.engine === 2) m.battle.panes ??= [];
     state.version = 142;
   }
+  if (state.version === 142) {
+    // v143 (2026-12-22; DESIGN.md "Traits and a skill that draw fire"): a runner in a fight may hold `notice` (Loudmouth, Over Here, Quiet
+    // Company: core/fight.js noticeOf), and `build.passives` holds real ids. A fight under way has none and plays on as it was.
+    for (const op of state.crew ?? []) if (op?.build) op.build.passives ??= [];
+    state.version = 143;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -23,6 +23,7 @@ export const TRAIT_TAGS = {
   redliner: ['hot'],
   perfectionist: ['calm'],
   quiet_company: ['calm', 'wary'],
+  loudmouth: ['hot'],
   wingman: ['warm', 'calm'],
   ghost: ['cold', 'wary'],
   machine_hater: ['hot'],
@@ -43,7 +44,7 @@ export const TRAIT_TAGS = {
 
 // Born traits that never come together on one recruit (2026-12-10; the second batch's three pairs 2026-12-11): each pair pulls the opposite
 // way, or one undoes the other (a Prima Donna never backs anyone up, which is all a Wingman does).
-export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist'], ['first_through', 'slow_starter'], ['prima_donna', 'wingman'], ['has_a_sheet', 'clean_record']];
+export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist'], ['first_through', 'slow_starter'], ['prima_donna', 'wingman'], ['has_a_sheet', 'clean_record'], ['loudmouth', 'quiet_company']];
 
 export const ROLE_TAGS = {
   medic: ['calm'],

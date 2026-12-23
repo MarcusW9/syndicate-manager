@@ -309,8 +309,34 @@ export function planView(args, risk = 'steady') {
     risk,
     odds,
     loss: Object.fromEntries(RISK_ORDER.map((level) => [level, lossLine(odds[level])])),
+    aim: aimLine(b),
     build: buildRead(b),
   };
+}
+
+/**
+ * Who enemies will shoot at as the fight starts, in a sentence or two (2026-12-22): the runner with the biggest share (core/fight.js
+ * targetShares, the rule the fight rolls) and why, then anyone else who draws fire. Said on every job whose plan reads a fight, so a trait that draws shots is never
+ * hidden from the plan. '' for one runner alone: every shot is theirs.
+ */
+export function aimLine(b) {
+  const shares = F.targetShares(b).map((s) => ({ ...s, r: b.runners.find((r) => r.id === s.id) })).sort((x, y) => y.share - x.share);
+  if (shares.length < 2) return '';
+  const [top] = shares;
+  const near = shares.filter((s) => top.share - s.share < 0.1); // within a tenth of the top: no one is "most often"
+  const all = near.length === shares.length;
+  const out = [];
+  if (all) out.push(lineText('plan.aim.all'));
+  else if (near.length > 1) out.push(lineText('plan.aim.even', { who: nameList(near.map((s) => s.r.handle)) }));
+  else {
+    const least = Math.min(...shares.map((s) => s.r.hp));
+    const low = shares.filter((s) => s.r.hp === least);
+    const why = top.id === b.goal.protect ? 'tech' : top.r.hp === least ? (low.length > 1 ? 'tied' : 'low') : F.drawOf(top.r) > 0 ? 'loud' : 'quiet';
+    out.push(lineText(`plan.aim.${why}`, { who: top.r.handle, other: low[0].r.handle }));
+  }
+  const others = shares.filter((s) => (all || !near.includes(s)) && F.drawOf(s.r) > 0);
+  if (others.length) out.push(lineText('plan.aim.draws', { who: nameList(others.map((s) => s.r.handle)) }));
+  return out.join(' ');
 }
 
 /**
