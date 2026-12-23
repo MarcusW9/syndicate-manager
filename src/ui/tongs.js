@@ -11,6 +11,8 @@ import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
+import { feudsOf } from '../core/feuds.js';
+import { FEUD_TEXT } from '../data/feuds.js';
 import { portrait } from './art.js';
 import { traitArt } from './traitart.js';
 import { TRAITS } from '../data/traits.js';
@@ -488,6 +490,7 @@ function priceBox(r, d) {
 function careerPanel(state, card, r) {
   const slate = bookLine(state, card.runnerId ?? card.id);
   const from = originLine(card);
+  const feuds = feudsOf(state, { rivalId: card.runnerId ?? card.id }); // core/feuds.js
   const before = r.from && r.tong !== r.from ? `Lately of ${r.from}.` : from ? `${from.replace(/^./, (c) => c.toUpperCase())}.` : 'Not known yet.';
   return `<section class="jx-panel tongs cx-file cx-career" aria-label="Career">
     ${panelHead('', '<span class="jx-ph__pre" aria-hidden="true">Career // </span>What the street remembers', r.stats ? 'Scouted' : 'Street word only')}
@@ -495,6 +498,7 @@ function careerPanel(state, card, r) {
       <div class="cx-reads cx-career__reads">${readout('Standing', esc(String(FAME_LINE[r.fame] ?? '?').replace(/^./, (c) => c.toUpperCase())))}${readout('Running with', esc(r.tong ?? 'Between tongs'))}</div>
       <h2>The Anchor's Book</h2><p class="small">${slate ? `<button class="linkbtn" data-action="tong-page" data-id="book">${esc(slate)} ›</button>` : 'Not on the list this month.'}</p>
       <h2>Before</h2><p class="small">${esc(before)}</p>
+      ${feuds.length ? `<h2>${esc(FEUD_TEXT.titleTheirs)}</h2>${feuds.map((f) => `<p class="small"><button class="linkbtn" data-action="open-op" data-id="${esc(f.opId)}">${esc(f.runner)} · ${esc(FEUD_TEXT.state[f.kind])} ›</button><br>${esc(f.line)}</p>`).join('')}` : ''}
       <p class="small muted">Their jobs, wins and the rest of their record show once they are ours.</p>
     </div>
   </section>`;

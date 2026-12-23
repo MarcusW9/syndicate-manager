@@ -19,6 +19,7 @@ import { chooseFounders, createNewGame } from '../core/state.js';
 import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core/tongname.js';
 import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
+import { haveWord } from '../core/feuds.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
@@ -205,6 +206,7 @@ export function onClick(e) {
       break;
     }
     case 'decide': return setState(resolveDecision(state, id, t.dataset.option));
+    case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;

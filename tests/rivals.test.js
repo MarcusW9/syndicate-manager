@@ -8,6 +8,7 @@ import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { syncHalls } from '../src/core/halls.js';
 import { rankForHalls, rankOf } from '../src/core/tong.js';
+import { FEUD } from '../src/data/feuds.js';
 import { MOBILITY } from '../src/data/mobility.js';
 import { seedRivals, weeklyRivals, rivalView, namesOnTheStreet, mondayWord, tongsByTier, tongTier } from '../src/core/rivals.js';
 import { ratingOf, cardRating, ratingWord, tierWord } from '../src/core/rating.js';
@@ -90,7 +91,8 @@ test('isolation: the rival step never moves rngCounter, and play is the same wit
   // Offers for our runners reach a player from the start since 2026-12-09 (tests/mobility.test.js): closed here, as a
   // one-hall game had them before, so the rest must match.
   const was = MOBILITY.minRung; MOBILITY.minRung = Infinity;
-  try { for (let i = 0; i < 70; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; }
+  const talk = FEUD.talkChance; FEUD.talkChance = 0; // the other door, since 2026-12-22: a challenge left unanswered (tests/feuds.test.js)
+  try { for (let i = 0; i < 70; i++) { x = advanceDay(x); y = advanceDay(y); } } finally { MOBILITY.minRung = was; FEUD.talkChance = talk; }
   assert.ok(x.rivals.word !== undefined);
   assert.equal(x.rngCounter, y.rngCounter);
   assert.equal(x.cash, y.cash);
