@@ -14,6 +14,7 @@ import { gearArt, lightOf, portrait } from './art.js';
 import { RoofFighter } from './roofrig.js';
 import { playSound } from './sound.js';
 import { esc } from './shared.js';
+import { keyBtn } from './keybtn.js';
 
 let PICS = {};
 try { PICS = import.meta.glob('./art/roof/*.webp', { eager: true, query: '?url', import: 'default' }); } catch { /* not under Vite: the tests */ }
@@ -44,7 +45,7 @@ export function roofDuelHtml({ duel: d, ops, names, result }) {
       <div class="rd-shout" aria-hidden="true"></div>
       <div class="rd-end" hidden><h2>${esc(result.won ? T.ours : T.theirs)}</h2><p>${esc(result.text)}</p>
         <table><tbody>${row(T.damage, 'dealt')}${row(T.landed, 'landed')}</tbody></table>
-        <div class="rd-row"><button class="btn btn--primary" data-rd="done">${esc(T.done)}</button><button class="btn" data-rd="again">${esc(T.again)}</button></div></div></div>
+        <div class="rd-row">${keyBtn(T.done, 'data-rd="done"')}<button class="btn" data-rd="again">${esc(T.again)}</button></div></div></div>
     <p class="rd-line" aria-live="polite"></p>
     <div class="rd-row rd-ctl"><button class="btn" data-rd="pause">${esc(T.pause)}</button><button class="btn" data-rd="fast" aria-pressed="false">${esc(T.fast)}</button><button class="btn" data-rd="skip">${esc(T.skip)}</button></div></div>`;
 }
