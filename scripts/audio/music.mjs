@@ -135,7 +135,7 @@ function fight() {
     for (let s = 0; s < 16; s++) add(d.bus.lead, pluck(up[[0, 1, 2, 3, 2, 1, 3, 2][s % 8]] + (s % 8 > 3 ? 12 : 0), 0.15, 1100 + 170 * b), d.at(b, s), 0.05 * (s % 4 ? 0.65 : 1), Math.sin(s * 2.1) * 0.65);
     pad(d.bus.pad, d.at(b, 0), [low(c[0]) + 12, up[0]], d.beat * 3.9, 0.026, 520, b + 140);
   }
-  return { pair: finishMix(d, { room: 0.22, duckBy: 0.45, wow: 0.0013, level: -22, top: 12000 }), loop: d.loop };
+  return { pair: finishMix(d, { room: 0.22, duckBy: 0.45, wow: 0.0013, level: -22, top: 12000 }), loop: d.loop, rate: '112k' };
 }
 
 export const TRACKS = { hub1, hub2, job, fight };
