@@ -138,9 +138,9 @@ export function finish(p, { push = 1, top = -1.5, floor = -60, deep = 1 } = {}) 
   return both(o, (c) => { const y = c.slice(0, n); for (let i = 0; i < z; i++) y[n - 1 - i] *= i / z; for (let i = 0; i < 24; i++) y[i] *= i / 24; return y; });
 }
 
-/** Write a pair as an MP3 (q: LAME's variable quality, 0 best). */
+/** Write a pair as an MP3 (q: LAME's variable quality, 0 best; or a fixed rate such as '64k'). */
 export function mp3(p, file, q = 4) {
   const n = p[0].length, b = new Float32Array(n * 2); for (let i = 0; i < n; i++) { b[2 * i] = p[0][i]; b[2 * i + 1] = p[1][i]; }
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-q:a', String(q), '-joint_stereo', '1', file], { input: Buffer.from(b.buffer) });
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', ...(typeof q === 'string' ? ['-b:a', q] : ['-q:a', String(q)]), '-joint_stereo', '1', file], { input: Buffer.from(b.buffer) });
   if (r.status) throw new Error(String(r.stderr));
 }

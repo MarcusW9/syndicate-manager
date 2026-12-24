@@ -26,6 +26,6 @@ if (music.length || !args.length) {
   const { TRACKS } = await import('./music.mjs');
   for (const [name, make] of Object.entries(TRACKS)) {
     if (music.length && !music.includes('music') && !music.includes(`music:${name}`)) continue;
-    const { pair, loop, q } = make(); const f = `${out('src/ui/music/')}${name}.mp3`; mp3(pair, f, q ?? 6); toWav(f, name); console.log(name, `loop ${loop.toFixed(4)}s`);
+    const { pair, loop } = make(); const f = `${out('src/ui/music/')}${name}.mp3`; mp3(pair, f, '64k'); /* soft and dark, so a low rate costs little: 2.5 MB in all, not 4.5 */ toWav(f, name); console.log(name, `loop ${loop.toFixed(4)}s`);
   }
 }
