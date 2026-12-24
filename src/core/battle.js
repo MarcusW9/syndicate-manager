@@ -76,6 +76,17 @@ export function guardPosts(am) {
 /** Their health in a fight: base + cool. */
 export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTLE.hpPerCool);
 
+/** The one weapon they would fight with, of those they carry (weaponOf reads it; ui/roofduel.js draws it), or null. */
+export function weaponItemOf(op) {
+  const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
+  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle,
+  // 2026-12-02), then a Liner (the laser blaster, 2026-12-10), then a folding bow (2026-12-07), then a close weapon (the nunchaku).
+  const ranged = (i) => GEAR[i.type]?.damage && !GEAR[i.type].close;
+  // A shotgun first of all (2026-12-16): carried to be used, and behind a sidearm it would never fire.
+  return guns.find((i) => i.type === 'shotgun') ?? guns.filter((i) => sidearmStats(i)).sort((a, b) => sidearmStats(b).damage - sidearmStats(a).damage)[0]
+    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow && !GEAR[i.type].liner) ?? guns.find((i) => ranged(i) && GEAR[i.type].liner) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
+}
+
 /**
  * What they fight with: { name, damage, pierce, close? }. Their best sidearm by its own strengths (a bag can
  * hold two; save v45), else any carried weapon with damage; a weapon slot with nothing that hits (a rifle) means a
@@ -83,12 +94,7 @@ export const maxHp = (op) => BATTLE.hp + Math.floor((op.stats.cool ?? 0) / BATTL
  */
 export function weaponOf(op) {
   const guns = carried(op).filter((i) => GEAR[i.type]?.slot === 'weapon');
-  // A sidearm first (the hardest-hitting), then an assault rifle (2026-12-10), then a gun with its own fight damage (a long rifle,
-  // 2026-12-02), then a Liner (the laser blaster, 2026-12-10), then a folding bow (2026-12-07), then a close weapon (the nunchaku).
-  const ranged = (i) => GEAR[i.type]?.damage && !GEAR[i.type].close;
-  // A shotgun first of all (2026-12-16): carried to be used, and behind a sidearm it would never fire.
-  const item = guns.find((i) => i.type === 'shotgun') ?? guns.filter((i) => sidearmStats(i)).sort((a, b) => sidearmStats(b).damage - sidearmStats(a).damage)[0]
-    ?? guns.find((i) => i.type === 'assault') ?? guns.find((i) => ranged(i) && !GEAR[i.type].bow && !GEAR[i.type].liner) ?? guns.find((i) => ranged(i) && GEAR[i.type].liner) ?? guns.find(ranged) ?? guns.find((i) => GEAR[i.type]?.damage) ?? null;
+  const item = weaponItemOf(op);
   const s = sidearmStats(item);
   const perk = { damage: perkSum(counted(op), 'damage'), pierce: perkSum(counted(op), 'pierce') }; // gear perks (data/gearPerks.js)
   if (s) return { name: itemTitle(item), damage: s.damage + perk.damage, pierce: s.pierce + perk.pierce };
@@ -118,14 +124,14 @@ export function guardsFor(threat, count) {
 }
 
 /** A runner as they enter a fight: their numbers, read once (gear, traits and the approach included). */
-export function runnerOf(op, approach) {
+export function runnerOf(op, approach, crew = []) {
   const max = maxHp(op);
   const hurt = op.condition?.injury === 'light' ? BATTLE.lightWound : 0;
   const w = weaponOf(op);
   const a = armourOf(op);
   return {
     id: op.id, handle: op.handle, hp: max - hurt, max, armour: a.value, armourName: a.name, damage: w.damage, pierce: w.pierce, weapon: w.name,
-    stats: Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })])),
+    stats: Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach, crew })])),
     patch: patchBonus(op), down: false, fightOn: false, stable: false, cover: BATTLE.startCover, now: null,
   };
 }
@@ -154,7 +160,7 @@ export function buildBattle({ incident, zone, diff, threat, guards, crew, approa
   return {
     incident, zone, diff, round: 0, ambush, spots, cap, // cap: the round after which a fight with guards up calls in (a fight saved before this had none: BATTLE.rounds)
     guards: guardsFor(threat, guards).map((g, i) => onSpot(g, i, 'guards')),
-    runners: crew.map((op, i) => onSpot(runnerOf(op, approach), i, 'crew')),
+    runners: crew.map((op, i) => onSpot(runnerOf(op, approach, crew), i, 'crew')),
     overwatch: overwatchOf(overwatchOp, ow, zone),
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, ...effectiveStat(wheels, 'piloting', { approach }) } : null,
     lights: false, van: false, door: [], intents: null, auto: false,

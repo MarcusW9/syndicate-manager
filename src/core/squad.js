@@ -6,7 +6,7 @@ import { fightLeadOf, pickLeaders } from './lead.js';
 import { ZONE_POOLS, OFF_APPROACH, ZONES } from '../data/incidents.js';
 import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave } from './incidents.js';
 import { overwatchKit, kitsFor } from './gear.js';
-import { crewRoll, effectiveStat, APPROACHES, spottedBodies } from './crew.js';
+import { crewRoll, effectiveStat, APPROACHES, spottedBodies, luckyRoll } from './crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from './risk.js';
 import { availability, MAX_EXTRA_CREW, maxCrew } from './crew.js';
 import { jobView } from './jobs.js';
@@ -71,7 +71,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     // The job as the incident's roll sees it at the start (core/mission.js incidentContext): its difficulty and situations, so a trait that reads
     // them (Cautious on a very hard roll, 2026-12-12; Overconfident) shows on the read as it will on the roll.
     const job = { situations: inc.situations ?? [], difficulty: diff, safest: false, district: template.district };
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job, day: template.startDay }) : null;
     if (!h) return { base, zone, diff, h: null, fights: false };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -208,7 +208,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const { rows } = coverRows(template, crew, approach, { threat, overwatch });
   const target = rollTarget({ ...template, threat });
   const keys = template.keyStats.map((stat) => {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true });
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true, day: template.startDay });
     return roll ? successChance(roll.value, target) : 0;
   });
   const mean = (win) => {
@@ -325,7 +325,7 @@ export function bestLine(op, approach) {
 function readContext(state, job) {
   const v = jobView(state, job);
   return {
-    state, job, v, tpl: { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat },
+    state, job, v, tpl: { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat, startDay: state.day }, // startDay: today, if they go now (Superstitious, core/crew.js luckyRoll)
     intel: intelFor(state, v.tpl.district, v.inside),
     watched: watchedIn(state, v.tpl.district) ? WATCHED_PENALTY : 0,
   };
@@ -518,13 +518,13 @@ export function jobRead(state, job, { shortlist = JOSS_SHORTLIST } = {}) {
  * the offer (id, template, threat after any rumour, inside help), the intel and heat on its district, the cap, and the free
  * crew in order, everything on them (stats, traits, condition, gear, tier, fame, track, the lot) but their history, the days
  * an injury has left (only an unavailable runner's reason reads it) and fatigue, which counts only as over 60 or not (the
- * roll rule, core/crew.js; over 85 takes them off the free list). Over-inclusive on purpose: a field that doesn't change the
+ * roll rule, core/crew.js; over 85 takes them off the free list), and whether today is a free Superstitious runner's lucky day. Over-inclusive on purpose: a field that doesn't change the
  * read only costs a fresh search. The UI keeps reads by it (ui/jobs.js); never saved.
  */
 export function readKey(state, job, { shortlist = JOSS_SHORTLIST } = {}) {
   const ctx = readContext(state, job);
   const free = state.crew.filter((op) => availability(state, op).ok);
-  return JSON.stringify([job.id, job.templateId, ctx.tpl.threat, ctx.v.inside, ctx.intel, ctx.watched, String(shortlist), free.map(({ history, ...op }) => ({ ...op, condition: { ...op.condition, fatigue: op.condition.fatigue > 60, injuryDays: null } }))]);
+  return JSON.stringify([job.id, job.templateId, ctx.tpl.threat, ctx.v.inside, ctx.intel, ctx.watched, String(shortlist), free.some((op) => luckyRoll(op, state.day)), free.map(({ history, ...op }) => ({ ...op, condition: { ...op.condition, fatigue: op.condition.fatigue > 60, injuryDays: null } }))]);
 }
 
 /** A kept read (jobRead's answer under the same readKey) with its crew as this state's people, so nothing stale is shown. */

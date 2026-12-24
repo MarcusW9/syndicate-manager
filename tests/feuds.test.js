@@ -40,7 +40,7 @@ test('a bad meeting on a job leaves unfinished business; a split that held is re
 test('they ask before they go, a week to answer, and one challenge a month at most', () => {
   const { s, msg } = asking();
   assert.ok(msg, 'the message comes'); assert.equal(msg.blocking, false);
-  assert.deepEqual(msg.options.map((o) => o.id), ['go', 'drop']);
+  assert.deepEqual(msg.options.map((o) => o.id), ['go', 'go:press', 'go:wait', 'drop']);
   assert.equal(s.crew[0].history.some((h) => /roof/.test(h)), false, 'nobody goes without asking');
   const done = resolveDecision(s, msg.id, 'drop');
   const cards = done.rivals.cards.filter((c) => c.tongId).slice(5, 7);
@@ -128,7 +128,7 @@ test('the better runner usually wins, an upset is always possible, and tired or 
   const s = game(); const op = s.crew[0]; const card = theirs(s);
   const even = roofChance(s, op, card);
   const strong = structuredClone(op); for (const k of Object.keys(strong.stats)) strong.stats[k] = 20;
-  assert.ok(roofChance(s, strong, card) > even); assert.ok(roofChance(s, strong, card) <= FEUD.odds.max);
+  assert.ok(roofChance(s, strong, card) > even); assert.ok(roofChance(s, strong, card) < 1, 'even the best can lose it'); // the odds are the fight played ahead now, not a formula with a cap (2026-12-23)
   const tired = structuredClone(op); tired.condition.fatigue = 90; assert.ok(roofChance(s, tired, card) < even);
   assert.ok(oddsInTen(0) === 1 && oddsInTen(1) === 9, 'never a sure thing');
 });

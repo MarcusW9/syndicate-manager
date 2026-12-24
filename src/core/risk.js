@@ -1,7 +1,7 @@
 // Honest risk reads, shown as labels with a short reason (no percentages).
 // Roll rule: success if d20 + stat >= 10 + difficulty.
 
-import { crewRoll } from './crew.js';
+import { crewRoll, canStabilise } from './crew.js';
 import { statLabel } from '../data/stats.js';
 
 export function successChance(stat, difficulty) {
@@ -40,8 +40,8 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
   let weakest = null; // the key stat the crises are hardest on, with who rolls it (2026-11-05: the plan bar names it)
   for (const stat of template.keyStats) {
     // Wheels takes the piloting rolls alone from the van when that beats the team's roll (core/mission.js rollerFor).
-    const team = crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel, opening: true }); // opening: the job's first rolls (core/crew.js pacedRoll)
-    const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { wheel: true, approach, watched, intel, opening: true }) : null;
+    const team = crewRoll(crew, stat, { approach, recommended: template.crewSize, watched, intel, opening: true, day: template.startDay }); // opening: the job's first rolls (core/crew.js pacedRoll)
+    const atWheel = stat === 'piloting' && wheels ? crewRoll([wheels], stat, { wheel: true, approach, watched, intel, opening: true, day: template.startDay }) : null;
     const best = atWheel && atWheel.value >= team.value ? atWheel : team;
     const chance = successChance(best.value, target);
     // need: the d20 a typical crisis roll on this stat needs (2026-12-05: shown as the crises' row in What they'll meet).
@@ -55,7 +55,7 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
     if (op.condition.fatigue > 60) reasons.push(`${op.handle} is fatigued`);
     if (op.condition.injury === 'light') reasons.push(`${op.handle} is carrying an injury`);
   }
-  if (!crew.some((o) => o.role === 'medic') && template.threat >= 3) reasons.push('No medic: nobody can stabilise a critical wound');
+  if (!crew.some(canStabilise) && template.threat >= 3) reasons.push('No medic or Steady Hands: nobody can stabilise a critical wound');
   // Short-handed is already in every roll above (same rule as the real thing), not a separate fudge.
   const missing = template.crewSize - crew.length;
   if (missing > 0) reasons.unshift(`Short-handed: ${crew.length} of ${template.crewSize}, −${missing} on every roll`);
