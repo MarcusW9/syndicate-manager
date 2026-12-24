@@ -49,7 +49,7 @@ export const LOADING_SLOT = {
       id: 'real_contractor',
       situations: ['street-tech', 'crowd'],
       after: 1, order: 0,
-      text: 'A van noses into the bay forty minutes early. The driver is wearing the same company jacket as the lanyard, and he is looking for the same slot.',
+      text: 'A van noses into the bay forty minutes early: the haulier\'s firm has found another driver after all. He is wearing the same company jacket as the lanyard, and is looking for the same slot.',
       choices: [
         { id: 'wrong_bay', label: 'Meet him at the ramp and send him to the wrong bay', kind: 'push', stat: 'social', difficulty: 13,
           success: '"Bay six, mate. They moved everything after the inspection." He believes it, and the jacket goes the long way round.',

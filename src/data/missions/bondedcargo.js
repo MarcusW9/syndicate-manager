@@ -42,7 +42,7 @@ export const BONDED_CARGO = {
     },
     {
       id: 'as_shipped_terms', situations: ['threat', 'corp-tech'], after: 1, order: -1,
-      text: '{kwok} wakes and asks whose copy this will be. Hang Yuen put her name on the packing sheet, not on the invitation. She wants her own test notes returned before she helps.',
+      text: '{kwok} wakes and asks whose copy this will be. Hang Yuen put her name on the packing sheet, not on the invitation, and it still owes her for repairs she paid for herself. She wants her money and her test notes before she helps.',
       choices: [
         { id: 'promise', label: 'Ask Kwok to set her own terms', kind: 'push', stat: 'social', difficulty: 14,
           success: 'She writes a name for {op} to call at Hang Yuen. "They can deny my claim to somebody besides me."',

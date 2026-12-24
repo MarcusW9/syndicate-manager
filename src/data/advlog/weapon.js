@@ -143,9 +143,9 @@ export default {
       'A shop needed someone to return a hired trolley. The errand paid {cash} and took one street.', // v2
     ],
     gear: [
-      '{who} picked up a box of usable weapon parts nobody at the stall wanted to count.',
-      'An unwanted hard case came with its keys still taped inside. The crew kept it.', // v2
-      'A repairer let the crew keep a sealed cleaning kit after they carried a cabinet upstairs.', // v2
+      '{who} picked something usable out of a crate nobody at the stall wanted to count.',
+      'An unwanted hard case came with its key taped to the lid. The crew kept what was inside.', // v2
+      'The crew carried a cabinet upstairs for a repairer, who paid with something off the shelf.', // v2
     ],
     rumour: [
       'The hunt turned up a rumour about another sale in {district}. Nothing useful today, but Joss wrote it down.',

@@ -24,7 +24,7 @@ export const KIDNAP = {
     heading: 'On the trail', // the watch's heading between maps (core/multimap.js DEFAULT_HEADING otherwise)
     stops: {
       taken: { district: 'oldTown', time: '11:20', place: 'the street where he was taken', crisis: 'trail_witness', next: ['lockup', 'backroom', 'courier'], skip: 'finale',
-        arrive: 'The street where he was taken: a shutter half up, his handset under a parked handcart, and a stallholder who saw a grey van and won\'t say so in front of the street.' },
+        arrive: 'The street where he was taken: a shutter half up, one of his two handsets under a parked handcart, and a stallholder who saw a grey van and won\'t say so in front of the street.' },
       lockup: { district: 'docks', time: '15:40', place: { kind: 'lockup', label: 'a rented lock-up behind the weighbridge' }, crisis: 'trail_lockup', next: ['finale'],
         arrive: 'The van\'s plate led to a rented lock-up behind the Docks weighbridge. The van is inside, the engine still warm. The man who rents out the space is pretending to sleep in a forklift cab.' },
       backroom: { district: 'nightMarket', time: '16:30', place: { kind: 'parlour', label: 'a mahjong parlour\'s back room' }, crisis: 'trail_backroom', next: ['finale'],
@@ -34,7 +34,7 @@ export const KIDNAP = {
       wrong_van: { district: 'docks', time: '13:50', place: { kind: 'warehouse', label: 'a fish wholesaler\'s yard' }, crisis: 'trail_wrong_van', wrong: true,
         arrive: 'A grey van in a Docks yard: the right make, nearly the right plate. It smells of fish, which nobody mentioned.' },
       wrong_flat: { district: 'nightMarket', time: '14:20', place: { kind: 'shop', label: 'a flat above a handset stall' }, crisis: 'trail_wrong_flat', wrong: true,
-        arrive: 'His handset\'s last signal came from a flat above a handset stall. The woman who answers the door is holding a handset very like his.' },
+        arrive: 'His second handset\'s last signal came from a flat above a handset stall. The woman who answers the door is holding it.' },
     },
     finale: { time: '02:40', place: 'the night', arrive: 'Everything points to the same place: a closed-down cha chaan teng in Old Town. The crew waits for the street to empty.' },
   },
@@ -228,7 +228,7 @@ export const KIDNAP = {
     {
       id: 'trail_wrong_flat', stop: true,
       situations: ['crowd'],
-      text: 'The woman bought his handset second-hand at the market an hour ago. She is very frightened of the crew in her doorway.',
+      text: 'The woman bought his second handset at the market an hour ago. She is very frightened of the crew in her doorway.',
       choices: [
         { id: 'calm', label: '{face} calms her down and asks who sold it', kind: 'adapt', stat: 'social', difficulty: 9, requires: { kind: 'role', value: 'face' },
           success: 'The stall that sold it remembers who brought it in, and where they went next.', failure: 'She screams. The whole landing comes out to look.', failureInjury: 'none', failureCost: { heat: 1 },

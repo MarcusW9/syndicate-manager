@@ -114,9 +114,9 @@ export default {
       "{who} spotted a duplicate charge on a delivery receipt. The dispatcher refunded {cash} in cash.",
     ],
     gear: [
-      "A repairer let {who} take a box of spare springs from the discard shelf. Several were still wrapped.",
-      "{who} found an unopened packet of ammunition in a clearance tray. The owner said to take it along with the empty packaging.",
-      "Someone had thrown out a sound carrying case because its handle had split. {who} kept it for the fittings.",
+      "A repairer let {who} take something from the discard shelf. It was still wrapped.",
+      "{who} found something worth having in a clearance tray. The owner said to take it along with the empty packaging.",
+      "Someone had thrown out a carrying case because its handle had split. {who} looked inside before anyone else did.",
     ],
     rumour: [
       "A repairer mentioned a workshop clearing its unclaimed stock next month. {who} kept the address for another trip.",

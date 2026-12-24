@@ -114,9 +114,9 @@ export default {
       'A courier offered {cash} for covering a short collection while a trolley wheel was repaired.',
     ],
     gear: [
-      'A repair stall clearing a shelf offered the crew a pouch of usable implant parts.',
-      '{who} found a serviceable pistol holster among a trader\'s unwanted fittings. The trader said it could go with the empty packaging.',
-      'A clinic technician gave the crew a spare trauma bag after replacing its worn strap.',
+      'A repair stall was clearing a shelf and let the crew take something useful.',
+      '{who} found something serviceable among a trader\'s unwanted stock. The trader said it could go with the empty packaging.',
+      'The crew helped a clinic technician empty a storeroom, and was given something from the back of it.',
     ],
     rumour: [
       'A stallholder mentioned surplus equipment due for sale after a shop move. The crew noted who to ask later.',
