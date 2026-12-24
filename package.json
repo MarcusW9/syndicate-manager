@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "playwright": "1.63.0",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "@fontsource/rajdhani": "^5.3.1"
