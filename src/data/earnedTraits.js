@@ -26,10 +26,10 @@ export const EARNED_TRAITS = {
   },
   clean_professional: {
     name: 'Clean Professional', kind: 'lasting', icon: 'flame',
-    desc: 'Keeps mistakes quiet. Once a job, a failed roll by this runner that would add heat adds 1 less.',
-    tip: 'Heat is how closely the police are watching a district. They are a safe pair of hands on quiet jobs, where one slip would bring trouble.',
-    note: 'Forty jobs now where {op} gave nobody a reason to look twice. That is harder than it sounds.',
-    history: 'Completed forty jobs without drawing attention to the crew.',
+    desc: 'Keeps the crew\'s mistakes quiet. Once a job, takes 1 heat off the first failed roll that adds any, whoever made the roll.',
+    tip: 'Heat is how closely the police are watching a district. Bring them along to cover for runners who are more likely to slip. A second Clean Professional on the same job adds nothing.',
+    note: 'Twenty-five jobs in a row where {op} gave nobody a reason to look twice. That is harder than it sounds.',
+    history: 'Finished twenty-five jobs in a row without drawing attention to the crew.',
   },
   ghost_driver: {
     name: 'Ghost Driver', kind: 'lasting', icon: 'piloting',

@@ -43,25 +43,71 @@ test('Clinic Hands: three medical passes; then a lightly hurt crewmate is back a
   assert.ok(s.inbox.find((m) => m.type === 'report').timeline.outcome.some((o) => /Clinic Hands/.test(o.text)));
 });
 
-test('Clean Professional: forty clean jobs; then a failed roll of theirs draws one less heat, once a job', () => {
-  const s0 = game(3); const op = s0.crew[0];
-  for (let i = 0; i < 39; i++) job(s0, [roll(op, 'stealth', true)], [op]);
-  assert.ok(!has(op, 'clean_professional'), 'not at thirty-nine');
-  job(s0, [roll(op, 'stealth', true)], [op]);
-  assert.ok(has(op, 'clean_professional'));
-  let saved = 0;
-  for (let seed = 1; seed <= 60 && !saved; seed++) {
-    let s = structuredClone(s0); s.seed = seed;
+test('Clean Professional: twenty-five jobs in a row without causing heat; causing some starts it again, an abandoned job does not', () => {
+  const s = game(3); const op = s.crew[0];
+  const clean = (n) => { for (let i = 0; i < n; i++) job(s, [roll(op, 'stealth', true)], [op]); };
+  clean(24);
+  job(s, [roll(op, 'stealth', false, { outcomeCost: { heat: 1 } })], [op]);
+  clean(24);
+  job(s, [roll(op, 'stealth', true)], [op], { outcome: 'aborted' });
+  assert.ok(!has(op, 'clean_professional'), 'the heat started it again, and an abandoned job is not a finished one');
+  clean(1);
+  assert.ok(has(op, 'clean_professional'), 'the abandoned job did not break the run');
+});
+
+/** The cutter crisis with one weak roller, the others along: played until the roll fails. pros: who has the trait, by place in the crew. */
+function slip(pros, { hurt = null, steps = 1 } = {}) {
+  for (let seed = 1; seed <= 200; seed++) {
+    let s = game(3); s.seed = seed;
     s.jobs = []; addOffer(s, 'container409');
-    s.crew[0].stats.stealth = 1;
-    s = M.startMission(s, s.jobs[0].id, [s.crew[0].id], 'loud');
-    s.activeMission.queue = [{ type: 'crisis', id: 'cutter' }, { type: 'beat', index: 0 }]; s.activeMission.step = 0;
+    for (const o of s.crew) { o.stats.stealth = 1; o.traits = []; }
+    for (const i of pros) s.crew[i].earned = [{ id: 'clean_professional', day: 1 }];
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'loud');
+    if (hurt != null) s.crew[hurt].condition.injury = 'critical';
+    s.activeMission.queue = [...Array(steps).fill({ type: 'crisis', id: 'cutter' }), { type: 'beat', index: 0 }]; s.activeMission.step = 0;
     const before = s.activeMission.extraHeat;
-    s = M.chooseOption(s, 'shadow');
-    const e = s.activeMission.events.at(-1);
-    if (!e.success) { assert.equal(s.activeMission.extraHeat, before, 'the +1 heat was cancelled'); assert.ok(e.saved); saved++; }
+    for (let i = 0; i < steps; i++) s = M.chooseOption(s, 'shadow');
+    const events = s.activeMission.events.slice(-steps);
+    if (events.every((e) => !e.success)) return { s, events, heat: s.activeMission.extraHeat - before };
   }
-  assert.ok(saved, 'saw a failed roll');
+  throw new Error('never saw the failed rolls');
+}
+
+test('Clean Professional: anyone\'s failed roll that adds heat adds 1 less, once a job, however many are along, and the report says who', () => {
+  const none = slip([]);
+  const roller = none.s.crew.findIndex((o) => o.id === none.events[0].actor.id);
+  const other = 1 - roller;
+  assert.equal(none.heat, 1);
+  assert.equal(slip([roller]).heat, 0, 'their own roll');
+  const covered = slip([other]);
+  assert.equal(covered.heat, 0, 'a crewmate\'s roll');
+  const line = `${covered.s.crew[other].handle} keeps it quiet, so it draws 1 less heat (Clean Professional).`;
+  assert.ok(covered.events[0].report.endsWith(line));
+  assert.equal(covered.s.activeMission.report.filter((r) => r.includes(line)).length, 1, 'on the roll\'s own report line');
+  assert.equal(slip([0, 1]).heat, 0, 'two of them save one, not two');
+  assert.equal(slip([0, 1], { steps: 2 }).heat, 1, 'the second slip costs in full');
+  assert.equal(slip([other], { hurt: other }).heat, 1, 'not from someone at death\'s door');
+});
+
+test('Clean Professional covers a failed incident too, and never takes off heat that was not added', () => {
+  let saved = 0, free = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    let s = game(seed); s.jobs = []; addOffer(s, 'container409');
+    for (const o of s.crew) { o.traits = []; o.earned = [{ id: 'clean_professional', day: 1 }]; for (const k of Object.keys(o.stats)) o.stats[k] = 2; }
+    s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'stealth');
+    for (let g = 0; g < 40 && !s.activeMission.done && !s.activeMission.pending && !s.activeMission.critical && !s.activeMission.battle; g++) {
+      const type = M.currentStep(s.activeMission)?.type; const was = s.activeMission;
+      s = type === 'beat' ? M.revealBeat(s) : type === 'zone' ? M.enterZone(s) : type === 'incident' ? M.runIncident(s) : type === 'crisis' ? M.chooseOption(s, M.describeCrisis(s).choices.find((c) => c.available).id) : s;
+      if (s.activeMission === was) break;
+      if (type !== 'incident') continue;
+      const e = s.activeMission.events.slice(was.events.length).find((x) => x.incident && x.kind === 'roll');
+      if (!e || e.success) continue;
+      const covers = !was.cleanUsed && (e.outcomeCost.heat ?? 0) > 0 && !!s.activeMission.cleanUsed;
+      if (covers) { saved++; assert.match(e.report, /keeps it quiet/); }
+      if (!(e.outcomeCost.heat > 0)) { free++; assert.equal(!!s.activeMission.cleanUsed, !!was.cleanUsed, 'nothing to cover, nothing spent'); }
+    }
+  }
+  assert.ok(saved && free, `covered ${saved}, no heat ${free}`);
 });
 
 test('Ghost Driver: five clean piloting passes in escapes; +1 piloting in escapes only, as written', () => {

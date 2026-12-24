@@ -636,6 +636,7 @@ export function runIncident(prev) {
   }
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
+  keepQuiet(state, am, op, inc.fail.heat, event);
   am.payCut += inc.fail.payCut ?? 0;
   if (inc.fail.neural) addNeural(op, inc.fail.neural);
   // Unsaved danger with guards in it: the run escalates into a fight (slice 6), which replaces the
@@ -987,6 +988,13 @@ export function crisisOdds(state) {
   });
 }
 
+/** Say something more on this event's own report line (one line per choice taken: tests/handsoff.test.js), or as its line when it has none. */
+function joinReport(am, event, line) {
+  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
+  event.report = event.report ? `${event.report} ${line}` : line;
+  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+}
+
 /**
  * The police and a crew's records (born traits, 2026-12-11), at a crisis with the police in it (`police`), whatever the choice. Clean Record:
  * the crisis costs 1 less heat when it cost any (`spent`), however many of them are in it. Has a Sheet: the job's first police crisis adds
@@ -1002,11 +1010,25 @@ function lawAndRecords(am, crisis, crew, spent, firstPolice, event) {
   if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so it draws 1 less heat (Clean Record).`); }
   for (const o of sheets) { am.extraHeat += bornFx(o, 'has_a_sheet').sheetHeat; said.push(`The police know ${o.handle}'s face, so heat goes up by 1 more (Has a Sheet).`); }
   for (const text of said) am.log.push({ kind: clean && text.startsWith(clean.handle) ? 'good' : 'bad', text });
-  const line = said.join(' ');
-  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
-  event.report = event.report ? `${event.report} ${line}` : line;
-  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+  joinReport(am, event, said.join(' '));
   event.records = { clean: clean?.handle ?? null, sheets: sheets.map((o) => o.handle) };
+}
+
+/**
+ * Clean Professional (earned): once a job, the first failed roll by anyone on it that adds heat (a crisis or an incident) adds 1 less, however
+ * many Clean Professionals are along (2026-12-24; before, only their own crisis rolls). Not from someone at death's door. The roller's own
+ * trait is named first. Mutates the (cloned) state.
+ */
+function keepQuiet(state, am, roller, heat, event) {
+  if (!((heat ?? 0) > 0) || am.cleanUsed) return;
+  const pro = [roller, ...onJob(state, am)].find((o) => o.condition.injury !== 'critical' && earnedOf(o, 'clean_professional'));
+  if (!pro) return;
+  am.extraHeat -= 1;
+  am.cleanUsed = true;
+  const line = `${pro.handle} keeps it quiet, so it draws 1 less heat (Clean Professional).`;
+  am.log.push({ kind: 'good', text: line });
+  joinReport(am, event, line);
+  event.saved = `${pro.handle}, Clean Professional: one less heat`;
 }
 
 export function chooseOption(prev, choiceId) {
@@ -1114,13 +1136,7 @@ export function chooseOption(prev, choiceId) {
     const fc = choice.failureCost ?? {};
     am.payCut += fc.payCut ?? 0;
     am.extraHeat += fc.heat ?? 0;
-    // Clean Professional (earned): once a job, a failed roll of theirs draws one less heat.
-    if (fc.heat && !am.cleanUsed && earnedOf(roller.op, 'clean_professional')) {
-      am.extraHeat -= 1;
-      am.cleanUsed = true;
-      am.log.push({ kind: 'good', text: `${roller.op.handle} keeps it quieter than it could have been (Clean Professional): one less heat.` });
-      event.saved = 'Clean Professional: one less heat';
-    }
+    keepQuiet(state, am, roller.op, fc.heat, event);
     if (fc.cash) moveCash(state, fc.cash, `${tpl.name}: "${fill(choice.label, state, voice)}" went wrong`, { onJob: true });
     prepEffect(am, fc);
     // Judgement (slice 4): the roller's Judgement against a fixed bar (JUDGE.bar), once a job; if it holds, the injury lands a grade softer. A hash: no roll moves.

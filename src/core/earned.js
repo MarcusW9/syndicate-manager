@@ -23,7 +23,7 @@ export const MAX_TEMPORARY = 2;
 export const NEEDS = {
   steadyUnderFire: 3, // cool or combat rolls passed after a crewmate is hurt on the job
   clinicHands: 3, // medical rolls passed
-  cleanProfessional: 40, // finished jobs without personally causing heat (10 until 2026-12-24: everyone had it by week 13; Joss's note says the number)
+  cleanProfessional: 25, // finished jobs in a row without personally causing heat (10 in all until 2026-12-24: everyone had it by week 13; Joss's note and the history say the number)
   ghostDriver: 5, // piloting rolls passed with no heat and no injury
   crewAnchor: 12, // jobs with the same crewmate, both back unhurt (5 until 2026-11-27: a first bond came in week 5; at 12, about week 15)
   scars: 3, // serious or critical wounds (scar marks, core/marks.js) that make someone Scarred; one critical is enough by itself
@@ -301,7 +301,9 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
     t.cleanDrives = (t.cleanDrives ?? 0) + weigh(every.filter((e) => e.stat === 'piloting' && e.success && sitOf(e).has('escape') && !heatOf(e) && !e.injury));
     if (t.cleanDrives >= NEEDS.ghostDriver) earnHere(op, 'ghost_driver');
 
-    if (done && !causedHeat) t.cleanJobs = (t.cleanJobs ?? 0) + 1;
+    // Clean Professional: finished jobs in a row without causing heat (a total until 2026-12-24); a job they didn't finish only breaks it if they caused heat.
+    if (causedHeat) t.cleanJobs = 0;
+    else if (done) t.cleanJobs = (t.cleanJobs ?? 0) + 1;
     if ((t.cleanJobs ?? 0) >= NEEDS.cleanProfessional) earnHere(op, 'clean_professional');
 
     // Synergy (crew_anchor): jobs together with someone, both back unhurt.

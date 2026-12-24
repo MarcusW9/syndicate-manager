@@ -44,6 +44,33 @@ Tried on 4 games a row, with and without gear, and not taken:
 | District Rhythm at 4 in 14 days | 35-66% had it, held 2-6% |
 | District Rhythm at 3 in 14 or 21 days | 84-100% had it, coming and going 5 to 9 times a year |
 
+## Clean Professional, reworked the same day
+
+The table above has it at 40 jobs in all, the first version of this round. It is now 25 jobs **in a row**, and it covers anyone's failed roll. `scripts/sim-clean-professional.mjs`, the same crews with gear: 8 games of 52 weeks for careful play, 4 for reckless (`POLICY=random`, any choice).
+
+How many runners reached a run of that length within the year:
+
+| jobs in a row | careful, small | careful, busy | reckless, small | reckless, busy |
+| --- | --- | --- | --- | --- |
+| 15 | 100% | 92% | 75% | 63% |
+| 20 | 90% | 86% | 50% | 50% |
+| **25** | **70%** (week 27) | **64%** (week 26) | **40%** (week 39) | **34%** (week 33) |
+| 30 | 58% | 59% | 25% | 34% |
+| 35 | 45% | 41% | 25% | 22% |
+
+What it is worth, with one founder holding it from the start:
+
+| play | crew | jobs with them along | saved a heat, new rule | old rule would have | mean heat without | with |
+| --- | --- | --- | --- | --- | --- | --- |
+| careful | small | 697 | 12.1% | 2.7% | 0.58 | 0.54 |
+| careful | busy | 870 | 9.8% | 2.0% | 0.77 | 0.72 |
+| reckless | small | 362 | 11.6% | 4.7% | 0.50 | 0.47 |
+| reckless | busy | 466 | 9.4% | 2.4% | 0.68 | 0.56 |
+
+- It works four to five times as often as before on careful play, on 1 job in 8 to 10.
+- It does not make heat easy: the mean moves by about a tenth or less of a point, and heat never reached 7 in any row, with or without it. So it needs no limit to quiet jobs.
+- With everyone holding it (4 games), it saved a heat on 9% of jobs: one a job is the cap, so a second adds nothing.
+
 ## Born traits
 
 The odds were by tier, and only four traits are rare, so each rare trait turned up more often than any uncommon one.
