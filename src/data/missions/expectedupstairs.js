@@ -15,7 +15,7 @@ export const EXPECTED_UPSTAIRS = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{szeto} lays a service diary on the desk. "The lift expects a service visit. Arrange for it to expect us. {poon} can find you a loading slot. Do not ask him for the rest of the building."',
+  brief: '{szeto} lays a service diary on the desk. "The lift expects a service visit. Arrange for it to expect us. The contractor\'s case has gone into the returns cage, so get that back first. {poon} can find you a loading slot. Do not ask him for the rest of the building."',
   beats: [
     'The loading entrance smells of cardboard and floor cleaner; {poon}’s handset is already ringing.',
     'A returned-equipment cage stands strapped by the dock, with a contractor’s diagnostic case somewhere inside.',

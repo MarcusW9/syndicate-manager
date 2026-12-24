@@ -32,7 +32,7 @@ export const PREP_STOPS = [
       choices: [
         { id: 'roof_hide', label: 'Pack the camera away and lie flat', kind: 'push', stat: 'stealth', difficulty: 12, successCost: { ease: 1 },
           success: '{op} folds the tripod into the shadow of a tank. The manager shrugs and goes back down; the count goes on all night.',
-          failure: 'The manager sees enough to call the building’s guard. The crew leaves with half a count.',
+          failure: 'The manager sees enough to call building security. The crew leaves with half a count.',
           failureInjury: 'none', failureCost: { alert: 1 },
           report: { success: '{op} kept the roof watch going all night: the job gets easier.', failure: 'The roof watch was seen. The job starts on alert.' } },
         { id: 'roof_story', label: 'Say it’s a survey for the tank company', kind: 'adapt', stat: 'social', difficulty: 13, successCost: { ease: 1 },
@@ -50,7 +50,7 @@ export const PREP_STOPS = [
     arrive: 'Before dawn, the crew is in a staff locker room as a night shift changes.',
     crisis: {
       id: 'prep_keycard_locker', stop: true, situations: ['entry'],
-      text: 'The guard whose keycard the crew needs hangs his jacket in an open locker, then sits down on the bench beside it to eat his breakfast.',
+      text: 'The security officer whose keycard the crew needs hangs his jacket in an open locker, then sits down on the bench beside it to eat his breakfast.',
       choices: [
         { id: 'locker_lift', label: 'Lift the card while he eats', kind: 'push', stat: 'stealth', difficulty: 13, successCost: { dropCrisis: 1 },
           success: '{op} has the card cloned and back in the jacket before the man finishes his bun.',
@@ -178,22 +178,22 @@ export const PREP_STOPS = [
   },
   {
     id: 'prep_guard_drink', districts: null, stats: ['social', 'medical'],
-    time: '23:30', place: 'a late bar where the place’s guards drink',
-    arrive: 'Near midnight, the crew is in the bar where the place’s guards go after their shift.',
+    time: '23:30', place: 'a late bar where the place’s security staff drink',
+    arrive: 'Near midnight, the crew is in the bar where the place’s security staff go after their shift.',
     crisis: {
       id: 'prep_guard_drink', stop: true, situations: ['crowd'],
-      text: 'One guard is loud and unhappy about his rota. He’d tell anyone anything, and anyone at the next table could be listening.',
+      text: 'One officer is loud and unhappy about his rota. He’d tell anyone anything, and anyone at the next table could be listening.',
       choices: [
         { id: 'drink_buy', label: 'Buy him a round and listen', kind: 'push', stat: 'social', difficulty: 12, successCost: { dropCrisis: 1 },
           success: '{op} gets the rota, the gap in it, and the name of the supervisor who never checks.',
           failure: 'He sobers up enough to ask who’s asking. The crew finishes its drinks and goes.',
           failureInjury: 'none', failureCost: { alert: 1 },
-          report: { success: '{op} got the guards’ rota: one less problem on the job.', failure: 'The guard got suspicious. The job starts on alert.' } },
+          report: { success: '{op} got the security rota: one less problem on the job.', failure: 'The officer got suspicious. The job starts on alert.' } },
         { id: 'drink_help', label: 'Get him home when he can’t stand', kind: 'adapt', stat: 'medical', difficulty: 11, successCost: { dropCrisis: 1 },
           success: '{op} walks him to a taxi and keeps him talking all the way. He won’t remember a word of it.',
           failure: 'He’s sick on the kerb and his friends take over. Nothing learned.',
           failureInjury: 'none',
-          report: { success: '{op} got the guards’ rota on the walk home: one less problem on the job.', failure: 'The guard’s friends took him home. Nothing learned.' } },
+          report: { success: '{op} got the security rota on the walk home: one less problem on the job.', failure: 'The officer’s friends took him home. Nothing learned.' } },
         abort('drink_abort', 'The crew leaves the bar and lets the job go.'),
       ],
     },

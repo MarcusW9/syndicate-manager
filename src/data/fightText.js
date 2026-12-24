@@ -508,6 +508,7 @@ export const FIGHT_TEXT = {
   'ifNothing.clear': 'No incoming shots or radio calls are shown this round.',
   // Ends (one cause line each, past tense)
   'end.won': 'The crew completed the objective.',
+  'end.hallRouted': 'The hall held: every enemy is down or running.',
   'end.held': 'They backed off down the stairs: the hall held.',
   'end.routed': 'The yard is theirs: every enemy is down or running.',
   'end.lost': 'The hack was lost when {who} could no longer keep it running.',

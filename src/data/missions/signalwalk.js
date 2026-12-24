@@ -86,7 +86,7 @@ export const SIGNAL_WALK = {
       id: 'photography_check',
       situations: ['police', 'law'],
       after: 1, order: 0,
-      text: 'A Wet Sleeve officer asks why the crew is photographing cable infrastructure. The contractor\'s authorisation is printed on the route sheet.',
+      text: 'A police officer asks why the crew is photographing cable infrastructure. The contractor\'s authorisation is printed on the route sheet.',
       choices: [
         { id: 'present_authorisation', label: 'Present the authorisation and contractor contact', kind: 'push', stat: 'social', difficulty: 8,
           success: '{op} shows that the crew is only there to take photographs, and the officer hands back the sheet.',

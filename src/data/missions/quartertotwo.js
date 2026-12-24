@@ -25,7 +25,7 @@ export const QUARTER_TO_TWO = {
     `{ferryman} brings the boat alongside without tying up, one bare foot braced against a tyre. {ip} passes down the first crate and waits until two pairs of hands have it before letting go.`,
     `The crates disappear beneath a tarpaulin smelling of diesel and dried orange peel. {ferryman} lights a clove cigarette facing backwards, then checks each knot you tied.`,
     `Beyond the breakwater, unlit lighters rise and settle against the fog. {ferryman} points out a low hull with a patched rubbing strip: the buyer's boat, if the answering signal is right.`,
-    `Back at the pier, {ferryman} stays aboard and calls up to the cooperative: their container office is going, a stove and beds behind a partition. "Leave a little water in the kettle; whoever comes in next will want it."`,
+    `Back at the pier, {ferryman} stays aboard and calls up to the cooperative: their container office is going spare, with a stove and beds behind a partition. "Leave a little water in the kettle; whoever comes in next will want it."`,
   ],
   crises: [
     {

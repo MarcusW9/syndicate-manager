@@ -18,8 +18,8 @@ export const THE_WRONG_HANDS = {
     'At a noodle counter in Glass Heights, {kwok} sits with no kit on her shoulder and a face that says why.',
     'In the Night Market, repair stalls hang their wares from hooks. The kit sits between a radio and a baby monitor.',
     'The drive is warm. The client\'s drawings are still on it, behind a handshake that wants the right key.',
-    'The last tram up the hill leaves soon, and {kwok}\'s shift starts when it arrives.',
-    'Over the last bowl of noodles, {kwok} checks the drive\'s log, closes the kit and finally eats. "{kwok:approve}"',
+    'The last tram up the hill leaves soon. {kwok} is at the noodle counter, with her shift still to come.',
+    'Over a last bowl of noodles before her shift, {kwok} checks the drive\'s log, closes the kit and finally eats. "{kwok:approve}"',
   ],
   crises: [
     {
@@ -142,7 +142,7 @@ export const THE_WRONG_HANDS = {
           report: { success: 'The crew hired a night cab to take the kit up the hill. Cash -¥400.' } },
         { id: 'abort', label: 'Abort: send the kit up with a courier and stay behind', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.6 },
-          success: 'A courier takes the kit and a hundred yen. You have the stall, the hill and no way to see {kwok} arrive.',
+          success: 'A courier takes the kit and ¥100. You have the stall, the hill and no way to see {kwok} arrive.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew sent the kit up the hill by courier. Pay -60%.' } },
       ],

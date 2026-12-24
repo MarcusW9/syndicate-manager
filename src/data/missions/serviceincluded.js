@@ -64,7 +64,7 @@ export const SERVICE_INCLUDED = {
           success: 'On a video call, she identifies the handle she repaired with green thread.',
           failure: 'The call delays collection long enough to incur a supervised-storage charge.',
           failureInjury: 'none', failureCost: { payCut: 0.1 },
-          report: { success: '{op} verified the kit directly with its owner.', failure: '{op} incurred a supervised-storage charge during verification. Pay -10%.' } },
+          report: { success: '{op} verified the kit directly with its owner.', failure: 'The technician\'s call took so long that {op} was charged for storage. Pay -10%.' } },
         { id: 'abort', label: 'Abort: leave both cases for verified collection', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 0.9 },
           success: 'You refuse to take somebody else\'s tools and leave both cases tagged.',

@@ -471,7 +471,7 @@ export function paidLine(pay, offered, bonus = 0) {
   if (pay <= 0) return `Paid ${money(pay)}.`;
   const moved = pay - offered - bonus; // what the job's own costs and bonuses did
   const parts = [
-    bonus > 0 && `+${money(bonus)} by name`,
+    bonus > 0 && `+${money(bonus)} because the client asked for a runner by name`,
     moved < 0 && `${money(-moved)} lost to what went wrong`,
     moved > 0 && `+${money(moved)} for what went right`,
   ].filter(Boolean);

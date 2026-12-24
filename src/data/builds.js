@@ -241,7 +241,7 @@ Object.assign(PAYLOADS, {
     id: 'rout', name: 'Rout', family: 'fear', word: 'Fear', immune: [],
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'shaken' } }, { when: 'onKill', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'shaken' } }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'Each enemy they drop shakes the next one in its group who might run, and a marked one shakes two. A shaken enemy counts as gone when its group decides whether to run. Security officers, enforcers and machines never run.',
+    desc: 'Each enemy they drop shakes the next one in its group who might run, and a marked one shakes two. A shaken enemy counts as gone when its group decides whether to run. Security officers, enforcers and machines never run, but armoured corporate security can.',
     offer: '{op} could make a fall shake the others, if they’re the kind who run.',
   },
 });

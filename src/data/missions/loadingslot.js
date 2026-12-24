@@ -109,9 +109,9 @@ export const LOADING_SLOT = {
           report: { success: '{face} enrolled as the named contractor.', failure: '{face} enrolled with a bad capture that the lift will remember. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave the scanner unregistered', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1, clientTrust: -5 },
-          success: 'The green light waits for a face that does not come. You deliver the boxes and leave it at that.',
+          success: 'The green light waits for a face that does not come. You leave the boxes in the bay and walk out.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew delivered the boxes and left the scanner unregistered. Pay -100%.' } },
+          report: { success: 'The crew walked out, leaving the boxes in the bay and the scanner unregistered. Pay -100%.' } },
       ],
     },
     {

@@ -50,7 +50,7 @@ export const LEGEND_TEXT = {
     byPath: {
       ghost: "The signal flatlined and {op} ({name}) faded into the deep static during the {job}. They slipped past the corporate security forever, leaving only ghosts behind in the wires. May your ghost run eternally free in the dark nodes.",
       enforcer: "The iron finally gave out on {op} ({name}) during the {job}, but not before leaving a mountain of wreckage in their wake. The street enforcers pour one out on the pavement for a true heavy. Rest easy; the violence won't touch you any more.",
-      earner: "The ledger closed its final balance for {op} ({name}) midway through the {job}. Every yen you stacked is locked in safety, secured by a name the city won't ever cross out. The house finally pays out your permanent dividend.",
+      earner: "The ledger closed its final balance for {op} ({name}) midway through the {job}. Every note you stacked is locked in safety, secured by a name the city won't ever cross out. The house finally pays out your permanent dividend.",
       iron: "The pressure finally crushed the shell of {op} ({name}) during the {job}. They held the line until the very last rivet sheared off in the grit. Rest in the bedrock of Lantern Bay.",
       lifer: "{op} ({name}) went down on the job during the {job}, right where they spent every waking hour keeping the crew safe. The neighbourhood remembers every favour you ever traded. Welcome home to the soil of the Bay, lifer.",
     },

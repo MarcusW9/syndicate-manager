@@ -51,7 +51,7 @@ export const RELAY_COURIER = {
       after: 0, order: 1,
       text: 'The first collection window closes at two. It is twelve minutes to, the stop is two terraces away, and the Lower Arcade has chosen this moment to fill with a night market queue.',
       choices: [
-        { id: 'service_ramp', label: 'Take the trolley down the service ramp at speed', kind: 'push', stat: 'piloting', difficulty: 13,
+        { id: 'service_ramp', label: 'Take a borrowed trolley down the service ramp at speed', kind: 'push', stat: 'piloting', difficulty: 13,
           success: '{op} takes the ramp with one foot on the trolley and one on the wall. The window is still open when the crew arrive.',
           failure: 'The trolley wheel finds a drain cover. {op} goes over the handle and onto the ramp.',
           failureInjury: 'serious',

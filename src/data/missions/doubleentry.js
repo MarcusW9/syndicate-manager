@@ -49,10 +49,10 @@ export const DOUBLE_ENTRY = {
     },
     {
       id: 'double_entry_copies', situations: ['entry', 'threat'], after: 2, order: 1,
-      text: 'The runner collecting the original is already here. A fresh copy is coming out of the office printer with the same street stops in the margin.',
+      text: 'The courier collecting the original is already here. A fresh copy is coming out of the office printer with the same street stops in the margin.',
       choices: [
-        { id: 'both', label: 'Take both sheets before the runner notices', kind: 'push', stat: 'stealth', difficulty: 15, success: '{op} picks up both lists before the runner turns to the counter.', failure: 'The runner sees who lifted the second sheet and sends a name upstairs.', failureInjury: 'none', failureCost: { heat: 2 }, report: { success: '{op} took both working sheets out of circulation.', failure: 'The runner reported who took the second sheet. Heat +2.' } },
-        { id: 'hold', label: 'Ask the runner to wait for Tang', kind: 'adapt', stat: 'social', difficulty: 13, success: 'The runner hands both sheets back to the clerk to settle with {tang}.', failure: 'The runner waits but insists the clerk write the crew into the shift log.', failureInjury: 'none', failureCost: { heat: 1 }, report: { success: 'The runner left both sheets at the counter.', failure: 'The clerk logged the crew\'s interference. Heat +1.' } },
+        { id: 'both', label: 'Take both sheets before the courier notices', kind: 'push', stat: 'stealth', difficulty: 15, success: '{op} picks up both lists before the courier turns to the counter.', failure: 'The courier sees who lifted the second sheet and sends a name upstairs.', failureInjury: 'none', failureCost: { heat: 2 }, report: { success: '{op} took both working sheets out of circulation.', failure: 'The courier reported who took the second sheet. Heat +2.' } },
+        { id: 'hold', label: 'Ask the courier to wait for Tang', kind: 'adapt', stat: 'social', difficulty: 13, success: 'The courier hands both sheets back to the clerk to settle with {tang}.', failure: 'The courier waits but insists the clerk write the crew into the shift log.', failureInjury: 'none', failureCost: { heat: 1 }, report: { success: 'The courier left both sheets at the counter.', failure: 'The clerk logged the crew\'s interference. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave both sheets alone', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 }, success: 'The crew steps back from the counter and leaves together.', failure: '', failureInjury: 'none', report: { success: 'The crew withdrew with both sheets still on the round. Pay -100%.' } },
       ],
     },
