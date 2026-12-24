@@ -20,6 +20,7 @@ import { pickPrep } from './prep.js';
 import { pickVariant, jobTitle } from './variants.js';
 import { DISTRICT_CARDS } from '../data/city.js';
 import { payStep, workWeight, clientWeight } from './stakes.js';
+import { bornFx } from './crew.js';
 
 // A raid on a hall runs as a job of its own ('raid:<district>', data/raids.js), never on the board.
 export const templateById = (id) => MISSIONS.find((m) => m.id === id) ?? (String(id).startsWith('raid:') ? raidTemplate(id.slice(5)) : String(id).startsWith('post:') ? postTemplate(...String(id).slice(5).split(':')) : String(id).startsWith('exp:') ? expeditionTemplate(...String(id).slice(4).split(':')) : RETIRED_MISSIONS.find((m) => m.id === id));
@@ -308,6 +309,12 @@ export function nameAnOffer(state, fresh) {
 
 /** The pay bonus a finished job earns for having its named runner on it (0 if none). */
 export const namedBonus = (am, onJobIds) => (am.askedFor && onJobIds.includes(am.askedFor) ? NAMED_OFFER.payBonus : 0);
+
+/** What a Greedy runner on the job adds to its pay (2026-12-24): { op, bonus } for the first of them (two add no more than one), or null. */
+export function greedyBonus(ops) {
+  const op = ops.find((o) => bornFx(o, 'greedy'));
+  return op ? { op, bonus: bornFx(op, 'greedy').jobPay } : null;
+}
 
 /**
  * Add up to `count` new offers, while the board has room. `slot` is the first one's place

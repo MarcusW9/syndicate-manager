@@ -1,6 +1,6 @@
 // Capture (2026-12-11, plain trait cards): a runner's trait badges tapped open, now that each card says what the trait does in
 // plain sentences and then "Things to consider". Staged on a new game: the first runner has Short Fuse (lately) and Known Face in the
-// Docks (earned) and was born a Hothead and a Veteran; the second was born Cautious, Curious and a Learner (2026-12-12). At 390 and 360 wide.
+// Docks (earned) and was born a Hothead and a Veteran; the second was born Cautious, Curious and a Learner (2026-12-12); the third Superstitious, Greedy and a Plate Reader (2026-12-24). At 390 and 360 wide.
 // Run: node scripts/capture-trait-cards.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { chromium } from 'playwright';
@@ -14,14 +14,15 @@ mkdirSync(out, { recursive: true });
 const stage = () => {
   const s = createNewGame({ seed: 21, startCrew: 'fresh' });
   s.inbox = [];
-  const [a, b] = s.crew;
+  const [a, b, c] = s.crew;
   a.traits = ['hothead', 'veteran'];
   a.earned = [{ id: 'known_face', day: Math.max(1, s.day - 20), district: 'docks' }, { id: 'short_fuse', day: Math.max(1, s.day - 9) }];
   b.traits = ['cautious', 'curious', 'learner'];
+  c.traits = ['superstitious', 'greedy', 'plate_reader'];
   return s;
 };
 
-const OPEN = [[0, 'Short Fuse'], [0, 'Known Face'], [0, 'Hothead'], [0, 'Veteran'], [1, 'Cautious'], [1, 'Curious'], [1, 'Learner']];
+const OPEN = [[0, 'Short Fuse'], [0, 'Known Face'], [0, 'Hothead'], [0, 'Veteran'], [1, 'Cautious'], [1, 'Curious'], [1, 'Learner'], [2, 'Superstitious'], [2, 'Greedy'], [2, 'Plate Reader']];
 
 const root = new URL('..', import.meta.url).pathname;
 const port = 5600 + Math.floor(Math.random() * 300);

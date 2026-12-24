@@ -166,15 +166,15 @@ test('Pack Animal in a fight: +1 Nerve against shots while two crewmates stand; 
   assert.notEqual(F.oddsKey(fightOf([as(a, 'pack_animal'), b, c])), F.oddsKey(plain), 'the odds read knows the trait');
 });
 
-test('Machine Hater hits machines better; Finisher the worn ones, and a fresh one worse', () => {
+test('Machine Hater hits machines better; Finisher the worn ones, and a fresh one as anyone (−1 until 2026-12-24)', () => {
   const [a] = crew();
   const b = fightOf([as(a, 'machine_hater', 'finisher')]);
   const r = b.runners[0];
   const drone = { kind: 'drone', hp: 10, max: 10, absorb: 1 };
   const guard = { kind: 'hired', hp: 10, max: 10, absorb: 0 };
-  assert.equal(F.bornHit(b, r, drone), 2 - 1, 'a fresh drone: +2 machine, −1 fresh');
+  assert.equal(F.bornHit(b, r, drone), 2, 'a fresh drone: +2 machine only');
   assert.equal(F.bornHit(b, r, { ...drone, absorb: 0 }), 2 + 2, 'its plate cracked: worn');
-  assert.equal(F.bornHit(b, r, guard), -1);
+  assert.equal(F.bornHit(b, r, guard), 0);
   assert.equal(F.bornHit(b, r, { ...guard, hp: 4 }), 2);
   assert.equal(F.bornHit(fightOf([as(a)]), fightOf([as(a)]).runners[0], drone), 0, 'nothing without the traits');
   assert.equal(TRAITS.machine_hater.effects.tech, -1);

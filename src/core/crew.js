@@ -25,7 +25,7 @@ export function availability(state, op) {
   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)
   if (c.fatigue > 85) return { ok: false, reason: 'exhausted' };
-  if (op.traits.includes('superstitious') && state.day % 10 === 4) return { ok: false, reason: 'unlucky day (ends in 4)' };
+  if (state.day % 10 === bornFx(op, 'superstitious')?.unluckyDigit) return { ok: false, reason: 'unlucky day (ends in 4)' };
   return { ok: true, reason: c.fatigue > 60 ? 'fatigued' : c.injury === 'light' ? 'light injury' : 'ready' };
 }
 
@@ -110,6 +110,15 @@ export function primaRoll(op, { stat, approach, crew, able, top }) {
   const others = fx ? able.filter((o) => o.id !== op.id) : [];
   if (!others.length) return 0;
   return others.every((o) => effectiveStat(o, stat, { approach, crew }).value < top.value) ? fx.topRoll : 0;
+}
+
+/**
+ * Superstitious on a roll (2026-12-24): +luckyRoll on every roll of a job that started on a day ending in luckyDigit. `day` is the day the job
+ * started (core/mission.js startDay), or today on the plan (`startDay` on the template, core/squad.js readContext). Side work passes none.
+ */
+export function luckyRoll(op, day) {
+  const fx = bornFx(op, 'superstitious');
+  return fx && day != null && day % 10 === fx.luckyDigit ? fx.luckyRoll : 0;
 }
 
 /** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
@@ -199,12 +208,12 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false, day = null } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
   const noHelp = job?.side || (incident && !TEAMWORK.incidents);
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, day, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
   // A Prima Donna who would have backed the roller up or lent the most Teamwork, and won't (2026-12-11): said in the notes (`snub`).
   if (able.some((o) => o.id !== top.op.id && aloof(o))) ctx.snub = snubOf(able, top, stat, { approach, crew }, ctx, noHelp);
   const notes = [...top.notes];
@@ -298,6 +307,8 @@ export const CREW_RULES = [
   { id: 'by-the-book', applies: (op, { recommended, wheel }) => !wheel && recommended > 0 && !!bornFx(op, 'by_the_book'),
     value: (op, { able, recommended }) => (able.length === recommended ? bornFx(op, 'by_the_book').sizeRoll : bornFx(op, 'by_the_book').offSize),
     note: (op, { able, recommended }, v) => (v > 0 ? `By the Book, ${recommended} as planned +${v}` : `By the Book, ${able.length} where ${recommended} were planned −${-v}`) },
+  // Superstitious (2026-12-24): a job started on a lucky day (luckyRoll).
+  { id: 'superstitious', applies: (op, { day }) => luckyRoll(op, day) !== 0, value: (op, { day }) => luckyRoll(op, day), note: (op, ctx, v) => `Superstitious, a lucky day +${v}` },
   // Silver Tongue (2026-12-23): social when someone is threatening the crew (data/situations.js `threat`), beside the talking choice it opens.
   { id: 'silver-tongue', applies: (op, { stat, job }) => stat === 'social' && !!bornFx(op, 'silver_tongue') && (job?.situations ?? []).includes('threat'), value: (op) => bornFx(op, 'silver_tongue').threatSocial,
     note: (op, ctx, v) => `Silver Tongue, talking them down +${v}` },
