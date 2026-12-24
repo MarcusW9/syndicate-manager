@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { TAGS, CLASHES, TRAIT_TAGS, ROLE_TAGS, TIER_ODDS } from '../src/data/tags.js';
+import { TAGS, CLASHES, TRAIT_TAGS, ROLE_TAGS, TIER_ODDS, TRAIT_ODDS } from '../src/data/tags.js';
 import { TRAITS } from '../src/data/traits.js';
 import { ROLE_PROFILES } from '../src/data/recruitPools.js';
 import { pickTiered } from '../src/core/tiered.js';
@@ -182,6 +182,20 @@ test('traits: two different ones, and every trait at least half its unsteered ra
     for (const t of pickTraits(rng)) unsteered[t] = (unsteered[t] ?? 0) + 1;
   }
   for (const id of Object.keys(TRAITS)) assert.ok((seen[id] ?? 0) >= unsteered[id] / 2, `${id} ${seen[id]} vs unsteered ${unsteered[id]}`);
+});
+
+test('born traits have odds of their own: every rare trait is rarer than every uncommon one, and those rarer than the common (20,000 pairs)', async () => {
+  const { pickTraits } = await import('../src/core/recruits.js');
+  assert.deepEqual(Object.keys(TRAIT_ODDS), Object.keys(TIER_ODDS));
+  assert.equal(Object.values(TRAIT_ODDS).reduce((a, b) => a + b, 0), 100);
+  const rng = makeRng(31), seen = {};
+  let rare = 0;
+  for (let i = 0; i < 20000; i++) for (const t of pickTraits(rng)) { seen[t] = (seen[t] ?? 0) + 1; if (TRAITS[t].tier === 'rare') rare++; }
+  const of = (tier) => Object.keys(TRAITS).filter((id) => TRAITS[id].tier === tier).map((id) => seen[id] ?? 0);
+  assert.ok(Math.max(...of('rare')) < Math.min(...of('uncommon')), `rare ${of('rare')} vs uncommon ${of('uncommon')}`);
+  assert.ok(Math.max(...of('uncommon')) < Math.min(...of('common')), `uncommon ${of('uncommon')} vs common ${of('common')}`);
+  const share = (100 * rare) / 40000;
+  assert.ok(Math.abs(share - TRAIT_ODDS.rare - TRAIT_ODDS.exotic) <= 1, `rare ${share}%`); // no exotic trait yet: those fall to rare
 });
 
 test('a chrome backstory gives Chromed clearly more often, without changing the rare-trait rate', async () => {

@@ -46,7 +46,8 @@ test('Relay Courier is played on a floor from the job\'s id, a dig-in and a run 
   assert.ok(floors.size > 10, 'jobs land on different floors');
 });
 
-for (const seed of [3, 8]) {
+// Seeds whose hands-off run reaches the way-out call (21 for 3 since 2026-12-24: rarer rare traits gave seed 3 another crew).
+for (const seed of [21, 8]) {
   test(`seed ${seed}: dug in on a tower floor, the enemies come by the floor's ways and the help by its own door`, () => {
     let s = atWayOut(seed);
     const am0 = s.activeMission;
@@ -78,7 +79,7 @@ for (const seed of [3, 8]) {
 }
 
 test('Run and gun on Relay Courier runs to the lift on its floor (2026-12-20)', () => {
-  let s = atWayOut(3);
+  let s = atWayOut(21);
   s = M.resolvePending(s, 'run');
   const am = s.activeMission;
   assert.ok(am.insideFloor);
@@ -88,7 +89,7 @@ test('Run and gun on Relay Courier runs to the lift on its floor (2026-12-20)', 
 });
 
 test('a v135 save dug in before inside floors loads as it was: its help still comes in from behind the crew', async () => {
-  let s = M.resolvePending(atWayOut(3), 'hold');
+  let s = M.resolvePending(atWayOut(21), 'hold');
   const old = structuredClone(s);
   delete old.activeMission.insideFloor;
   delete old.activeMission.battle.inside;

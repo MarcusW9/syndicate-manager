@@ -28,8 +28,8 @@ export const EARNED_TRAITS = {
     name: 'Clean Professional', kind: 'lasting', icon: 'flame',
     desc: 'Keeps mistakes quiet. Once a job, a failed roll by this runner that would add heat adds 1 less.',
     tip: 'Heat is how closely the police are watching a district. They are a safe pair of hands on quiet jobs, where one slip would bring trouble.',
-    note: 'Ten jobs and nobody has put their face on a board. That is harder than it sounds.',
-    history: 'Completed ten jobs without drawing attention to the crew.',
+    note: 'Forty jobs now where {op} gave nobody a reason to look twice. That is harder than it sounds.',
+    history: 'Completed forty jobs without drawing attention to the crew.',
   },
   ghost_driver: {
     name: 'Ghost Driver', kind: 'lasting', icon: 'piloting',
@@ -43,7 +43,7 @@ export const EARNED_TRAITS = {
     desc: 'A bad wound left its mark. +1 Nerve on job rolls when someone is badly hurt or the crew is being threatened. No effect in fights. Injuries take a day longer to heal.',
     tip: 'Expect them to be out a little longer every time they are hurt. Their scars also mean they can be offered a seat among the tong\'s elders when one is free.',
     note: '{op} made it through. We should remember that surviving something and escaping it are not the same.',
-    history: 'Survived a critical wound and carried the scars forward.',
+    history: 'Survived being badly hurt and carried the scars forward.',
   },
   crew_anchor: {
     name: 'Synergy', kind: 'lasting', icon: 'person',

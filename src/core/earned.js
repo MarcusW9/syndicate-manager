@@ -23,15 +23,16 @@ export const MAX_TEMPORARY = 2;
 export const NEEDS = {
   steadyUnderFire: 3, // cool or combat rolls passed after a crewmate is hurt on the job
   clinicHands: 3, // medical rolls passed
-  cleanProfessional: 10, // finished jobs without personally causing heat
+  cleanProfessional: 40, // finished jobs without personally causing heat (10 until 2026-12-24: everyone had it by week 13; Joss's note says the number)
   ghostDriver: 5, // piloting rolls passed with no heat and no injury
   crewAnchor: 12, // jobs with the same crewmate, both back unhurt (5 until 2026-11-27: a first bond came in week 5; at 12, about week 15)
+  scars: 3, // serious or critical wounds (scar marks, core/marks.js) that make someone Scarred; one critical is enough by itself
   shakyInjuries: 2, // injuries within a week (or one critical)
   shakyClean: 3, // clean jobs to settle again
   ridingHigh: 3, // jobs in a row without a failed roll, an injury or heat they caused
   ridingIdleDays: 7,
-  rhythmJobs: 5, rhythmDays: 14, rhythmAway: 2,
-  knownFaceJobs: 3, knownFaceDays: 14,
+  rhythmJobs: 4, rhythmDays: 21, rhythmAway: 2, // 5 in 14 until 2026-12-24: now four in three weeks, in one district
+  knownFaceJobs: 2, knownFaceDays: 14,
   secondWind: 2, secondWindUses: 3,
   favouriteJobs: 3, favouriteAway: 5,
   // group 2 (situations)
@@ -416,12 +417,13 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
   }
 }
 
-/** Daily: scars set once a critical wound has healed; idle and quiet spells end temporary traits. */
+/** Daily: scars set once a critical wound, or the third bad one, has healed; idle and quiet spells end temporary traits. */
 export function dailyTraits(state) {
   for (const op of state.crew) {
     if (op.freelance) continue;
     const t = op.track ?? {};
-    if (t.wasCritical && op.condition.injury === 'healthy') {
+    const scars = (op.marks ?? []).filter((m) => m.kind === 'scar').length;
+    if (op.condition.injury === 'healthy' && (t.wasCritical || scars >= NEEDS.scars)) {
       delete t.wasCritical;
       earn(state, op, 'scarred');
     }
