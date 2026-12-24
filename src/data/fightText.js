@@ -124,7 +124,8 @@ export const FIGHT_TEXT = {
   'stage.coverDown': 'Cover down',
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
   'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
-  'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
+  'stage.payback': 'Payback', // over the runner who answers a shot at another (2026-12-24)
+  'stage.gotYou': 'I’ve got you', // over the runner who took the shot, as the one they covered shoots back (2026-12-24)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
@@ -325,7 +326,7 @@ export const FIGHT_TEXT = {
   'knockedRound': '{enemy} was knocked back, so their cover is a step worse this round.',
   'bothBarrels': '{who} fires both barrels at {enemy}.',
   // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
-  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
+  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge.
   'bankHit': "{who}'s beam banks off and burns into {enemy}.",
   'bankCrack': "{who}'s beam banks off and scores {enemy}'s armour.",
   'bankOut': "{who}'s beam banks off and drops {enemy} too.",
@@ -338,7 +339,6 @@ export const FIGHT_TEXT = {
   'overchargeCrack': "{who} overcharges the Liner: the beam melts through {enemy}'s armour.",
   'overchargeOut': '{who} overcharges the Liner, and {enemy} goes down.',
   'overchargeMiss': '{who} overcharges the Liner, but the beam carves the wall beside {enemy}.',
-  'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   // Ice Rounds (2026-12-11, Claude's drafts): chilled holds a shot a round; a second chill freezes; a hit on a frozen body shatters it.
@@ -388,6 +388,16 @@ export const FIGHT_TEXT = {
   'rendCrack': "{who} spikes {enemy} and splits their armour.",
   'rendOut': "{who} spikes {enemy} and finishes them.",
   'rendMiss': "{who} goes for the spike, but {enemy} twists clear.",
+  // Payback, I've Got You and Stare Down (2026-12-24, Claude's wording). In the first two {who} is the runner who shoots.
+  'paybackHit': '{who} hits back at once, and catches {enemy}.',
+  'paybackCrack': "{who} hits back at once and cracks {enemy}'s armour.",
+  'paybackOut': '{who} hits back at once, and {enemy} goes down.',
+  'paybackMiss': '{who} hits back at once, but misses {enemy}.',
+  'gotYouHit': '{who}, shielded from the shot, hits {enemy} in return.',
+  'gotYouCrack': "{who}, shielded from the shot, cracks {enemy}'s armour in return.",
+  'gotYouOut': '{who}, shielded from the shot, drops {enemy} in return.',
+  'gotYouMiss': '{who}, shielded from the shot, tries for {enemy} in return and misses.',
+  'stareDown': '{who} turns straight to {enemy}, who dares not move.',
   'cashHit': "{who}'s round goes through {enemy}, already in trouble, and it tells.",
   'cashCrack': "{who}'s round goes through {enemy}'s armour, and the trouble it was in tells.",
   'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",

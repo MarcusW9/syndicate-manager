@@ -85,14 +85,38 @@ export const MOVES = {
   // Pinning Shot: a hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
   // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
   // The Liner's own move (2026-12-10; the owner's pick of docs/mockups/2026-12-10-laser-blaster). Overcharge: once a fight, on the first
-  // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js); then the Liner vents and
-  // its carrier sits the next round out (no attack: their order's fallback). Draft name and wording (drafts/writing-tasks.md).
+  // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js). Until 2026-12-24 the
+  // Liner then vented a round, which cost what the beam gained. Draft name and wording (drafts/writing-tasks.md).
   overcharge: {
     id: 'overcharge', name: 'Overcharge', uses: 1, look: 'overcharge', liner: true,
     pieces: [{ when: 'onAttack', who: 'target', what: 'charge' }],
     slot: 'move', needs: { marksmanship: 9, tech: 7 },
-    desc: 'Fires one beam for 6 HP more than a normal shot, at an enemy a normal shot would not drop. The Liner then vents, so the runner cannot attack next round. Once per fight. Needs a Liner.',
+    desc: 'Fires one beam for 12 HP more than a normal shot, at an enemy a normal shot would not drop. Once per fight. Needs a Liner.',
     offer: '{op} has worked out how to dump a Liner’s whole cell into one beam.',
+  },
+  // Moves, batch 2 (2026-12-24, the owner's go-ahead; drafts/PROPOSAL-moves-batch-2.md; docs/sims/moves-2026-12-23.md). Payback: an enemy's shot
+  // hurt another runner, and this one shoots back. I've Got You: this runner took a shot for another, and the one they covered shoots back.
+  // Stare Down: every enemy they drop pins the next of its group. Names and wording are Claude's (drafts/writing-tasks.md B23).
+  payback: {
+    id: 'payback', name: 'Payback', uses: 2,
+    pieces: [{ when: 'onMateHit', who: 'shooter', what: 'attack' }],
+    slot: 'move', needs: { cool: 9, combat: 8 },
+    desc: 'Takes a free shot at an enemy who hurts or drops another runner. Up to twice per fight, at most once a round. Works with any weapon, but a close weapon needs the enemy within reach.',
+    offer: '{op} does not let it go when someone hurts another runner, and could shoot straight back.',
+  },
+  gotYou: {
+    id: 'gotYou', name: 'I’ve Got You', uses: 2,
+    pieces: [{ when: 'onShield', who: 'covered', what: 'attack' }],
+    slot: 'move', needs: { cool: 8, endurance: 8 },
+    desc: 'When this runner shields another from a shot and stays up, the shielded runner takes a free shot back at the enemy. Up to twice per fight, at most once a round. A close weapon needs the enemy within reach.',
+    offer: '{op} could take a shot meant for another runner and leave that runner free to shoot back.',
+  },
+  stareDown: {
+    id: 'stareDown', name: 'Stare Down', word: 'Pin', lines: { pinned: 'stareDown' },
+    pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'pinned' } }],
+    slot: 'move', needs: { cool: 10 },
+    desc: 'Dropping an enemy pins the next one in the group. A pinned enemy loses the next action, usually the shot due this round. Works on every enemy dropped, with any weapon.',
+    offer: '{op} could drop one enemy and stop the next one cold with a look.',
   },
   // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
   // billowing). Once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it to chill): no roll,
@@ -232,9 +256,9 @@ Object.assign(PAYLOADS, {
   },
   breacher: {
     id: 'breacher', name: 'Breacher', family: 'breach', word: 'Breach', immune: [], expose: { extra: 10 },
-    pieces: [{ when: 'onCrack', who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
+    pieces: [{ when: 'onPlate', who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'Exposes the next enemy in the group with an armour plate. Triggers when the target’s armour stops a shot, or when a hit hurts a marked enemy who stays standing. The next hit on an exposed enemy ignores the armour plate and does 10 HP more.',
+    desc: 'Breaking an enemy’s armour plate, or hurting a marked enemy, exposes the next enemy in the group with a plate. Does nothing if the first enemy goes down. The next hit on an exposed enemy ignores the plate and does 10 HP more.',
     offer: '{op} could read one enemy’s armour and show us how to get through another’s.',
   },
   rout: {
@@ -317,10 +341,10 @@ Object.assign(PAYLOADS, {
   },
   secondWind: {
     id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [],
-    pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
+    pieces: [{ when: 'onKill', who: 'self', what: 'refresh' }],
     slot: 'payload', needs: { cool: 11 },
-    desc: 'Dropping an enemy who has a status gives back one use of a move the runner has used up. A move with several uses, such as Spike, must have none left. Once per fight.',
-    offer: '{op} gets a rush from dropping an enemy in trouble, and can use a spent move again.',
+    desc: 'Dropping an enemy gives back one use of a move the runner has used up. A move with several uses, such as Spike, must have none left. Once per fight.',
+    offer: '{op} gets a rush from dropping an enemy, and can use a spent move again.',
   },
 });
 // Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how

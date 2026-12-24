@@ -46,7 +46,7 @@ function readyMore(op, item) {
 // Status words in a skill's text open a small box saying what the status does (tap, not hover). The same rules as the fight screen's
 // status chips (`view.status.*` in data/fightText.js), written for a card: whole sentences, "the enemy" and no stray "it".
 const TERMS = {
-  status: ['Status', 'Infected, burning, marked, exposed, shaken, pinned, chilled and frozen are statuses. A hit uses up exposed and frozen, so neither counts alone for Corrosive Rounds or Adrenaline Rush.'],
+  status: ['Status', 'Infected, burning, marked, exposed, shaken, pinned, chilled and frozen are statuses. A hit uses up exposed and frozen, so neither counts alone for Corrosive Rounds.'],
   infected: ['Infected', 'An infected enemy loses HP at the end of each round, starting the round after the infection. Infecting the same enemy again adds nothing.'],
   burning: ['Burning', 'A burning enemy loses HP at the end of each round, starting the round after catching fire. Setting the same enemy alight again adds nothing.'],
   marked: ['Marked', 'A mark does nothing alone. Breacher and Rout do more when their target is marked.'],

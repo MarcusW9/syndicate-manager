@@ -2,7 +2,9 @@
 // registered here and nothing in the game reads them.
 //
 //   node scripts/sim-moves.mjs [fights a cell=150] [date]          the built abilities, and the proposed ones made of today's words
-//   SRC=<a src folder with drafts/moves-batch-2-prototype.patch applied> node scripts/sim-moves.mjs    also Payback, I've Got You and the any-plate variants
+//   ONLY=<words in the row's label, split by |> node scripts/sim-moves.mjs ...                      only those rows (nothing written to docs/sims)
+//   SRC=<another src folder> node scripts/sim-moves.mjs ...                                          measure a changed copy of the game
+// Payback, I've Got You and Stare Down were proposed here first and are built since 2026-12-24.
 //
 // DECLARED BEFORE THE RUN: every row plays the same crews and seeds: four runners (a tech, a medic, two fighters) with a weapon each (WEAPON=type:tier, a Standard assault rifle when unset, `none` for the starting sidearm), two
 // jobs, five enemy mixes (as scripts/sim-combos.mjs), steady and committed, plus cautious for the death rule. A piece sits on the best fighter; in a
@@ -33,35 +35,29 @@ const P = {
   firebomb1: { name: 'Firebomb (one tick)', uses: 1, dot: { tick: 5, rounds: 1 }, pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'burning' } }] },
   firebomb10: { name: 'Firebomb (10 HP a tick)', uses: 1, dot: { tick: 10, rounds: 2 }, pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'burning' } }] },
   rattle: { name: 'Rattle', pieces: [{ when: 'onCrack', who: 'target', what: { apply: 'pinned' } }] },
-  stareDown: { name: 'Stare Down', pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'pinned' } }] },
-};
-const proto = Fight.VOCAB.when.includes('onMateHit');
-if (proto) Object.assign(P, {
-  payback: { name: 'Payback', uses: 2, pieces: [{ when: 'onMateHit', who: 'shooter', what: 'attack' }] },
   rattlePlate: { name: 'Rattle (any plate broken)', pieces: [{ when: 'onPlate', who: 'target', what: { apply: 'pinned' } }] },
-  gotYou: { name: 'I’ve Got You', uses: 2, pieces: [{ when: 'onShield', who: 'covered', what: 'attack' }] },
-});
+};
 for (const [id, m] of Object.entries(P)) MOVES[id] = { id, slot: 'move', needs: {}, desc: '', offer: '', word: m.name, ...m };
-// Variants of built pieces that seldom fire: Adrenaline Rush on any kill; Corrosive passing its exposure on when it drops an enemy with a status.
+// Variants of built pieces that seldom fire: Corrosive passing its exposure on when it drops an enemy with a status.
 const VAR = {
-  rushAny: { ...PAYLOADS.secondWind, name: 'Adrenaline Rush (any kill)', pieces: [{ when: 'onKill', who: 'self', what: 'refresh' }] },
   corrosiveKill: { ...PAYLOADS.corrosive, name: 'Corrosive Rounds (also on a kill)', pieces: [...PAYLOADS.corrosive.pieces, { when: 'onKill', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }] },
 };
 for (const [id, v] of Object.entries(VAR)) PAYLOADS[id] = { ...v, id };
-// Breacher as it would be if it read any plate broken, not only a shot the plate stopped.
-if (proto) PAYLOADS.breacherPlate = { ...PAYLOADS.breacher, id: 'breacherPlate', name: 'Breacher (any plate broken)', pieces: [{ ...PAYLOADS.breacher.pieces[0], when: 'onPlate' }, PAYLOADS.breacher.pieces[1]] };
-// The controls' stand-in moves. Holding an attack move takes a runner off the crew's default Protect order (core/fight.js hasMove) until it is spent,
+// The controls' stand-in moves. Holding an attack move takes a runner off the crew's default Protect order (core/fight.js hasMove) until it is spent (a medic or hacker only for one with limited uses, since 2026-12-24),
 // which alone moves results by several points. So a move of that kind is read against a runner holding one that does nothing: `plain1`, one
 // ordinary attack, spent when it fires (for a move with uses); `plainN`, never spent (for one without).
+// `beam0` is Overcharge's: the same shot, no harder than the Liner's own; `beamN` are other strengths of it (HP more).
 MOVES.plain1 = { id: 'plain1', slot: 'move', name: 'a plain shot', reach: 1, uses: 1, pieces: [{ when: 'onAttack', who: 'nearest', what: 'burst' }] };
 MOVES.plainN = { id: 'plainN', slot: 'move', name: 'nothing', pieces: [{ when: 'onKill', who: 'target', what: 'none' }] };
+const BEAMS = [0, 6, 9, 12, 18, 24];
+for (const n of BEAMS) MOVES[`beam${n}`] = { ...MOVES.overcharge, id: `beam${n}`, name: `Overcharge at +${n} HP` };
 const ordersOf = (id) => (MOVES[id]?.pieces.some((x) => ['onAttack', 'onHit', 'onKill'].includes(x.when)) ? (MOVES[id].uses ? 'plain1' : 'plainN') : null);
 const nameOf = (id) => (MOVES[id] ?? PAYLOADS[id] ?? PASSIVES[id]).name;
 
 // A row: [builds for the best fighter, the next best, the medic], each a list of ids, and the control it is read against (none: the bare crew).
 const row = (a = [], b = [], m = [], ctl = null, liner = false) => ({ a, b, m, liner, ctl, label: [a.length && a.map(nameOf).join(' + '), b.length && b.map(nameOf).join(' + '), m.length && `medic: ${m.map(nameOf).join(' + ')}`].filter(Boolean).join(' / ') || 'no abilities' });
 const SHOTGUN = Object.values(MOVES).filter((m) => m.shotgun).map((m) => m.id);
-const built = [...Object.values(MOVES).filter((m) => !m.draft && !m.id.startsWith('plain') && !P[m.id] && !SHOTGUN.includes(m.id) && !m.liner), ...Object.values(PAYLOADS).filter((p) => !p.draft && p.id !== 'breacherPlate' && !VAR[p.id]), ...Object.values(PASSIVES)].map((p) => p.id);
+const built = [...Object.values(MOVES).filter((m) => !m.draft && !m.id.startsWith('plain') && !m.liner && m.id !== 'gotYou' && !P[m.id] && !SHOTGUN.includes(m.id)), ...Object.values(PAYLOADS).filter((p) => !p.draft && !VAR[p.id]), ...Object.values(PASSIVES)].map((p) => p.id);
 const bare = row();
 const solo1 = (id) => row([id], [], [], ordersOf(id) ? row([ordersOf(id)]) : bare);
 // A pair's control gets the stand-in too, on the runner who gains the attack move, unless they hold another attack move already.
@@ -74,16 +70,19 @@ const PAIRS = [ // what each combination adds over the same crew without the pie
   pair(['corrosive'], ['spotter'], [], [], ['spotter'], []), pair(['ricochet', 'secondWind'], ['incendiary'], [], ['ricochet'], ['incendiary'], []),
   pair(['strobe'], ['rend'], [], [], ['rend'], []), pair(['strobe'], ['corrosive'], [], [], ['corrosive'], []), pair(['ricochet'], ['strobe'], [], ['ricochet'], [], []),
   pair(['firebomb', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb'], ['corrosive'], [], [], ['corrosive'], []), pair(['firebomb'], ['rend'], [], [], ['rend'], []),
-  pair(['ricochet', 'rushAny'], [], [], ['ricochet'], [], []), pair(['corrosiveKill'], ['spotter'], [], [], ['spotter'], []), pair(['firebomb1', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb1'], ['rend'], [], [], ['rend'], []),
+  pair(['ricochet', 'secondWind'], [], [], ['ricochet'], [], []), pair(['corrosiveKill'], ['spotter'], [], [], ['spotter'], []), pair(['firebomb1', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb1'], ['rend'], [], [], ['rend'], []),
   pair(['stareDown', 'throughAndThrough'], [], [], ['throughAndThrough'], [], []), 
   pair(['iceRounds', 'strobe'], [], [], ['iceRounds'], [], []), pair(['frostGrenade', 'rend'], [], [], ['rend'], [], []), pair(['strobe', 'rend'], [], [], ['rend'], [], []), pair(['overHere', 'counter'], [], [], ['overHere'], [], []),
   pair(['rattle'], ['rend'], [], [], ['rend'], []), pair(['rattle', 'incendiary'], [], [], ['incendiary'], [], []), pair(['ricochet', 'rattle'], [], [], ['ricochet'], [], []),
   pair(['ricochet', 'stareDown'], [], [], ['ricochet'], [], []), pair(['stareDown'], ['rend'], [], [], ['rend'], []),
-  ...(proto ? [pair(['payback'], ['overHere'], [], [], ['overHere'], []), pair(['payback', 'incendiary'], ['rend'], [], ['incendiary'], ['rend'], []),
-    pair([], [], ['gotYou'], [], [], []), pair(['incendiary'], [], ['gotYou'], ['incendiary'], [], []), pair(['ricochet'], ['rend'], ['gotYou'], ['ricochet'], ['rend'], []), pair(['overHere'], [], ['gotYou'], ['overHere'], [], []), pair(['incendiary'], ['rend'], ['gotYou'], ['incendiary'], ['rend'], [])] : []),
+  pair(['payback'], ['overHere'], [], [], ['overHere'], []), pair(['payback', 'incendiary'], ['rend'], [], ['incendiary'], ['rend'], []),
+    pair([], [], ['gotYou'], [], [], []), pair(['incendiary'], [], ['gotYou'], ['incendiary'], [], []), pair(['ricochet'], ['rend'], ['gotYou'], ['ricochet'], ['rend'], []), pair(['overHere'], [], ['gotYou'], ['overHere'], [], []), pair(['incendiary'], ['rend'], ['gotYou'], ['incendiary'], ['rend'], []),
 ];
+// ORDERS=1: Pinning Shot and Stare Down on the best fighter, the next, the medic and both fighters, against the bare crew (the Protect rule's own check).
+const ORDER_ROWS = process.env.ORDERS ? ['pinningShot', 'stareDown'].flatMap((id) => [row([id], [], [], bare), row([], [id], [], bare), row([], [], [id], bare), row([id], [id], [], bare)]) : null;
 const linerBare = { ...row([], [], [], null, true), label: 'no abilities (a Liner in hand)' };
-const ROWS = [bare, linerBare, row(['overcharge'], [], [], row(['plain1'], [], [], null, true), true), ...built.map((id) => solo1(id)), ...[...Object.keys(P), ...(proto ? ['breacherPlate'] : [])].filter((id) => id !== 'gotYou').map((id) => solo1(id)), ...PAIRS];
+const ONLY = process.env.ONLY?.split('|');
+const ROWS = ORDER_ROWS ? [bare, linerBare, ...ORDER_ROWS] : [bare, linerBare, ...['overcharge', ...(ONLY ? BEAMS.slice(1).map((n) => `beam${n}`) : [])].map((id) => row([id], [], [], row(['beam0'], [], [], null, true), true)), ...built.map((id) => solo1(id)), ...Object.keys(P).map((id) => solo1(id)), ...PAIRS].filter((r, i) => i < 2 || !ONLY || ONLY.some((w) => r.label.includes(w)));
 
 const base = createNewGame({ seed: 1 }).crew;
 function crewOf(seed, { a, b, m, liner }) {
@@ -113,6 +112,7 @@ const RISKS = ['cautious', 'steady', 'committed'];
 /** One fight; the pieces under test are counted by uses spent, a status put on, or a line that names them. */
 function play(spec, crew, risk, mix, seed, tag, test) {
   const b = Fight.buildFight({ ...spec, crew, risk, watched: true }, makeRng(seed * 7 + tag));
+  for (const r of b.runners) { const n = BEAMS.find((x) => r.build?.moves?.includes(`beam${x}`)); if (n != null && r.overHit) r.overHit = r.hit + n; }
   MIXES[mix](b, makeRng(seed * 13 + tag));
   const rng = makeRng(seed * 31 + tag); let fires = 0;
   while (!b.end && b.round < 30) for (const l of Fight.playRound(b, rng).lines) if (l.payload === test && l.key !== 'tick') fires++;
@@ -147,18 +147,18 @@ else {
   })));
   const mixes = Object.keys(MIXES); const pc = (x) => `${Math.round(x * 100)}%`; const sg = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}`;
   const sum = (o, risks) => { const t = {}; for (const [k, v] of Object.entries(o)) if (risks.includes(k.split('|')[0])) for (const [f, n] of Object.entries(v)) t[f] = (t[f] ?? 0) + n; return t; };
-  const L = [`# The moves, one by one and in pairs (${DATE})`, '', `\`node scripts/sim-moves.mjs ${N} ${DATE}\`${proto ? ' with the prototype engine (`drafts/moves-batch-2-prototype.patch`)' : ''}. Real fight code, hands-off, nothing in the game changed. The setup and what is read were declared first, at the top of the script. ${ROWS.length} rows, ${2 * N} fights a cell, each played twice (with the piece, and its control on the same seed).`, '',
+  const L = [`# The moves, one by one and in pairs (${DATE})`, '', `\`node scripts/sim-moves.mjs ${N} ${DATE}\`. Real fight code, hands-off, measures only. The setup and what is read were declared first, at the top of the script. ${ROWS.length} rows, ${2 * N} fights a cell, each played twice (with the piece, and its control on the same seed).`, '',
     'Gain: clean wins (won, nobody down) in points over the control (the same crew without the piece; for a move that fires on an attack, a hit or a kill, the same crew with a move that does nothing, since holding one takes a runner off Protect), steady and committed together, ± the paired standard error. HP: HP lost a fight against the control (less is better).', ''];
   const table = (title, rows) => { L.push(`## ${title}`, '', `| Build | Gain | HP lost | Fights it fires in | Fires a fight | ${mixes.join(' | ')} |`, `| --- | --- | --- | --- | --- |${mixes.map(() => ' --- |').join('')}`);
     for (const i of rows) { const t = sum(res[i], ['steady', 'committed']); const g = (t.clean - t.base) / t.n; const se = Math.sqrt(Math.max(0, t.dc2 / t.n - g * g) / t.n);
       L.push(`| ${ROWS[i].label} | ${sg(g * 100)} ± ${(se * 100).toFixed(1)} | ${sg(t.dhp / t.n)} | ${pc(t.any / t.n)} | ${(t.fires / t.n).toFixed(2)} | ${mixes.map((m) => { const q = sum(Object.fromEntries(Object.entries(res[i]).filter(([k]) => k.endsWith(`|${m}`))), ['steady', 'committed']); return `${pc(q.clean / q.n)} (${sg(((q.clean - q.base) / q.n) * 100)})`; }).join(' | ')} |`); }
     L.push(''); };
   const idx = ROWS.map((_, i) => i); const gain = (i) => { const t = sum(res[i], ['steady', 'committed']); return (t.clean - t.base) / t.n; };
-  const isNew = (i) => [...ROWS[i].a, ...ROWS[i].b, ...ROWS[i].m].some((x) => P[x] || VAR[x] || x === 'breacherPlate'); const solo = (i) => !PAIRS.includes(ROWS[i]);
+  const isNew = (i) => [...ROWS[i].a, ...ROWS[i].b, ...ROWS[i].m].some((x) => P[x] || VAR[x]); const solo = (i) => !PAIRS.includes(ROWS[i]);
   const by = (f) => idx.filter(f).sort((x, y) => gain(y) - gain(x));
   table('Controls', [0, 1]); table('Built, alone', by((i) => i > 1 && solo(i) && !isNew(i))); table('Proposed, alone', by((i) => solo(i) && isNew(i)));
   table('Pairs of built pieces (the gain is the first piece the control lacks)', by((i) => !solo(i) && !isNew(i))); table('Pairs with a proposed piece', by((i) => !solo(i) && isNew(i)));
   const dead = idx.map((i) => [ROWS[i].label, sum(res[i], ['cautious', 'steady']).dead]).filter((x) => x[1]);
   L.push(dead.length ? `**DEATHS ON CAUTIOUS OR STEADY:** ${dead.map((x) => x.join(': ')).join('; ')}` : 'Deaths on cautious or steady: **none**, in every row.', '', `Weapons: ${WEAPON[0] === 'none' ? 'none bought (the sidearm every runner starts with, 10 HP a hit, the same as a plate takes off)' : WEAPON.join(', ')}.`);
-  writeFileSync(new URL(`../docs/sims/moves-${DATE}${WEAPON[0] === 'none' ? '-starter-guns' : ''}.md`, import.meta.url), `${L.join('\n')}\n`); console.log(L.join('\n'));
+  if (!ONLY && !ORDER_ROWS) writeFileSync(new URL(`../docs/sims/moves-${DATE}${WEAPON[0] === 'none' ? '-starter-guns' : ''}.md`, import.meta.url), `${L.join('\n')}\n`); console.log(L.join('\n'));
 }

@@ -1,6 +1,6 @@
 # The moves, one by one and in pairs (2026-12-23)
 
-`node scripts/sim-moves.mjs 60 2026-12-23` with the prototype engine (`drafts/moves-batch-2-prototype.patch`). Real fight code, hands-off, nothing in the game changed. The setup and what is read were declared first, at the top of the script. 69 rows, 120 fights a cell, each played twice (with the piece, and its control on the same seed).
+`node scripts/sim-moves.mjs 60 2026-12-23` with the prototype engine (since built into the game, 2026-12-24). Real fight code, hands-off, nothing in the game changed. The setup and what is read were declared first, at the top of the script. 69 rows, 120 fights a cell, each played twice (with the piece, and its control on the same seed).
 
 Gain: clean wins (won, nobody down) in points over the control (the same crew without the piece; for a move that fires on an attack, a hit or a kill, the same crew with a move that does nothing, since holding one takes a runner off Protect), steady and committed together, ± the paired standard error. HP: HP lost a fight against the control (less is better).
 

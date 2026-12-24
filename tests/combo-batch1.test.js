@@ -3,7 +3,7 @@
 // two shelved Cash In versions (the rider payload and the burst move) stay drafts.
 //   Cash In        onLand `more`: 10 HP more a hit past the plate for each status the target carries, at most 3
 //   Corrosive      a hit on a burning or infected body exposes it
-//   Second Wind    once a fight, a kill on a body with any status gives the killer's spent move back
+//   Second Wind    once a fight, a kill (on a body with any status until 2026-12-24) gives the killer's spent move back
 //   Chain Reaction onFall `splash` on `group`: once a fight, a burning or infected body the carrier dropped or put a status on bursts as it falls
 // Run with: npm test
 import { test } from 'node:test';
@@ -102,8 +102,8 @@ test('Corrosive Rounds says its own lines: corrode on the body it hit, corrodeNe
   assert.ok(ex, 'Breacher exposes'); assert.equal(ex.key, 'expose');
 });
 
-test('Second Wind: a kill on a body with a status gives a spent move back, once a fight', () => {
-  const b = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5, marked: {} }), foe(2, { hp: 5, marked: {} }), foe(3)]);
+test('Second Wind: a kill gives a spent move back, once a fight; no status needed (owner, 2026-12-24)', () => {
+  const b = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5 }), foe(2, { hp: 5 }), foe(3)]);
   jax(b).used = { counter: 1 };
   const r = F.playRound(b, HIT);
   assert.ok(b.enemies[0].out);
@@ -114,11 +114,11 @@ test('Second Wind: a kill on a body with a status gives a spent move back, once 
   F.playRound(b, HIT);
   assert.ok(b.enemies[1].out);
   assert.equal(jax(b).used.counter, 1, 'only once a fight');
-  // A clean kill gives nothing back.
-  const c = fight({ move: 'counter', payload: 'secondWind' }, [foe(1, { hp: 5 }), foe(2)]);
+  // A hit that drops nobody gives nothing back.
+  const c = fight({ move: 'counter', payload: 'secondWind' }, [foe(1), foe(2)]);
   jax(c).used = { counter: 1 };
   F.playRound(c, HIT);
-  assert.ok(c.enemies[0].out);
+  assert.ok(!c.enemies[0].out);
   assert.equal(jax(c).used.counter, 1);
 });
 

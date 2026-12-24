@@ -13,7 +13,7 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
-**The moves (owner, 2026-12-23):** every ability card is reworded and corrected. For the owner to pick in `drafts/PROPOSAL-moves-batch-2.md`: three new moves (Payback, I've Got You, Stare Down) and four fixes (Breacher never fires with a bought gun; Adrenaline Rush, Overcharge, Pinning Shot's orders). Then looks in the Ability Lab, then the build. Also seen: Spike and Corrosive Rounds show an empty badge on the Skills tab.
+**The moves (owner, 2026-12-23 and 24):** every card reworded; Payback, I've Got You and Stare Down built, and Breacher, Adrenaline Rush, Overcharge and the medic's Protect orders put right. Next: the owner's playtest (is Payback too strong at +13? if so, one use), and their own looks in the Ability Lab if the shared ones feel plain. Still weak: Surge Arrow and Corrosive Rounds (`docs/sims/moves-2026-12-24.md`). Firebomb waits for the element decision (`drafts/PROPOSAL-elements.md`).
 
 **Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 

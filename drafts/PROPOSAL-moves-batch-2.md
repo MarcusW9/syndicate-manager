@@ -2,9 +2,9 @@
 
 Owner, 2026-12-23: review the moves, improve the writing, say whether they are strong enough, and propose more that make fun combinations.
 
-**Done:** the wording of every card (changelog 2026-12-23). **Not built, for the owner to pick:** everything below. Names, numbers, stat gates and wording here are Claude's.
+**Done:** the wording of every card (changelog 2026-12-23). **Built 2026-12-24** (owner: "Go for it"): the three moves in section 3 and the fixes in section 2, two of them changed by measuring first. **Overcharge** does 12 HP more, no vent: +4. **Pinning Shot's orders**: only a medic or hacker is freed to protect, as freeing a fighter hurt the crew (`docs/sims/protect-orders-2026-12-24.md`). Numbers as built: `docs/sims/moves-2026-12-24.md`. The rest below is the proposal as it was.
 
-Measured with `scripts/sim-moves.mjs`: `docs/sims/moves-2026-12-23.md` (assault rifles) and `docs/sims/moves-2026-12-23-starter-guns.md` (the sidearm every runner starts with). A **gain** is points of clean wins (won, nobody down) over the same crew without the piece, each about ±1 to ±1.5. The new moves ran on a prototype engine (`drafts/moves-batch-2-prototype.patch`), hands-off. The numbers show strength. They do not show fun: that needs the playtest.
+Measured with `scripts/sim-moves.mjs`: `docs/sims/moves-2026-12-23.md` (assault rifles) and `docs/sims/moves-2026-12-23-starter-guns.md` (the sidearm every runner starts with). A **gain** is points of clean wins (won, nobody down) over the same crew without the piece, each about ±1 to ±1.5. The new moves ran on a prototype engine, hands-off. The numbers show strength. They do not show fun: that needs the playtest.
 
 ## 1. Are today's moves strong enough?
 

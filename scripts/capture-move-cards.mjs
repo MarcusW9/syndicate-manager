@@ -1,5 +1,5 @@
 // Capture (2026-12-23, the reworded ability cards): the Skills tab with a card open and a status word's box under it, for the longest cards.
-// Run: node scripts/capture-move-cards.mjs <out dir>
+// Run: node scripts/capture-move-cards.mjs <out dir> [batch2]
 import { createNewGame } from '../src/core/state.js';
 import { makeItem } from '../src/core/gear.js';
 import { chromium } from 'playwright';
@@ -8,6 +8,10 @@ import { mkdirSync } from 'node:fs';
 
 const [out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
+// `batch2` as the second argument: the moves of 2026-12-24 and the abilities changed with them; otherwise the longest cards of 2026-12-23.
+const CARDS = process.argv[3] === 'batch2'
+  ? [['payback', 'Payback', null], ['got-you', 'I’ve Got You', null], ['stare-down', 'Stare Down', 'pinned'], ['breacher', 'Breacher', 'exposed'], ['adrenaline-rush', 'Adrenaline Rush', null], ['overcharge', 'Overcharge', null], ['spike', 'Spike', null], ['corrosive', 'Corrosive', null], ['chain-reaction', 'Chain Reaction', null]]
+  : [['ricochet', 'Ricochet', null], ['spike', 'Spike', 'status'], ['corrosive', 'Corrosive', 'exposed'], ['breacher', 'Breacher', 'marked'], ['contagion', 'Contagion', 'infected'], ['knocked-back', 'Knocked Back', null]];
 
 const stage = (learned) => {
   const s = createNewGame({ seed: 21, startCrew: 'fresh' });
@@ -46,7 +50,7 @@ try {
         await p.screenshot({ path: `${out}/${name}-${w}.png`, clip: { x: 0, y: Math.max(0, h.y - 12), width: w, height: l.y + l.height - h.y + 24 } });
       };
       let n = 80;
-      for (const [name, id, term] of [['ricochet', 'Ricochet', null], ['spike', 'Spike', 'status'], ['corrosive', 'Corrosive', 'exposed'], ['breacher', 'Breacher', 'marked'], ['contagion', 'Contagion', 'infected'], ['knocked-back', 'Knocked Back', null]]) {
+      for (const [name, id, term] of CARDS) {
         const row = p.locator('.skillrow').filter({ has: p.locator('strong', { hasText: new RegExp(`^${id}`) }) }).filter({ visible: true }).first();
         await row.locator('[data-action="skill-open"]').click(); await p.waitForTimeout(200);
         if (term) { await row.locator(`[data-action="skill-term"][data-id="${term}"]`).first().click(); await p.waitForTimeout(200); }
