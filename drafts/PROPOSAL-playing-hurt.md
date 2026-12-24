@@ -21,7 +21,7 @@ Playing hurt does it with a person, not a setting: she isn't healed, the job won
 1. **A serious wound lasts 28 days.** For the first 18 they are out. For the last 10 they are **patched up**.
 2. **A patched-up runner can be sent.** They have the light wound's penalties: -2 on rolls, 20 HP down.
 3. **If they go down in a fight, they may die, on any orders.** 1 in 2, or 1 in 4 if a medic on the job is still standing.
-4. **They can't be sent on committed** (proposed after the second round of sims; not agreed). Committed already fights on with people down, and with hurt runners as well the simulated crews lost about 10 people a year.
+4. **They can't be sent on committed** (agreed by the owner, 2026-12-24). Committed already fights on with people down, and with hurt runners as well the simulated crews lost about 10 people a year.
 5. **If they are hurt again without going down, the wound reopens:** back to 28 days.
 6. **About half of knockdowns are not serious:** a light wound for 7 days. A patched-up runner's is always serious.
 7. **A fresh light wound on a light wound stays light.** Without this, longer wounds sent loud crews into a spiral: 62% of runner days lost and the money gone.
@@ -78,10 +78,9 @@ So nobody who rests hurt people is poorer. It does mean ignoring light wounds be
 
 ## Not settled
 
-1. **Rule 4,** no patched-up runners on committed. The other way is to allow it and accept that it's very deadly.
-2. **The bots take the best-paying job, not the one that can't wait.** They show how often it happens, not whether the choice feels good. Few of their sends were on threat 4 or 5.
-3. **It needs jobs that won't wait,** or players will always rest people. A runner's Legend job, a job on its last day and a raid already exist. More may be needed.
-4. **Lasting marks** (a bad knee, a shaky hand) aren't in the prototype. Better as a later step.
+1. **The bots take the best-paying job, not the one that can't wait.** They show how often it happens, not whether the choice feels good. Few of their sends were on threat 4 or 5.
+2. **It needs jobs that won't wait,** or players will always rest people. A runner's Legend job, a job on its last day and a raid already exist. More may be needed.
+3. **Lasting marks** (a bad knee, a shaky hand) aren't in the prototype. Better as a later step.
 
 ## If it goes ahead
 
