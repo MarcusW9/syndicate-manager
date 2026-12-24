@@ -1,0 +1,131 @@
+--- a/src/core/crew.js	2026-12-22 18:50:32.633885374 +0000
++++ b/src/core/crew.js	2026-12-24 03:58:28.604610011 +0000
+@@ -12,7 +12,8 @@
+ 
+ export { APPROACHES };
+ 
+-export const INJURY_DAYS = { light: 3, serious: 14, critical: 21 };
++export const HURT = { on: false, days: 28, window: 10, onlyDown: true, die: 0.5, bad: 0.5, medic: 0.5, log: null, ...(globalThis.HURT ?? {}) };
++export const INJURY_DAYS = { light: 3, serious: HURT.on ? HURT.days : 14, critical: 21 };
+ const INJURY_ORDER = ['healthy', 'light', 'serious', 'critical', 'dead'];
+ 
+ export const isAway = (state, op) => (op.condition.awayUntil ?? 0) > state.day;
+@@ -21,6 +22,7 @@
+ export function availability(state, op) {
+   const c = op.condition;
+   if (c.injury === 'serious' || c.injury === 'critical') return { ok: false, reason: `${c.injury} injury, ${c.injuryDays}d` };
++  if (c.patched) return { ok: false, reason: 'patched' };
+   if (isAway(state, op)) return { ok: false, reason: `away until day ${c.awayUntil}` };
+   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
+   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)
+@@ -333,6 +335,7 @@
+ 
+ export function setInjury(op, injury) {
+   op.condition.injury = injury;
++  delete op.condition.patched;
+   // Scarred (an earned trait): wounds take a day longer to heal.
+   const scarred = injury !== 'healthy' && (op.earned ?? []).some((e) => e.id === 'scarred');
+   op.condition.injuryDays = (INJURY_DAYS[injury] ?? 0) + (scarred && INJURY_DAYS[injury] ? 1 : 0);
+--- a/src/core/mission.js	2026-12-22 18:50:32.638383300 +0000
++++ b/src/core/mission.js	2026-12-24 03:59:30.227382758 +0000
+@@ -33,7 +33,7 @@
+ import { nextRng } from './random.js';
+ import { d20, hashRng } from './rng.js';
+ import { checkRenewal } from './renewals.js';
+-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx } from './crew.js';
++import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx, HURT } from './crew.js';
+ import { fightsClose } from './fight.js';
+ import { successChance, riskLabel, rollTarget } from './risk.js';
+ import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
+@@ -299,7 +299,7 @@
+     blasted: false, spotted: null, // breaching charges thrown, a twist seen coming (save v97; the stat line's slice 4)
+     queue, step: 0, log: [],
+     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
+-    critical: null, stabiliseFailed: false, untreated: [],
++    critical: null, stabiliseFailed: false, untreated: [], patched: state.crew.filter((o) => o.condition.patched).map((o) => o.id),
+     focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [],
+     events: [], // the run as recorded facts, for the report's full log (save v16)
+   };
+@@ -1136,8 +1136,10 @@
+       noteInjury(state, target, injury);
+       am.log.push({ kind: 'injury', text: `${target.handle}: ${injury} injury.` });
+       event.injury = { id: target.id, handle: target.handle, severity: injury };
++      if (injury === 'serious') HURT.log?.('crisisSerious');
+       if (injury === 'critical') {
+         am.critical = target.id;
++        am.downed = [...(am.downed ?? []), target.id]; HURT.log?.('crisisCritical');
+         am.stabiliseFailed = false;
+       }
+     }
+@@ -1302,6 +1304,14 @@
+     record(am, { kind: 'aftermath', death: true, text: `${op.name} "${op.handle}" died in the fight.` });
+   }
+ 
++  for (const id of new Set(am.downed ?? [])) {
++    const op = opById(state, id);
++    if (!HURT.on || !op || deaths.includes(op) || !(am.patched ?? []).includes(id) || am.untreated.includes(id)) continue;
++    const med = crew.some((o) => o.role === 'medic' && o.id !== id && !(am.downed ?? []).includes(o.id));
++    const died = hashRng(state.seed, 'patched', am.jobId, id)() < HURT.die * (med ? HURT.medic : 1);
++    HURT.log?.('patchedDown'); if ((am.threat ?? 0) >= 4) HURT.log?.('downHi'); if (med) HURT.log?.('patchedDownMedic');
++    if (died) { HURT.log?.('patchedDeath'); if ((op.jobsWithCrew ?? 0) >= 30) HURT.log?.('patchedVetDeath'); deaths.push(op); how.set(op.id, 'fight'); }
++  }
+   for (const id of am.untreated) {
+     const op = opById(state, id);
+     if (deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
+--- a/src/core/runfight.js	2026-12-22 18:50:32.638383300 +0000
++++ b/src/core/runfight.js	2026-12-24 03:58:28.603973702 +0000
+@@ -23,7 +23,7 @@
+ import { runPlace, runSite } from './multimap.js';
+ import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
+ import { BATTLE } from '../data/battle.js';
+-import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
++import { setInjury, worsenInjury, effectiveStat, availability, HURT } from './crew.js';
+ import { helpArrival } from './contracts.js';
+ import { NAMES } from '../config/names.js';
+ import { HOME_HALL } from '../data/halls.js';
+@@ -499,14 +499,21 @@
+     if (o.down) {
+       const x = b.runners.find((r) => r.id === op.id);
+       if (x.fightOn && !x.stable) continue; // still dying: the push-on rule decides (am.untreated, mission.js finish)
+-      if (!x.stable) { setInjury(op, 'serious'); op.condition.injuryDays = Math.max(op.condition.injuryDays, 21); }
+-      noteInjury(state, op, 'serious');
++      am.downed = [...(am.downed ?? []), op.id]; HURT.log?.('down');
++      // Not every knockdown is a bad one: HURT.bad of them; the rest a week's light wound. Going down patched up is always bad.
++      const reopened = (am.patched ?? []).includes(op.id);
++      const mild = HURT.on && !reopened && hashRng(state.seed, 'howbad', am.jobId, op.id)() >= HURT.bad;
++      if (mild) { if (!x.stable || op.condition.injury === 'serious') { setInjury(op, 'light'); op.condition.injuryDays = 7; } }
++      else if (!x.stable) { setInjury(op, 'serious'); op.condition.injuryDays = Math.max(op.condition.injuryDays, 21); }
++      noteInjury(state, op, mild ? 'light' : 'serious');
+       hurt.push({ id: op.id, handle: op.handle, severity: 'serious', down: true });
+       out(op.id);
+       continue;
+     }
++    if (HURT.on && HURT.onlyDown && o.injury === 'serious') o.injury = 'light';
+     if (o.injury === 'none') continue;
+-    const injury = worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
++    const injury = HURT.on && o.injury === 'light' && op.condition.injury === 'light' && !op.condition.patched ? 'light' : worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
++    if (injury === 'serious') HURT.log?.(o.injury === 'serious' ? 'standingLowHp' : 'hurtTwice');
+     setInjury(op, injury);
+     noteInjury(state, op, injury);
+     hurt.push({ id: op.id, handle: op.handle, severity: injury });
+--- a/src/core/time.js	2026-12-23 16:49:55.401868719 +0000
++++ b/src/core/time.js	2026-12-24 03:56:26.533014335 +0000
+@@ -39,7 +39,7 @@
+ import { ROOM_EFFECT, DORM_TIERS } from '../data/hallBuild.js';
+ import { brokerWeek } from './broker.js';
+ import { medicExtra, seatedOps } from './seats.js';
+-import { isAway } from './crew.js';
++import { isAway, HURT } from './crew.js';
+ import { returnLastJobs, backroomWages } from './backroom.js';
+ import { copyState } from './copy.js';
+ 
+@@ -103,7 +103,8 @@
+       const medic = isAway(state, op) ? 0 : medicDays;
+       const heal = hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
+       c.injuryDays = Math.max(0, c.injuryDays - heal - medic - podDays(heal * tier.heal, state.day));
+-      if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
++      if (HURT.on && c.injury === 'serious' && c.injuryDays <= HURT.window) { c.injury = 'light'; c.patched = true; }
++      if (c.injuryDays === 0 && c.injury !== 'dead') { c.injury = 'healthy'; delete c.patched; }
+     }
+   }
+ 
