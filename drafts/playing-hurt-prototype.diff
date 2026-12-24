@@ -1,11 +1,11 @@
 --- a/src/core/crew.js	2026-12-22 18:50:32.633885374 +0000
-+++ b/src/core/crew.js	2026-12-24 03:58:28.604610011 +0000
++++ b/src/core/crew.js	2026-12-24 07:03:19.700021845 +0000
 @@ -12,7 +12,8 @@
  
  export { APPROACHES };
  
 -export const INJURY_DAYS = { light: 3, serious: 14, critical: 21 };
-+export const HURT = { on: false, days: 28, window: 10, onlyDown: true, die: 0.5, bad: 0.5, medic: 0.5, log: null, ...(globalThis.HURT ?? {}) };
++export const HURT = { on: false, days: 28, window: 10, onlyDown: true, die: 0.5, bad: 0.5, softStack: true, knock: 7, medic: 0.5, log: null, ...(globalThis.HURT ?? {}) };
 +export const INJURY_DAYS = { light: 3, serious: HURT.on ? HURT.days : 14, critical: 21 };
  const INJURY_ORDER = ['healthy', 'light', 'serious', 'critical', 'dead'];
  
@@ -27,7 +27,7 @@
    const scarred = injury !== 'healthy' && (op.earned ?? []).some((e) => e.id === 'scarred');
    op.condition.injuryDays = (INJURY_DAYS[injury] ?? 0) + (scarred && INJURY_DAYS[injury] ? 1 : 0);
 --- a/src/core/mission.js	2026-12-22 18:50:32.638383300 +0000
-+++ b/src/core/mission.js	2026-12-24 03:59:30.227382758 +0000
++++ b/src/core/mission.js	2026-12-24 06:58:10.548742613 +0000
 @@ -33,7 +33,7 @@
  import { nextRng } from './random.js';
  import { d20, hashRng } from './rng.js';
@@ -72,8 +72,16 @@
    for (const id of am.untreated) {
      const op = opById(state, id);
      if (deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
+@@ -1352,6 +1362,7 @@
+     am.log.push({ kind: g.tail ? 'bad' : 'good', text });
+     record(am, { kind: 'getaway', stat: 'piloting', actor: { id: g.pilot.id, handle: g.pilot.handle }, die: g.die, value: g.value, need: g.need, success: g.margin >= 0, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, follow: g.followed, text, outcomeCost: {} });
+   }
++  HURT.log?.('fin'); HURT.log?.('thr', threat); HURT.log?.('pay', pay); HURT.log?.('offer', offered); if (am.aborted) HURT.log?.('aborted'); HURT.log?.('crewN', crew.length); HURT.log?.('lightN', crew.filter((o) => o.condition.injury === 'light').length); HURT.log?.('payCut', Math.min(1, am.payCut));
+   moveCash(state, pay - cuts, `${tpl.name}: paid${cuts ? ' (after freelancers)' : ''}`);
+   addHeat(state, tpl.district, heatGain); // in the job's district (heat per district, save v39)
+   // A job that hurt a gang: they remember (core/gangs.js); an aborted one doesn't count.
 --- a/src/core/runfight.js	2026-12-22 18:50:32.638383300 +0000
-+++ b/src/core/runfight.js	2026-12-24 03:58:28.603973702 +0000
++++ b/src/core/runfight.js	2026-12-24 07:03:19.701225693 +0000
 @@ -23,7 +23,7 @@
  import { runPlace, runSite } from './multimap.js';
  import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
@@ -93,7 +101,7 @@
 +      // Not every knockdown is a bad one: HURT.bad of them; the rest a week's light wound. Going down patched up is always bad.
 +      const reopened = (am.patched ?? []).includes(op.id);
 +      const mild = HURT.on && !reopened && hashRng(state.seed, 'howbad', am.jobId, op.id)() >= HURT.bad;
-+      if (mild) { if (!x.stable || op.condition.injury === 'serious') { setInjury(op, 'light'); op.condition.injuryDays = 7; } }
++      if (mild) { if (!x.stable || op.condition.injury === 'serious') { setInjury(op, 'light'); op.condition.injuryDays = HURT.knock; } }
 +      else if (!x.stable) { setInjury(op, 'serious'); op.condition.injuryDays = Math.max(op.condition.injuryDays, 21); }
 +      noteInjury(state, op, mild ? 'light' : 'serious');
        hurt.push({ id: op.id, handle: op.handle, severity: 'serious', down: true });
@@ -103,13 +111,13 @@
 +    if (HURT.on && HURT.onlyDown && o.injury === 'serious') o.injury = 'light';
      if (o.injury === 'none') continue;
 -    const injury = worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
-+    const injury = HURT.on && o.injury === 'light' && op.condition.injury === 'light' && !op.condition.patched ? 'light' : worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
++    const injury = HURT.on && HURT.softStack && o.injury === 'light' && op.condition.injury === 'light' && !op.condition.patched ? 'light' : worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
 +    if (injury === 'serious') HURT.log?.(o.injury === 'serious' ? 'standingLowHp' : 'hurtTwice');
      setInjury(op, injury);
      noteInjury(state, op, injury);
      hurt.push({ id: op.id, handle: op.handle, severity: injury });
 --- a/src/core/time.js	2026-12-23 16:49:55.401868719 +0000
-+++ b/src/core/time.js	2026-12-24 03:56:26.533014335 +0000
++++ b/src/core/time.js	2026-12-24 07:07:50.081672433 +0000
 @@ -39,7 +39,7 @@
  import { ROOM_EFFECT, DORM_TIERS } from '../data/hallBuild.js';
  import { brokerWeek } from './broker.js';
@@ -119,9 +127,12 @@
  import { returnLastJobs, backroomWages } from './backroom.js';
  import { copyState } from './copy.js';
  
-@@ -103,7 +103,8 @@
+@@ -101,9 +101,10 @@
+     if (c.injuryDays > 0) {
+       // The Elders' Table's Medic (core/seats.js): extra days off for anyone at home.
        const medic = isAway(state, op) ? 0 : medicDays;
-       const heal = hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
+-      const heal = hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
++      const heal = HURT.clinic || hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
        c.injuryDays = Math.max(0, c.injuryDays - heal - medic - podDays(heal * tier.heal, state.day));
 -      if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
 +      if (HURT.on && c.injury === 'serious' && c.injuryDays <= HURT.window) { c.injury = 'light'; c.patched = true; }
