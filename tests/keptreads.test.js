@@ -77,7 +77,8 @@ test('the key moves when what the read reads moves', () => {
 test('day to day in a played campaign, every kept read is the fresh one', () => {
   const keptReads = new Map();
   let kept = 0;
-  playWeeks(6, 24, undefined, { startCrew: 'pick', hireAbove: 0, onDay: (s) => {
+  // Seed 26 keeps 5 reads (24 kept only 1, and none once a trait's number moved its campaign, 2026-12-24).
+  playWeeks(6, 26, undefined, { startCrew: 'pick', hireAbove: 0, onDay: (s) => {
     for (const job of s.jobs) {
       const k = readKey(s, job);
       const fresh = jobRead(s, job);
@@ -85,5 +86,5 @@ test('day to day in a played campaign, every kept read is the fresh one', () => 
       keptReads.set(k, fresh);
     }
   } });
-  assert.ok(kept >= 1, `reads kept from one day to the next: ${kept}`);
+  assert.ok(kept >= 2, `reads kept from one day to the next: ${kept}`);
 });

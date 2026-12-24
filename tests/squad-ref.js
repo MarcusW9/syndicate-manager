@@ -115,7 +115,7 @@ export function coverageRef(template, crew, approach, { threat = template.threat
     const diff = incidentDifficulty(template, am, inc);
     const base = { id, name: inc.name, zone, where: sometimes ? 'Sometimes, inside' : ZONE_NOTE[zone], danger: !!inc.danger, diff, parts: difficultyParts(template, am, inc, template.baseThreat ?? template.threat) };
     const job = { situations: inc.situations ?? [], difficulty: diff, safest: false, district: template.district }; // as core/squad.js (2026-12-12)
-    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job }) : null;
+    const h = crew.length ? handlerFor(crew, inc, diff, { approach, recommended: template.crewSize, intel, opening: true, job, day: template.startDay }) : null;
     if (!h) return { ...base, handler: null, chance: 0, risk: 'extreme', withSave: null, effective: 'extreme', gap: true };
     const save = inc.danger ? bestSave({ victim: h.roll.op, able: crew, overwatch: ow, overwatchOp: ow ? overwatch.op : null, zone, diff }) : null;
     // Unsaved danger becomes a fight: a fight won with nobody at death's door counts as getting
@@ -163,7 +163,7 @@ function squadScore(template, crew, approach, overwatch, threat) {
   const odds = rows.map((r) => (r.handler ? 1 - (r.fight ? r.fight.chance * (1 - r.fight.win) : (1 - r.chance) * (1 - (r.withSave?.chance ?? 0))) : 0));
   const target = rollTarget({ ...template, threat });
   for (const stat of template.keyStats) {
-    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true }); // the plan reads the job's opening (2026-12-11)
+    const roll = crewRoll(crew, stat, { approach, recommended: template.crewSize, opening: true, day: template.startDay }); // the plan reads the job's opening (2026-12-11)
     odds.push(roll ? successChance(roll.value, target) : 0);
   }
   return odds.reduce((a, b) => a + b, 0) / odds.length;
@@ -217,7 +217,7 @@ export function jossPicksRef(template, candidates, approach, { threat = template
  */
 export function planReadRef(state, job, { crew, approach, overwatch = null, kit = null, wheels = null, leader = null, chair = null }) {
   const v = jobView(state, job);
-  const tpl = { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat };
+  const tpl = { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat, startDay: state.day };
   const intel = intelFor(state, v.tpl.district, v.inside);
   const read = assessJob(tpl, crew, approach, { watched: watchedIn(state, v.tpl.district) ? WATCHED_PENALTY : 0, intel, wheels });
   const owKit = overwatch && (kitsFor(overwatch).includes(kit) ? kit : kitsFor(overwatch)[0]);
@@ -239,7 +239,7 @@ export function planReadRef(state, job, { crew, approach, overwatch = null, kit 
  */
 export function leanPicksRef(state, job, approach) {
   const v = jobView(state, job);
-  const tpl = { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat };
+  const tpl = { ...v.tpl, threat: v.threat, baseThreat: v.tpl.threat, startDay: state.day };
   const free = state.crew.filter((op) => availability(state, op).ok);
   const byId = (id) => free.find((o) => o.id === id) ?? null;
   const base = jossPicksRef(tpl, free, approach, { threat: v.threat });
