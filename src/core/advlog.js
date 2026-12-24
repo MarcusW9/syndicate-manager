@@ -269,7 +269,7 @@ export function markDays(log = [], kind = 'job') {
     if (l.quiet) return { ...base, mark: 'quiet', word: 'Quiet' };
     if (kind === 'trip') {
       if (l.close) return { ...base, mark: l.close === 'met' ? 'lead' : 'plain', word: { met: 'Got it', partial: 'Part of it', failed: 'Home' }[l.close] ?? 'Home' };
-      if (l.fight) return { ...base, mark: 'call', word: 'The fight' };
+      if (l.fight) return { ...base, mark: l.won ? 'lead' : 'call', word: l.won ? 'Fight won' : l.won == null && l.tone !== 'good' ? 'Driven off' : 'The fight' };
       if (l.tone === 'bad') return { ...base, mark: 'call', word: 'Called you' };
       if (l.turn) return { ...base, mark: l.tone === 'good' ? 'lead' : 'plain', word: l.tone === 'good' ? 'In reach' : 'The turn' };
       if (l.tone === 'good' && l.stat) { leads += 1; return { ...base, mark: 'lead', word: `Lead ${leads}` }; }

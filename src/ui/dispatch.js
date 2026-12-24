@@ -21,7 +21,7 @@ import { SAFEHOUSE_DISTRICT } from '../data/districts.js';
 import { activeRumour } from '../core/rumours.js';
 import { wordLines } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage, readerHead, callButtons, isFightCall } from './messages.js';
+import { renderMessage, readerHead, callButtons, isFightCall, isJourneyCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
 import { openRaids } from '../core/raids.js';
 import { backroomWages } from '../core/backroom.js';
@@ -92,7 +92,7 @@ function weekParts() {
     else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `<span class="dsp-day__long">Bills </span>${esc(money(bill.total))}`; }
     else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${esc(first.name ?? 'a lead')}<span class="dsp-day__long"> walks</span>`; }
     else if (first?.kind === 'season') { word = '<span class="dsp-day__long">New </span>season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0].name)}<span class="dsp-day__long"> returns</span>` : `${back.length} crews<span class="dsp-day__long"> return</span>`; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0].name)}<span class="dsp-day__long"> returns</span>` : `${back.length} runners<span class="dsp-day__long"> return</span>`; }
     const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
     const isBills = first?.kind === 'bills';
     const w = isBills
@@ -135,7 +135,7 @@ function urgentCard(msg, alertList) {
     const out = call ? crewsOut(state).find((c) => c.jobId === msg.payload.jobId) : null;
     // The picture fills the card and is cropped (an SVG keeps its whole 2:1 picture inside the box unless told to slice).
     const art = out ? districtBackdrop(out.district) : null;
-    const kick = call ? (isFightCall(msg) ? 'Fight' : 'Call-in') : msg.kind === 'raid-warning' ? 'Raid warning' : 'Decision';
+    const kick = call ? (isFightCall(msg) ? 'Fight' : 'Call-in') : msg.kind === 'raid-warning' ? 'Raid warning' : isJourneyCall(msg) ? 'Fight' : 'Decision';
     return `<div class="dsp-urgent ${out ? 'dsp-urgent--art' : ''} ${call && isFightCall(msg) ? 'dsp-urgent--fight' : ''}">
         ${art ? `<span class="dsp-urgent__bg" aria-hidden="true">${art}</span>` : ''}
         ${out ? `<span class="dsp-urgent__face dsp-urgent__crew">${opsOf(out.crewIds).slice(0, 3).map((op) => portrait(op, { size: 40 })).join('')}${out.crewIds.length > 3 ? `<span class="dsp-urgent__plus">+${out.crewIds.length - 3}</span>` : ''}</span>` : ''}

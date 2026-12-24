@@ -1,11 +1,12 @@
-// Capture (2026-11-22, expeditions: the adventure log, slice 2): Jobs › Trips with the three goals; the plan for a
-// weapon hunt with two picked; two trips out (one on day 4 with its log opened); a deal gone wrong calling in; the
-// report when a weapon hunt comes home. Builds the states with the game's own core and loads them into the page.
+// Capture (journeys, 2026-12-24; expeditions before): Jobs › Trips with the three goals; the plan for a weapon with three picked; two crews
+// out (one on day 6 with its log opened); Today and the call before a fight, with a haul; the fight on screen; the finished fight; the report
+// when a weapon journey comes home. Builds the states with the game's own core and loads them into the page.
 // Run: node scripts/capture-expeditions.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendExpedition, expeditionsOut } from '../src/core/expeditions.js';
 import { resolveDecision } from '../src/core/decisions.js';
+import { autoRun } from '../src/core/autorun.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -13,28 +14,28 @@ import { mkdirSync } from 'node:fs';
 const [out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const fresh = (seed) => createNewGame({ seed, startCrew: 'fresh' });
+const closeReady = (s) => autoRun(s, 'steady');
 const call = (s) => s.inbox.find((m) => m.kind === 'expedition' && !m.resolved);
 
-// Two out: a weapon hunt on day 4 and a cash run on day 2.
-let two = null;
-for (let seed = 1; seed < 40 && !two; seed++) {
+const trip = (seed, goal, n, days) => {
   let s = fresh(seed);
-  s = sendExpedition(s, { goal: 'weapon', district: 'docks', crewIds: s.crew.slice(0, 2).map((o) => o.id) });
-  s = advanceDay(s); s = advanceDay(s);
-  s = sendExpedition(s, { goal: 'cash', district: 'nightMarket', crewIds: s.crew.slice(2, 3).map((o) => o.id) });
-  s = advanceDay(s); s = advanceDay(s);
-  if (expeditionsOut(s).length === 2 && !call(s)) two = s;
-}
-// A call, and a weapon hunt that came home with the piece.
-let calling = null;
+  s = sendExpedition(s, { goal, district: seed % 2 ? 'docks' : 'nightMarket', crewIds: s.crew.slice(0, n).map((o) => o.id) });
+  for (let i = 0; i < days && expeditionsOut(s).length; i++) s = advanceDay(s);
+  return s;
+};
+// Two out: a weapon journey on day 5 and a cash one just gone.
+let two = trip(1, 'weapon', 2, 3);
+two = sendExpedition(two, { goal: 'cash', district: 'nightMarket', crewIds: two.crew.slice(2, 4).map((o) => o.id) });
+two = advanceDay(advanceDay(two));
+if (expeditionsOut(two).length !== 2) throw new Error('two out');
+const calling = trip(3, 'weapon', 3, 6);
+if (!call(calling)) throw new Error('no call on day 6');
+const won = closeReady(resolveDecision(calling, call(calling).id, 'fight'));
 let home = null;
-for (let seed = 1; seed < 80 && (!calling || !home); seed++) {
-  let s = fresh(seed);
-  s = sendExpedition(s, { goal: 'weapon', district: seed % 2 ? 'docks' : 'nightMarket', crewIds: s.crew.slice(0, 2).map((o) => o.id) });
-  for (let i = 0; i < 8 && expeditionsOut(s).length && !call(s); i++) s = advanceDay(s);
-  if (call(s)) { calling ??= s; continue; }
+for (let seed = 1; seed < 40 && !home; seed++) {
+  const s = trip(seed, 'weapon', 3, 12);
   const r = s.inbox.find((m) => m.timeline?.expedition?.outcome === 'met');
-  if (r && !home) home = { state: s, id: r.id };
+  if (r) home = { state: s, id: r.id };
 }
 
 const root = new URL('..', import.meta.url).pathname;
@@ -52,7 +53,7 @@ try {
     await toTrips(p);
     await p.screenshot({ path: `${out}/01-${tag}-trips.png`, fullPage: full });
     await vis(p, '[data-action="exp-open"][data-id="weapon"]').click();
-    for (let i = 0; i < 2; i++) await vis(p, '[data-action="exp-add"]:not([disabled])').click();
+    for (let i = 0; i < 3; i++) await vis(p, '[data-action="exp-add"]:not([disabled])').click();
     await p.waitForTimeout(200);
     await p.screenshot({ path: `${out}/02-${tag}-weapon-plan.png`, fullPage: full });
     await load(p, two);
@@ -62,13 +63,21 @@ try {
     await p.waitForTimeout(200);
     await p.screenshot({ path: `${out}/03-${tag}-two-out-log.png`, fullPage: full });
     await load(p, calling);
+    await p.screenshot({ path: `${out}/04-${tag}-today.png` });
     await vis(p, '[data-action="open-message"][data-id^="exp-call-"]').click();
     await p.waitForTimeout(300);
-    await p.screenshot({ path: `${out}/04-${tag}-call.png`, fullPage: full });
+    await p.screenshot({ path: `${out}/05-${tag}-call.png`, fullPage: full });
+    await vis(p, '[data-action="choice-pick"]').click().catch(() => {});
+    await vis(p, '[data-action="decide"][data-option="fight"]').click();
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: `${out}/06-${tag}-fight.png` });
+    await load(p, won);
+    await p.waitForTimeout(1500);
+    await p.screenshot({ path: `${out}/07-${tag}-fight-won.png` });
     await load(p, home.state);
     await vis(p, `[data-action="open-message"][data-id="${home.id}"]`).click();
     await p.waitForTimeout(3500);
-    await p.screenshot({ path: `${out}/05-${tag}-report.png`, fullPage: full });
+    await p.screenshot({ path: `${out}/08-${tag}-report.png`, fullPage: full });
     await p.close();
   }
 } finally {

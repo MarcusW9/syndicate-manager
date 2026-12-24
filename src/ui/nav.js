@@ -96,7 +96,7 @@ export function needsAnswer(state, m) {
 export const freshReport = (state, m) => m.type === 'report' && !m.read && m.day >= state.day - 1;
 
 /** The one that can't wait: a blocking choice, a call-in waiting, or a raid warning (the desk's signal cards). */
-export const isUrgent = (m) => !!(m.blocking && !m.resolved) || m.kind === 'raid-warning' || (m.kind === 'callin' && m.resolved === false);
+export const isUrgent = (m) => !!(m.blocking && !m.resolved) || m.kind === 'raid-warning' || (['callin', 'expedition'].includes(m.kind) && m.resolved === false); // a journey's fight call never blocks (2026-12-24)
 
 /** Of the answers waiting, the one that leads: a call or a blocking choice before a raid warning, which has days to run (2026-12-22). */
 export const firstUrgent = (answers) => answers.find((m) => isUrgent(m) && m.kind !== 'raid-warning') ?? answers.find(isUrgent) ?? null;

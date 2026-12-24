@@ -93,20 +93,19 @@ These use the three starting runners in the Docks, and "seasoned" is those three
 
 ## Build order
 
-1. **Fights on the way.** The weapon expedition only: three set fights, wounds carried over, the optional call. No new screen. Enough to play and judge. Save version goes up.
-2. **Terms and the choice.** Rolls set the next fight; press on, rest or come home; the haul.
-3. **The journey screen,** after a mockup.
-4. **Longer and more.** 8 to 10 days across districts, bosses, the extra stop, the cash and recruit goals, more ways a fight can go (hold a spot, run for the van).
+1. **Built 2026-12-24 (save v148):** all three goals are journeys, with three to five fights, wounds carried over, the optional call, days that set the next fight's terms, the haul, and coming home by choice. Numbers in `docs/sims/journeys-2026-12-24.md`.
+2. **The journey screen,** after a mockup.
+3. **Rest:** spend a day to patch someone up before the next fight.
+4. **Longer and more:** routes across districts, more ways a fight can go (hold a spot, run for the van).
 
-## Risks
+## Still to watch
 
-- **Money.** Two expeditions out is the limit today because uncapped cash trips pushed a seven-runner crew's margin from about 30% to 80%. Keep two until `scripts/sim-crew-income.mjs` has run with the new loot. "More expeditions" would come first from longer trips with more in them.
-- **Too many calls.** Two journeys and a job could all call on one day. Stagger the fights so journeys call on different days.
-- **Sameness.** No journey should use the same map or enemy group twice.
-- **Runners away for 8 days** leave the halls thin for raids. That is a good tension if the send screen says so.
+- **Too many calls.** Two journeys and a job can all call on one day. Nothing staggers them yet, but no fight call blocks the day.
+- **Sameness.** No journey uses a map twice where its district has enough of them (Old Town has the fewest, six). The enemy groups do repeat: each district has two.
+- **Runners away for a week** leave the halls thin for raids. The send screen does not say so yet.
 
-## Questions for the owner
+## The owner's answers (2026-12-24)
 
-1. **Should journeys replace today's expeditions?** Recommended: yes. Two kinds of trip would be hard to tell apart.
-2. **How many fights?** Recommended: three in a 6-day trip, four or five in a 10-day one.
-3. **Should a beaten crew lose half of what they're carrying?** Recommended: yes. Without it, pressing on is always right.
+1. **Should journeys replace expeditions?** Yes: "they don't do much now".
+2. **How many fights?** Three to five.
+3. **Should a beaten crew lose half of what they're carrying?** Yes.

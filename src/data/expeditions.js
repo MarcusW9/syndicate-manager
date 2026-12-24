@@ -1,25 +1,26 @@
-// Expeditions (the adventure log, slice 2; owner, 2026-11-21/22; drafts/HANDOFF-revenue-next.md). Our own
-// tong's errands, not jobs: no client, no pay, no fame. The goal is the reward. Numbers here, logic in
-// core/expeditions.js, lines in src/data/advlog/ (one file per goal, one per district).
+// Journeys (owner, 2026-12-24, drafts/PROPOSAL-journeys.md): what expeditions are since save v148. The crew follow one goal through a
+// district for a week or more, with a fight every other day; wounds and what they pick up come along from one fight to the next. Our own
+// tong's errands, not jobs: no client, no pay, no fame. The goal is the reward, and it is behind the last fight. Numbers here, logic in
+// core/expeditions.js, lines in src/data/advlog/ (one file per goal, one per district, road.js for the fights on the way). The code and the
+// save keep the older word, expedition; the player reads "journey".
 //
-// days: how long the trip is (day 1 opens, the last day turns and closes, the days between roll progress).
-// stats: what the progress rolls are on (the crew's best at each). need: progress for the goal to be met
-// (one short of it is a partial). A weapon is the hardest and longest; cash the shortest.
+// days: how long it is. Day 1 sets out, `fights` are the days with a fight, the days between roll the next fight's terms, the last day is
+// the way home. stats: what the days between roll on (the crew's best at each). boss: a gang's or a corp's boss stands in the last fight.
 export const GOALS = {
   weapon: {
-    name: 'A weapon', days: 6, need: 3, stats: ['stealth', 'social', 'tech', 'combat'],
-    pitch: 'Find someone selling a good piece, and get it off them: buy, trade or lift.',
-    met: 'a Custom or Premium weapon', partial: 'a lesser piece', failed: 'only what turns up on the way',
+    name: 'A weapon', days: 11, fights: [2, 4, 6, 8, 10], boss: true, stats: ['stealth', 'social', 'tech', 'combat'],
+    pitch: 'Find someone selling a good piece, and get it off them. Plenty of other people want it too.',
+    met: 'a Custom or Premium weapon', partial: 'a lesser piece', failed: 'only what they picked up on the way',
   },
   cash: {
-    name: 'Cash', days: 4, need: 1, stats: ['social', 'cool', 'tech'],
-    pitch: 'An old debt, a stash or a skim: small-time money owed or lying about, brought home.',
-    met: 'the whole sum', partial: 'half of it', failed: 'only what turns up on the way',
+    name: 'Cash', days: 7, fights: [2, 4, 6], stats: ['social', 'cool', 'tech'],
+    pitch: 'An old debt, a stash or a skim: money owed or lying about, and people in the way of it.',
+    met: 'the whole sum', partial: 'half of it', failed: 'only what they picked up on the way',
   },
   recruit: {
-    name: 'A recruit', days: 5, need: 2, stats: ['social', 'cool', 'medical'],
-    pitch: 'Someone good is said to be looking for a crew. Find them and get a conversation.',
-    met: 'a seasoned runner willing to meet you (in Roster › Leads)', partial: 'a rookie\'s name instead', failed: 'only what turns up on the way',
+    name: 'A recruit', days: 9, fights: [2, 4, 6, 8], stats: ['social', 'cool', 'medical'],
+    pitch: 'Someone good is said to be looking for a crew. Find them before the people they are running from do.',
+    met: 'a seasoned runner willing to meet you (in Roster › Leads)', partial: 'a rookie\'s name instead', failed: 'only what they picked up on the way',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];
@@ -32,22 +33,51 @@ export const EXPEDITION = {
   maxCrew: 3,
   maxOut: 2, // expeditions out at once (income sim 2026-11-22: uncapped cash runs lifted a 7-crew's margin from about 30% to 80%)
   difficulty: 6, // side-task level: a 9 in the stat needs a 7 on the die
-  findChance: 0.15, // a middle day that turns up something on the side instead of a progress roll
+  findChance: 0.15, // a day between fights that turns up something on the side instead of a roll
   snagDie: 5, // a failed roll on this die or lower is a snag (a small cost); other misses are dead ends or quiet days
   findCash: [100, 300], // a cash find
   snagCash: [100, 250], // a snag that costs money (one that hurts is a light injury instead)
-  cashPerPersonDay: 200, // the sum a cash run brings home when met (half on a partial); below a side task's 250 a day, as the finds add to it
-  callChance: 0.5, // a rough turn breaks into a fight that calls you in, this share of the time
-  threat: 2, // the fight's threat (district adds as on posts)
+  cashPerPersonDay: 200, // the sum a cash journey brings home when met (half on a partial); below a side task's 250 a day, as the loot adds to it
+  xpFight: 8, // growth in a runner's own way of fighting, for each fight they stood in
+  fatigueFight: 10,
   xpPerDay: 1, // growth in each day's stat, per person
   fatiguePerDay: 5,
   prizeTiers: { custom: 0.7, premium: 0.3 }, // a weapon hunt's prize
   prizeTypes: { pistol: 0.7, rifle: 0.3 },
+  loot: { cash: [100, 300], gearChance: 0.25 }, // what a won fight leaves: cash, and now and then a Standard piece
+  beatenKeeps: 0.5, // driven off in a fight: the share of the haul they get home with (owner, 2026-12-24). Coming home by choice keeps it all
 };
 
-/** An expedition's fight as a run (core/expeditions.js startExpeditionFight): never on the board. id `exp:<district>:<goal>`. */
+/**
+ * Who is on the road (core/expeditions.js planFights). `forces` by district: a journey takes them in turn, so two fights running are never
+ * against the same people where the district has two. A force: its grunt, someone who leads the bigger fights, and its boss (as big raids').
+ * `sizes`: how many come for three runners, wave by wave, in the first fights, the later ones and the last; one fewer a wave for each
+ * runner under three (never under two in the first wave). `byLevel` is the tong's division level (1-5), as
+ * raids in waves read it: how tough each one is, and how many more come. First values: docs/sims/journeys-2026-12-24.md.
+ */
+export const ROAD = {
+  forces: {
+    hired: { grunt: 'hired', lead: 'enforcer' },
+    redLanterns: { grunt: 'enforcer', lead: 'enforcer', boss: 'redPole' },
+    silverFan: { grunt: 'collector', lead: 'enforcer', boss: 'whiteFan' },
+    security: { grunt: 'secforce', lead: 'gunDrone', boss: 'juggernaut' },
+    drones: { grunt: 'drone', lead: 'houndDrone', boss: 'juggernaut' },
+  },
+  byDistrict: { oldTown: ['hired', 'redLanterns'], docks: ['redLanterns', 'hired'], nightMarket: ['silverFan', 'hired'], basin: ['silverFan', 'hired'], heights: ['security', 'drones'] },
+  sizes: { first: [3], later: [3, 2], last: [3, 3] },
+  every: 3, // rounds between waves
+  byLevel: [null,
+    { extra: 0, hp: 10, absorb: 0, hit: 10, boss: { hp: 30, absorb: 1 }, threat: 2 },
+    { extra: 0, hp: 15, absorb: 0, hit: 10, boss: { hp: 40, absorb: 1 }, threat: 2 },
+    { extra: 1, hp: 25, absorb: 1, hit: 20, boss: { hp: 50, absorb: 2 }, threat: 3 },
+    { extra: 2, hp: 30, absorb: 1, hit: 20, boss: { hp: 60, absorb: 2 }, threat: 4 },
+    { extra: 2, hp: 35, absorb: 1, hit: 20, boss: { hp: 70, absorb: 2 }, threat: 5 },
+  ],
+};
+
+/** A journey's fight as a run (core/expeditions.js startExpeditionFight): never on the board. id `exp:<district>:<goal>`. */
 export const expeditionTemplate = (district, goal = 'weapon') => ({
-  id: `exp:${district}:${goal}`, expedition: true, district, name: `${GOALS[goal]?.name ?? 'An errand'}: the hunt`, threat: EXPEDITION.threat, pay: 0, heat: 0, days: 0, crewSize: 2,
-  keyStats: ['combat', 'cool'], beats: ['The deal goes wrong.'], crises: [],
-  brief: 'The deal went wrong, and the crew is in a fight.',
+  id: `exp:${district}:${goal}`, expedition: true, district, name: `Journey: ${GOALS[goal]?.name.toLowerCase() ?? 'an errand'}`, threat: 2, pay: 0, heat: 0, days: 0, crewSize: 2,
+  keyStats: ['combat', 'cool'], beats: ['Someone is in the way.'], crises: [],
+  brief: 'Someone is in the way, and the crew is in a fight.',
 });

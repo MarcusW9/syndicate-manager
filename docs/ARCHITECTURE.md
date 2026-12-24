@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 147 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v148 (2026-12-24): expeditions are journeys: a trip (`state.expeditions.active[]`) holds `fights` [{ day, key, force, waves: [[kind]], last, done }], `edge` (−1, 0 or 1 enemies in the next fight) and `haul` { cash, items }. A trip already out gets no fights and an empty haul, its waiting call is closed, and it brings its goal home on its last day. Its fight's `activeMission.jobId` is the fight's `key`.
 - v147 (2026-12-23): a runner in a fight may hold `steady`, what Steady Hands adds to Medical there. A fight under way has none.
 - v146 (2026-12-23): a `rooftop` message has four answers (`go`, `go:press`, `go:wait`, `drop`), and once fought keeps `payload.duel` (`{ call, opId, cardId, beats, won, near, hp, max, start, held, dealt, landed }`, `core/roofduel.js`), so it can be watched again. An open challenge gets the new answers; one already settled has no fight to show.
 - v145 (2026-12-23): nothing new in the state. A fight of *Eviction Notice* or *Before the Fault* under way gets places on the roof (`battle.spots`, from `data/rooftops.js`).

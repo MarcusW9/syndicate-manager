@@ -2,7 +2,7 @@
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
 import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
-import { expeditionById } from '../core/expeditions.js';
+import { expeditionById, fightRead, nextFight } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
@@ -42,6 +42,8 @@ import { rollDetailText } from './duel.js';
 
 /** A fight call (2026-12-14, core/away.js): a crew about to fight, asking whether you want to watch. Never blocking. */
 export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
+/** A journey's fight about to start (core/expeditions.js), still waiting. */
+export const isJourneyCall = (m) => m.kind === 'expedition' && !m.resolved;
 
 /**
  * A crew's call as buttons: a fight call offers Watch the fight and Let them fight it (watching is optional: core/away.js
@@ -244,7 +246,7 @@ function reportCrew(m) {
     const lost = mine.length - won;
     const hurt = events.filter((e) => e.injury?.id === id).map((e) => e.injury.severity).sort((a, b) => SEV.indexOf(b) - SEV.indexOf(a))[0];
     const gone = !state.crew.some((o) => o.id === id);
-    const line = gone ? 'Lost' : mine.length ? `${won} ✓${lost ? ` · ${lost} ✗` : ''}` : m.timeline?.expedition ? 'On the trip' : 'Backed them up';
+    const line = gone ? 'Lost' : mine.length ? `${won} ✓${lost ? ` · ${lost} ✗` : ''}` : m.timeline?.expedition ? 'On the journey' : 'Backed them up';
     return `<button class="rcrew__op ${gone ? 'is-lost' : hurt ? 'is-hurt' : ''}" data-action="op-link" data-id="${esc(id)}" ${gone ? 'disabled' : ''}>
         ${face(op, 'sm')}<strong>${esc(op.handle)}</strong><span>${esc(line)}</span>${hurt && !gone ? `<span class="rcrew__hurt">${esc(hurt)} wound</span>` : ''}</button>`;
   }).join('');
@@ -539,7 +541,7 @@ function renderHallOffer(m) {
     foot: 'The offer stays open on Tong › Halls.' });
 }
 
-/** A fight call's three ways (a post that is hit, an expedition's deal gone wrong): watch it, let them fight it, or come home. */
+/** A fight call's three ways (a post that is hit, a journey's fight): watch it, let them fight it, or come home. */
 function fightRows(m, give) {
   const busy = !!state.activeMission;
   const go = (opt) => `data-action="decide" data-id="${esc(m.id)}" data-option="${opt}"`;
@@ -598,18 +600,23 @@ function renderContractCall(m) {
         foot: 'In the fight, cautious and steady never lose anyone without asking you.' })}`;
 }
 
-/** An expedition's deal gone wrong (core/expeditions.js): ours against theirs, then watch it, let them fight it, or pull out. */
+/** A journey's next fight (core/expeditions.js): who can still fight against how many, the risk played ahead, what they carry; then watch, let them, or come home. */
 function renderExpeditionCall(m) {
   if (m.resolved) return m.payload?.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
   const e = expeditionById(state, m.payload?.expeditionId);
-  if (!e) return '';
-  const ours = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  const them = m.payload.enemies ?? 3;
-  const risk = ours.length > them ? 'low' : ours.length === them ? 'moderate' : ours.length === them - 1 ? 'high' : 'extreme';
-  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} of ours against ${them} · ${risk} risk`,
-    when: 'They wait for you',
-    rows: fightRows(m, { title: 'Pull out', line: 'Everyone home unhurt with what they found.', cost: 'The goal partly met at best', label: 'Pull out and come home' }),
-    foot: 'Win the fight and the deal goes through. Cautious and steady never lose anyone without asking you.' });
+  const fight = e && nextFight(e);
+  if (!fight) return '';
+  const all = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
+  const ours = all.filter((o) => ['healthy', 'light'].includes(o.condition.injury));
+  const out = all.filter((o) => !ours.includes(o));
+  const hurt = ours.filter((o) => o.condition.injury === 'light');
+  const carry = [e.haul.cash ? money(e.haul.cash) : '', e.haul.items.length ? `${e.haul.items.length} ${e.haul.items.length > 1 ? 'pieces' : 'piece'} of gear` : ''].filter(Boolean).join(' and ');
+  const { risk } = fightRead(state, e, fight, e.edge, e.crewIds);
+  const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
+  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} against ${m.payload.enemies} · ${risk} risk`,
+    when: 'Until you carry on',
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'The journey ends here', label: 'Bring them home' }),
+    foot: `${how ? `${how} ` : ''}${fight.last ? 'This is the last fight, and what you came for is behind it.' : `There ${e.fights.filter((f) => !f.done).length === 2 ? 'is one more fight' : `are ${e.fights.filter((f) => !f.done).length - 1} more fights`} after this one.`}${carry ? ` If they are driven off, they lose half of the ${carry}.` : ''}` });
 }
 
 function renderRetirement(m) {

@@ -1,72 +1,45 @@
-// Could an expedition hold several fights? (drafts/PROPOSAL-journeys.md, 2026-12-24.) MEASURES ONLY; changes no rule.
-//   node scripts/sim-journey-fights.mjs [seeds=200] [part]   (part: today, or crew:threats such as seasoned:3,4,5; none runs them all.
-//   Each part prints rows of its own, so parts can run side by side.)
-// 1. Today: how many expeditions reach a fight at all, by goal and crew.
-// 2. A journey: today's expedition fights in a row, at the threats asked for, the same three runners, hands-off on steady orders. Wounds carry over
-//    and nothing heals; anyone seriously hurt or worse sits out the rest; the trip ends on a pull-back or when nobody can fight.
+// Journeys, played day by day with the real code, every fight left to the crew on steady orders (core/expeditions.js). MEASURES ONLY.
+//   node scripts/sim-journey-fights.mjs [seeds=100] [part]     part: crew:division:size, such as fresh:0:3 or seasoned:3:3 (none: all, slower)
+//   Each part prints its own rows, so parts can run side by side. ROAD_SIZES / ROAD_LEVEL='{"hp":10}' try other numbers.
+// Division is data/pyramid.js DIVISIONS' index (0 Back Rooms ... 5 Great). fresh: the starting crew; seasoned: the same with every stat +4,
+// a pistol and a vest. The report from before journeys (one fight, on a bad last day) is docs/sims/journey-fights-2026-12-24.md.
 import { createNewGame } from '../src/core/state.js';
-import { sendExpedition, tickExpeditions, startExpeditionFight, expeditionThreat } from '../src/core/expeditions.js';
-import { GOALS, EXPEDITION } from '../src/data/expeditions.js';
-import { autoRun } from '../src/core/autorun.js';
-import { closeMission } from '../src/core/mission.js';
-import { copyState } from '../src/core/copy.js';
+import { sendExpedition, expeditionsOut, expeditionOdds } from '../src/core/expeditions.js';
+import { raidLevel } from '../src/core/raids.js';
+import { GOALS, ROAD, EXPEDITION_DISTRICTS } from '../src/data/expeditions.js';
+import { advanceDay } from '../src/core/time.js';
 import { arm } from '../tests/play.js';
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-const SEEDS = Number(process.argv[2] ?? 200);
-const PART = process.argv[3] ?? null;
-const ROWS = ['fresh:1,1,1,1,1', 'fresh:2,2,2,2,2', 'fresh:3,3,3', 'fresh:1,2,3', 'seasoned:3,3,3,3,3', 'seasoned:4,4,4', 'seasoned:5,5,5', 'seasoned:3,4,5'];
+const SEEDS = Number(process.argv[2] ?? 100);
+const PARTS = process.argv[3] ? [process.argv[3]] : ['fresh:0:3', 'fresh:2:3', 'seasoned:0:3', 'seasoned:2:3', 'seasoned:3:3', 'seasoned:4:3', 'seasoned:5:3', 'fresh:0:2'];
+if (process.env.ROAD_SIZES) Object.assign(ROAD.sizes, JSON.parse(process.env.ROAD_SIZES));
+if (process.env.ROAD_LEVEL) for (const l of ROAD.byLevel.filter(Boolean)) Object.assign(l, JSON.parse(process.env.ROAD_LEVEL));
 const pct = (a, b) => `${Math.round((100 * a) / b)}%`;
 
-function game(seed, crew) {
-  const g = createNewGame({ seed, startCrew: 'fresh' });
-  if (crew === 'seasoned') for (const op of g.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(g, op.id, 'pistol:verified', 'vest:verified'); }
-  return g;
-}
-
-if (!PART || PART === 'today') {
-console.log(`${SEEDS} seeds a row, three runners, the Docks.\n\n## Today\n\n| crew | goal | days | trips with a fight |\n| --- | --- | --- | --- |`);
-for (const crew of ['fresh', 'seasoned']) for (const goal of Object.keys(GOALS)) {
-  let fights = 0;
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    const g = game(seed, crew);
-    const s = copyState(sendExpedition(g, { goal, district: 'docks', crewIds: g.crew.slice(0, 3).map((o) => o.id) }));
-    if (!s.expeditions?.active.length) throw new Error('not sent');
-    for (let i = 0; i < GOALS[goal].days; i++) { s.day += 1; tickExpeditions(s); }
-    if (s.inbox.some((m) => m.kind === 'expedition')) fights++;
-  }
-  console.log(`| ${crew} | ${goal} | ${GOALS[goal].days} | ${pct(fights, SEEDS)} |`);
-}
-}
-
-if (!PART) console.log(`\n## A journey\n\n| crew | threat of each fight | trips that won fight 1, 2, 3 ... | rounds a fight | seriously hurt a trip (of 3) | deaths |\n| --- | --- | --- | --- | --- | --- |`);
-const base = EXPEDITION.threat;
-for (const row of PART ? (PART === 'today' ? [] : [PART]) : ROWS) {
-  const [crew, list] = row.split(':'); const legs = list.split(',').map(Number); const LEGS = legs.length;
-  const won = Array(LEGS).fill(0); let hurt = 0; let deaths = 0; let rounds = 0; let fights = 0;
-  for (let seed = 1; seed <= SEEDS; seed++) {
-    let s = copyState(game(seed, crew));
-    const ids = s.crew.slice(0, 3).map((o) => o.id);
-    const who = () => s.crew.filter((o) => ids.includes(o.id));
-    for (let leg = 0; leg < LEGS; leg++) {
-      const threat = legs[leg];
-      const fit = who().filter((o) => ['healthy', 'light'].includes(o.condition.injury));
-      if (!fit.length) break;
-      s = copyState(s); s.day += 1;
-      const e = { id: `j${seed}-${leg}`, goal: 'cash', district: 'docks', crewIds: fit.map((o) => o.id), startDay: s.day, days: 3, endDay: s.day + 3, progress: 0, prize: { cash: 0 }, facts: {}, log: [], finds: [], grew: [], waiting: false };
-      s.expeditions = { active: [e], seq: 1 };
-      EXPEDITION.threat = base; // expeditionThreat adds the district's step, so solve for the one asked
-      EXPEDITION.threat = base + threat - expeditionThreat(e);
-      startExpeditionFight(s, e, { auto: true });
-      if (s.activeMission.threat !== threat) throw new Error('threat');
-      const done = autoRun(s, 'steady');
-      rounds += done.activeMission.events.filter((x) => x.kind === 'battle' && x.phase === 'round').length; fights++;
-      const r = done.activeMission.result; deaths += r.deaths.length;
-      s = closeMission(done);
-      if (r.outcome !== 'completed') break;
-      won[leg]++;
+if (!process.argv[3]) console.log('| crew | level | runners | goal | goal met | partial | failed | won fight 1, 2, 3 ... | hurt badly a journey | carried home | deaths | first / last fight, as shown |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+for (const part of PARTS) {
+  const [crew, division, size] = part.split(':');
+  for (const goal of Object.keys(GOALS)) {
+    const n = { met: 0, partial: 0, failed: 0 }; const won = GOALS[goal].fights.map(() => 0); let hurt = 0; let deaths = 0; let haul = 0; let first = 0; let last = 0; let level = 0;
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      let s = createNewGame({ seed, startCrew: 'fresh' });
+      if (s.pyramid) s.pyramid.division = Number(division);
+      if (crew === 'seasoned') for (const op of s.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(s, op.id, 'pistol:verified', 'vest:verified'); }
+      level = raidLevel(s);
+      const ids = s.crew.slice(0, Number(size)).map((o) => o.id); const district = EXPEDITION_DISTRICTS[seed % EXPEDITION_DISTRICTS.length];
+      const odds = expeditionOdds(s, goal, ids, district); first += odds.first.win; last += odds.last.win;
+      s = sendExpedition(s, { goal, district, crewIds: ids });
+      for (let i = 0; i < GOALS[goal].days + 2 && expeditionsOut(s).length; i++) { for (const m of s.inbox) if (m.blocking) m.blocking = false; s = advanceDay(s); }
+      const r = s.inbox.find((m) => m.timeline?.expedition);
+      if (!r) throw new Error(`${part} ${goal} ${seed}: no report`);
+      n[r.timeline.expedition.outcome]++;
+      const text = r.timeline.outcome.map((o) => o.text).join(' ');
+      const w = Number(/Fights won: (\d)/.exec(text)[1]); for (let i = 0; i < w; i++) won[i]++;
+      haul += Number((/Picked up on the way: ¥([\d,]+)/.exec(text)?.[1] ?? '0').replaceAll(',', ''));
+      deaths += s.memorial.length;
+      hurt += s.crew.filter((o) => ids.includes(o.id) && !['healthy', 'light'].includes(o.condition.injury)).length;
     }
-    hurt += who().filter((o) => !['healthy', 'light'].includes(o.condition.injury)).length;
+    console.log(`| ${crew} | ${level} | ${size} | ${goal} | ${pct(n.met, SEEDS)} | ${pct(n.partial, SEEDS)} | ${pct(n.failed, SEEDS)} | ${won.map((x) => pct(x, SEEDS)).join(', ')} | ${(hurt / SEEDS).toFixed(2)} | ¥${Math.round(haul / SEEDS)} | ${deaths} | ${pct(first, SEEDS)} / ${pct(last, SEEDS)} |`);
   }
-  console.log(`| ${crew} | ${list.replaceAll(',', ', ')} | ${won.map((n) => pct(n, SEEDS)).join(', ')} | ${(rounds / fights).toFixed(1)} | ${(hurt / SEEDS).toFixed(2)} | ${deaths} |`);
 }

@@ -141,7 +141,7 @@ export const EARNED_TRAITS = {
   burned_out: {
     name: 'Burned Out', kind: 'temporary', icon: 'battery', setback: true,
     desc: 'Their head is fried from too much tech work. They get −1 Hacking and −1 Nerve, and −1 more on any work involving implants or neural load.',
-    tip: 'Rest is the cure: it passes after three days with no jobs, side work, posts or expeditions. Keep them off hacking work until then.',
+    tip: 'Rest is the cure: it passes after three days with no jobs, side work, posts or journeys. Keep them off hacking work until then.',
     note: 'Memory stutter, flat voice, headache behind the eyes. We are calling this downtime before {op} calls it normal.',
     history: 'Pushed failing hardware until their own nerves pushed back.',
   },

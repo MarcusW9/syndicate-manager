@@ -1,6 +1,6 @@
 // Crews out as rows that open (2026-11-26, the owner's pick, look A revised in
 // docs/mockups/2026-11-26-crews-out-condensed.html). One row per crew out, whatever the kind (a hands-off job, an
-// expedition, side work): faces, the name, the kind and the day, and a thin track of the trip's days. The day they're
+// journey, side work): faces, the name, the kind and the day, and a thin track of the trip's days. The day they're
 // back is known; days ahead stay blank. A crew's action (take a call) is a small link at the row's right, not a filled
 // button, so several at once don't crowd the page; colour sits on the row's left edge. Tapping the row opens it in
 // place (one at a time, V.outOpen): the faces at full size with names, the back day, the goal, today's line, a hands-off
@@ -28,16 +28,19 @@ export function jobRow(c) {
   };
 }
 
-/** An expedition (core/expeditions.js expeditionsOut): leads found against the goal, a lead marked on its day. */
+const callOf = (id) => state.inbox.find((m) => m.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === id)?.id;
+
+/** A journey (core/expeditions.js expeditionsOut): the fights won against the fights on the way, every fight day marked on its track, the ones ahead too. */
 export function tripRow(x) {
   const log = x.log ?? [];
   return {
     key: `trip-${x.id}`, kind: 'trip', name: x.name, crewIds: x.crewIds, day: x.day, days: x.days, returnDay: x.returnDay,
     district: x.district, waiting: x.waiting, log, lines: log.length ? [log.at(-1).text] : [],
     leads: new Set(log.filter((l) => l.tone === 'good' && l.stat).map((l) => l.day)),
-    calls: new Set(log.filter((l) => l.tone === 'bad').map((l) => l.day)),
-    goal: { label: x.goal === 'cash' ? 'Money found' : 'Leads', n: Math.min(x.progress ?? 0, x.need), of: x.need },
-    action: x.waiting ? { label: 'Take call', action: 'open-message', id: `exp-call-${x.id}` } : null,
+    calls: new Set(x.fightDays),
+    goal: x.need ? { label: 'Fights won', n: x.progress, of: x.need } : null,
+    status: 'on the way home',
+    action: x.waiting ? { label: 'Take call', action: 'open-message', id: callOf(x.id) } : null,
     pull: x.id,
   };
 }
@@ -92,7 +95,7 @@ function row(r) {
             ${logDetails(r.log)}
             <div class="outrow__foot">
               ${r.district ? whereButton(r.district) : ''}
-              ${r.pull && !r.waiting ? `<button class="linkbtn" data-action="exp-pull" data-id="${esc(r.pull)}">Pull them out</button>` : ''}
+              ${r.pull && !r.waiting ? `<button class="linkbtn" data-action="exp-pull" data-id="${esc(r.pull)}">Bring them home</button>` : ''}
             </div>
           </div>
         </details>

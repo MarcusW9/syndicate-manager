@@ -3801,6 +3801,12 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .expwhere { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 0 0 14px; }
 .expwhere .seg { min-height: var(--tap); align-content: center; font: 600 0.95rem/1.2 var(--display, inherit); letter-spacing: 0.04em; }
 .expwhere .seg.is-on { color: var(--accent-2); }
+/* A journey's days on the plan (2026-12-24): a fight's day carries how many enemies come; the last one is filled. */
+.road { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; padding: 0; list-style: none; }
+.road li { display: grid; place-items: center; height: 26px; background: #232a35; color: var(--text); font: 700 1rem/1 var(--display, inherit); }
+.road li.is-fight { background: var(--panel); box-shadow: inset 0 0 0 1px var(--accent); }
+.road li.is-last { background: var(--accent); color: #fff; }
+.road__read { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; }
 .crewsout__job.is-exp .crewsout__text { margin: 6px 0; }
 /* Five sub-tabs (Jobs, since expeditions 2026-11-22) share one row instead of wrapping the fifth. */
 .subtabs:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }

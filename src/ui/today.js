@@ -17,7 +17,7 @@ import { expeditionsOut } from '../core/expeditions.js';
 import { postsOut } from '../core/contracts.js';
 import { renderWord } from './tongs.js';
 import { backupBanner } from './app.js';
-import { renderMessage, crewLinks, callButtons, isFightCall } from './messages.js';
+import { renderMessage, crewLinks, callButtons, isFightCall, isJourneyCall } from './messages.js';
 import { renderThreatLines, calls, raidCalls } from './raidcards.js';
 import { esc, pickLine, face, cityName, fillLine, andList, hallLabel, gearUi } from './shared.js';
 import { newGearLine } from './gear.js';
@@ -342,7 +342,7 @@ export function answerLabel(m) {
   switch (m.kind) {
     case 'callin': return isFightCall(m) ? 'Watch the fight' : 'Take the call';
     case 'contract': return 'Answer the post';
-    case 'expedition': return 'Answer them';
+    case 'expedition': return 'See the fight';
     case 'renewal': return 'Talk terms';
     case 'hall-offer': case 'opening': return 'Look at the offer';
     case 'raid-warning': return 'See the raid';
@@ -376,13 +376,13 @@ export function callProgress(m) {
  */
 function deskCard(m) {
   const back = m.type === 'report' && m.back?.away;
-  const urgent = m.blocking || m.kind === 'raid-warning';
+  const urgent = m.blocking || m.kind === 'raid-warning' || isJourneyCall(m);
   if (urgent) {
     const call = m.kind === 'callin' && !m.resolved && m.payload?.jobId;
     const job = call ? crewsOut(state).find((c) => c.jobId === m.payload.jobId)?.name : null;
     return `
     <li class="dsig">
-      <p class="dsig__kick"><span class="led led--danger" aria-hidden="true"></span>${esc(call ? 'Call-in' : m.kind === 'raid-warning' ? 'Raid' : 'Decision')}${job ? ` · ${esc(job)}` : ''}</p>
+      <p class="dsig__kick"><span class="led led--danger" aria-hidden="true"></span>${esc(call ? 'Call-in' : m.kind === 'raid-warning' ? 'Raid' : isJourneyCall(m) ? 'Fight' : 'Decision')}${job ? ` · ${esc(job)}` : ''}</p>
       <p class="dsig__title">${esc(m.subject)}</p>
       <div class="dsig__wave" aria-hidden="true">${waveBars(m.id)}</div>
       ${call ? `${callProgress(m)}${isFightCall(m) ? `<p class="dcard__line">${esc(m.body)}</p>` : ''}` : m.body ? `<p class="dcard__line">${esc(m.body)}</p>` : ''}

@@ -1656,6 +1656,16 @@ function migrate(state) {
     // A fight under way has none and plays on as it was; nothing to change.
     state.version = 147;
   }
+  if (state.version === 147) {
+    // v148 (2026-12-24; DESIGN.md "Journeys"): an expedition holds its fights, the next one's terms and what the crew carries. A crew already
+    // out was sent on the old terms (no fights on the way), so it plays its days out and brings the goal home; a call it had waiting is closed.
+    for (const e of state.expeditions?.active ?? []) {
+      if (!e || e.fights) continue;
+      Object.assign(e, { fights: [], edge: 0, haul: { cash: 0, items: [] }, waiting: false });
+      for (const m of state.inbox ?? []) if (m?.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === e.id) Object.assign(m, { resolved: true, blocking: false, read: true });
+    }
+    state.version = 148;
+  }
   repairCrewsOut(state);
   return state;
 }
@@ -1704,6 +1714,9 @@ function repairCrewsOut(state) {
     e.log = Array.isArray(e.log) ? e.log : [];
     e.finds = Array.isArray(e.finds) ? e.finds : [];
     e.waiting ??= false;
+    if (!Array.isArray(e.fights)) e.fights = [];
+    e.edge ??= 0;
+    e.haul = { cash: e.haul?.cash ?? 0, items: Array.isArray(e.haul?.items) ? e.haul.items : [] };
   }
   const highest = Math.max(0, ...ex.active.map((e) => Number(String(e.id).replace(/\D/g, '')) || 0));
   ex.seq = Math.max(Number.isFinite(ex.seq) ? ex.seq : 0, highest);
