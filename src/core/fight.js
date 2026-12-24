@@ -39,9 +39,9 @@ import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
-import { effectiveStat, loneWolf, bornFx, grenadier } from './crew.js';
+import { effectiveStat, loneWolf, bornFx, grenadier, canStabilise, steadyHands } from './crew.js';
 import { earnedOf } from './earned.js';
-import { weaponOf, armourOf } from './battle.js';
+import { weaponOf, armourOf, fightChance } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, seriousGuard, sutureOf, counted, carried as carriedOf } from './gear.js';
 import { specialLook, blowLook, bowLook, beamLook, layoutFight, enemyUnit, shotgunCone, paneSpots, paneBroken } from './fightmap.js';
@@ -168,12 +168,13 @@ export function bornFight(op) {
   };
 }
 
-export function runnerOf(op, approach, seat = 0) {
+/** `crew`: who is in the fight with them (2026-12-23), so a Veteran's or a Synergy partner's Nerve counts here as on the job's other rolls. */
+export function runnerOf(op, approach, seat = 0, crew = []) {
   const max = maxHp(op);
   const hurt = op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0;
   const a = armourOf(op);
   const build = buildOf(op);
-  const stats = Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })]));
+  const stats = Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach, crew })]));
   const w = fightWeapon(op, stats); // the weapon decides the stat (2026-12-01)
   const melee = !!w.close;
   const cb = closeBonus(op, stats);
@@ -203,7 +204,8 @@ export function runnerOf(op, approach, seat = 0) {
     look: (!melee && w.liner && drawnMove(build)?.beamLook) || (drawnMove(build)?.look ?? specialLook(op)), // Ricochet from a Liner: the held beam banking // the stage's special-move look (data/fightLooks.js); picture only, no rule reads it
     blow: blowLook(op, melee), // a close weapon's own blow on the stage (the nunchaku's rods, 2026-12-02, save v100); picture only, null for the plain close blow
     build, used: {}, misses: 0, // { moves, payload, passives } from data/builds.js or null (op.build, save v127); `used`: each move's uses spent this fight, by id
-    jammer: canJam(op), healer: op.role === 'medic' || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk does not
+    jammer: canJam(op), healer: canStabilise(op) || patchBonus(op, { perks: false }) > 0, medic: op.role === 'medic', // a kit makes a healer; a suture-strip perk does not
+    steady: steadyHands(op), // Steady Hands (2026-12-23, save v147): added to Medical when they patch or stabilise (`mend`). Missing in a fight saved before: nothing added
     medkit: patchBonus(op, { perks: false }) > 0, // a trauma kit carried (2026-12-22): they patch and stabilise without a roll. Undefined in a fight saved before: rolls, and Protect patches any scratch, as it did
     guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch and the medic's aura; a fight saved before has neither
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
@@ -212,6 +214,13 @@ export function runnerOf(op, approach, seat = 0) {
 }
 
 const sv = (r, s) => r.stats[s]?.value ?? 0;
+/** What a runner rolls to patch or stabilise: Medical, and Steady Hands' part. */
+const mend = (r) => sv(r, 'medical') + (r.steady ?? 0);
+/**
+ * Would they treat someone on their own orders? A medic and a trauma kit always do. Someone who can only because of Steady Hands does from
+ * FIGHT.steadyTries up (2026-12-23): with poor Medical they spent every turn on it for nothing (docs/sims/trait-fixes-2026-12-23.md). By hand, always.
+ */
+const wouldMend = (b, r, step, byHand = false) => byHand || r.medic || r.medkit || !r.steady || fightChance(mend(r), b.diff + step) >= FIGHT.steadyTries;
 /** The HP a healer's patch or a medic's aura gives this runner: the base, and more with a suture perk (the aura since slice 3 of drafts/PLAN-healing.md, 2026-12-22). */
 const healOf = (r, base) => base + (r.suture ?? 0);
 /**
@@ -408,7 +417,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     deadline: type === 'holdHack' ? FIGHT.deadline.holdHack : null, drawn: false, end: null,
     goal: { work: 0, protect: null, vanRound: FIGHT.vanRound, vanLeaves: null },
     clock: CLOCKS.alarm.startsAt, nextPressure: CLOCKS.pressure.firstRound, extras: 0, arriving: [], hiredTotal: {}, nextGroup: 1,
-    enemies: [], runners: crew.map((op, i) => runnerOf(op, approach, i)), threats: [],
+    enemies: [], runners: crew.map((op, i) => runnerOf(op, approach, i, crew)), threats: [],
     orders: {}, risk: { level: risk }, vanHold: null, enemyReinforce: def.enemyReinforce, friendlyReinforce: def.friendlyReinforce,
     overwatch: overwatch ? { ...overwatch, vanShots: 0 } : null, wheels, standby: null, standbyOut: false, vanUsed: false,
     heat: 0, hpLost: 0, left: [], dilemmasFired: {}, watched, site, opposition: OPPOSITION[opposition] ? opposition : null,
@@ -434,11 +443,11 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
   if (approach === 'stealth') startClose(b); // a quiet way in lets the close fighters start in among them (2026-12-01)
   // First arrow (the Stringer, 2026-12-07): on a stealth approach the first Stringer with a bow looses one free shot before round 1's actions.
   b.firstArrow = approach === 'stealth' ? b.runners.find((r) => r.stringer)?.id ?? null : null;
-  if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length);
+  if (standbyOp) b.standby = runnerOf(standbyOp, approach, b.runners.length, [...crew, standbyOp]);
   // Help sent to a hit post (core/contracts.js, 2026-11-21): each joins at the start of their round.
-  if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i), round }));
+  if (reinforce?.length) b.reinforce = reinforce.map(({ op, round }, i) => ({ runner: runnerOf(op, approach, b.runners.length + i, [...crew, op]), round }));
   // Help a big raid can send for (2026-12-15): who could come from another hall, and how many rounds after the call (sendForHelp).
-  if (help?.length) b.help = { offer: help.map(({ op, delay }, i) => ({ runner: runnerOf(op, approach, b.runners.length + (b.reinforce?.length ?? 0) + i), delay })), sent: null };
+  if (help?.length) b.help = { offer: help.map(({ op, delay }, i) => ({ runner: runnerOf(op, approach, b.runners.length + (b.reinforce?.length ?? 0) + i, [...crew, op]), delay })), sent: null };
   // The way out after going loud (2026-12-19, the owner's picks in docs/mockups/2026-12-19-run-and-gun): `run`, Run and gun, a van fight
   // played without orders, the van in at FIGHT.run.vanRound, half the crew in the open each round while it bounds, the downed carried and nobody
   // left behind (core/runfight.js carries them; leave below); `helpShot`, Dig in, help's first shot as it arrives (helpArrives).
@@ -1004,15 +1013,15 @@ function tryDuty(b, r, duty, target, priority, res, byHand = false) {
       const mate = runner(b, T);
       // On the crew's own orders a patch waits until they are below half HP, so a turn isn't spent on a scratch; ordered by hand, any wound (2026-12-22).
       const worth = byHand || r.medkit === undefined ? mate.hp < mate.max : mate.hp < mate.max * FIGHT.patchBelow;
-      if (r.healer && worth && !res.patches.has(T)) { res.patches.add(T); return { kind: 'patch', target: T }; }
+      if (r.healer && worth && !res.patches.has(T) && wouldMend(b, r, FIGHT.patchStep, byHand)) { res.patches.add(T); return { kind: 'patch', target: T }; }
       return null;
     }
     case 'support': {
       if (r.healer) {
         const bleeding = b.runners.find((x) => x.down && !x.stable && !x.aboard && !x.dead && !x.withdrawn && !res.patches.has(x.id));
-        if (bleeding) { res.patches.add(bleeding.id); return { kind: 'stabilise', target: bleeding.id }; }
+        if (bleeding && wouldMend(b, r, FIGHT.stabiliseStep, byHand)) { res.patches.add(bleeding.id); return { kind: 'stabilise', target: bleeding.id }; }
         const hurt = firstBy(standing(b).filter((x) => x.hp < x.max && !res.patches.has(x.id)), (x, y) => x.hp / x.max - y.hp / y.max || bySeat(x, y));
-        if (hurt) { res.patches.add(hurt.id); return { kind: 'patch', target: hurt.id }; }
+        if (hurt && wouldMend(b, r, FIGHT.patchStep, byHand)) { res.patches.add(hurt.id); return { kind: 'patch', target: hurt.id }; }
       }
       if (r.jammer && !res.jam && b.threats.some(RADIO)) { res.jam = true; return { kind: 'jam' }; }
       const shot = firstBy(b.threats.filter((t) => t.kind === 'aim' && t.target !== r.id && !res.shields.has(t.id)), (x, y) => shotValue(y, b) - shotValue(x, b) || x.enemy - y.enemy);
@@ -1148,7 +1157,7 @@ export function resolveOrders(b) {
       from = ord.duty === 'withdraw' ? 'duty' : 'safety';
     }
     // A medic stabilises a bleeding teammate before anything else, whatever their duty.
-    if (!act && r.healer) {
+    if (!act && r.healer && wouldMend(b, r, FIGHT.stabiliseStep)) {
       const bleeding = b.runners.find((x) => x.down && !x.stable && !x.aboard && !x.dead && !x.withdrawn && !res.patches.has(x.id));
       if (bleeding) { res.patches.add(bleeding.id); act = { kind: 'stabilise', target: bleeding.id }; from = 'safety'; }
     }
@@ -2213,13 +2222,13 @@ export function playRound(b, rng) {
       }
       case 'stabilise': {
         // A trauma kit needs no roll (2026-12-22, owner): the line says `sure` and carries no roll.
-        const x = r.medkit ? null : roll(sv(r, 'medical'), b.diff + FIGHT.stabiliseStep); const t = runner(b, a.target); const how = x ? { roll: rollOf(x) } : { sure: true };
+        const x = r.medkit ? null : roll(mend(r), b.diff + FIGHT.stabiliseStep); const t = runner(b, a.target); const how = x ? { roll: rollOf(x) } : { sure: true };
         if ((!x || x.ok) && t.down && !t.dead) { t.stable = true; say('stabilise', 'stabilise', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: true }); }
         else say('stabilise', 'stabiliseFail', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: false });
         break;
       }
       case 'patch': {
-        const x = r.medkit ? null : roll(sv(r, 'medical'), b.diff + FIGHT.patchStep); const t = runner(b, a.target); const how = x ? { roll: rollOf(x) } : { sure: true };
+        const x = r.medkit ? null : roll(mend(r), b.diff + FIGHT.patchStep); const t = runner(b, a.target); const how = x ? { roll: rollOf(x) } : { sure: true };
         if ((!x || x.ok) && !t.down) { const heal = healOf(t, FIGHT.patchHeal); t.hp = Math.min(t.max, t.hp + heal); say('patch', 'patch', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: true, heal }); }
         else say('patch', 'patchFail', { who: r.handle, target: t.handle }, { ...named, ...how, target: t.id, targetId: t.id, success: false });
         break;
@@ -2436,16 +2445,16 @@ function checkEnd(b, rng, say) {
   // a runner a medic reaches does not come home with the serious injury. Without a healer standing nothing changes. The roll is the stabilise action's own;
   // a trauma kit needs none, so its carrier goes first (2026-12-22).
   const treatWayOut = () => {
-    const healer = b.runners.filter((x) => x.healer && present(x)).sort((x, y) => !!y.medkit - !!x.medkit || sv(y, 'medical') - sv(x, 'medical') || bySeat(x, y))[0];
+    const healer = b.runners.filter((x) => x.healer && present(x)).sort((x, y) => !!y.medkit - !!x.medkit || mend(y) - mend(x) || bySeat(x, y))[0];
     const hurt = healer ? standing(b).filter((x) => x.hp < x.max) : [];
     for (const x of hurt) x.hp = Math.min(x.max, x.hp + healOf(x, FIGHT.wayOutTreatHeal));
     if (hurt.length) say('patch', 'wayOutPatch', { who: healer.handle, n: hurt.length }, { actor: healer.id, targets: hurt.map((x) => x.id), heal: FIGHT.wayOutTreatHeal, ...(hurt.some((x) => x.suture) ? { heals: Object.fromEntries(hurt.map((x) => [x.id, healOf(x, FIGHT.wayOutTreatHeal)])) } : {}) });
     for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
       // A healer first; with none standing, anyone still on their feet steadies the downed on their own medical stat (2026-11-19).
-      const medic = healer ?? b.runners.filter((x) => present(x) && !x.down).sort((x, y) => sv(y, 'medical') - sv(x, 'medical') || bySeat(x, y))[0];
+      const medic = healer ?? b.runners.filter((x) => present(x) && !x.down).sort((x, y) => mend(y) - mend(x) || bySeat(x, y))[0];
       if (!medic) return;
       if (medic.medkit) { t.stable = true; say('stabilise', 'stabiliseWayOut', { who: medic.handle, target: t.handle }, { actor: medic.id, target: t.id, targetId: t.id, success: true, sure: true }); continue; }
-      const value = sv(medic, 'medical'); const die = d20(rng); const need = 10 + b.diff + FIGHT.wayOutTreatStep; const ok = die + value >= need;
+      const value = mend(medic); const die = d20(rng); const need = 10 + b.diff + FIGHT.wayOutTreatStep; const ok = die + value >= need;
       if (ok) t.stable = true;
       say('stabilise', ok ? 'stabiliseWayOut' : 'stabiliseFail', { who: medic.handle, target: t.handle }, { actor: medic.id, target: t.id, targetId: t.id, success: ok, roll: { die, need, value, success: ok } });
     }
@@ -2630,13 +2639,13 @@ export function vanOdds(b0, runs = FIGHT.oddsRuns) {
 export function oddsKey(b0, runs = FIGHT.oddsRuns) {
   return JSON.stringify([b0.type, b0.diff, b0.closed ?? false, b0.risk, b0.goal,
     b0.enemies.map((e) => [e.kind, e.hp, e.max, e.absorb, e.cover, e.deck, e.approaching ?? false, e.group ?? 0, ...STATUSES.map((st) => e[st] ?? null), e.hacked ?? null]),
-    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.medkit ?? null, r.suture ?? 0, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
+    b0.runners.map((r) => [r.id, r.hp, r.max, r.absorb, r.soak ?? 0, r.ap, r.strong, r.hit ?? null, r.jammer, r.healer, r.steady ?? 0, r.medkit ?? null, r.suture ?? 0, Object.values(r.stats).map((s) => s.value), r.overdrive ?? null, r.build ?? null, r.used ?? null, r.refreshed ?? false, r.rendRound ?? 0, r.misses ?? 0,
       r.melee ?? false, r.close ?? null, r.closeRoll ?? 0, r.closeHit ?? null, r.fuse ?? 0, r.corner ?? 0, r.lone ?? null, r.grenadier ?? false, r.born ?? null, r.duel ?? null, r.sapper ?? null, r.fire ?? null, r.aim ?? null, r.closeRange ?? 0, r.bow ?? false, r.stringer ?? false, r.liner ?? false, r.bankHit ?? null, r.overHit ?? null, r.vent ?? null, r.assault ?? false, r.suppressUsed ?? 0, r.shotgun ?? false, r.stepOut ?? null, r.notice ?? null]),
     b0.orders, b0.overwatch && [b0.overwatch.kit, b0.overwatch.lookout ?? false, b0.overwatch.value, b0.overwatch.damage, b0.overwatch.left, b0.overwatch.vanShots ?? 0,
       b0.overwatch.hp ?? null, b0.overwatch.max ?? null, b0.overwatch.shots ?? 0, b0.overwatch.down ?? false, b0.overwatch.loud ?? false, b0.overwatch.order ?? null], !!b0.wheels, !!b0.standby,
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
-    (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
+    (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.steady ?? 0, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
     b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs]); // the shotgun's cone reads the map (2026-12-16)
 }
 

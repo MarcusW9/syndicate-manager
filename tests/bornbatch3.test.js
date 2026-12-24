@@ -24,13 +24,13 @@ test('Learner is a born trait recruits can roll (uncommon, curious-leaning); all
   for (const id of ['cautious', 'curious']) assert.doesNotMatch(TRAITS[id].desc, /doesn't change anything/, id);
 });
 
-test('Cautious: +1 on the safest option the crew can take, −1 on a very hard roll (difficulty 6+), nothing in between', () => {
+test('Cautious: +1 on the safest option the crew can take, −1 on a very hard roll (difficulty 14+), nothing in between', () => {
   const op = crew()[0];
   const roll = (job) => gap(crewRoll([as(op, 'cautious')], 'cool', { job }), crewRoll([as(op)], 'cool', { job }));
   assert.equal(roll({ safest: true, difficulty: 2 }), 1);
-  assert.equal(roll({ safest: false, difficulty: 6 }), -1);
-  assert.equal(roll({ safest: false, difficulty: 5 }), 0);
-  assert.equal(roll({ safest: true, difficulty: 7 }), 1, 'the safest option wins over a hard one');
+  assert.equal(roll({ safest: false, difficulty: 14 }), -1);
+  assert.equal(roll({ safest: false, difficulty: 13 }), 0);
+  assert.equal(roll({ safest: true, difficulty: 15 }), 1, 'the safest option wins over a hard one');
   assert.equal(cautiousRoll(as(op), { safest: true }), 0, 'nothing without the trait');
   const notes = crewRoll([as(op, 'cautious')], 'cool', { job: { safest: true } }).notes;
   assert.ok(notes.some((n) => n.startsWith('Cautious, the safe option +1')), notes.join('; '));

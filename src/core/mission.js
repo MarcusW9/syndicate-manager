@@ -33,7 +33,7 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands } from './crew.js';
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
@@ -803,16 +803,17 @@ function meetsRequirement(crew, req) {
   return { ok: true };
 }
 
-/** The medic's own stabilising value (Steady Hands adds 2). */
+/** The stabiliser's own value (Steady Hands adds 2, and says so). */
 function medicLead(medic, am, crew) {
   const s = effectiveStat(medic, 'medical', { approach: am.approach, crew });
-  return { op: medic, value: s.value + (medic.traits.includes('steady_hands') ? 2 : 0), notes: s.notes };
+  const steady = steadyHands(medic);
+  return { op: medic, value: s.value + steady, notes: steady ? [...s.notes, `Steady Hands +${steady}`] : s.notes };
 }
 
 /** Who rolls and with what: the shared crew rule (backup, short-handed) from crew.js. */
 function rollerFor(state, am, choice, crew) {
   const recommended = templateById(am.templateId).crewSize;
-  const medic = choice.kind === 'stabilise' ? findRole(crew, 'medic') : null;
+  const medic = choice.kind === 'stabilise' ? stabiliserIn(crew, { approach: am.approach }) : null;
   const stat = medic ? 'medical' : choice.stat;
   const intel = intelFor(state, templateById(am.templateId).district, am.inside);
   // Wheels takes a piloting roll alone at the wheel: no backup, no short-handed penalty (slice 3). Since 2026-12-04 (one seat in the
@@ -870,10 +871,10 @@ function namedLead(state, am, crew, stat) {
   return { op, value: own.value, notes: own.notes };
 }
 
-/** Stabilising a critical operative: the medic leads, the same crew rule applies. */
+/** Stabilising a critical operative: the medic (or someone with Steady Hands) leads, the same crew rule applies. */
 function stabiliser(state, am, patient) {
   const crew = actors(state, am);
-  const medic = findRole(crew.filter((o) => o.id !== patient.id), 'medic');
+  const medic = stabiliserIn(crew.filter((o) => o.id !== patient.id), { approach: am.approach });
   if (!medic) return null;
   // The job's alert too (2026-12-10): Redliner and Perfectionist read it, here as on every other roll of the job.
   return crewRoll(crew, 'medical', { approach: am.approach, recommended: templateById(am.templateId).crewSize, lead: medicLead(medic, am, crew), alert: am.alert ?? 0 });
@@ -1160,7 +1161,7 @@ export function describeCritical(state) {
   if (!am?.critical) return null;
   const op = opById(state, am.critical);
   const crew = actors(state, am);
-  const medic = findRole(crew.filter((o) => o.id !== op.id), 'medic');
+  const medic = stabiliserIn(crew.filter((o) => o.id !== op.id), { approach: am.approach });
   const choices = [];
   if (!am.stabiliseFailed) {
     if (medic) {
@@ -1168,7 +1169,7 @@ export function describeCritical(state) {
       choices.push({ id: 'stabilise', label: `${medic.handle} stabilises ${op.handle}`, available: true, cost: 'Whatever happens, heat goes up by 1.',
         risk: riskLabel(successChance(r.value, STABILISE_DIFFICULTY)), riskReason: `${medic.handle} rolls medical (${r.value}${r.notes.length ? ', ' + r.notes.join(', ') : ''}). If it fails, you must choose: get out now or push on.` });
     } else {
-      choices.push({ id: 'stabilise', label: `Stabilise ${op.handle}`, available: false, reason: 'Needs a medic on the job' });
+      choices.push({ id: 'stabilise', label: `Stabilise ${op.handle}`, available: false, reason: 'Needs a medic or someone with Steady Hands on the job' });
     }
   }
   choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
@@ -1242,7 +1243,7 @@ export function resolveCritical(prev, option) {
 export function survivalChance(state) {
   const am = state.activeMission;
   if (state.difficulty === 'story' || am.aborted) return 1;
-  const medic = findRole(crewOf(state, am).filter((o) => !(am.untreated ?? []).includes(o.id)), 'medic');
+  const medic = stabiliserIn(crewOf(state, am).filter((o) => !(am.untreated ?? []).includes(o.id)));
   return 0.35 + (medic ? 0.3 : 0);
 }
 
@@ -1474,7 +1475,7 @@ function finish(state) {
     if (c.neuralLoad > 70) {
       state.inbox.unshift({ id: `neural-${op.id}-${state.day}`, type: 'warning', day: state.day,
         subject: `${op.handle}'s neural load is in the danger zone`,
-        body: `${op.name} is at ${c.neuralLoad}/100. Rest brings it down; pushing harder risks a breakdown.`, blocking: false, read: false });
+        body: `${op.name} is at ${c.neuralLoad}/100. It doesn't slow them down, but a job that ends this high leaves more chrome showing. Rest brings it down.`, blocking: false, read: false });
     }
   }
   // Left behind in a fight (slice 1 of the battle rework): missing for a week, then back badly hurt. Slice 4 builds the rescue, the ransom and the waiting.
