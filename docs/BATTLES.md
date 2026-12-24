@@ -412,6 +412,7 @@ The armoured vest and the trauma kit have neither: the vest is its soak, and the
 ## Healing (2026-12-22)
 
 - **The medic's aura** heals the most hurt runner standing by `FIGHT.medicAura.heal` (10) a round, never past full HP; the line's `heal` says what was given.
+- **Steady Hands** (2026-12-23, save v147): `r.steady` (2) is added to Medical when they patch or stabilise (`mend`), and it makes anyone a healer. On their own orders, someone who isn't a medic and carries no kit treats only from a `FIGHT.steadyTries` (35%) chance (`wouldMend`); ordered by hand, always. Only a medic has the aura.
 - **A trauma kit needs no roll.** `r.medkit` (set in `runnerOf`) is anyone carrying one: their patch and stabilise always work, in a round and on a hack's way out, where the carrier goes before a medic without one. The line says `sure: true` and has no `roll`; it still grows Medical (`runfight.js growsOf`). A medic without a kit rolls.
 - **Protect patches below half HP** (`FIGHT.patchBelow`) on the crew's own orders, so a turn isn't spent on a scratch. An order the player gave (`byHand`, set by `setOrder` and `editOrder`) patches any wound; the chair's and a call-in's changes don't count as one. Support patches any wound, as before.
 - A fight saved before has no `medkit` on its runners and plays as it did: rolls, and patches for a scratch. `medkit` and `suture` are in `oddsKey`.

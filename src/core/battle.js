@@ -124,14 +124,14 @@ export function guardsFor(threat, count) {
 }
 
 /** A runner as they enter a fight: their numbers, read once (gear, traits and the approach included). */
-export function runnerOf(op, approach) {
+export function runnerOf(op, approach, crew = []) {
   const max = maxHp(op);
   const hurt = op.condition?.injury === 'light' ? BATTLE.lightWound : 0;
   const w = weaponOf(op);
   const a = armourOf(op);
   return {
     id: op.id, handle: op.handle, hp: max - hurt, max, armour: a.value, armourName: a.name, damage: w.damage, pierce: w.pierce, weapon: w.name,
-    stats: Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach })])),
+    stats: Object.fromEntries(FIGHT_STATS.map((s) => [s, effectiveStat(op, s, { approach, crew })])),
     patch: patchBonus(op), down: false, fightOn: false, stable: false, cover: BATTLE.startCover, now: null,
   };
 }
@@ -160,7 +160,7 @@ export function buildBattle({ incident, zone, diff, threat, guards, crew, approa
   return {
     incident, zone, diff, round: 0, ambush, spots, cap, // cap: the round after which a fight with guards up calls in (a fight saved before this had none: BATTLE.rounds)
     guards: guardsFor(threat, guards).map((g, i) => onSpot(g, i, 'guards')),
-    runners: crew.map((op, i) => onSpot(runnerOf(op, approach), i, 'crew')),
+    runners: crew.map((op, i) => onSpot(runnerOf(op, approach, crew), i, 'crew')),
     overwatch: overwatchOf(overwatchOp, ow, zone),
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, ...effectiveStat(wheels, 'piloting', { approach }) } : null,
     lights: false, van: false, door: [], intents: null, auto: false,

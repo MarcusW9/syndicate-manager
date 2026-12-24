@@ -1,7 +1,7 @@
 // Honest risk reads, shown as labels with a short reason (no percentages).
 // Roll rule: success if d20 + stat >= 10 + difficulty.
 
-import { crewRoll } from './crew.js';
+import { crewRoll, canStabilise } from './crew.js';
 import { statLabel } from '../data/stats.js';
 
 export function successChance(stat, difficulty) {
@@ -55,7 +55,7 @@ export function assessJob(template, crew, approach, { watched = 0, intel = null,
     if (op.condition.fatigue > 60) reasons.push(`${op.handle} is fatigued`);
     if (op.condition.injury === 'light') reasons.push(`${op.handle} is carrying an injury`);
   }
-  if (!crew.some((o) => o.role === 'medic') && template.threat >= 3) reasons.push('No medic: nobody can stabilise a critical wound');
+  if (!crew.some(canStabilise) && template.threat >= 3) reasons.push('No medic or Steady Hands: nobody can stabilise a critical wound');
   // Short-handed is already in every roll above (same rule as the real thing), not a separate fudge.
   const missing = template.crewSize - crew.length;
   if (missing > 0) reasons.unshift(`Short-handed: ${crew.length} of ${template.crewSize}, −${missing} on every roll`);
