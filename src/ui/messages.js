@@ -7,6 +7,7 @@ import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
 import { crewsOut } from '../core/away.js';
+import { busyIds } from '../core/crew.js';
 import { HALL_SITES } from '../data/halls.js';
 import { NAMES } from '../config/names.js';
 import { money } from '../core/money.js';
@@ -488,13 +489,17 @@ function renderRenewal(m) {
 
 /** Joss's specialisation offer (core/specialisations.js): what each one does, then take it or not yet. */
 /** A rival tong has made an offer for one of ours (core/mobility.js): match it or take the buyout. */
+/** A runner out on work can't leave yet (core/crew.js busyIds): the row says so and the message waits. */
+const outNow = (op) => !!op && busyIds(state).has(op.id);
+const OUT_NOW = 'Out on work: decide when they are back.';
+
 function renderPoach(m) {
   if (m.resolved) return m.payload.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
   const op = state.crew.find((o) => o.id === m.payload.opId);
   const rows = m.options.map((o) => {
     const [title, cost] = splitLabel(o.label);
     return { id: o.id, title, cost, tone: o.id === 'match' ? 'out' : 'in', line: o.id === 'match' ? 'They stay, on the new pay.' : 'They leave, and the buyout is paid to us.',
-      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` };
+      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"`, disabled: o.id === 'go' && outNow(op), reason: OUT_NOW };
   });
   return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: `Unanswered by day ${m.payload.expiresDay}, they go and the buyout is paid to us.` });
@@ -630,7 +635,7 @@ function renderRetirement(m) {
   const rows = m.options.map((o) => {
     const [title, cost] = splitLabel(o.label);
     return { id: o.id, title, cost, tone: o.id === 'stay' ? 'out' : '', line: LINE[o.id] ?? `Out of the field, with a seat at the ${NAMES.backOffice}.`,
-      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` };
+      go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"`, disabled: o.id !== 'stay' && outNow(op), reason: OUT_NOW };
   });
   return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: 'No answer within a week and they stay on at the current wage.' });

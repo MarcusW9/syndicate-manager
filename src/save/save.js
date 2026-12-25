@@ -1707,8 +1707,10 @@ function repairCrewsOut(state) {
     }
   };
   if (!Array.isArray(state.awayJobs)) state.awayJobs = [];
+  // Nobody inside is on the crew any more: they were let go while out on it (possible until 2026-12-25), and every Continue threw.
+  const gone = (ids) => ids.length > 0 && !ids.some((id) => (state.crew ?? []).some((o) => o?.id === id));
   state.awayJobs = state.awayJobs.filter((j) => {
-    if (j?.mission && typeof j.mission === 'object' && Array.isArray(j.mission.crewIds)) return true;
+    if (j?.mission && typeof j.mission === 'object' && Array.isArray(j.mission.crewIds) && !gone(j.mission.crewIds)) return true;
     if (j?.mission && typeof j.mission === 'object') home(crewOfRun(j.mission));
     return false;
   });
