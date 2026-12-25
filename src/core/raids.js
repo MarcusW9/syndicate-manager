@@ -479,7 +479,7 @@ export function startRaidFight(state, raid) {
   // and the door holds at the round cap. Fights saved on engine 1 before this finish there.
   const rng = nextRng(state);
   const b = buildFight({
-    help,
+    help, nobodyDies: state.difficulty === 'story',
     type: 'holdHall', diff: fightDiff(diff), threat, site: tpl.district, job: tpl.id, crew, approach: 'loud', risk: 'steady', watched: true,
     raid: { kinds: raid.kinds ?? raidKinds(raid, threat), waves, cap: BATTLE.rounds, turret: hallTurret(state, d), foe: raidBy(raid), foeOne: raider(raid).one },
   }, rng);

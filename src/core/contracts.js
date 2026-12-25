@@ -338,7 +338,7 @@ export function startPostFight(state, c, helpIds = [], { auto = false } = {}) {
   const site = pickSite(c.district, c.id, tpl.id);
   const spots = stageSpots(site, 'target', stageNeed(crew.length + help.length));
   const b = buildFight({
-    type: 'holdYard', diff: fightDiff(Math.round(rollTarget({ threat }))), threat, site: c.district, job: null, crew, approach: 'loud', risk: 'steady', watched: !auto,
+    type: 'holdYard', diff: fightDiff(Math.round(rollTarget({ threat }))), threat, site: c.district, job: null, crew, approach: 'loud', risk: 'steady', watched: !auto, nobodyDies: state.difficulty === 'story',
     reinforce: help.map((op) => ({ op, round: helpArrival(op, c.district) })),
   }, nextRng(state));
   b.auto = auto;
