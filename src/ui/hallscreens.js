@@ -71,7 +71,7 @@ function renderHalls() {
         const raid = raidOn(state, d);
         const live = !!raid && raid.answer !== 'paid' && !raid.done;
         const notes = [hallShut(state, d) ? `<span class="tx-warn">Shut until day ${h.shutUntil}</span>` : '', live ? `<span class="tx-red">Raid ${esc(raidWhen(raid))}</span>` : ''].filter(Boolean);
-        return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
+        return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d).replace(/^The /, ''))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
           ${hallMark(h.district, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
             <span class="tx-sub">${esc(sideOf(d))} · ${floorUsed(h)} of ${floorOf(h)} floor space used${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
@@ -226,7 +226,7 @@ export function renderHallPage(d) {
       esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), x.full ? `<span class="tx-why">▲ ${esc(x.full)}</span>` : `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.full ? 0 : x.cost - state.cash)
     : panel('Expand', 'the whole block is ours', '<p class="tx-intro">Nothing left to take here.</p>')}
     ${h.extraBeds ? '' : (() => { const c = canAddBeds(state, d); return offer('Bunks', 'two more beds', [['Beds', `+${ROOMS.extraBeds}`, ''], ['Costs', money(ROOMS.extraCost), 'tx-amber'], ['Rent', 'no change', '']],
-      'Bunks two high: a small dorm made up to four, or a new one in an empty room. Once a hall.', c.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(d)}">Bunks · ${esc(money(ROOMS.extraCost))}</button>` : `<span class="tx-why">▲ ${esc(c.reason)}</span>`, 0); })()}
+      'Two more bunks: they bring a small dorm up to four beds, or start a new dorm in an empty room. Once per hall.', c.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(d)}">Bunks · ${esc(money(ROOMS.extraCost))}</button>` : `<span class="tx-why">▲ ${esc(c.reason)}</span>`, 0); })()}
     ${price == null ? '' : offer('Buy', 'the place', [['Costs', money(price), 'tx-amber'], ['Rent after', 'none', ''], ['Pays back', `${Math.ceil(price / Math.max(1, h.rent))} wks`, '']],
       'Ours for good: no more rent, and nobody can put us out.', `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`, price - state.cash)}</div>
     <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;

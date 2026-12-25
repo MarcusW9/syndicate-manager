@@ -429,7 +429,7 @@ export function ageCrew(crew, rng, day = 0) {
         gained.push(s);
       }
     }
-    if (lost.length) lines.push(`${op.handle} (${op.age}) has lost a step: ${lost.map((k) => statLabel(k).toLowerCase()).join(', ')} -1.`);
+    if (lost.length) lines.push(`${op.handle} (${op.age}) has lost a step: ${lost.map((k) => statLabel(k).toLowerCase()).join(', ')} −1.`);
     if (gained.length) lines.push(`${op.handle} (${op.age}) has grown wiser: ${gained.map((k) => statLabel(k).toLowerCase()).join(', ')} +1.`);
   }
   return lines;

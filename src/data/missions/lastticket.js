@@ -65,7 +65,7 @@ export const LAST_TICKET = {
       text: 'A young runner in cleaner\'s gloves sees you coming and bolts up the terrace steps into the crowd.',
       choices: [
         { id: 'chase', label: '{op} goes after him through the stands', kind: 'push', stat: 'stealth', difficulty: 12,
-          success: 'Up three terraces, over a bench, and a hand on his collar. He has a betting stub, not the ticket.', failure: 'He\'s faster on the wet steps. {op} isn\'t.', failureInjury: 'light',
+          success: 'Up three terraces, over a bench, and a hand on his collar. He has a betting stub, not the ticket.', failure: 'He\'s sure-footed on the wet steps. {op} isn\'t.', failureInjury: 'light',
           report: { success: '{op} caught the runner: he\'d already sold the ticket on.', failure: '{op} fell chasing the runner on wet steps.' } },
         { id: 'fee', label: 'Shout a finder\'s fee after him: ¥500', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { cash: -500 },
           success: 'He stops, counts the notes, and points down the stairs. "Sold it in the Undercroft. Ten minutes ago."', failure: '', failureInjury: 'none',

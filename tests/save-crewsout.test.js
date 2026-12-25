@@ -119,7 +119,7 @@ test('the loaded game plays on exactly as the unsaved one would, and everyone co
     const loaded = await S.importSave(asFile(s));
     const a = playOut(structuredClone(s));
     const b = playOut(loaded);
-    allHome(b, `seed ${seed}`);
+    allHome(untilHome(b), `seed ${seed}`); // a job's crew called off walks home on its own return day
     assert.deepEqual(JSON.parse(JSON.stringify(b)), JSON.parse(JSON.stringify(a)), `seed ${seed}: same ending either way`);
   }
 });

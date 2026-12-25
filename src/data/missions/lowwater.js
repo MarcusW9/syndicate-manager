@@ -34,7 +34,7 @@ export const LOW_WATER = {
           kind: 'push',
           stat: 'stealth',
           difficulty: 13,
-          success: '{op} crosses the fence where the drums hide the landing.',
+          success: '{op} crosses the fence where the drums hide the drop.',
           failure: 'A loose fence panel folds under {op}; the worker opens the gate after the fall, asking why nobody just knocks.',
           failureInjury: 'serious',
           report: {
@@ -92,7 +92,7 @@ export const LOW_WATER = {
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} delayed cutting by placing the cutter in service mode.',
-            failure: '{op} incurred a controller reset fee while delaying cutting. Pay -15%.',
+            failure: '{op} held up the cutting, but the supervisor charged the crew to reset the controller. Pay -15%.',
           },
         },
         {
@@ -144,7 +144,7 @@ export const LOW_WATER = {
           failureInjury: 'none',
           failureCost: { cash: -600 },
           report: {
-            success: '{op} persuaded the dealer to release the logger using evidence of removal.',
+            success: '{op} persuaded the dealer to release the logger by showing the marker had been cut loose.',
             failure: '{op} paid compensation to secure the logger\'s release. Cash -¥600.',
           },
         },

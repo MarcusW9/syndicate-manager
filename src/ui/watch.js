@@ -72,7 +72,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__tally"></div>
       </div>
       <div class="watch__side">
-        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder; from ${ALERT_FIGHT}, any guard they meet means a fight; and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
+        <details class="watch__key"><summary>What these mean</summary><p><b>Alert</b> is how much attention the crew has drawn. Each step makes the rest of the job harder; from ${ALERT_FIGHT}, any enemy they meet means a fight; and at the top they have to go loud or get out. <b>Rescues</b> counts the times someone got a teammate out of trouble. <b>Hurt</b> is how many have been injured so far.</p></details>
         <div class="watch__feed" aria-live="polite"></div>
         <div class="watch__callin"></div>
         ${end ? `<div class="watch__end">${end}</div>` : ''}
@@ -567,7 +567,7 @@ function tally(state) {
   const pips = el.querySelector('.watch__alert');
   pips.innerHTML = `Alert ${Array.from({ length: ALERT_MAX }, (_, i) => `<i class="${i < alert ? 'is-on' : ''}"></i>`).join('')}`;
   pips.setAttribute('aria-label', `Alert ${alert} of ${ALERT_MAX}${am.wentLoud ? ', gone loud' : ''}`);
-  el.querySelector('.watch__phase').textContent = am.maps && am.maps.at && am.maps.at !== 'finale' ? (mapsOf(templateById(am.templateId), am)?.heading ?? DEFAULT_HEADING) : am.raid ? 'Holding the hall' : am.post ? 'Holding the post' : am.expedition ? 'The deal went wrong' : am.wentLoud ? 'Gone loud' : ZONES[am.zone]?.name ?? 'Getting there';
+  el.querySelector('.watch__phase').textContent = am.maps && am.maps.at && am.maps.at !== 'finale' ? (mapsOf(templateById(am.templateId), am)?.heading ?? DEFAULT_HEADING) : am.raid ? 'Holding the hall' : am.post ? 'Holding the post' : am.expedition ? 'On the road' : am.wentLoud ? 'Gone loud' : ZONES[am.zone]?.name ?? 'Getting there';
   pips.style.display = am.raid || am.post || am.expedition ? 'none' : ''; // a raid has no alarm to raise: they're already here
   el.querySelector('.watch__key')?.toggleAttribute('hidden', !!(am.raid || am.post || am.expedition)); // its key speaks of the alert, so it goes with it
   const events = am.events ?? [];

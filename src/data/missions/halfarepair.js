@@ -13,7 +13,7 @@ export const HALF_A_REPAIR = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'cool', 'combat'],
-  brief: '{szeto} does not look up from the inspection notice. "There is a room of switches below the lobby, and half a repair in it. The contractor walked. The inspector does not care who." {poon} needs it finished and tagged before eight.',
+  brief: '{szeto} does not look up from the inspection notice. "There is a room of switches below the lobby, and half a repair in it. The contractor walked. The inspector does not care whose fault it is." {poon} needs it finished and tagged before eight.',
   beats: [
     'Below the lobby, {poon} unlocks the plant room with the third key of eleven and tells you where not to stand.',
     'The room hums. Racks of supply switches, labels in two handwritings, and a half-wired panel with the tools still on it.',
@@ -57,7 +57,7 @@ export const HALF_A_REPAIR = {
           failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} showed the second contractor {poon}\'s work order.', failure: 'The second contractor rang his supervisor about the crew. Trust -5.' } },
         { id: 'hand_him_a_part', label: 'Ask him which part of the repair he wants to sign off', kind: 'adapt', stat: 'cool', difficulty: 11,
-          success: '{op} hands him the half-finished diagram. He takes the fuse rack, says it is not his problem, and leaves.',
+          success: '{op} hands him the half-finished diagram. He signs off the fuse rack, says the rest is not his problem, and leaves.',
           failure: 'He takes it seriously. He stays and watches the whole repair, and the crew work under his eye.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} handed the second contractor a share of the signing off.', failure: 'The second contractor stayed to watch the repair and slowed it. Pay -15%.' } },
@@ -121,7 +121,7 @@ export const HALF_A_REPAIR = {
       text: 'A security officer makes his rounds through the plant room. He is not looking for anything, which is exactly why he is looking at everything.',
       choices: [
         { id: 'behind_racks', label: 'Wait behind the racks until he passes', kind: 'push', stat: 'stealth', difficulty: 13,
-          success: '{op} presses flat between two cabinets and holds a breath until his torch beam turns away.',
+          success: '{op} presses flat between two cabinets and holds a breath until the officer\'s torch beam turns away.',
           failure: 'A boot sticks out. He asks who is there, and the answer has to be {poon}.',
           failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} stayed hidden while the officer did his rounds.', failure: 'The officer saw a boot behind the racks and was told {poon}\'s name. Trust -5.' } },

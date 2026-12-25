@@ -180,7 +180,7 @@ function settleWeek(state) {
   const cooled = coolHeat(state); // every district cools the same (heat per district, save v39)
   fadeGrudges(state); // the gangs' grudges ease a little (core/gangs.js)
   const hot = hottest(state);
-  const heatLine = cooled ? ` Heat cooled by ${HEAT_COOL_WEEKLY} everywhere${hot ? `; hottest now ${NAMES.districts[hot.district]} ${hot.heat}/10` : '; nowhere is hot'}.` : '';
+  const heatLine = cooled ? ` Heat cooled by ${HEAT_COOL_WEEKLY} everywhere${hot ? `; it's highest in ${NAMES.districtsInText[hot.district]}, at ${hot.heat}/10` : '; nowhere is hot'}.` : '';
 
   state.inbox.unshift({
     id: `week-${state.day}`,

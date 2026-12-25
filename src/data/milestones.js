@@ -35,7 +35,7 @@ export const MILESTONES = [
   { id: 'streak15', rank: 4, field: 'bestCleanStreak', at: 15, weight: 45, text: '{op}: fifteen clean jobs in a row. Luck stopped being the word for it.' },
   // Bonds (per partner; the id is bond10:<partner id>)
   { id: 'bond10', rank: 5, field: 'with', at: 10, weight: 30, text: '{op} and {other}: ten jobs side by side. They have stopped needing to talk.' },
-  { id: 'bond25', rank: 5, field: 'with', at: 25, weight: 40, text: '{op} and {other}: twenty-five jobs alongside. The crew treats them as a pair.' },
+  { id: 'bond25', rank: 5, field: 'with', at: 25, weight: 40, text: '{op} and {other}: twenty-five jobs together. The crew treats them as a pair.' },
   // Tenure
   { id: 'weeks12', rank: 6, field: 'activeWeeks', at: 12, weight: 20, text: '{op} has been working steadily for twelve weeks.' },
   { id: 'weeks26', rank: 6, field: 'activeWeeks', at: 26, weight: 25, text: '{op} has been working steadily for half a year.' },

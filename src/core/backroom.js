@@ -24,7 +24,7 @@ export function seatEarned(op) {
 
 /** Can a seat be offered to this runner today? { ok, reason }. */
 export function canOfferSeat(state, op) {
-  if (!op || isFreelancer(op) || op.condition?.injury === 'dead') return { ok: false, reason: 'not one of ours' };
+  if (!op || isFreelancer(op) || op.condition?.injury === 'dead') return { ok: false, reason: 'not one of our runners' };
   if (op.lastJob) return { ok: false, reason: 'out for one last job' };
   if (!seatEarned(op)) return { ok: false, reason: `not yet: at ${BACKROOM.offer.age}, after ${BACKROOM.offer.weeks} weeks, or when injury has worn them down` };
   if (busyIds(state).has(op.id)) return { ok: false, reason: 'out on work' };

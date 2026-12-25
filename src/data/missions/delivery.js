@@ -54,7 +54,7 @@ export const DELIVERY = {
           report: { success: 'A Hoi-Sing inspector took ¥200 to look away.' } },
         { id: 'abort', label: 'Abort: leave the trike and walk away', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'You walk off into the crowd. Mrs. Ip can collect her own trike.', failure: '', failureInjury: 'none',
-          report: { success: 'Stopped by a Hoi-Sing inspector; the crew left the trike.' } },
+          report: { success: 'A Hoi-Sing inspector stopped the crew, so they left the trike.' } },
       ],
     },
     {
@@ -89,7 +89,7 @@ export const DELIVERY = {
           report: { success: 'Someone followed the crew; {op} confronted him and he left.', failure: 'Someone followed the crew and photographed them. Heat +1.' } },
         { id: 'abort', label: 'Abort: drop the crate at the nearest stall and go', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'You leave it with a startled noodle seller and lose yourselves in the market.', failure: '', failureInjury: 'none',
-          report: { success: 'Followed; the crew dropped the crate and left.' } },
+          report: { success: 'Someone followed the crew, so they dropped the crate and left.' } },
       ],
     },
   ],

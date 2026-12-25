@@ -25,7 +25,7 @@ export const QUARTER_TO_TWO = {
     `{ferryman} brings the boat alongside without tying up, one bare foot braced against a tyre. {ip} passes down the first crate and waits until two pairs of hands have it before letting go.`,
     `The crates disappear beneath a tarpaulin smelling of diesel and dried orange peel. {ferryman} lights a clove cigarette facing backwards, then checks each knot you tied.`,
     `Beyond the breakwater, unlit lighters rise and settle against the fog. {ferryman} points out a low hull with a patched rubbing strip: the buyer's boat, if the answering signal is right.`,
-    `Back at the pier, {ferryman} stays aboard and calls up to the cooperative: their container office is going, a stove and beds behind a partition. "Leave a little water in the kettle; whoever comes in next will want it."`,
+    `Back at the pier, {ferryman} stays aboard and calls up to the cooperative: their container office is going spare, with a stove and beds behind a partition. "Leave a little water in the kettle; whoever comes in next will want it."`,
   ],
   crises: [
     {
@@ -42,7 +42,7 @@ export const QUARTER_TO_TWO = {
           stat: 'cool',
           difficulty: 8,
           success: `He shows you where the fibres have gone pale inside the twist, then hands you a sound length to feel the difference.`,
-          failure: `{op} glances towards the clock above the landing; he puts the rope away without finishing.`,
+          failure: `{op} glances towards the clock above the landing; {ferryman} puts the rope away without finishing.`,
           failureInjury: 'none',
           failureCost: { clientTrust: -5 },
           report: {
@@ -323,7 +323,7 @@ export const QUARTER_TO_TWO = {
         },
         {
           id: 'row',
-          label: 'Row the stern clear while the Ferryman repairs',
+          label: 'Row the stern clear while the Ferryman fixes the engine',
           kind: 'adapt',
           stat: 'piloting',
           difficulty: 11,
@@ -338,7 +338,7 @@ export const QUARTER_TO_TWO = {
         },
         {
           id: 'wait',
-          label: 'Hold at anchor and let the Ferryman repair',
+          label: 'Hold at anchor and let the Ferryman fix the engine',
           kind: 'adapt',
           sure: true,
           stat: 'cool',

@@ -16,7 +16,7 @@ export const HALL_SITES = {
   oldTown: { contact: 'fung', place: 'the damp room above a noodle shop' },
   nightMarket: { opening: 'back_rent', contact: 'ip', rep: 25, trust: null, deposit: 12000, rent: 500, beds: 2, place: 'rooms behind a dai pai dong courtyard, Wok Court' },
   docks: { opening: 'quarter_to_two', contact: 'ferryman', rep: 40, trust: 60, deposit: 15000, rent: 600, beds: 2, place: 'a container office on an old working pier, the Stove Pier' },
-  basin: { opening: 'the_flat_doesnt_exist', contact: 'okonkwo', rep: 40, trust: 60, deposit: 15000, rent: 600, beds: 2, place: 'a flat over a tack workshop with a view of the Old Stand, the Unlisted Rooms' },
+  basin: { opening: 'the_flat_doesnt_exist', contact: 'okonkwo', rep: 40, trust: 60, deposit: 15000, rent: 600, beds: 2, place: 'the Unlisted Rooms, a flat over a tack workshop with a view of the Old Stand' },
   heights: { opening: 'still_on_the_books', contact: 'tse', rep: 60, trust: null, deposit: 20000, rent: 800, beds: 2, place: 'rooms beneath the corporate terraces, the Underterrace' },
 };
 

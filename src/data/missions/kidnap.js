@@ -24,7 +24,7 @@ export const KIDNAP = {
     heading: 'On the trail', // the watch's heading between maps (core/multimap.js DEFAULT_HEADING otherwise)
     stops: {
       taken: { district: 'oldTown', time: '11:20', place: 'the street where he was taken', crisis: 'trail_witness', next: ['lockup', 'backroom', 'courier'], skip: 'finale',
-        arrive: 'The street where he was taken: a shutter half up, his handset under a parked handcart, and a stallholder who saw a grey van and won\'t say so in front of the street.' },
+        arrive: 'The street where he was taken: a shutter half up, one of his two handsets under a parked handcart, and a stallholder who saw a grey van and won\'t say so in front of the street.' },
       lockup: { district: 'docks', time: '15:40', place: { kind: 'lockup', label: 'a rented lock-up behind the weighbridge' }, crisis: 'trail_lockup', next: ['finale'],
         arrive: 'The van\'s plate led to a rented lock-up behind the Docks weighbridge. The van is inside, the engine still warm. The man who rents out the space is pretending to sleep in a forklift cab.' },
       backroom: { district: 'nightMarket', time: '16:30', place: { kind: 'parlour', label: 'a mahjong parlour\'s back room' }, crisis: 'trail_backroom', next: ['finale'],
@@ -34,9 +34,9 @@ export const KIDNAP = {
       wrong_van: { district: 'docks', time: '13:50', place: { kind: 'warehouse', label: 'a fish wholesaler\'s yard' }, crisis: 'trail_wrong_van', wrong: true,
         arrive: 'A grey van in a Docks yard: the right make, nearly the right plate. It smells of fish, which nobody mentioned.' },
       wrong_flat: { district: 'nightMarket', time: '14:20', place: { kind: 'shop', label: 'a flat above a handset stall' }, crisis: 'trail_wrong_flat', wrong: true,
-        arrive: 'His handset\'s last signal came from a flat above a handset stall. The woman who answers the door is holding a handset very like his.' },
+        arrive: 'His second handset\'s last signal came from a flat above a handset stall. The woman who answers the door is holding it.' },
     },
-    finale: { time: '02:40', place: 'the night', arrive: 'Everything points to the same place: a closed-down cha chaan teng in Old Town. They wait for the street to empty.' },
+    finale: { time: '02:40', place: 'the night', arrive: 'Everything points to the same place: a closed-down cha chaan teng in Old Town. The crew waits for the street to empty.' },
   },
   beats: [
     'The cha chaan teng\'s shutters are down, but there\'s light on the second floor. {driver} parks two streets away.',
@@ -70,7 +70,7 @@ export const KIDNAP = {
           success: 'Tight stairwell, fast work. The kidnappers go down and the hostage is yours.', failure: 'They fight back hard in the narrow space. {op} takes a knife.', failureInjury: 'serious',
           report: { success: 'The crew dropped the kidnappers in the stairwell and recovered the hostage.', failure: 'The kidnappers fought back in the tight stairwell; {op} took a knife and was badly hurt.' } },
         { id: 'follow', label: '{op} tails the car to wherever they take him', kind: 'adapt', stat: 'piloting', difficulty: 11, cost: { payCut: 0.15 },
-          success: 'A slow tail through the night markets, then a quieter flat with fewer guards. Easier, if later.', failure: 'You lose them at a light, then find them again, but they\'ve seen you.', failureInjury: 'light',
+          success: 'A slow tail through the Night Market, then a quieter flat with fewer guards. Easier, if later.', failure: 'You lose them at a light, then find them again, but they\'ve seen you.', failureInjury: 'light',
           report: { success: '{op} followed the car to a quieter flat with fewer guards. Pay -15%.', failure: 'The kidnappers spotted the tail after {op} lost them at a light; someone was hurt. Pay -15%.' } },
         { id: 'abort', label: 'Abort: let the car go', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -15 },
           success: 'The car turns the corner and is gone. So is the accountant.', failure: '', failureInjury: 'none',
@@ -99,7 +99,7 @@ export const KIDNAP = {
       text: 'The kidnappers\' phone rings. It\'s their boss. If nobody answers, he\'ll send more people.',
       choices: [
         { id: 'voice', label: '{face} answers and fakes a kidnapper\'s voice', kind: 'adapt', stat: 'social', difficulty: 12, requires: { kind: 'role', value: 'face' },
-          success: '"All quiet, boss." A grunt on the other end, and the line goes dead.', failure: 'The boss asks a question only his people would know. The line goes dead, and so does your time.', failureInjury: 'none', failureCost: { heat: 2 },
+          success: '"All quiet, boss." A grunt on the other end, and the line goes dead.', failure: 'The boss asks a question only his people would know. The line goes dead, and you are out of time.', failureInjury: 'none', failureCost: { heat: 2 },
           report: { success: '{face} passed as a kidnapper long enough to satisfy the boss.', failure: 'The boss asked something only his people would know and ended the call. Heat +2.' } },
         { id: 'hurry', label: 'Ignore it and move fast', kind: 'push', stat: 'cool', difficulty: 11,
           success: 'You\'re three streets away before anyone else arrives.', failure: 'A car screeches up as you\'re loading the van.', failureInjury: 'light', failureCost: { heat: 1 },
@@ -137,18 +137,18 @@ export const KIDNAP = {
           success: '{op} takes the back lanes. The sirens pass the end of the street.', failure: 'A patrol car spots the van. You lose them, but they got the plates.', failureInjury: 'none',
           report: { success: '{op} took the back lanes while the sirens passed the end of the street.', failure: 'A patrol spotted the van; {op} escaped, but the police recorded the plates. Heat +2.' } },
         { id: 'abort', label: 'Abort: scatter, everyone on foot', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -10 },
-          success: 'Five people walk away in five directions. The police find the hostage.', failure: '', failureInjury: 'none',
-          report: { success: 'The crew scattered in five directions, leaving the police to find the hostage.' } },
+          success: 'Everyone walks away in a different direction. The police find the hostage.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew scattered in different directions, leaving the police to find the hostage.' } },
       ],
     },
     // --- the stops by day (stop: true: only the stops draw these) -----------------------------
     {
       id: 'trail_witness', stop: true,
       situations: ['crowd'],
-      text: 'The stallholder saw the van and the men who took him. She keeps glancing at the tea shop across the road, where someone is watching her back.',
+      text: 'The stallholder saw the van and the men who took him. She keeps glancing at the tea shop across the road, where someone is watching her.',
       choices: [
         { id: 'lean', label: '{op} leans on her, quietly and fast', kind: 'push', stat: 'social', difficulty: 11,
-          success: 'She gives them the plate and the way it turned before she can think better of it.', failure: 'She clams up, and the man in the tea shop gets up to make a call.', failureInjury: 'none', failureCost: { heat: 1 },
+          success: 'She gives up the plate and the way the van turned before she can think better of it.', failure: 'She clams up, and the man in the tea shop gets up to make a call.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} got the van\'s plate out of a frightened stallholder.', failure: 'The stallholder clammed up and somebody across the road made a call. Heat +1.' } },
         { id: 'lunch', label: '{face} buys her lunch and lets her talk', kind: 'adapt', stat: 'social', difficulty: 9, requires: { kind: 'role', value: 'face' },
           success: 'Over noodles she remembers the van, half the plate, and which way it turned.', failure: 'Lunch, a long story about her nephew, and nothing useful.', failureInjury: 'none',
@@ -183,10 +183,10 @@ export const KIDNAP = {
       text: 'The man who arranged the snatch is in the back room, playing. He\'s loud, he\'s winning, and two of his friends are watching the stairs.',
       choices: [
         { id: 'sit', label: '{face} takes a seat at his table', kind: 'adapt', stat: 'social', difficulty: 11, requires: { kind: 'role', value: 'face' },
-          success: 'Three hands in, he\'s bragging about the old cha chaan teng where his boys are minding a guest.', failure: 'He clocks {face} for a tong runner and folds early.', failureInjury: 'none', failureCost: { heat: 1 },
+          success: 'Three hands in, he\'s bragging about the old cha chaan teng where his boys are minding a guest.', failure: 'He takes {face} for a tong runner and folds early.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{face} sat in on the game until the man bragged about where his guest was.', failure: 'The man at the table took {face} for a tong runner and left. Heat +1.' } },
         { id: 'tail', label: 'Wait for him to leave, and follow', kind: 'push', stat: 'stealth', difficulty: 10,
-          success: 'He walks across town to check on his guest. The crew are a street behind all the way.', failure: 'He spots the tail at the market gate and loses it in the crowd.', failureInjury: 'none',
+          success: 'He walks across town to check on his guest. The crew is a street behind all the way.', failure: 'He spots the tail at the market gate and loses it in the crowd.', failureInjury: 'none',
           report: { success: 'The crew followed the man from the back room to where his guest was held.', failure: 'The man from the back room spotted the tail and lost it in the market.' } },
         { id: 'abort', label: 'Abort: two minders is two too many', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -15 },
           success: 'You leave him to his game.', failure: '', failureInjury: 'none',
@@ -198,7 +198,7 @@ export const KIDNAP = {
       situations: ['law'],
       text: 'The courier took food up to the guest twice. She\'s scared of the men who paid her, and more scared of the police asking.',
       choices: [
-        { id: 'promise', label: '{face} promises her she was never here', kind: 'adapt', stat: 'social', difficulty: 10, requires: { kind: 'role', value: 'face' },
+        { id: 'promise', label: '{face} promises to keep her out of it', kind: 'adapt', stat: 'social', difficulty: 10, requires: { kind: 'role', value: 'face' },
           success: 'She draws the building on the back of an order slip: the back stairs, the second floor, where the guard sits.', failure: 'She shuts the door and calls someone.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{face} got the courier to draw the building on an order slip.', failure: 'The courier shut the door on {face} and called someone. Heat +1.' } },
         { id: 'slips', label: '{op} reads the order slips on her door', kind: 'push', stat: 'awareness', difficulty: 10,
@@ -228,7 +228,7 @@ export const KIDNAP = {
     {
       id: 'trail_wrong_flat', stop: true,
       situations: ['crowd'],
-      text: 'The woman bought his handset second-hand at the market an hour ago. She is very frightened of the crew in her doorway.',
+      text: 'The woman bought his second handset at the market an hour ago. She is very frightened of the crew in her doorway.',
       choices: [
         { id: 'calm', label: '{face} calms her down and asks who sold it', kind: 'adapt', stat: 'social', difficulty: 9, requires: { kind: 'role', value: 'face' },
           success: 'The stall that sold it remembers who brought it in, and where they went next.', failure: 'She screams. The whole landing comes out to look.', failureInjury: 'none', failureCost: { heat: 1 },

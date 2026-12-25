@@ -12,7 +12,7 @@ export const THE_DEMONSTRATION_PASSED = {
   days: 1,
   crewSize: 3,
   keyStats: ['tech', 'social', 'cool'],
-  brief: 'Forewoman Tse puts a dry test sheet beside a damp maintenance log. "The new drainage controller passed upstairs. Down here it keeps stopping. They want our signature before they take the old one away. Help us test what we are being asked to accept."',
+  brief: 'Forewoman Tse puts a dry test sheet beside a damp maintenance log. "The new drainage controller passed upstairs. Down here it keeps stopping. The contractor wants our signature before taking the old one away. Help us test what we are being asked to accept."',
   beats: [
     'Below the terraces, water ticks into a bucket beside the controller cabinet. The demonstration sheet records a clean pass.',
     'The cooperative has kept its fault notes on paper. The contractor has brought a handover form with the signature boxes marked.',

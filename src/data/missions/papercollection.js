@@ -16,7 +16,7 @@ export const PAPER_COLLECTION = {
   brief: 'Auntie Fung needs sealed sacks of used shop records collected from her Old Town tea counters and delivered to the pulping room. "Weigh them, watch them go in, bring the receipt; recycling does not require reading."',
   beats: [
     'At Auntie Fung\'s tea shop, the crew takes a collection list and checks the seals on the first sacks.',
-    'The crew follows the listed Old Town tea counters, collecting sealed sacks onto a covered handcart.',
+    'The crew works through the Old Town tea counters on the list, loading sealed sacks onto a covered handcart.',
     'At the pulping room, the crew presents the sacks for weighing and supervised destruction.',
     'Auntie Fung checks the destruction receipt against her list and pours two cups. "Good; paper should only come back as paper."',
   ],
@@ -35,7 +35,7 @@ export const PAPER_COLLECTION = {
           stat: 'cool',
           difficulty: 6,
           success: '{op} carries each sack above the wet umbrellas without brushing a seal against the doorway.',
-          failure: 'A sack catches on an umbrella tip, requiring a replacement security bag.',
+          failure: 'A sack tears on an umbrella tip, and the crew pays for a new security bag.',
           failureInjury: 'none',
           failureCost: { cash: -80 },
           report: {
@@ -49,7 +49,7 @@ export const PAPER_COLLECTION = {
           kind: 'adapt',
           stat: 'social',
           difficulty: 3,
-          success: 'The counter staff calls the next orders from a side window, opening a path to the sacks.',
+          success: 'The counter staff call the next orders from a side window, opening a path to the sacks.',
           failure: 'The crew buys a round of tea before the customers agree to move.',
           failureInjury: 'none',
           failureCost: { cash: -60 },
@@ -242,7 +242,7 @@ export const PAPER_COLLECTION = {
       choices: [
         {
           id: 'clean_sensor',
-          label: 'Have the attendant isolate power, then clean',
+          label: 'Have the attendant cut the power, then clean the sensor',
           kind: 'push',
           stat: 'tech',
           difficulty: 6,
@@ -295,7 +295,7 @@ export const PAPER_COLLECTION = {
       choices: [
         {
           id: 'clear_scale',
-          label: 'Ask for a fresh weighing with clear hands',
+          label: 'Ask for a fresh weighing with no elbow on the scale',
           kind: 'push',
           stat: 'social',
           difficulty: 5,
@@ -310,16 +310,16 @@ export const PAPER_COLLECTION = {
         },
         {
           id: 'check_zero',
-          label: 'Check the scale zero against the display',
+          label: 'Check that the empty scale reads zero',
           kind: 'adapt',
           stat: 'tech',
           difficulty: 4,
-          success: '{op} shows the loaded zero reading on the customer display, and the attendant corrects the ticket.',
-          failure: 'The display resets before the reading can be verified, leaving a reduced excess charge.',
+          success: '{op} points out that the customer display does not start at zero, and the attendant corrects the ticket.',
+          failure: 'The display resets before anyone can check the reading, and the crew still pays part of the charge.',
           failureInjury: 'none',
           failureCost: { payCut: 0.1 },
           report: {
-            success: '{op} identified an incorrect scale zero and corrected the ticket.',
+            success: '{op} showed that the scale did not start at zero and got the ticket corrected.',
             failure: '{op} could not verify the incorrect scale reading. Pay -10%.',
           },
         },

@@ -15,6 +15,7 @@ import {
 import { hashRng, pick } from './rng.js';
 import { postPayAsk, payAskPending } from './renewals.js';
 import { round50 } from './pricing.js';
+import { money } from './money.js';
 import { isFreelancer } from './freelance.js';
 import { recordOf, workedThisWeek } from './record.js';
 import { addHighlight } from './milestones.js';
@@ -157,7 +158,7 @@ export function fameRaise(state, op) {
   const rng = hashRng(state.seed, 'fame-raise', op.id, state.day);
   if (rng() >= fameRaiseChance(op)) return null;
   const ask = Math.max(op.wage + 50, round50(op.wage * pick(rng, FAME_RAISE.steps)));
-  const vars = { op: op.handle, name: op.name, current: op.wage, ask };
+  const vars = { op: op.handle, name: op.name, current: money(op.wage), ask: money(ask) };
   postPayAsk(state, op, { ask, subject: fill(FAME_RAISE_TEXT.subject, vars), body: fill(FAME_RAISE_TEXT.body, vars), reason: 'fame' });
   return ask;
 }

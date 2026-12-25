@@ -84,8 +84,8 @@ export const CASINO = {
           success: 'A spilled drink, a shouting match, and you slip out in the chaos with the chips.', failure: 'The scene gets out of hand. Someone throws a punch.', failureInjury: 'light',
           report: { success: 'A spilled drink and shouting match covered the crew\'s escape with the chips. Heat +1.', failure: 'The scene became a fight, and someone was hurt. Heat +1.' } },
         { id: 'abort', label: 'Abort: drop the chips and run', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
-          success: 'Down the fire escape and into the market crowd. Empty-handed.', failure: '', failureInjury: 'none',
-          report: { success: 'The crew dropped the chips and escaped down the fire stairs.' } },
+          success: 'Down the service gantry and into the market crowd. Empty-handed.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew dropped the chips and escaped down the service gantry.' } },
       ],
     },
     {

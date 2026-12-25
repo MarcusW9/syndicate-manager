@@ -11,7 +11,7 @@ export const OFF_THE_PACE = {
   days: 1,
   crewSize: 4,
   keyStats: ['piloting', 'awareness', 'tech'],
-  brief: 'Yip Ka-chun, Racing Integrity, sets down two feeds for the same horse. "The illegal book gets its heart rate before we do. I\'ve hired a viewing pod. Find their relay during the race. Don\'t touch the horse, and don\'t stop the race for me."',
+  brief: 'Yip Ka-chun, Racing Integrity, sets down two feeds for the same horse. "The illegal book gets the horse\'s heart rate before we do. I\'ve hired a viewing pod. Find their relay during the race. Don\'t touch the horse, and don\'t stop the race for me."',
   beats: [
     'At Lantern Course the pod attendant asks whose birthday it is. The hire sheet just says four guests.',
     'The pod lifts above the Old Stand. From up here the floodlights all look like the same model.',
@@ -24,7 +24,7 @@ export const OFF_THE_PACE = {
       id: 'pace_pass', situations: ['entry', 'crowd'], after: 0, order: -2,
       text: 'The duty attendant can clear the crew for a closer view, but the form asks who reported the feed. That name would go to the owners\' desk.',
       choices: [
-        { id: 'sign', label: 'Put the check under the crew name', kind: 'push', stat: 'social', difficulty: 13,
+        { id: 'sign', label: 'Put the check under the crew\'s name', kind: 'push', stat: 'social', difficulty: 13,
           success: 'The attendant logs the crew as the requester, leaving the witness off the sheet.', failure: 'The desk challenges the entry and puts the crew\'s name on the supervisor\'s list.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: 'The attendant put the check under the crew\'s name.', failure: 'The desk flagged the crew\'s name for its supervisor. Heat +1.' } },
         { id: 'guest', label: 'Use only the public hire slot', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.15 },
@@ -85,7 +85,7 @@ export const OFF_THE_PACE = {
       text: 'The two feeds go out of step just as the horse picks up speed. Yip can use the discrepancy only if the crew records both feeds together.',
       choices: [
         { id: 'record', label: 'Capture both feeds against one clock', kind: 'push', stat: 'tech', difficulty: 15,
-          success: '{op} saves the lead and the official reading in the same capture.', failure: 'The illegal feed goes blank for part of the recording; Yip gets a shorter sample.', failureInjury: 'none', failureCost: { payCut: 0.2 },
+          success: '{op} saves the early reading and the official one in the same recording.', failure: 'The illegal feed goes blank for part of the recording; Yip gets a shorter sample.', failureInjury: 'none', failureCost: { payCut: 0.2 },
           report: { success: '{op} captured the timing difference against one clock.', failure: 'The crew lost part of the sample when the illegal feed went blank. Pay -20%.' } },
         { id: 'mark', label: 'Mark the visible rig and race time', kind: 'adapt', stat: 'awareness', difficulty: 12,
           success: '{op} puts the rig and the course clock in the same frame.', failure: 'The rig is clear but the clock is washed out; Yip has to verify the time separately.', failureInjury: 'none', failureCost: { payCut: 0.1 },

@@ -86,13 +86,13 @@ export const raidTemplate = (district) => ({
  */
 export const RAID_CALL = {
   kicker: 'Fixer call',
-  title: 'The police are coming for the hall',
+  title: 'A raid is coming to the hall',
   lines: [
     'Word from {hall}: {who} are coming for it. Heat there is {heat}, and that is what drew them.',
     'They will come {when}. The date does not move.',
   ],
-  buy: 'Some of them take money. The notice will say if these do.',
-  noBuy: 'Nobody there can be bought off. It is the hall or the door.',
-  deflt: 'Decide any time before then, or not at all: if you do not call it, whoever is home holds.',
-  gang: 'Word from {hall}: {who} want it. They have a grudge with us, and it is not forgotten.',
+  buy: 'They will take money to stay away. The raid notice shows the price.',
+  noBuy: 'Nobody there can be bought off, so you either hold the hall or clear out.',
+  deflt: 'Decide any time before then. If you do not, whoever is home holds the hall.',
+  gang: 'Word from {hall}: {who} want it. They have a grudge against us, and it is not forgotten.',
 };
