@@ -14,7 +14,7 @@ export const SHUTTER_WATCH = {
   keyStats: ['social', 'cool', 'tech'],
   brief: 'Auntie Fung\'s tea-shop staff are out depositing the takings, and the shop needs minding until they are back. Keep the front shut, take in only the deliveries on her list, and give the keys to nobody but the worker who left them. "A familiar face is not a receipt."',
   beats: [
-    'The crew checks the shop with the departing worker and takes the key, delivery list and return contact.',
+    'The crew checks the shop with the departing worker and takes the key, the delivery list and the return contact\'s number.',
     'The front stays closed while the crew watches the entrance and checks authorised arrivals.',
     'Before handover, the crew checks the delivery log and walks the shop for leaks, damage and unsecured doors.',
     'The returning worker checks the log and calls Auntie Fung, who confirms the shift is complete.',
@@ -97,7 +97,7 @@ export const SHUTTER_WATCH = {
         { id: 'abort', label: 'Abort: request an early stock handover', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'The crew calls the return contact and points out the leak before handing back the key.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew ended the watch after handing over the leak. Pay -100%.' } },
+          report: { success: 'The crew ended the watch after reporting the leak. Pay -100%.' } },
       ],
     },
     {

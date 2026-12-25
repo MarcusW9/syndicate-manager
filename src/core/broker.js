@@ -57,7 +57,7 @@ export function brokerWeek(state) {
       state.inbox.unshift({
         id: `broker-lead-${h.district}-${state.day}`, type: 'scout', day: state.day,
         subject: `"${r.handle}" wants in, from the work board`,
-        body: `${r.name} "${r.handle}", ${r.age}, ${r.role}, has been taking the small work off our board in ${inText(h.district)}, and did it well. They'd like to be one of ours. Leads go cold in ${LEAD_DAYS} days. See the Crew screen.`,
+        body: `${r.name} "${r.handle}", ${r.age}, ${r.role}, has been taking the small work off our board in ${inText(h.district)}, and did it well. They'd like to join the tong. Leads go cold in ${LEAD_DAYS} days. See Roster › Leads.`,
         blocking: false, read: false,
       });
     }

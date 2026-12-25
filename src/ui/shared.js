@@ -16,6 +16,7 @@ export const riskWord = (level) => (level === 'moderate' ? 'mid' : level);
 export const riskBadge = (level) => `<span class="risk risk--${esc(level)}">${esc(level === 'safe' || level === 'certain' ? level : `${riskWord(level)} risk`)}</span>`;
 /** Availability as a coloured chip: green ready, amber usable but worse off, red can't go, teal away on a job. */
 export function statusChip(a) {
+  if (a.patched) return `<span class="hurttag">${esc(a.reason[0].toUpperCase() + a.reason.slice(1).replace(', ', ' · '))}</span>`; // 'Patched up · 6d' (core/crew.js)
   const tone = a.ok ? (a.reason === 'ready' ? 'ready' : 'worn') : a.reason.startsWith('away') ? 'away' : 'out';
   const back = /^away until day (\d+)$/.exec(a.reason);
   const n = back ? Number(back[1]) - state.day : 0;

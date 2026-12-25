@@ -6,7 +6,7 @@
 // own stat, so a perk never adds to the stat its item already boosts (core/gear.js `perksFor` drops
 // any that would). Each perk has one effect key:
 //   bonus: { stat: n }  a roll bonus in a different stat (named in the roll breakdown, like traits)
-//   serious: n          takes this off the share of HP a serious wound starts at after a fight (0.1: below 15%, not 25%)
+//   serious: n          takes this off the share of HP below which a wound takes 7 days to heal, not 3 (0.1: below 15%, not 25%)
 //   patch: n            a healer's patch and a medic's aura give the wearer FIGHT.sutureHeal HP more a point; it does not make a healer of anyone
 //                       (in the old fights, HP more from the wearer's own patches)
 //   armour: n           flat soak in a fight, taken off every hit (a worn weave; a vest stays the vest)
@@ -26,7 +26,7 @@ export const PERKS = {
   sparechip: { name: 'Spare chip', desc: 'A second chip taped inside the casing. +1 Hacking.', weight: 3, effect: { bonus: { tech: 1 } }, types: ['vest', 'rifle', 'assault', 'drone', 'medkit', 'picks', 'reflex', 'charges'] },
   dressings: { name: 'Sewn-in dressings', desc: 'Dressings stitched into the lining. +1 Medical.', weight: 3, effect: { bonus: { medical: 1 } }, types: ['bow', 'liner', 'shotgun', 'pistol', 'vest', 'rifle', 'assault', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
   linked: { name: 'Linked controls', desc: 'Controls wired into the runner\'s own rig. +1 Piloting.', weight: 2, effect: { bonus: { piloting: 1 } }, types: ['deck', 'cortex', 'picks'] },
-  shockpad: { name: 'Shock padding', desc: 'Padding that softens a bad hit. Finishing a fight on 15% HP or more is never a serious wound (usually 25%).', weight: 2, effect: { serious: 0.1 }, types: ['nunchaku', 'bow', 'liner', 'shotgun', 'pistol', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
+  shockpad: { name: 'Shock padding', desc: 'Padding that softens a bad hit. A runner who ends a fight below 25% HP needs 7 days to heal instead of 3. With this, it only happens below 15%.', weight: 2, effect: { serious: 0.1 }, types: ['nunchaku', 'bow', 'liner', 'shotgun', 'pistol', 'rifle', 'assault', 'drone', 'deck', 'medkit', 'picks', 'reflex', 'cortex'] },
   sutures: { name: 'Suture strip', desc: 'A strip of ready sutures. +5 HP each time a medic or a trauma kit heals the runner in a fight.', weight: 2, effect: { patch: 1 }, types: ['vest', 'drone', 'deck', 'picks', 'reflex', 'cortex'] },
   weave: { name: 'Skin weave', desc: 'A weave under the skin. −5 HP damage from every hit taken in a fight.', weight: 1, effect: { armour: 1 }, types: ['reflex', 'cortex'] },
   hardened: { name: 'Hardened rounds', desc: 'Hits with this gun ignore enemy armour plates in a fight.', weight: 2, effect: { pierce: 1 }, types: ['pistol'] },

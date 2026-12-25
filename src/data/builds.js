@@ -329,7 +329,7 @@ Object.assign(PAYLOADS, {
     id: 'cashIn', name: 'Cash In (rider)', family: 'payoff', word: 'Cash', immune: [], draft: true,
     pieces: [{ when: 'onLand', if: { targetHas: 'any' }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } }, { when: 'onAim', who: 'loaded', what: 'aim' }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), up to 30. Unless told who to shoot, they go for the enemy with the most. Does nothing on a clean target.',
+    desc: 'A hit that gets past the armour deals 10 HP more for each status the target carries (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), up to 30. Without an order to shoot someone else, the runner goes for the enemy with the most statuses. Does nothing on a clean target.',
     offer: '{op} knows how to hurt someone who is already in trouble.',
   },
   corrosive: {

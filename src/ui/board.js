@@ -210,7 +210,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
   // Overwatch needs someone carrying a rifle or a drone (slice 5: gear).
   const armed = people.some((o) => kitsFor(o).length);
   const overCard = column(ui, 'over', ow, {
-    name: 'Overwatch', does: armed ? 'Optional: saves people in trouble. Needs a rifle or a drone.' : 'Nobody carries a rifle or a drone. Buy one in the armoury (Crew).',
+    name: 'Overwatch', does: armed ? 'Optional: saves people in trouble. Needs a long rifle, a drone or a cyberdeck.' : 'Nobody carries a long rifle, a drone or a cyberdeck. Buy one in the armoury (Tong).',
     line: ow && kit ? kitLine(ow, kit) : '', note: kit ? (overwatchKit(ow, kit).spec ? `${kit} · ${SPEC_NAME[overwatchKit(ow, kit).spec]}` : kit) : '', i: 5, prefer: kit,
   });
   // In the van (2026-12-04, Wheels and Standby made one seat): drives when they are the better driver, and is called in when it goes wrong.
@@ -252,7 +252,7 @@ export function renderBoard(ui, { plan, tpl, people, crewSize, approachName = ''
             const ICON = { over: gearGlyph('rifle'), van: statGlyph('piloting') };
             const WORDS = { over: 'covers the team', van: 'getaway driver' };
             const tile = (x) => (x.off
-              ? `<div class="otile is-off"><span class="otile__ic">${ICON.over}</span><span><b>Overwatch</b><small>Needs a rifle. <button class="otile__link" data-action="open-armoury" data-tab="shop">Armoury →</button></small></span></div>`
+              ? `<div class="otile is-off"><span class="otile__ic">${ICON.over}</span><span><b>Overwatch</b><small>Needs a long rifle, drone or cyberdeck. <button class="otile__link" data-action="open-armoury" data-tab="shop">Armoury →</button></small></span></div>`
               : `<button class="otile" data-action="pick-slot" data-id="${x.slot}" aria-label="${esc(x.name)}: empty, optional. ${esc(x.hint)}. Tap to assign."><span class="otile__ic">${ICON[x.slot]}</span><span><b>+ ${esc(x.name)}</b><small>${esc(WORDS[x.slot])}</small></span></button>`);
             // The inside team's grid, so cards line up; a filled card says which slot it is. With anyone outside the empty tiles
             // stretch to the card's height, as "+ Extra" does inside (owner, 2026-11-26: a lone card among short tiles looked off).
@@ -280,9 +280,9 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const current = outside ? plan[OUTSIDE[slot]] ?? null : plan.crew[Number(slot.split(':')[1])] ?? null;
   // What counts for this slot, best first.
   const FIT = {
-    over: { name: 'overwatch', note: 'Only someone carrying a rifle (combat counts) or a drone (tech counts). Gear goes on from their page on the Crew screen.',
+    over: { name: 'overwatch', note: 'They need a long rifle (Marksmanship counts), a drone (Piloting) or a cyberdeck (Hacking). Equip it from their page in Roster.',
       score: (op) => (planKit(plan, op) ? effectiveStat(op, overwatchKit(op, planKit(plan, op)).stat).value + (overRead ? (3 - overRead(op).rank) * 100 : 0) : -50),
-      line: (op) => (planKit(plan, op) ? kitLine(op, planKit(plan, op)) : 'no rifle or drone'), needs: (op) => !!planKit(plan, op) },
+      line: (op) => (planKit(plan, op) ? kitLine(op, planKit(plan, op)) : 'no long rifle, drone or cyberdeck'), needs: (op) => !!planKit(plan, op) },
     van: { name: 'the van', note: 'In the van: they drive when they are the best driver on the job (the piloting rolls and the getaway), and wait at the van until called: they can save someone in trouble or get the wounded out.',
       score: (op) => effectiveStat(op, 'piloting').value + effectiveStat(op, 'combat').value / 2, line: (op) => `${statValue('piloting', effectiveStat(op, 'piloting').value)} · ${statValue('combat', effectiveStat(op, 'combat').value)}` },
   }[slot] ?? { name: 'the inside team', note: null, score: (op) => bestLine(op, plan.approach).value, line: null };
@@ -304,7 +304,8 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const rest = rows.filter(({ op }) => !where(op.id));
   const crew = rest.filter((p) => !p.freelance && p.status.ok);
   const hired = rest.filter((p) => p.freelance);
-  const off = rest.filter((p) => !p.freelance && !p.status.ok);
+  const hurt = rest.filter((p) => !p.freelance && p.status.patched); // playing hurt (2026-12-25): they can go, and only the player can pick them
+  const off = rest.filter((p) => !p.freelance && !p.status.ok && !p.status.patched);
   // What this job does for each candidate (core/worth.js), with the others already inside.
   const insideOps = people.filter((p) => plan.crew.includes(p.op.id)).map((p) => p.op);
   // Overwatch: what this person on it does to the job's read (owner, 2026-11-12: "which guy is the best here?").
@@ -317,12 +318,12 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const parts = ({ op, status, freelance }) => {
     const w = where(op.id);
     const here = current === op.id;
-    const blocked = !status.ok || (freelance && freelancersFull && !plan.crew.includes(op.id)) || (FIT.needs && !FIT.needs(op));
-    const g = status.ok ? gain(op) : null;
+    const blocked = !(status.ok || status.patched) || (freelance && freelancersFull && !plan.crew.includes(op.id)) || (FIT.needs && !FIT.needs(op));
+    const g = status.ok ? gain(op) : status.patched && ui.hurtOdds ? { tone: 'hurt', text: ui.hurtOdds(plan, op) } : null;
     const side = here ? '<span class="cand__where cand__where--here">In this slot</span>' : w ? `<span class="cand__where">${esc(w)}</span>`
       : freelance ? `<span class="cand__hire">Freelance</span><strong>${Math.round(freelance.share * 100)}%</strong> of pay` : statusChip(status);
     const joss = jossId === op.id && !w ? ' <span class="cand__joss">Joss picks</span>' : '';
-    const cls = `${freelance ? 'cand--freelance' : ''} ${here ? 'is-on' : w ? 'is-placed' : ''}`;
+    const cls = `${freelance ? 'cand--freelance' : ''} ${status.patched ? 'cand--hurt' : ''} ${here ? 'is-on' : w ? 'is-placed' : ''}`;
     return { op, freelance, here, blocked, g, side, joss, cls };
   };
   const statTxt = (x) => `<span class="fit fit--${x.fit}">${esc(x.name)} ${x.value}${x.mark}</span>`;
@@ -353,6 +354,7 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const groups = [
     { key: 'crew', name: 'Your crew', note: `${crew.length} free`, list: crew },
     { key: 'free', name: 'Freelancers', note: freelancersFull ? 'the freelance places are full' : 'they take a cut of the pay', list: hired },
+    { key: 'hurt', name: 'Not healed', note: 'they can go, at a risk', list: hurt },
     { key: 'placed', name: 'Already on the squad', note: `tap to move them here${current ? ' (they swap places)' : ''}`, list: placed },
   ].filter((g) => g.list.length);
   const sortNames = stats ? [['fit', 'Best fit'], ...tpl.keyStats.map((k) => [k, stats(rows[0]?.op ?? people[0].op).find((x) => x.key === k).name])] : [];
@@ -391,7 +393,7 @@ function coverWhy(ui, r) {
   // The ⚠'s meaning, here since the key under the rows went (2026-12-04).
   if (r.danger && !r.fight?.forced) lines.push('<p>⚠ Danger: if it goes wrong, someone could be hurt, or it turns into a fight.</p>');
   if (!r.handler) {
-    lines.push('<p>Nobody inside has a stat this one takes. Bring someone who does.</p>');
+    lines.push('<p>Nobody inside has the right stat for this. Bring someone who does.</p>');
   } else {
     const h = r.handler;
     const notes = h.notes?.length ? ` (${h.notes.map(esc).join(', ')})` : '';

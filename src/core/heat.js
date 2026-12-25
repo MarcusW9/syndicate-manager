@@ -9,7 +9,7 @@
 import { fixerPrice } from './seats.js';
 import { ECONOMY } from '../data/economy.js';
 import { NAMES } from '../config/names.js';
-import { moveCash } from './money.js';
+import { moveCash, money } from './money.js';
 
 export const HEAT_MAX = 10;
 export const HEAT_COOL_WEEKLY = 2;
@@ -90,7 +90,7 @@ export function heatChoices(state, msg) {
   const { cost, cools } = msg.payload;
   const short = state.cash < cost;
   return [
-    { id: 'pay', label: `Pay the fixer (${cost}, heat −${cools})`, disabled: short, reason: short ? 'Not enough cash' : '' },
+    { id: 'pay', label: `Pay the fixer (${money(cost)}, heat −${cools})`, disabled: short, reason: short ? 'Not enough cash' : '' },
     { id: 'ride', label: 'Let it ride', disabled: false, reason: '' },
   ];
 }
@@ -104,7 +104,7 @@ export function HEAT_RESOLVER(state, msg, optionId) {
     const d = p.district ?? hottest(state)?.district ?? HEAT_DISTRICTS[0];
     const before = heatIn(state, d);
     setHeat(state, d, before - p.cools);
-    p.outcome = `Paid ${p.cost}. The questions stop. Heat in ${inText(d)} ${before} → ${heatIn(state, d)}/10.`;
+    p.outcome = `Paid ${money(p.cost)}. The questions stop. Heat in ${inText(d)} ${before} → ${heatIn(state, d)}/10.`;
   } else if (optionId === 'ride') {
     state.heatWatched = p.district ?? true;
     p.outcome = `Nothing paid. The next job ${p.district ? `in ${inText(p.district)} ` : ''}starts with eyes on the crew: −${WATCHED_PENALTY} on its first crisis roll.`;

@@ -2979,6 +2979,22 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-trail.is-old { opacity: 0.55; }
 .fs-trail.is-route { stroke: #fff3b0; opacity: 1; }
 .fs-trail.is-gone { opacity: 0; }
+/* A round among the small people (ui/fightrounds.js, 2026-12-25): it takes its tail with it, and the hit cracks. */
+.fs-streak, .fs-spit, .fs-crackle { pointer-events: none; }
+.fs-streak__glow { fill: #ffa62e; opacity: 0.85; filter: drop-shadow(0 0 2.5px #ff8a1e); }
+.fs-streak__core { fill: #fffbe6; }
+.fs-spit { stroke: #ffd27a; stroke-width: 0.8; stroke-linecap: round; }
+.fs-crackle { fill: #fffbe6; filter: drop-shadow(0 0 3px #ffb040); transform-box: fill-box; transform-origin: center; animation: fs-crackle 0.2s ease-out forwards; }
+@keyframes fs-crackle { 0% { transform: scale(0.4); } 35% { transform: scale(1.15); } 100% { transform: scale(0.5); opacity: 0; } }
+.fs-streak.is-foe .fs-streak__glow { fill: #ff5d6e; filter: drop-shadow(0 0 2px #ff3b52); }
+.fs-streak.is-shock .fs-streak__glow, .fs-streak.is-light .fs-streak__glow { fill: #7fd8ff; filter: drop-shadow(0 0 2px #7fd8ff); }
+.fs-streak.is-arrow .fs-streak__glow { fill: #b9c2cf; filter: none; }
+.fs-spit.is-stone { stroke: #a9afba; } .fs-stonechip { fill: #6c7381; pointer-events: none; } .fs-brass { fill: #e2b04e; pointer-events: none; }
+.fs-puff { fill: #aab0bb; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-puff 0.6s ease-out forwards; }
+@keyframes fs-puff { from { opacity: 0.5; transform: scale(0.5); } to { opacity: 0; transform: translateY(-4px) scale(2.3); } }
+.fs-hang { stroke: #c9d0da; stroke-linecap: round; pointer-events: none; animation: fs-hang 0.7s ease-out forwards; }
+@keyframes fs-hang { from { opacity: 0.4; stroke-width: 0.7; } to { opacity: 0; stroke-width: 3; } }
+@media (prefers-reduced-motion: reduce) { .fs-crackle { animation: none; } }
 .fs-sparkle { stroke: #fff3b0; stroke-width: 1; stroke-linecap: round; animation: fs-ghost 0.38s ease-out forwards; }
 .fs-impact { fill: none; stroke: #ffd860; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: fs-impact 0.5s ease-out forwards; }
 @keyframes fs-impact { from { transform: scale(0.5); opacity: 1; } to { transform: scale(5); opacity: 0; } }
@@ -3799,6 +3815,60 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .expwhere { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 0 0 14px; }
 .expwhere .seg { min-height: var(--tap); align-content: center; font: 600 0.95rem/1.2 var(--display, inherit); letter-spacing: 0.04em; }
 .expwhere .seg.is-on { color: var(--accent-2); }
+/* A journey's days on the plan (2026-12-24): a fight's day carries how many enemies come; the last one is filled. */
+.road { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; padding: 0; list-style: none; }
+.road li { display: grid; place-items: center; height: 26px; background: #232a35; color: var(--text); font: 700 1rem/1 var(--display, inherit); }
+.road li.is-fight { background: var(--panel); box-shadow: inset 0 0 0 1px var(--accent); }
+.road li.is-last { background: var(--accent); color: #fff; }
+.road__read { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; }
+
+/* A journey's own screen (ui/journey.js, 2026-12-25): the street moves behind the runners, the days, the crew and the log under it. */
+.jny { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 980px; }
+.jny__back { justify-self: start; }
+.jny__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 8px 0; }
+.jny__head h1 { margin: 0; } .jny__head span { color: var(--muted); }
+.jny__stage { position: relative; height: 292px; overflow: hidden; background: #07070c; border: 1px solid var(--line); contain: strict; }
+.jny__lay { position: absolute; left: 0; width: calc(100% + 1500px); background-repeat: repeat-x; will-change: transform; }
+.jny__lay.is-far { top: 0; height: 236px; background-size: auto 236px; } .jny__lay.is-mid { bottom: 78px; height: 150px; }
+.jny__lay.is-floor { bottom: 0; height: 80px; background-size: auto 80px; } .jny__lay.is-front { bottom: -14px; height: 120px; z-index: 5; }
+.jny__lay:is(.is-mid, .is-front) { display: flex; width: max-content; } .jny__lay img { flex: none; display: block; height: 100%; max-width: none; } .is-mid > img { aspect-ratio: 2; } .is-front > img { aspect-ratio: 2.75; }
+/* A journey's light (ui/journeyStreet.js LIGHTS): flat colour over the street, then a little over the pavement, both behind the people. */
+.jny__air, .jny__dim { position: absolute; inset: 0; pointer-events: none; } .jny__air { bottom: 78px; }
+.is-night > .jny__air { background: #080e2830; } .is-night > .jny__dim { background: #080e2c26; }
+.is-rain > .jny__air { background: #1c3a483a; } .is-rain > .jny__dim { background: #0a1a242e; }
+.is-morning > .jny__air { background: linear-gradient(#6c789666, #ecaa8c3d); } .is-morning > .jny__dim { background: #ffd6ba1a; }
+.jny__rain { position: absolute; inset: -120px -26px 0 0; z-index: 6; opacity: 0.5; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120'%3E%3Cpath d='M20 0l-6 26M62 34l-6 24M38 74l-6 26M84 92l-5 20' stroke='%23bfe6f2' stroke-width='1.3'/%3E%3C/svg%3E"); animation: jny-rain 0.55s linear infinite; }
+@keyframes jny-rain { to { transform: translate(-26px, 120px); } }
+.jny__haze { position: absolute; inset: 0; background: linear-gradient(#07070c80, #0000 26%, #0000 60%, #07070c55); }
+.jny__figs { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.jny__shade { position: absolute; left: 0; top: 0; width: 76px; height: 14px; margin: -7px 0 0 -38px; border-radius: 50%; background: #0009; }
+.jny__fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.jny__say { position: absolute; left: 0; right: 0; top: 34px; z-index: 6; text-align: center; font: 700 1.75rem/1 var(--display, inherit); text-shadow: 0 2px 8px #000; opacity: 0; pointer-events: none; }
+.jny__say.is-on { animation: jny-say 1.8s both; }
+@keyframes jny-say { 0% { opacity: 0; transform: translateY(10px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+.jny__skip { position: absolute; right: 8px; top: 8px; z-index: 7; min-height: var(--tap); }
+.jny__days { margin: 10px 0 4px; } .road.jny__days li { height: var(--tap); background: none; box-shadow: none; }
+.jny__days li::before, .jny__days button { grid-area: 1 / 1; } .jny__days li { position: relative; isolation: isolate; }
+.jny__days li::before { content: ''; position: absolute; inset: 9px 0; z-index: -1; background: #232a35; }
+.jny__days li.is-fight::before { background: var(--panel); box-shadow: inset 0 0 0 1px var(--accent); }
+.jny__days li.is-last::before { background: var(--accent); } .jny__days li.is-done::before { opacity: 0.5; }
+.jny__days li.is-today { color: #06211e; } .jny__days li.is-today::before { background: var(--accent-2); box-shadow: none; opacity: 1; }
+.jny__days button { width: 100%; height: var(--tap); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.jny__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0 0 8px; }
+.jny__crew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+.jny__crew button { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: inherit; text-align: left; font: 700 1rem/1.1 var(--display, inherit); cursor: pointer; }
+.jny__crew button > span:last-child { min-width: 0; overflow-wrap: anywhere; } .jny__crew small { display: block; font: 400 0.8125rem/1.3 var(--body, inherit); color: var(--muted); } .jny__crew .is-hurt small { color: var(--warn); }
+.jny__log { border-top: 1px solid var(--line); } .jny__log > p { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.jny__log > p b { margin-right: 6px; font: 700 0.875rem/1 var(--display, inherit); color: var(--muted); } .jny__log > p.is-lead b { color: var(--accent-2); } .jny__log > p.is-call b { color: var(--accent); }
+.jny.is-calling .jny__side { order: 5; } .jny.is-calling .jny__log { border-top: 0; padding-top: 10px; } .jny__log .chc__art { display: none; } /* the runners are on the street already; their choice comes first */
+.jny__log > .linkbtn { min-height: var(--tap); }
+.jny.is-playing .jny__later { display: none; } .jny.is-playing .jny__late { visibility: hidden; }
+@media (min-width: 900px) { .jny { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 24px; max-width: 1180px; align-items: start; } .jny__back, .jny__head { grid-column: 1 / -1; } .jny__log { grid-column: 2; grid-row: 3 / 6; border-top: 0; } .jny__side { grid-column: 1; } }
+@media (min-width: 640px) and (max-height: 520px) {
+  .jny { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 16px; align-items: start; } .jny__back { grid-column: 1; grid-row: 1; } .jny__head { grid-column: 2; grid-row: 1; } .jny__head h1 { font-size: 1.25rem; } .jny__log { grid-column: 2; grid-row: 2 / 5; border-top: 0; } .jny__side { grid-column: 1; }
+  .jny__stage { height: 214px; } .jny__lay.is-far { height: 180px; background-size: auto 180px; } .jny__lay.is-mid { bottom: 66px; height: 122px; } .jny__air { bottom: 66px; } .jny__lay.is-floor { height: 68px; background-size: auto 68px; }
+}
+@media (prefers-reduced-motion: reduce) { .jny__say.is-on { animation: none; opacity: 1; } .jny__rain { animation: none; } }
 .crewsout__job.is-exp .crewsout__text { margin: 6px 0; }
 /* Five sub-tabs (Jobs, since expeditions 2026-11-22) share one row instead of wrapping the fifth. */
 .subtabs:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -4837,6 +4907,7 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   .pcall .planbar__go .planbar__alt { width: auto; padding: 0 14px; border: 1px solid var(--line); }
   /* Both buttons stay inside the call: two equal halves, a long label wrapping to two lines ("Watch each stop" ran off the edge, owner 2026-12-04). */
   .pcall .planbar__go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pcall .planbar__go .btn.btn--key { min-width: 0; } /* the key's own 160px ran under Watch live at 1100-1399px (2026-12-25) */
   .pcall .planbar__go .btn { white-space: normal; line-height: 1.15; text-align: center; }
   .pcall .qorders { display: grid; gap: 5px; padding: 0; border: 0; }
   .pcall .qorders__chips { gap: 0; border: 1px solid var(--dsp-hair); border-right: 0; }
@@ -5616,6 +5687,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .rx-light--free { background: var(--dsp-teal); } .rx-light--worn { background: var(--dsp-amber); } .rx-light--out { background: #6d7787; } .rx-light--hurt { background: #e8766b; }
 .rx-st { display: inline-flex; align-items: center; min-width: 0; font-size: 0.84rem; line-height: 1.25; }
 .rx-st__short { display: none; }
+.rx-light--patched { background: linear-gradient(90deg, #ff5a6e 50%, #4a4650 50%); } .rx-st--patched { color: #ff5a6e; white-space: nowrap; }
 .rx-st--free { color: var(--dsp-teal); } .rx-st--worn { color: var(--dsp-amber); } .rx-st--out { color: #9aa3a8; } .rx-st--hurt { color: #e8766b; }
 /* the gauges, a size up from the mockup and with brighter labels (owner, 2026-12-09) */
 .rx-gs { display: grid; gap: 5px; }
@@ -6543,6 +6615,18 @@ button.rband__h:disabled { cursor: default; }
 .fb.is-carried > .fb__body { filter: brightness(0.8); }
 .fb.is-foe.is-down { opacity: 0.5; }
 .fb.is-litter { opacity: 0.45; } .fb.is-litter .fb__ring { display: none; } .fb.is-litter > .fb__body { filter: saturate(0.3) brightness(0.5); }
+/* What the small people do in a move (ui/fightacts.js, 2026-12-25): the flames, the ice and the frost are on the person, so the rings that stood for them go. */
+.siteplan--tilt .sp-token > :is(.fs-st--burning, .fs-st--frozen), .siteplan--tilt .sp-token > .fs-st--chilled :is(.fs-frost__rim, .fs-frost__spike), .siteplan--tilt .fs-bow { display: none; } /* the bow in their hands is the bow */
+.fb-flame { fill: #ff7a2e; transform-origin: 0 0; animation: fb-lick 0.5s ease-in-out infinite alternate; } .fb-flame.is-core { fill: #ffe08a; }
+@keyframes fb-lick { from { transform: scale(0.8, 0.7) skewX(-8deg); } to { transform: scale(1.08, 1.22) skewX(9deg); } }
+.fb-ice { animation: fb-close 0.22s ease-out; } .fb-ice path { fill: #8fdcff; fill-opacity: 0.42; stroke: #e6f8ff; stroke-width: 0.7; stroke-linejoin: round; }
+.fb-ice .is-side { fill: #3f9fd0; fill-opacity: 0.4; stroke: none; } .fb-ice .is-line { fill: none; stroke-opacity: 0.8; stroke-width: 0.6; }
+@keyframes fb-close { from { transform: scale(1.5, 0.2); opacity: 0; } }
+.fb-rime { fill: #d9f4ff; opacity: 0.85; } .fb-breath { fill: #e6f8ff; opacity: 0; animation: fb-breath 1.4s ease-out infinite; }
+@keyframes fb-breath { 0% { opacity: 0; transform: none; } 25% { opacity: 0.75; } 100% { opacity: 0; transform: translate(6px, -4px); } }
+.fb-piece { fill: #8fdcff; fill-opacity: 0.5; stroke: #eafaff; stroke-width: 0.6; } .fb-chunk { fill: #c4cad3; stroke: #39424f; stroke-width: 0.5; } .fb-chunk.is-acid { fill: #a6d94a; }
+.fb__body.is-dark { filter: brightness(0.45) saturate(0.4); }
+@media (prefers-reduced-motion: reduce) { .fb-flame, .fb-ice, .fb-breath { animation: none; } }
 .fb.is-iced > .fb__body { filter: brightness(1.25) saturate(0.5) hue-rotate(-12deg); }
 .fb.is-hot > .fb__body { filter: brightness(2.4) saturate(0.4); }
 .fs-spotlit .fb:not(.is-lit) > .fb__body { filter: brightness(0.45) saturate(0.6); }
@@ -6707,3 +6791,26 @@ button.tx-hero__table { cursor: pointer; }
   .rd.is-over .rd-line { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-shout.is-on { animation-timing-function: steps(1); } .rd-bar s, .rd-stage::before, .rd-stage::after { transition: none; } }
+
+/* Playing hurt (2026-12-25, ui/hurt.js; docs/mockups/2026-12-24-playing-hurt/, look C): a patched-up runner's tag, the line over Send and the
+   question Send asks. Red like the loss line, with a half-lit light: half healed, and told apart from Injured without the colour. */
+.hurttag, .pgoes li > span > .hurttag { display: inline-flex; align-items: center; gap: 6px; color: #ff5a6e; font: 700 0.78rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.hurttag::before { content: ''; width: 7px; height: 7px; flex: none; background: linear-gradient(90deg, #ff5a6e 50%, #4a4650 50%); }
+.hurtline, .pverdict .hurtline { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid #ff5a6e; color: var(--text); font-size: 0.88rem; line-height: 1.4; }
+.pverdict .hurtline { order: 5; flex: 1 1 100%; } .hurtline b { color: #ff5a6e; }
+.hurtask { flex: 1 1 100%; width: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.hurtask__box { padding: 12px; border: 1px solid rgba(255, 90, 110, 0.55); border-left: 3px solid #ff5a6e; background: rgba(255, 90, 110, 0.09); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.hurtask h3 { margin: 0 0 4px; font: 700 1rem var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #ff5a6e; }
+.hurtask p { margin: 0 0 4px; font-size: 0.9rem; line-height: 1.4; color: var(--text); } .hurtask p b { color: #ff5a6e; } .hurtask .hurtask__more { color: var(--muted); }
+.hurtask ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.hurtask li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid rgba(255, 90, 110, 0.3); }
+.hurtask li > span:nth-child(2) { display: grid; flex: 1; min-width: 0; } .hurtask li b { font: 700 0.95rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.hurtask li button { min-height: 44px; min-width: 88px; padding: 0; border: 0; background: none; color: var(--accent-2); font: 700 0.9rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; text-align: right; cursor: pointer; }
+.hurtask__go { display: flex; gap: 10px; } .hurtask__go > *, .planbar .hurtask__go .btn, .pplan__go .hurtask__go .btn.btn--key { flex: 1; min-width: 0; min-height: 44px; }
+/* on the setup's bar: the line on a row of its own over the risk and Send; the question takes the whole bar */
+.pcall .planbar:has(.hurtline, .hurtask) { flex-wrap: wrap; } .pcall .planbar > .hurtline { order: -1; flex: 1 1 100%; margin: 0; }
+.pcall .planbar:has(.hurtask) .planbar__read { display: none; }
+@media (min-width: 1100px) { .pcall .hurtask__go { flex-direction: column; } .pcall .planbar:has(.hurtline, .hurtask) { flex-wrap: nowrap; } .pcall .planbar > .hurtline, .pcall .hurtask { order: 0; flex: none; } }
+.sheet__group--hurt, .cand__gain--hurt { color: #ff5a6e; }
+.cand.cand--hurt { border-left: 3px solid #ff5a6e; }
+.seg:disabled, .qchip:disabled, .fs-segbtn:disabled { opacity: 0.45; border-style: dashed; cursor: default; }

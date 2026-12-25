@@ -30,6 +30,7 @@ export const V = {
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
   pyramidTableDue: false, // under 900px the divisions sit under the table: a division picked there scrolls up to its table (2026-12-17)
   openMessageId: null,
+  journey: null, // a journey's own screen on Jobs › Trips: a trip id (ui/journey.js, 2026-12-25)
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
   billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
   reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
@@ -119,7 +120,7 @@ export const buzzLater = new Set(); // calls let ring out this session: they rin
 // --- navigation (ui/nav.js) --------------------------------------------
 /** The view as it is now: everything Back has to put back. Plan objects are kept by reference (the plan is UI, not game state). */
 export function viewNow() {
-  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan };
+  return { armouryTab: V.armouryTab, opTab: V.opTab, hallTab: V.hallTab, screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan, journey: V.journey };
 }
 
 /** A link to a page: remember this view (and the control that was tapped) so Back can return to it. */
@@ -130,7 +131,8 @@ export function remember(action, id) {
 
 /** Put a remembered view back. Pages that have gone since (a lead hired, a job taken) fall back to their list. */
 export function restoreView(v) {
-  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan } = v);
+  ({ armouryTab: V.armouryTab = 'stash', opTab: V.opTab = 'overview', hallTab: V.hallTab = 'overview', screen: V.screen, openMessageId: V.openMessageId, openOperativeId: V.openOperativeId, openRecruitId: V.openRecruitId, leadName: V.leadName, nameTab: V.nameTab, tongTab: V.tongTab, crewTab: V.crewTab, jobsTab: V.jobsTab, hallPage: V.hallPage, buildView: V.buildView, tongsView: V.tongsView, cityDistrict: V.cityDistrict, cityTab: V.cityTab, loreTab: V.loreTab, clientPage: V.clientPage, inboxUnread: V.inboxUnread, plan: V.plan, sidePlan: V.sidePlan, journey: V.journey = null } = v);
+  if (V.journey && !state.expeditions?.active?.some((e) => e.id === V.journey)) V.journey = null;
   if (V.openMessageId && !state.inbox.some((m) => m.id === V.openMessageId)) V.openMessageId = null;
   if (V.openOperativeId && ![...state.crew, ...state.memorial].some((o) => o.id === V.openOperativeId)) V.openOperativeId = null;
   if (V.openRecruitId && !(state.recruits ?? []).some((r) => r.id === V.openRecruitId)) V.openRecruitId = null;

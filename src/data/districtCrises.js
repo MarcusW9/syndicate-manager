@@ -76,7 +76,7 @@ export const DISTRICT_CRISES = {
     {
       id: 'dk_gale',
       situations: ['weather', 'escape'],
-      text: 'The Signal 3 goes up. The dock gates lock themselves for the gale, and Aether-Harbour security starts sweeping the yard.',
+      text: 'Typhoon Signal 3 goes up. The dock gates lock themselves for the gale, and Aether-Harbour security starts sweeping the yard.',
       choices: [
         { id: 'fence', label: '{driver} finds a gap in the fence', kind: 'push', stat: 'piloting', difficulty: 12,
           success: 'Lights off, engine low, out through a gap the wind tore open.', failure: 'The fence rips along the side of the van and the alarm goes.', failureInjury: 'light', failureCost: { heat: 1 },
@@ -193,7 +193,7 @@ export const DISTRICT_CRISES = {
           report: { success: '{tech} rode out the neural broadcast and kept working, blinking through tears as corporate telemetry spilled through their implants.', failure: '{tech} tried to work through the neural broadcast and lost track of where they were. They were hurt before the signal released them.' } },
         { id: 'abort', label: 'Abort: get {tech} out of the building', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'Out through the revolving doors, {tech} still murmuring stock prices.', failure: '', failureInjury: 'none',
-          report: { success: 'The crew guided {tech} through the revolving doors while they murmured stock prices under their breath. The job was abandoned.' } },
+          report: { success: 'The crew guided {tech}, still murmuring stock prices, out through the revolving doors. The job was abandoned.' } },
       ],
     },
     {

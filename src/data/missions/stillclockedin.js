@@ -157,7 +157,7 @@ export const STILL_CLOCKED_IN = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 0.2 },
-          success: 'The contractor takes a fifth of the fee for a supervised session, not for permission to keep its contents.',
+          success: 'The contractor takes a fifth of the fee for a supervised session. Permission to keep what it shows is not included.',
           failure: '',
           failureInjury: 'none',
           report: {

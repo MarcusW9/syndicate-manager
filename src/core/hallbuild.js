@@ -142,7 +142,7 @@ export function canPlace(state, district, pieceId, x, y, rot = 0) {
   // A compound (2026-11-07): defences outside, where a raid is fought.
   const site = hallMap(district);
   if (site.parts && cells.some((c) => partAt(site, ...c.split(',').map(Number))?.inside)) return { ok: false, reason: 'Defences go outside, where a raid is fought' };
-  if (floorUsed(hall) + cells.length > floorOf(hall)) return { ok: false, reason: `No floor left (${floorUsed(hall)}/${floorOf(hall)}): expand the hall for more` };
+  if (floorUsed(hall) + cells.length > floorOf(hall)) return { ok: false, reason: `No floor space left (${floorUsed(hall)}/${floorOf(hall)}): expand the hall for more` };
   if (state.cash < p.cost) return { ok: false, reason: `Needs ${money(p.cost)}` };
   return { ok: true, reason: 'ready' };
 }
@@ -300,7 +300,7 @@ export function addFloor(prev, district, part) {
 export function canAddBeds(state, district) {
   const hall = hallIn(state, district);
   if (!hall) return { ok: false, reason: 'No such hall' };
-  if (hall.extraBeds) return { ok: false, reason: 'This hall has its extra bunks' };
+  if (hall.extraBeds) return { ok: false, reason: 'This hall already has its extra bunks' };
   if (hallShut(state, district)) return { ok: false, reason: 'The hall is shut after a raid' };
   if (hall.level < ROOMS.extraNeeds) return { ok: false, reason: `Needs a level ${ROOMS.extraNeeds} hall` };
   if (layBeds(structuredClone(hall), ROOMS.extraBeds) > 0) return { ok: false, reason: 'No room for them: add a floor first' };

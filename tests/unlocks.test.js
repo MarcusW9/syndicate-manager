@@ -7,6 +7,7 @@ import * as M from '../src/core/mission.js';
 import { addOffer } from '../src/core/jobs.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { autoRun } from '../src/core/autorun.js';
+import { statLabel } from '../src/data/stats.js';
 
 const unlocks = () => {
   const seen = new Map();
@@ -48,7 +49,7 @@ test('an unlock shows greyed out with what it needs, and opens once someone has 
     for (const o of s.crew) o.stats[value] = Math.min(o.stats[value], min - 1);
     let view = M.describeCrisis(at(s, c.id)).choices.find((x) => x.id === ch.id);
     assert.equal(view.available, false, `${c.id}.${ch.id}`);
-    assert.equal(view.reason, `Needs ${value} ${min}+`);
+    assert.equal(view.reason, `Needs ${statLabel(value)} ${min}+`);
     s.crew[0].stats[value] = min;
     view = M.describeCrisis(at(s, c.id)).choices.find((x) => x.id === ch.id);
     assert.equal(view.available, true, `${c.id}.${ch.id} opens at ${value} ${min}`);

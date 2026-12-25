@@ -41,7 +41,7 @@ export const SECOND_HAND_HEART = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} entered the repair shop beneath the shutter.',
-            failure: '{op} disturbed the shutter and incurred a handling fee. Pay -10%.',
+            failure: '{op} rattled the shutter and had to pay the clerk a handling fee. Pay -10%.',
           },
         },
         {
@@ -66,7 +66,7 @@ export const SECOND_HAND_HEART = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 1, clientTrust: -5 },
-          success: 'Joss marks the collection unfinished. "We still have his receipt. Small mercy."',
+          success: 'Joss marks the collection unfinished. "We still have her receipt. Small mercy."',
           failure: '',
           failureInjury: 'none',
           report: {
@@ -109,7 +109,7 @@ export const SECOND_HAND_HEART = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} established proof of payment using the paper receipts.',
-            failure: '{op} established payment but incurred a records-search charge. Pay -10%.',
+            failure: '{op} proved the repair was paid for, but the clerk charged for the records search. Pay -10%.',
           },
         },
         {
@@ -225,7 +225,7 @@ export const SECOND_HAND_HEART = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 0.5 },
-          success: 'You leave it on the bench and send the warning photograph to {siu}; he asks you to keep the receipt.',
+          success: 'You leave it on the bench and send the warning photograph to {siu}; she asks you to keep the receipt.',
           failure: '',
           failureInjury: 'none',
           report: {

@@ -23,7 +23,7 @@ import { asideFor, capLog } from './advlog.js';
 import { CONTRACT_KINDS, SLOT_PAY, POST_THREAT, INCIDENT_LINES, HELP_ROUNDS } from '../data/contracts.js';
 import { CLIENTS } from '../data/clients.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
+import { availability, crewRoll, wound, setInjury } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { d20, hashRng, pick } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -136,7 +136,7 @@ export function takeContract(prev, offerId, crewIds) {
   state.inbox.unshift({
     id: `ct-sent-${offer.id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} on ${/^[aeiou]/i.test(kindOf(offer).name) ? 'an' : 'a'} ${kindOf(offer).name.toLowerCase()} post for ${clientName(offer.clientId)}`,
-    body: `${offer.post} Until day ${endDay}. ${money(offer.slotPay)} a runner a week${kindOf(offer).payShape !== 1 ? ' (an escort pays half as much again for the days)' : ''}, paid on Sunday.`,
+    body: `${offer.post} Until day ${endDay}. ${money(offer.slotPay)} a runner a week${kindOf(offer).payShape !== 1 ? ' (an escort pays 50% more for each day)' : ''}, paid on Sunday.`,
     blocking: false, read: true,
   });
   return state;
@@ -214,7 +214,7 @@ function playDay(state, c) {
     const text = fill(pick(rng, k.rough), vars);
     const extra = [];
     if (rng() < 0.5) {
-      setInjury(roll.op, worsenInjury(roll.op.condition.injury, 'light'));
+      wound(roll.op, 'light');
       noteInjury(state, roll.op, roll.op.condition.injury);
       extra.push(`${roll.op.handle}: ${roll.op.condition.injury} injury.`);
     } else {
@@ -385,7 +385,6 @@ export function finishPost(state) {
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }

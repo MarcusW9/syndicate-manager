@@ -22,7 +22,7 @@ export const QUIET_LINES = {
 export const PEOPLE_LINES = {
   downs: (n) => `Put ${n === 1 ? 'one' : n} down in the fight.`,
   dealt: (hp, total) => `Did ${hp} of the crew's ${total} damage.`,
-  covered: (hp, names) => `Took ${hp} meant for ${names}.`,
+  covered: (hp, names) => `Took ${hp} damage meant for ${names}.`,
   saved: (who) => `Got ${who} out of trouble.`,
   hurt: (severity, days) => `Hurt: ${severity}, ${days} ${days === 1 ? 'day' : 'days'}.`,
   missing: 'Left behind; back in a week, badly hurt.',
@@ -48,8 +48,8 @@ export const BADGE_ORDER = ['hitter', 'shield', 'most', 'finisher', 'lifeline', 
 /** What a badge was for, in the run's numbers. */
 export const BADGE_LINES = {
   hitter: (v, total) => `Did ${v} of the crew's ${total} damage.`,
-  most: (v) => `Took ${v} in all, the most on the crew.`,
-  shield: (v, names) => `Took ${v} meant for ${names}.`,
+  most: (v) => `Took ${v} damage in all, the most on the crew.`,
+  shield: (v, names) => `Took ${v} damage meant for ${names}.`,
   finisher: (v) => `Put ${v === 1 ? 'one' : v} down.`,
   lifeline: (v) => (v === 1 ? 'Pulled a crewmate through.' : `Pulled crewmates through ${v} times.`),
   clean: (v) => `${v} rolls, none missed.`,

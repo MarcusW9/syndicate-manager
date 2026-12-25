@@ -200,7 +200,7 @@ export const THE_LAST_CALL_OUT = {
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} kept the fault response with the tower operator.',
-            failure: 'The operator ended the call and forced a management escalation. Pay -15%.',
+            failure: 'The operator ended the call, so the fault went to the duty manager. Pay -15%.',
           },
         },
         {

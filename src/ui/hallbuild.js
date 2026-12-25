@@ -242,7 +242,7 @@ export function buildSheet(state, view, ui) {
       ${can.ok ? '' : `<p class="small bsheet__why">${esc(can.reason)}.</p>`}
       <div class="bsheet__btns">${keyBtn(`Build · ${money(p.cost)}`, 'data-action="build-place"', { wide: true, disabled: !can.ok })}</div></div>`;
   }
-  if (!view.cell) return `<div class="bsheet"><p class="small muted">${view.scope === 'compound' && view.tab !== 'defence' ? 'Tap a place on the plan, then pick a post. Tap a post built to remove it.' : 'Tap a free square on the plan, then pick what goes there. Tap something built to turn or remove it.'}</p></div>`;
+  if (!view.cell) return `<div class="bsheet"><p class="small muted">${view.scope === 'compound' && view.tab !== 'defence' ? 'Tap a place on the plan, then pick a post. Tap a post you\'ve built to remove it.' : 'Tap a free square on the plan, then pick what goes there. Tap something you\'ve built to turn or remove it.'}</p></div>`;
   if (!view.piece) return '<div class="bsheet"><p class="small muted">Pick what goes there, below.</p></div>';
   const p = PIECES[view.piece];
   const can = canPlace(state, view.district, view.piece, view.cell[0], view.cell[1], view.rot);
@@ -260,7 +260,7 @@ export function defenceLine(state, district) {
   const n = defencesIn(state, district);
   const cut = defenceCut(state, district);
   const next = HALL_BUILD.perThreat * (cut + 1) - n;
-  return `${n} built · ${cut ? `<strong>raid threat −${cut}</strong>` : 'no change to a raid yet'} · ${next} more for −${cut + 1}`;
+  return `${n} built · ${cut ? `<strong>raid threat −${cut}</strong>` : 'no change to a raid yet'} · ${next} more for ${cut ? '' : 'raid threat '}−${cut + 1}`;
 }
 
 /** What the palette's sections hold: 'all' (the wide hall page's default) or 'defence'. Rooms are built in a building's own view. */

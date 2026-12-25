@@ -36,11 +36,11 @@ function begin(seed, templateId, approach = 'stealth', { n, wheels = false, stan
 
 /** Step a run on its own until it stops for a decision of this kind (or ends). Other decisions
  * are taken without spending standby (carry on; go loud), so it's still there for this one. */
-function toPending(s, kind) {
+function toPending(s, kind, { clear = false } = {}) {
   for (let g = 0; g < 160 && !s.activeMission.done; g++) {
     const p = s.activeMission.pending;
     if (p?.kind === kind) return s;
-    if (p) { s = M.resolvePending(s, p.kind === 'injury' ? 'keep' : p.kind === 'alert' ? 'loud' : p.kind === 'standoff' ? 'press' : 'out'); continue; }
+    if (p) { s = M.resolvePending(s, p.kind === 'injury' ? 'keep' : p.kind === 'alert' ? 'loud' : p.kind === 'standoff' ? 'press' : clear && p.kind === 'door' && M.describePending(s).choices.some((c) => c.id === 'clear') ? 'clear' : 'out'); continue; }
     if (s.activeMission.critical) return s;
     const next = autoStep(s, { force: true });
     if (next === s) return s;
@@ -121,10 +121,11 @@ test('standby at max alert: they join the team, the alert stays up, and the next
 
 test('a rescue: standby gets the wounded out and takes their place', () => {
   let seen = 0;
-  // Badly hurt after a fight, or down in one (slice 6): standby can go in either way.
+  // Out of the job after a fight, or down in one (slice 6): standby can go in either way. After a fight that is someone who went down and
+  // was dragged clear (since 2026-12-25 a runner still standing at its end stays on the job), so those runs are engine 2's.
   for (let seed = 1; seed <= 800 && seen < 5; seed++) {
     const kind = seed % 2 ? 'door' : 'injury';
-    let s = toPending(begin(seed, 'courier', APPROACH_IDS[seed % 4], { n: 2, standby: true }), kind);
+    let s = toPending(begin(seed, kind === 'door' ? 'courier' : 'data_pull', APPROACH_IDS[(seed >> 1) % 4], { n: kind === 'door' ? 2 : 3, standby: true }), kind, { clear: true });
     if (s.activeMission.pending?.kind !== kind) continue;
     const patient = s.activeMission.pending.opId;
     assert.ok(M.describePending(s).choices.some((c) => c.id === 'rescue'));

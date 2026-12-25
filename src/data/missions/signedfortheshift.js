@@ -168,7 +168,7 @@ export const SIGNED_FOR_THE_SHIFT = {
           stat: 'social',
           difficulty: 13,
           success: 'The supervisor concedes that a signature alone does not show money changed hands, and Kwan marks the receipts disputed.',
-          failure: 'The supervisor accuses the worker of changing their story in public, and the worker refuses further questions.',
+          failure: 'The supervisor publicly accuses the worker of changing their story, and the worker refuses further questions.',
           failureInjury: 'none',
           failureCost: { clientTrust: -5 },
           report: {

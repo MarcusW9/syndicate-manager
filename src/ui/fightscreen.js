@@ -130,11 +130,12 @@ function runnerRow(esc, face, r, { edited, sel, panel }) {
   </li>`;
 }
 
-function riskPicker(esc, b, d) {
+function riskPicker(esc, b, d, hurt = false) { // hurt: someone went out patched up, so committed is closed (core/runfight.js runFight)
   const level = d.risk ?? b.risk.level;
   return `<div class="fs-risk" role="group" aria-label="Risk">
-    <div class="fs-seg">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${level === k ? 'is-on' : ''}" data-action="fs-risk" data-id="${k}" aria-pressed="${level === k}">${esc(riskWords(k).label)}</button>`).join('')}</div>
+    <div class="fs-seg">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${level === k ? 'is-on' : ''}" data-action="fs-risk" data-id="${k}" aria-pressed="${level === k}" ${hurt && k === 'committed' ? 'disabled' : ''}>${esc(riskWords(k).label)}</button>`).join('')}</div>
     <p class="fs-riskdesc">${esc(riskWords(level).description)}${d.risk && d.risk !== b.risk.level ? ' <b>(from next round)</b>' : ''}</p>
+    ${hurt ? '<p class="fs-riskdesc">Committed is closed, because someone here was sent before they had healed.</p>' : ''}
   </div>`;
 }
 
@@ -228,7 +229,7 @@ export function renderFightRound(state, esc, face = () => '') {
       <ul class="fs-list">${v.runners.map((r) => runnerRow(esc, face, r, { edited: labelOf(r.id), sel: d.panel && r.id === d.sel, panel: d.panel })).join('')}</ul>
       <div class="fs-ifnothing" aria-label="If nothing changes"><b>If nothing changes</b>${v.ifNothing.map((x) => `<p>${esc(x.text)}</p>`).join('')}${v.ticksLine ? `<p class="fs-ticks">${esc(v.ticksLine)}</p>` : ''}${v.scopeLine ? `<p class="fs-scopeline">${esc(v.scopeLine)}</p>` : ''}${v.deckLine ? `<p>${esc(v.deckLine)}</p>` : ''}</div>
       ${v.lead ? `<div class="fs-ifnothing fs-leading" aria-label="Leading"><b>Leading</b>${v.lead.lines.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-      ${riskPicker(esc, b, d)}
+      ${riskPicker(esc, b, d, !!am.patched?.length)}
       ${d.panel ? orderPanel(esc, b, v, d) : ''}
       ${lastRound(esc, am)}
       ${bar}
@@ -244,7 +245,7 @@ function renderRun(esc, face, am, b, d, v) {
   const leg = Math.min(b.goal.vanRound, Math.max(1, b.round + 1));
   const goal = b.stage === 0
     ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>${ride === 'lift' ? `the lift reaches the floor at the end of round ${b.goal.vanRound}` /* on a tower floor (2026-12-20) */ : `the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}`}</span></p>`
-    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, the downed carried</span></p>`;
+    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, and the downed are carried</span></p>`;
   const carried = b.runners.filter((r) => r.carriedBy && !r.dead).map((r) => `${b.runners.find((x) => x.id === r.carriedBy)?.handle ?? 'Someone'} is carrying ${r.handle}.`);
   return `
     <div class="fs fs--run" data-callin="fs:${esc(d.key)}">

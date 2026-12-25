@@ -56,12 +56,12 @@ export const COLD_CHAIN = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} verified the chiller against its repair receipt.',
-            failure: '{op} incurred a service-record lookup charge to verify ownership. Pay -10%.',
+            failure: '{op} had to pay for a service-record lookup to prove whose chiller it was. Pay -10%.',
           },
         },
         {
           id: 'abort',
-          label: 'Abort: leave the ownership dispute to Ip',
+          label: 'Abort: leave the ownership dispute to Mrs. Ip',
           kind: 'abort',
           stat: 'cool',
           difficulty: 0,

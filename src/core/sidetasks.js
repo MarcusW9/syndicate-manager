@@ -13,7 +13,7 @@ import { SIDE_TASKS } from '../data/sideTasks.js';
 import { CLIENTS } from '../data/clients.js';
 import { CAST } from '../data/cast.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
+import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { nextRng } from './random.js';
 import { d20 } from './rng.js';
@@ -47,9 +47,9 @@ export const sidePitch = (task) => task.pitch.replace(/\{(\w+)\}/g, (m, k) => CA
 /** What a task gives if it goes well, in a few words (for the board and the plan). */
 export function sideReward(task, crewCount = task.crew) {
   if (task.purpose === 'money') return `${money(SIDE_PAY_PER_DAY * task.days * crewCount)}`;
-  if (task.purpose === 'training') return `growth in ${task.stat}`;
+  if (task.purpose === 'training') return `growth in ${statLabel(task.stat).toLowerCase()}`;
   if (task.purpose === 'trust') return `${clientName(task.client)}: trust +${SIDE_TRUST}`;
-  return `intel: +${INTEL_BONUS} on every roll in ${districtText(task.district)} jobs for a week`;
+  return `intel: +${INTEL_BONUS} on every job roll in ${districtText(task.district)} for a week`;
 }
 
 /** What going badly costs, in a few words. */
@@ -57,7 +57,7 @@ export function sideCost(task) {
   const f = task.fail ?? {};
   if (f.injury) return 'a light injury';
   if (f.heat) return `heat +${f.heat}`;
-  if (f.held) return `held by the police ${f.held === 1 ? 'a day' : `${f.held} days`}`;
+  if (f.held) return `held by the police for ${f.held === 1 ? 'a day' : `${f.held} days`}`;
   return task.purpose === 'money' && task.failPay ? 'part of the pay' : 'nothing but the time';
 }
 
@@ -189,14 +189,14 @@ function resolve(state, { taskId, crewIds, log = [] }) {
     const f = task.fail ?? {};
     if (f.heat) { addHeat(state, task.district, f.heat); results.push({ tone: 'warn', text: `Heat +${f.heat} in ${districtText(task.district)}.` }); }
     if (f.injury) {
-      setInjury(roll.op, worsenInjury(roll.op.condition.injury, f.injury));
+      wound(roll.op, f.injury);
       noteInjury(state, roll.op, roll.op.condition.injury);
       results.push({ tone: 'bad', text: `${roll.op.handle}: ${roll.op.condition.injury} injury.` });
     }
     if (f.held) {
       roll.op.condition.awayUntil = state.day + f.held;
       earn(state, roll.op, 'rattled_by_sirens'); // a night in the cells stays with you
-      results.push({ tone: 'warn', text: `${roll.op.handle} held by the police until day ${state.day + f.held}.` });
+      results.push({ tone: 'warn', text: `${roll.op.handle} is held by the police until day ${state.day + f.held}.` });
     }
   }
   for (const op of crew) {

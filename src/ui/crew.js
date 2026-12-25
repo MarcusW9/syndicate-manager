@@ -203,6 +203,7 @@ function rosterStatus(op) {
   if (a.ok) return a.reason === 'fatigued' ? ['worn', 'Tired'] : a.reason === 'light injury' ? ['worn', 'Hurt but can go'] : ['free', 'Free'];
   const back = /^away until day (\d+)$/.exec(a.reason);
   if (back) { const when = Number(back[1]) - state.day <= 1 ? 'tomorrow' : calendar(Number(back[1])).weekday; return ['out', `Out · back ${when}`, `Back ${when}`]; }
+  if (a.patched) return ['patched', `Patched up · ${op.condition.injuryDays}d`];
   const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
   if (hurt) return ['hurt', `Injured · ${hurt[2]}d`];
   // The long reasons get a short form for a phone's row (the monkey test, 2026-12-09: "Unlucky day (ends in 4)" pushed a 390 row wider than the screen).
@@ -392,7 +393,7 @@ function rosterSide(order, cap, free) {
         <div class="tx-nums"><span><small class="tx-lbl">Free today</small><b>${free}</b></span><span><small class="tx-lbl">Out or hurt</small><b>${state.crew.length - free}</b></span><span><small class="tx-lbl">Wages / wk</small><b class="tx-amber">${esc(money(wages))}</b></span></div>
         <div class="tx-bedbar"><span class="tx-bedbar__g" aria-hidden="true">${Array.from({ length: cap }, (_, i) => `<i class="${i < state.crew.length ? 'on' : ''}"></i>`).join('')}</span><p>${Math.max(0, cap - state.crew.length)} bed${cap - state.crew.length === 1 ? '' : 's'} free across your halls</p></div>
       </section>
-      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span>${pages > 1 ? `<span class="rx-pager"><button data-action="needs-page" data-id="-1" aria-label="Earlier ones"${page === 0 ? ' disabled' : ''}>‹</button><small aria-live="polite">${page + 1}/${pages}</small><button data-action="needs-page" data-id="1" aria-label="More"${page === pages - 1 ? ' disabled' : ''}>›</button></span>` : ''}</h2>
+      ${needs.length ? `<section class="tx-need rx-need" aria-label="Needs you"><h2 class="dsp-h">Needs you <span class="dsp-h__n">${needs.length}</span>${pages > 1 ? `<span class="rx-pager"><button data-action="needs-page" data-id="-1" aria-label="Previous page"${page === 0 ? ' disabled' : ''}>‹</button><small aria-live="polite">${page + 1}/${pages}</small><button data-action="needs-page" data-id="1" aria-label="Next page"${page === pages - 1 ? ' disabled' : ''}>›</button></span>` : ''}</h2>
         <ul class="dsp-rows">${needs.slice(page * NEEDS_PAGE, (page + 1) * NEEDS_PAGE).map(([op, what, cls, tag, opTab]) => `<li><button class="dsp-row" data-action="open-op" data-id="${esc(op.id)}"${opTab ? ` data-tab="${opTab}"` : ''}>${face(op, 'sm')}<span class="dsp-row__text"><span class="dsp-row__title">${esc(op.handle)}</span><span class="dsp-row__sub">${esc(what)}</span></span><span class="dsp-row__stamp ${cls}">${esc(tag)}</span></button></li>`).join('')}</ul></section>` : ''}
       ${tab === 'leads' ? '' : `<section class="jx-panel" aria-label="Leads">
         <div class="jx-ph"><p class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Leads // </span>${recruits.length} to look at</p></div>
@@ -415,7 +416,7 @@ export function renderRecruit() {
           <button class="tx-btn" data-action="haggle" data-id="${esc(r.id)}" ${r.haggled ? 'disabled' : ''}>${r.haggled ? 'Already haggled' : 'Haggle'}</button>
           <button class="tx-btn tx-btn--ghost" data-action="pass" data-id="${esc(r.id)}">Pass</button>
         </div>
-        ${can.ok ? (r.haggled ? '' : '<p class="muted small">Haggling: your best talker rolls.</p>') : `<p class="muted small">${esc(can.reason)}</p>`}
+        ${can.ok ? (r.haggled ? '' : '<p class="muted small">Haggling: your best talker rolls to bring the wage down.</p>') : `<p class="muted small">${esc(can.reason)}</p>`}
       </div>`;
   const head = personHead(r, { line: `${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${esc(coldIn(r.expiresDay))}`, side });
   const body = `<div class="opcols">
@@ -468,7 +469,7 @@ function recordParts(op, nameOf, label = 'Record') {
   const info = `rec-${op.id}`;
   return {
     grid: `${opSub(label, infoButton(info, 'What the record counts'))}
-    ${infoText(info, 'Clean: no heat and nobody went loud. Flawless: nobody went critical. Carries: a hard crisis roll they made.')}
+    ${infoText(info, 'Clean: no heat and nobody went loud. Flawless: nobody was critically wounded. Carries: hard crisis rolls they pulled off.')}
     <div class="recgrid">
       ${stat('jobs', r.jobs)}${stat('at their level', r.atLevel)}${stat('completed', r.wins)}
       ${stat('clean', r.clean)}${stat('flawless', r.flawless)}${stat('best clean streak', r.bestCleanStreak)}
