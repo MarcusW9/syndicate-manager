@@ -10,7 +10,7 @@ const [out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 // `batch2` as the second argument: the moves of 2026-12-24 and the abilities changed with them; otherwise the longest cards of 2026-12-23.
 const CARDS = process.argv[3] === 'batch2'
-  ? [['payback', 'Payback', null], ['got-you', 'I’ve Got You', null], ['stare-down', 'Stare Down', 'pinned'], ['breacher', 'Breacher', 'exposed'], ['adrenaline-rush', 'Adrenaline Rush', null], ['overcharge', 'Overcharge', null], ['spike', 'Spike', null], ['corrosive', 'Corrosive', null], ['chain-reaction', 'Chain Reaction', null]]
+  ? [['payback', 'Payback', null], ['got-you', 'I’ve Got You', null], ['stare-down', 'Stare Down', 'pinned'], ['breacher', 'Breacher', 'exposed'], ['adrenaline-rush', 'Adrenaline Rush', null], ['overcharge', 'Overcharge', null], ['spike', 'Spike', null], ['corrosive', 'Corrosive', null], ['chain-reaction', 'Chain Reaction', null], ['surge-arrow', 'Surge Arrow', null]]
   : [['ricochet', 'Ricochet', null], ['spike', 'Spike', 'status'], ['corrosive', 'Corrosive', 'exposed'], ['breacher', 'Breacher', 'marked'], ['contagion', 'Contagion', 'infected'], ['knocked-back', 'Knocked Back', null]];
 
 const stage = (learned) => {

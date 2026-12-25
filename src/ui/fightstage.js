@@ -265,7 +265,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(MS.knock * 0.5);
     } else if (rule === 'stepOut' && l.actor && units[l.actor]) {
       push({ do: 'tag', to: l.actor, big: word('stage.inOpen'), small: null, tone: 'bad', dur: 0 }); // the move up itself is the next snapshot's place
-    } else if (rule === 'pin' && (l.key === 'pin' || l.key === 'shortOut' || l.key === 'stareDown') && l.guard != null && units[enemyId(l.guard)]) {
+    } else if (rule === 'pin' && (l.key === 'pin' || l.key === 'shortOut' || l.key === 'shortOutNext' || l.key === 'stareDown') && l.guard != null && units[enemyId(l.guard)]) {
       // A pin goes on (2026-12-07): Pinning Shot's arrow at the feet ("Pinned to the spot"), or Surge Arrow's spark crawl and blackout. The
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });

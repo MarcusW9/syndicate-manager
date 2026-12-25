@@ -89,6 +89,18 @@ test('Corrosive: a hit on a body carrying any status exposes it (owner, 2026-12-
   assert.equal(d.enemies[0].exposed, null, 'a clean body is not exposed');
 });
 
+test('Corrosive Rounds needs no status (owner, 2026-12-25): a plate it breaks exposes that enemy, a drop exposes the next with a plate', () => {
+  const b = fight({ payload: 'corrosive' }, [foe(1, { absorb: 1 }), foe(2, { absorb: 1 })]);
+  F.playRound(b, HIT);
+  assert.equal(b.enemies[0].exposed?.payload, 'corrosive', 'the plate it broke');
+  assert.equal(b.enemies[1].exposed, null, 'the next one is Breacher’s to expose');
+  const c = fight({ payload: 'corrosive' }, [foe(1, { hp: 1, absorb: 0 }), foe(2, { absorb: 1 })]);
+  const r = F.playRound(c, HIT);
+  assert.ok(c.enemies[0].out);
+  assert.equal(c.enemies[1].exposed?.payload, 'corrosive', 'a drop reaches the next');
+  assert.ok(r.lines.some((l) => l.key === 'corrodeNext' && l.enemy === 2));
+});
+
 test('Corrosive Rounds says its own lines: corrode on the body it hit, corrodeNext on the next armoured one (owner, 2026-12-15); Breacher still says expose', () => {
   const b = fight({ payload: 'corrosive' }, [foe(1, { burning: burn('x') }), foe(2, { absorb: 1 })]);
   const r = F.playRound(b, HIT);

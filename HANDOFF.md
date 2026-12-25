@@ -14,7 +14,7 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## Next
 
-**The moves (owner, 2026-12-23 and 24):** every card reworded; Payback, I've Got You and Stare Down built, and Breacher, Adrenaline Rush, Overcharge and the medic's Protect orders put right. Next: the owner's playtest (is Payback too strong at +13? if so, one use), and their own looks in the Ability Lab if the shared ones feel plain. Still weak: Surge Arrow and Corrosive Rounds (`docs/sims/moves-2026-12-24.md`). Firebomb waits for the element decision (`drafts/PROPOSAL-elements.md`).
+**The moves (owner, 2026-12-23 and 24):** every card reworded; Payback, I've Got You and Stare Down built, and Breacher, Adrenaline Rush, Overcharge and the medic's Protect orders put right. Next: the owner's playtest (is Payback too strong at +13? if so, one use), and their own looks in the Ability Lab if the shared ones feel plain. Surge Arrow and Corrosive Rounds were buffed on 2026-12-25 (`docs/sims/surge-corrosive-2026-12-25.md`). Firebomb waits for the element decision (`drafts/PROPOSAL-elements.md`).
 
 **Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 

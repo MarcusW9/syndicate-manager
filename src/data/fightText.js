@@ -875,6 +875,11 @@ export const FIGHT_TEXT_VARIANTS = {
     'The ice on {enemy} shatters with the blow.',
     '{enemy}\'s frozen shell breaks apart.',
   ],
+  'shortOutNext': [
+    'The shock jumps to {enemy} and shorts it out.',
+    'The current arcs across to {enemy}, which stalls.',
+    '{enemy} is caught by the same shock and goes dark for a moment.',
+  ],
   'shortOut': [
     '{who}\'s shock shorts {enemy} out.',
     '{enemy} sparks and stalls under {who}\'s hit.',

@@ -38,9 +38,22 @@ const P = {
   rattlePlate: { name: 'Rattle (any plate broken)', pieces: [{ when: 'onPlate', who: 'target', what: { apply: 'pinned' } }] },
 };
 for (const [id, m] of Object.entries(P)) MOVES[id] = { id, slot: 'move', needs: {}, desc: '', offer: '', word: m.name, ...m };
-// Variants of built pieces that seldom fire: Corrosive passing its exposure on when it drops an enemy with a status.
+// Other strengths of Corrosive Rounds and Surge Arrow, swept for the 2026-12-25 buff (`ONLY="Corrosive|Surge Arrow"`).
+const pc = (when, who, st, any = false) => ({ when, ...(any ? { if: { targetHas: 'any' } } : {}), who, what: { apply: st } });
+const acid = (name, ...pieces) => ({ ...PAYLOADS.corrosive, name: `Corrosive Rounds ${name}`, pieces }), arrow = (name, ...pieces) => ({ ...PAYLOADS.surgeArrow, name: `Surge Arrow ${name}`, pieces });
+const X = 'exposed', N_ = 'nextInGroup', T = 'target', Z = 'pinned';
+const WAS = { acid: [pc('onHit', T, X, true), pc('onCrack', T, X, true), pc('onHit', N_, X, true)], arrow: [pc('onHit', T, Z), pc('onCrack', T, Z)] }; // as they were until 2026-12-25
 const VAR = {
-  corrosiveKill: { ...PAYLOADS.corrosive, name: 'Corrosive Rounds (also on a kill)', pieces: [...PAYLOADS.corrosive.pieces, { when: 'onKill', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }] },
+  acid0: acid('(before)', ...WAS.acid),
+  acid1: acid('(plate broken)', ...WAS.acid, pc('onPlate', T, X)),
+  acid2: acid('(plate broken, and the next)', ...WAS.acid, pc('onPlate', T, X), pc('onPlate', N_, X)),
+  acid3: acid('(plate broken, a drop reaches the next)', ...WAS.acid, pc('onPlate', T, X), pc('onKill', N_, X)),
+  acid4: acid('(plate broken and the next, a drop too)', ...WAS.acid, pc('onPlate', T, X), pc('onPlate', N_, X), pc('onKill', N_, X)),
+  arrow0: arrow('(before)', ...WAS.arrow),
+  arrow1: arrow('(a hit reaches the next)', ...WAS.arrow, pc('onHit', N_, Z)),
+  arrow2: arrow('(a drop reaches the next)', ...WAS.arrow, pc('onKill', N_, Z)),
+  arrow3: arrow('(hit, crack or drop reaches the next)', ...WAS.arrow, pc('onHit', N_, Z), pc('onCrack', N_, Z), pc('onKill', N_, Z)),
+  arrow4: arrow('(hit, crack or drop reaches the group)', ...WAS.arrow, pc('onHit', 'group', Z), pc('onCrack', 'group', Z), pc('onKill', 'group', Z)),
 };
 for (const [id, v] of Object.entries(VAR)) PAYLOADS[id] = { ...v, id };
 // The controls' stand-in moves. Holding an attack move takes a runner off the crew's default Protect order (core/fight.js hasMove) until it is spent (a medic or hacker only for one with limited uses, since 2026-12-24),
@@ -67,10 +80,10 @@ const PAIRS = [ // what each combination adds over the same crew without the pie
   pair(['breacher'], ['spotter'], [], [], ['spotter'], []), pair(['rout'], ['spotter'], [], [], ['spotter'], []),
   pair(['rend'], ['spotter'], [], [], ['spotter'], []), pair(['rend'], ['incendiary'], [], [], ['incendiary'], []), pair(['rend'], ['iceRounds'], [], [], ['iceRounds'], []),
   pair(['frostGrenade', 'iceRounds'], [], [], ['iceRounds'], [], []), pair(['chainReaction', 'incendiary'], [], [], ['incendiary'], [], []),
-  pair(['corrosive'], ['spotter'], [], [], ['spotter'], []), pair(['ricochet', 'secondWind'], ['incendiary'], [], ['ricochet'], ['incendiary'], []),
+  pair(['corrosive'], ['spotter'], [], [], ['spotter'], []), pair(['corrosive'], ['rend'], [], [], ['rend'], []), pair(['corrosive'], ['breacher'], [], [], ['breacher'], []), pair(['surgeArrow'], ['rend'], [], [], ['rend'], []), pair(['surgeArrow'], ['shortcircuit'], [], [], ['shortcircuit'], []), pair(['ricochet', 'secondWind'], ['incendiary'], [], ['ricochet'], ['incendiary'], []),
   pair(['strobe'], ['rend'], [], [], ['rend'], []), pair(['strobe'], ['corrosive'], [], [], ['corrosive'], []), pair(['ricochet'], ['strobe'], [], ['ricochet'], [], []),
   pair(['firebomb', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb'], ['corrosive'], [], [], ['corrosive'], []), pair(['firebomb'], ['rend'], [], [], ['rend'], []),
-  pair(['ricochet', 'secondWind'], [], [], ['ricochet'], [], []), pair(['corrosiveKill'], ['spotter'], [], [], ['spotter'], []), pair(['firebomb1', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb1'], ['rend'], [], [], ['rend'], []),
+  pair(['ricochet', 'secondWind'], [], [], ['ricochet'], [], []), pair(['firebomb1', 'chainReaction'], [], [], ['chainReaction'], [], []), pair(['firebomb1'], ['rend'], [], [], ['rend'], []),
   pair(['stareDown', 'throughAndThrough'], [], [], ['throughAndThrough'], [], []), 
   pair(['iceRounds', 'strobe'], [], [], ['iceRounds'], [], []), pair(['frostGrenade', 'rend'], [], [], ['rend'], [], []), pair(['strobe', 'rend'], [], [], ['rend'], [], []), pair(['overHere', 'counter'], [], [], ['overHere'], [], []),
   pair(['rattle'], ['rend'], [], [], ['rend'], []), pair(['rattle', 'incendiary'], [], [], ['incendiary'], [], []), pair(['ricochet', 'rattle'], [], [], ['ricochet'], [], []),
@@ -82,7 +95,7 @@ const PAIRS = [ // what each combination adds over the same crew without the pie
 const ORDER_ROWS = process.env.ORDERS ? ['pinningShot', 'stareDown'].flatMap((id) => [row([id], [], [], bare), row([], [id], [], bare), row([], [], [id], bare), row([id], [id], [], bare)]) : null;
 const linerBare = { ...row([], [], [], null, true), label: 'no abilities (a Liner in hand)' };
 const ONLY = process.env.ONLY?.split('|');
-const ROWS = ORDER_ROWS ? [bare, linerBare, ...ORDER_ROWS] : [bare, linerBare, ...['overcharge', ...(ONLY ? BEAMS.slice(1).map((n) => `beam${n}`) : [])].map((id) => row([id], [], [], row(['beam0'], [], [], null, true), true)), ...built.map((id) => solo1(id)), ...Object.keys(P).map((id) => solo1(id)), ...PAIRS].filter((r, i) => i < 2 || !ONLY || ONLY.some((w) => r.label.includes(w)));
+const ROWS = ORDER_ROWS ? [bare, linerBare, ...ORDER_ROWS] : [bare, linerBare, ...['overcharge', ...(ONLY ? BEAMS.slice(1).map((n) => `beam${n}`) : [])].map((id) => row([id], [], [], row(['beam0'], [], [], null, true), true)), ...built.map((id) => solo1(id)), ...Object.keys(P).map((id) => solo1(id)), ...(ONLY ? Object.keys(VAR).map((id) => solo1(id)) : []), ...PAIRS].filter((r, i) => i < 2 || !ONLY || ONLY.some((w) => r.label.includes(w)));
 
 const base = createNewGame({ seed: 1 }).crew;
 function crewOf(seed, { a, b, m, liner }) {

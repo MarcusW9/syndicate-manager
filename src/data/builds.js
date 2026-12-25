@@ -275,13 +275,15 @@ Object.assign(PAYLOADS, {
 // is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
 // out for its next action (status `pinned`, as Pinning Shot). Learned with a bow (`bow: true`); any weapon carries it once learned (2026-12-11).
 // Next to Surge Rounds below on a gun: the rounds take HP off a machine, the arrow's shock takes its action.
+// Since 2026-12-25 (owner: "buff surge arrow") the shock also jumps to the next machine of the group, from a hit, a crack or a drop: a gun drops
+// most machines at a hit, so the shock used to be wasted (docs/sims/surge-corrosive-2026-12-25.md).
 Object.assign(PAYLOADS, {
   surgeArrow: {
-    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
-    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
+    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' }, linesNext: { pinned: 'shortOutNext' },
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }, ...['onHit', 'onCrack', 'onKill'].map((when) => ({ when, who: 'nextInGroup', what: { apply: 'pinned' } }))],
     slot: 'payload', needs: { tech: 8 },
-    desc: 'Shorts out any machine hit, even when the shot only cracks the armour, so the machine loses the next action. Does nothing to people. Learned after bow jobs, and works with any weapon.',
-    offer: '{op} could make any shot short out a drone.',
+    desc: 'Shorts out any machine hit, and the shock jumps to the next machine in the group, even if the first is dropped. A shorted machine loses the next action. Does nothing to people. Learned after bow jobs, and works with any weapon.',
+    offer: '{op} could make any shot short out a drone, and the one beside it.',
   },
 });
 
@@ -334,10 +336,10 @@ Object.assign(PAYLOADS, {
   },
   corrosive: {
     id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, lines: { exposed: 'corrode' }, linesNext: { exposed: 'corrodeNext' },
-    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
+    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onPlate', who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onKill', who: 'nextInGroup', what: { apply: 'exposed' } }], // onPlate and onKill (2026-12-25, owner: "buff ... corrosive"): it used to need a status, so alone it never fired
     slot: 'payload', needs: { tech: 10 },
-    desc: 'Exposes any enemy hit who already has a status. If the hit gets past the armour, the next enemy in the group with an armour plate is exposed too. The next hit on an exposed enemy ignores the armour plate and does 20 HP more.',
-    offer: '{op} could load rounds that eat through the armour of any enemy already burning, marked or pinned.',
+    desc: 'Breaking an enemy’s armour plate, or hurting an enemy with a status, exposes that enemy. Dropping an enemy, or hurting one with a status, exposes the next enemy in the group with a plate. The next hit on an exposed enemy ignores the plate and does 20 HP more.',
+    offer: '{op} could load rounds that go on eating through armour after they hit.',
   },
   secondWind: {
     id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [],

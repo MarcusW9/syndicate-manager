@@ -1684,6 +1684,7 @@ export function playRound(b, rng) {
     }
     const spread = new Set();
     for (const { piece, from, by } of sources) {
+      if (offTarget(e.kind, from.id)) continue; // not its kind of body (Surge Arrow: a person going down shocks no machine)
       if (!pieceHolds(b, piece.if, e)) continue;
       if (piece.what === 'refresh') { refresh(killer, from, e); continue; } // Second Wind: the killer's spent move comes back
       const st = piece.what?.spread;
@@ -1708,7 +1709,7 @@ export function playRound(b, rng) {
       }
       // An onKill `apply` (a killer's piece: Rout's fear on the next of the group). Not a hit: a plate does not stop it.
       const ap = piece.what?.apply;
-      if (ap) for (const t of whoOf(piece.who, e, ap, from)) put(t, ap, from, by, killer?.handle, { actor: by, from: e.n });
+      if (ap) for (const t of whoOf(piece.who, e, ap, from)) put(t, ap, from, by, killer?.handle, { actor: by, from: e.n, nextTo: e.n });
     }
     // The Firestarter (2026-12-11): a body burning from their fire goes down, and the rest of its group still up are shaken (those of a kind that
     // breaks and runs: on the others it would do nothing). Not a hit: nothing stops it. Once a fall.
