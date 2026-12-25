@@ -1,4 +1,5 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
+import { expeditionById } from '../core/expeditions.js';
 import { keyBtn } from './keybtn.js';
 import { heistEffects } from '../core/heists.js';
 import { heistById } from '../data/heists.js';
@@ -152,7 +153,7 @@ export function renderMission() {
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
         <p class="muted small">The full report, step by step, is on Today.</p>
-        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
+        ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>` : `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
@@ -163,7 +164,7 @@ export function renderMission() {
         ${levelUpCards(r)}
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
-        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
+        ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>`;
   }
   return `
@@ -173,6 +174,9 @@ export function renderMission() {
       ${renderWatch(watchUi, state, result)}
     </section>`;
 }
+
+/** The finished screen's button: home, unless a journey's fight was won and the crew goes on from here (core/expeditions.js). */
+const goOn = (am) => (am.expedition && expeditionById(state, am.expedition) ? 'Carry on' : 'Head home');
 
 /**
  * The report a finished job just wrote (core/mission.js finish puts it first in the inbox): today's newest report for this
@@ -204,11 +208,12 @@ function renderFinale(s) {
   const SEV = ['light', 'serious', 'critical'];
   const ids = [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id])].filter(Boolean);
   const raid = !!am.raid || !!am.post || !!am.expedition; // a raid on a hall, or a hit post (2026-11-21), pays nothing now, so it is held or given up, not "done" (2026-11-20)
-  const place = am.post ? 'Post' : am.expedition ? 'Ground' : 'Hall'; // an expedition's fight: ground held
-  const title = { completed: raid ? `${place} held` : 'Job done', aborted: raid ? 'Pulled back' : 'Walked away', loss: "Someone didn't come home" }[r.outcome] ?? 'Job over';
+  const place = am.post ? 'Post' : 'Hall';
+  const road = !!am.expedition; // a fight on a journey (2026-12-24): won or driven off, and won, they carry on
+  const title = { completed: road ? 'Fight won' : raid ? `${place} held` : 'Job done', aborted: raid ? 'Pulled back' : 'Walked away', loss: "Someone didn't come home" }[r.outcome] ?? 'Job over';
   // The result stacked in block capitals like a chop, one word group a line (2026-11-10).
-  const zh = { completed: raid ? '守住' : '搞掂', aborted: raid ? '撤退' : '收手' }[r.outcome] ?? '搞掂'; // Cantonese: sorted, hands off; held, pulled back
-  const lines = { completed: raid ? [place, 'Held'] : ['Job', 'Done'], aborted: raid ? ['Pulled', 'Back'] : ['Walked', 'Away'] }[r.outcome] ?? ['Job', 'Over'];
+  const zh = { completed: raid && !road ? '守住' : '搞掂', aborted: raid ? '撤退' : '收手' }[r.outcome] ?? '搞掂'; // Cantonese: sorted, hands off; held, pulled back
+  const lines = { completed: road ? ['Fight', 'Won'] : raid ? [place, 'Held'] : ['Job', 'Done'], aborted: raid ? ['Pulled', 'Back'] : ['Walked', 'Away'] }[r.outcome] ?? ['Job', 'Over'];
   // A death is never stamped (2026-11-10): that outcome gets a plain, quiet title instead of a chop.
   const heading = r.outcome === 'loss'
     ? `<h2 class="finale__title">${esc(title)}</h2>`
@@ -245,7 +250,7 @@ function renderFinale(s) {
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
           <button class="btn btn--ghost" data-action="finale-close">Report</button>
-          ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'finale__go', wide: true })}
+          ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'finale__go', wide: true })}
         </div>
       </div>
     </div>`;

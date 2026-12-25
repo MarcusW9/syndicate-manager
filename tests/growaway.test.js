@@ -18,7 +18,7 @@ const fresh = (seed) => createNewGame({ seed, startCrew: 'fresh' });
 const free = (s) => s.crew.filter((o) => availability(s, o).ok);
 const answerAll = (s) => {
   for (let m = s.inbox.find((x) => (x.kind === 'expedition' || x.kind === 'contract') && !x.resolved); m;
-    m = s.inbox.find((x) => (x.kind === 'expedition' || x.kind === 'contract') && !x.resolved)) s = resolveDecision(s, m.id, 'give');
+    m = s.inbox.find((x) => (x.kind === 'expedition' || x.kind === 'contract') && !x.resolved)) s = resolveDecision(s, m.id, m.kind === 'expedition' ? 'auto' : 'give');
   return s;
 };
 /** Bank enough points in these stats that the next day's experience lifts them. */

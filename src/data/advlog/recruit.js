@@ -199,7 +199,7 @@ export default {
     ],
     failed: [
       'The crew closed the search without a usable name or meeting. Only the finds along the way remained.',
-      'No introduction held up. The expedition produced whatever the crew had found between enquiries.',
+      'No introduction held up. The journey produced whatever the crew had found between enquiries.',
       '{who} brought the search notes home without a confirmed identity. The side finds were all there was to log.',
       'The approach went nowhere. Joss recorded the finds separately and left the recruitment entry empty.',
     ],

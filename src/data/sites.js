@@ -1262,6 +1262,10 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   if (!plot) return SITES[district] ?? SITES.generic;
   // The hash's low bits move together from one salt to the next, so some of a street's layouts never come up (their maps are as they are);
   // the roofs stir it once more first, and every layout does.
-  const pick = (list, salt) => { const h = hash(`${jobId}:${salt}`); return list[(roof ? stir(h) : h) % list.length]; };
-  return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(targetsFor(plot, templateId), 't'));
+  // So do a journey's fights (2026-12-24, core/expeditions.js planFights: ids like x3-2), or a street would have two maps for five fights.
+  // A journey also goes to every place in the district, the ones kept for single jobs too.
+  const road = String(templateId).startsWith('exp:') && String(jobId).includes('-');
+  const stirred = roof || road;
+  const pick = (list, salt) => { const h = hash(`${jobId}:${salt}`); return list[(stirred ? stir(h) : h) % list.length]; };
+  return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
 }

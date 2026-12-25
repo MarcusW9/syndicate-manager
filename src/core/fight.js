@@ -407,7 +407,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false, foes = null }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -464,6 +464,17 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
       b.cap = null;
       raidWave(b, rng, false);
     } else for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
+    b.orders = defaultOrders(b);
+    b.showcaseSeed = Math.floor(rng() * 2 ** 32);
+    if (spots) b.spots = spots;
+    return b;
+  }
+  // A journey's fight (2026-12-24, core/expeditions.js): a yard fight against its own people, `foes` { left: [{ kinds }], every, capAfter, body },
+  // in waves as a big raid's (raidWave). Nobody else is called in, and it is won when the last wave is down or gone.
+  if (type === 'holdYard' && foes) {
+    b.waves = { left: foes.left.map((x) => ({ kinds: [...x.kinds] })), every: foes.every, capAfter: foes.capAfter, body: foes.body, next: 0, wave: 0 };
+    b.maxExtra = 0;
+    raidWave(b, rng, false);
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
     if (spots) b.spots = spots;
@@ -2463,7 +2474,7 @@ function checkEnd(b, rng, say) {
   // The way out: won by rout, every enemy out or fled and none on the way (as the yard is).
   if (b.type === 'holdHack' && b.stage === 1 && !enemiesUp(b).length && !b.arriving.length) { treatWayOut(); return finish(b, 'won', 'end.wayOutWon'); }
   // The yard: won by rout, every enemy out or fled and none on the way (the pressure clock may still bring more before then).
-  if (b.type === 'holdYard' && !enemiesUp(b).length && !b.arriving.length) return finish(b, 'won', 'end.routed');
+  if (b.type === 'holdYard' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.routed');
   // The hall: won by rout, or held when the raiders back off at the round cap with the door still ours.
   if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.hallRouted');
   if (b.type === 'holdHall' && b.cap && b.round >= b.cap && standing(b).length) return finish(b, 'held', 'end.held');
