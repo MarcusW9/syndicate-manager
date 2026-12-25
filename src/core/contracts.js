@@ -34,7 +34,7 @@ import { noteInjury } from './earned.js';
 import { nextRng } from './random.js';
 import { HOME_HALL } from '../data/halls.js';
 import { COUNT_BY_THREAT, FIGHT } from '../data/fights.js';
-import { INJURY_DAYS } from './crew.js';
+import { INJURY_DAYS, canStabilise } from './crew.js';
 import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { pickSite } from '../data/sites.js';
@@ -373,7 +373,7 @@ export function finishPost(state) {
   const am = state.activeMission;
   const c = contractsOf(state).active.find((x) => x.id === am.post);
   const crew = am.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  const medic = crew.some((o) => o.role === 'medic' && !am.untreated.includes(o.id));
+  const medic = crew.some((o) => canStabilise(o) && !am.untreated.includes(o.id));
   const deaths = [];
   for (const id of am.fightDead ?? []) {
     const op = state.crew.find((o) => o.id === id);

@@ -37,7 +37,7 @@ import { enemyName } from './fighttext.js';
 import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
-import { setInjury, availability } from './crew.js';
+import { setInjury, availability, canStabilise } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
 import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
@@ -516,7 +516,7 @@ export function finishRaid(state) {
   const am = state.activeMission;
   const raid = (state.raids ?? []).find((r) => r.id === am.raid);
   const crew = am.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  const medic = crew.some((o) => o.role === 'medic' && !am.untreated.includes(o.id));
+  const medic = crew.some((o) => canStabilise(o) && !am.untreated.includes(o.id));
   const deaths = [];
   for (const id of am.untreated) {
     const op = state.crew.find((o) => o.id === id);

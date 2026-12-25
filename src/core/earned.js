@@ -14,6 +14,7 @@ import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { CLIENTS } from '../data/clients.js';
 import { NAMES } from '../config/names.js';
 import { noteScar } from './marks.js';
+import { VERY_HARD } from '../data/traits.js';
 
 /** A light wound's note on a roll (core/crew.js; 2026-12-15: with its −2, as every other note carries its number; was 'hurt'). */
 export const HURT_NOTE = 'hurt −2';
@@ -226,7 +227,7 @@ export function jobMods(op, { stat, job }) {
   }
   if (sit.has('neural') && earnedOf(op, 'burned_out')) out.push({ value: -1, note: 'Burned Out (neural work) −1' });
   if (earnedOf(op, 'overconfident')) {
-    if ((job.difficulty ?? 0) >= 6) out.push({ value: 1, note: 'Overconfident +1' });
+    if ((job.difficulty ?? 0) >= VERY_HARD) out.push({ value: 1, note: 'Overconfident +1' });
     if (job.safest) out.push({ value: -1, note: 'Overconfident (thinks this is beneath them) −1' });
   }
   if (!job.side && op.condition?.injury === 'light' && earnedOf(op, 'second_wind') && !(job.secondWindUsed ?? []).includes(op.id)) out.push({ value: 2, note: 'Second Wind (shrugs off the hurt) +2' });
@@ -385,7 +386,7 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
     // Overconfident: hard rolls going their way, one after another; any failure resets.
     for (const e of mine.filter((x) => x.kind === 'roll')) {
       if (!e.success) t.hardStreak = 0;
-      else if (e.need - 10 >= 6) t.hardStreak = (t.hardStreak ?? 0) + 1;
+      else if (e.need - 10 >= VERY_HARD) t.hardStreak = (t.hardStreak ?? 0) + 1;
     }
     const over = earnedOf(op, 'overconfident');
     if (over && (failed || wasHurt)) fade(state, op, over, failed ? 'a roll went wrong' : 'got hurt');

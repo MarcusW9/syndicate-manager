@@ -25,7 +25,7 @@ export function availability(state, op) {
   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)
   if (c.fatigue > 85) return { ok: false, reason: 'exhausted' };
-  if (op.traits.includes('superstitious') && state.day % 10 === 4) return { ok: false, reason: 'unlucky day (ends in 4)' };
+  if (state.day % 10 === bornFx(op, 'superstitious')?.unluckyDigit) return { ok: false, reason: 'unlucky day (ends in 4)' };
   return { ok: true, reason: c.fatigue > 60 ? 'fatigued' : c.injury === 'light' ? 'light injury' : 'ready' };
 }
 
@@ -70,10 +70,15 @@ export function packRoll(op, able) {
   return able.length <= 1 ? fx.packAlone : Math.min(fx.packMax, fx.packEach * (able.length - 2));
 }
 
-/** Redliner and Perfectionist (born traits, 2026-12-10): what the job's alert does to their roll. Main jobs only (side work has no alert). */
-export function alertRoll(op, alert = 0) {
+/**
+ * Redliner and Perfectionist (born traits, 2026-12-10): what the job's alert does to their roll. Main jobs only (side work has no alert).
+ * A loud job (2026-12-23; loudJob) counts as one step of alert from the start: its alert mostly stays at 0, so by the alert alone a loud job read
+ * as a quiet one, the wrong way round for both.
+ */
+export function alertRoll(op, alert = 0, loud = false) {
   const red = bornFx(op, 'redliner'), neat = bornFx(op, 'perfectionist');
-  return (red ? (alert > 0 ? red.redPerAlert * alert : red.redQuiet) : 0) + (neat ? (alert > 0 ? neat.perAlert * alert : neat.cleanRoll) : 0);
+  const steps = Math.max(alert, loud ? 1 : 0);
+  return (red ? (steps > 0 ? red.redPerAlert * steps : red.redQuiet) : 0) + (neat ? (steps > 0 ? neat.perAlert * steps : neat.cleanRoll) : 0);
 }
 
 /** The Wingman backing this roller up or lending them Teamwork (a born trait, 2026-12-10), or null. */
@@ -105,6 +110,15 @@ export function primaRoll(op, { stat, approach, crew, able, top }) {
   const others = fx ? able.filter((o) => o.id !== op.id) : [];
   if (!others.length) return 0;
   return others.every((o) => effectiveStat(o, stat, { approach, crew }).value < top.value) ? fx.topRoll : 0;
+}
+
+/**
+ * Superstitious on a roll (2026-12-24): +luckyRoll on every roll of a job that started on a day ending in luckyDigit. `day` is the day the job
+ * started (core/mission.js startDay), or today on the plan (`startDay` on the template, core/squad.js readContext). Side work passes none.
+ */
+export function luckyRoll(op, day) {
+  const fx = bornFx(op, 'superstitious');
+  return fx && day != null && day % 10 === fx.luckyDigit ? fx.luckyRoll : 0;
 }
 
 /** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
@@ -194,12 +208,12 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false, day = null } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
   const noHelp = job?.side || (incident && !TEAMWORK.incidents);
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, day, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
   // A Prima Donna who would have backed the roller up or lent the most Teamwork, and won't (2026-12-11): said in the notes (`snub`).
   if (able.some((o) => o.id !== top.op.id && aloof(o))) ctx.snub = snubOf(able, top, stat, { approach, crew }, ctx, noHelp);
   const notes = [...top.notes];
@@ -269,8 +283,8 @@ export const CREW_RULES = [
   { id: 'pack-animal', applies: (op, { able, wheel }) => !wheel && packRoll(op, able) !== 0, value: (op, { able }) => packRoll(op, able),
     note: (op, { able }, v) => (v < 0 ? `Pack Animal, alone −${-v}` : `Pack Animal, ${able.length} together +${v}`) },
   // Redliner and Perfectionist: the job's alert (alertRoll). Not on side work, which has no alert.
-  { id: 'alert-born', applies: (op, { job, alert }) => !job?.side && alertRoll(op, alert ?? 0) !== 0, value: (op, { alert }) => alertRoll(op, alert ?? 0),
-    note: (op, { alert }, v) => `${bornFx(op, 'redliner') ? 'Redliner' : 'Perfectionist'}, ${alert ? `alert ${alert}` : 'all quiet'} ${v > 0 ? '+' : '−'}${Math.abs(v)}` },
+  { id: 'alert-born', applies: (op, ctx) => !ctx.job?.side && alertRoll(op, ctx.alert ?? 0, loudJob(ctx)) !== 0, value: (op, ctx) => alertRoll(op, ctx.alert ?? 0, loudJob(ctx)),
+    note: (op, ctx, v) => `${bornFx(op, 'redliner') ? 'Redliner' : 'Perfectionist'}, ${ctx.alert ? `alert ${ctx.alert}` : loudJob(ctx) ? 'a loud job' : 'all quiet'} ${v > 0 ? '+' : '−'}${Math.abs(v)}` },
   // Wingman: the crewmate backing the roller up (backup) or lending Teamwork (helper) is a Wingman: one more. Rolling themselves: one less.
   { id: 'wingman', applies: (op, ctx) => !!wingmanFor(op, ctx), value: (op, ctx) => bornFx(wingmanFor(op, ctx), 'wingman').wingLend,
     note: (op, ctx, v) => `${wingmanFor(op, ctx).handle}, their Wingman +${v}` },
@@ -278,7 +292,7 @@ export const CREW_RULES = [
   // Storm-Steady: a crisis or incident with typhoon signals or a gale in it (data/situations.js `weather`).
   { id: 'storm-steady', applies: (op, { job }) => !!bornFx(op, 'storm_steady') && (job?.situations ?? []).includes('weather'), value: (op) => bornFx(op, 'storm_steady').weatherRoll,
     note: (op, ctx, v) => `Storm-Steady, in the weather +${v}` },
-  // Cautious (2026-12-11, the mirror of Overconfident): +1 on the safest option the crew can take, −1 on a very hard roll (difficulty 6+).
+  // Cautious (2026-12-11, the mirror of Overconfident): +1 on the safest option the crew can take, −1 on a very hard roll (VERY_HARD, 14+; 6+ until 2026-12-23).
   { id: 'cautious', applies: (op, { job }) => cautiousRoll(op, job) !== 0, value: (op, { job }) => cautiousRoll(op, job),
     note: (op, ctx, v) => (v > 0 ? `Cautious, the safe option +${v}` : `Cautious, a long shot −${-v}`) },
   // The second batch (2026-12-11; data/traits.js). First Through the Door and Slow Starter: by the roller's own rolls so far on the job (pacedRoll).
@@ -293,6 +307,11 @@ export const CREW_RULES = [
   { id: 'by-the-book', applies: (op, { recommended, wheel }) => !wheel && recommended > 0 && !!bornFx(op, 'by_the_book'),
     value: (op, { able, recommended }) => (able.length === recommended ? bornFx(op, 'by_the_book').sizeRoll : bornFx(op, 'by_the_book').offSize),
     note: (op, { able, recommended }, v) => (v > 0 ? `By the Book, ${recommended} as planned +${v}` : `By the Book, ${able.length} where ${recommended} were planned −${-v}`) },
+  // Superstitious (2026-12-24): a job started on a lucky day (luckyRoll).
+  { id: 'superstitious', applies: (op, { day }) => luckyRoll(op, day) !== 0, value: (op, { day }) => luckyRoll(op, day), note: (op, ctx, v) => `Superstitious, a lucky day +${v}` },
+  // Silver Tongue (2026-12-23): social when someone is threatening the crew (data/situations.js `threat`), beside the talking choice it opens.
+  { id: 'silver-tongue', applies: (op, { stat, job }) => stat === 'social' && !!bornFx(op, 'silver_tongue') && (job?.situations ?? []).includes('threat'), value: (op) => bornFx(op, 'silver_tongue').threatSocial,
+    note: (op, ctx, v) => `Silver Tongue, talking them down +${v}` },
   // Has a Sheet: social on a job for a client loyal to small crews (`job.street`: data/clients.js prefers 'street'). The heat is core/mission.js lawAndRecords.
   { id: 'has-a-sheet', applies: (op, { stat, job }) => stat === 'social' && !!job?.street && !!bornFx(op, 'has_a_sheet'), value: (op) => bornFx(op, 'has_a_sheet').streetSocial,
     note: (op, ctx, v) => `Has a Sheet, the street's people +${v}` },
@@ -318,6 +337,18 @@ export function bestFor(crew, stat, ctx) {
     if (!best || s.value > best.value) best = { op, ...s };
   }
   return best;
+}
+
+/** Steady Hands (a born trait): what it adds to Medical when keeping someone alive, 0 without it. On a job here, in a fight core/fight.js runnerOf `steady`. */
+export const steadyHands = (op) => bornFx(op, 'steady_hands')?.stabiliseBonus ?? 0;
+/** Who can keep a critically wounded crewmate alive: a medic, or anyone with Steady Hands (2026-12-23; it needed the medic role before). */
+export const canStabilise = (op) => op.role === 'medic' || steadyHands(op) > 0;
+/** The one who does it: the medic, unless someone with Steady Hands is better at it. Nobody critical. Undefined with neither. */
+export function stabiliserIn(crew, ctx = {}) {
+  const able = crew.filter((o) => o.condition.injury !== 'critical');
+  const medic = able.find((o) => o.role === 'medic');
+  const value = (o) => effectiveStat(o, 'medical', { ...ctx, crew }).value + steadyHands(o);
+  return able.filter((o) => o !== medic && steadyHands(o) > 0).reduce((best, o) => (!best || value(o) > value(best) ? o : best), medic);
 }
 
 export const findRole = (crew, role) => crew.find((op) => op.role === role && op.condition.injury !== 'critical');

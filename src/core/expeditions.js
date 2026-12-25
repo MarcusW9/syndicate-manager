@@ -20,7 +20,7 @@ import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, expeditionTemplate } from '../data/expeditions.js';
 import { POST_THREAT } from '../data/contracts.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury, INJURY_DAYS } from './crew.js';
+import { availability, crewRoll, worsenInjury, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -323,7 +323,7 @@ export function finishExpeditionFight(state) {
   const am = state.activeMission;
   const e = expeditionById(state, am.expedition);
   const crew = am.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  const medic = crew.some((o) => o.role === 'medic' && !am.untreated.includes(o.id));
+  const medic = crew.some((o) => canStabilise(o) && !am.untreated.includes(o.id));
   const deaths = [];
   for (const id of am.fightDead ?? []) {
     const op = state.crew.find((o) => o.id === id);

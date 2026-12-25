@@ -247,8 +247,8 @@ function armouryPanel(ui, state, { tab, stash, groups, crew, worn }) {
       const bySlot = (list, slotOf) => Object.entries(SLOTS).map(([slot, s]) => [s.name, list.filter((x) => slotOf(x) === slot)]).filter(([, l]) => l.length);
       return `
       <p class="tx-intro">Overwatch needs a long rifle, a drone or a cyberdeck. New guns, bows, Liners and shotguns come in every Monday, each one different.</p>
-      ${[['rifle', "This week's rifles"], ['pistol', "This week's sidearms"], ['bow', "This week's bows"], ['liner', "This week's Liners"], ['shotgun', "This week's shotguns"]].map(([type, t]) => {
-        const shelf = offers.filter((o) => o.type === type);
+      ${[[['rifle', 'assault'], "This week's rifles"], [['pistol'], "This week's sidearms"], [['bow'], "This week's bows"], [['liner'], "This week's Liners"], [['shotgun'], "This week's shotguns"]].map(([types, t]) => {
+        const shelf = offers.filter((o) => types.includes(o.type)); // long and assault rifles on one shelf, as in the other look
         return `${grp(t, shelf.length)}${shelf.length ? `<ul class="tx-tbl tx-shop">${shelf.map((o) => offerRow(ui, state, o)).join('')}</ul>` : '<p class="tx-intro">Sold out.</p>'}`;
       }).join('')}
       ${bySlot(forSale, (type) => GEAR[type].slot).map(([name, list]) => `${grp(name)}

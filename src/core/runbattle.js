@@ -238,7 +238,7 @@ export function resolveBattleDecision(state, am, choice, view) {
     noteInjury(state, patient, 'serious');
     am.out = [...(am.out ?? []), patient.id];
     const was = b.runners.find((x) => x.id === patient.id);
-    b.runners = [...b.runners.filter((x) => x.id !== patient.id), { ...runnerOf(sb, am.approach), spot: was?.spot ?? null, cover: was?.cover ?? BATTLE.startCover }];
+    b.runners = [...b.runners.filter((x) => x.id !== patient.id), { ...runnerOf(sb, am.approach, [...b.runners.filter((x) => x.id !== patient.id).map((x) => opById(state, x.id)), sb]), spot: was?.spot ?? null, cover: was?.cover ?? BATTLE.startCover }];
     b.door = b.door.filter((id) => id !== patient.id);
     const report = `${sb.handle} came in from standby, dragged ${patient.handle} clear and took their place in the fight.`;
     record(am, { kind: 'decision', standby: { id: sb.id, handle: sb.handle }, rescued: { id: patient.id, handle: patient.handle }, text: view.text, choice: choice.label, why, report, choiceCost: {} });
