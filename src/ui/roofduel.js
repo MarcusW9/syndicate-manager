@@ -12,7 +12,8 @@ import { rollLook, HAS_LOOKS } from '../core/looks.js';
 import { figure } from './figure.js';
 import { gearArt, lightOf, portrait } from './art.js';
 import { RoofFighter } from './roofrig.js';
-import { playSound } from './sound.js';
+import { playSound, loadSounds } from './sound.js';
+import { holdScene } from './music.js';
 import { esc } from './shared.js';
 import { keyBtn } from './keybtn.js';
 
@@ -66,7 +67,7 @@ const SWINGS = {
 const KICK = [[0, { legN: 78, legNk: 118, rr: -8, legF: -4, legFk: 16 }, 1100], [0.12, { legN: 96, legNk: 2, ftN: -72, rr: -28, legF: -6, legFk: 14, armN: -30, armNe: 60, armF: 40, armFe: 70, head: 16 }, 1700]];
 const STEADY = { rr: 9, legN: 42, legNk: 36, legF: -36, legFk: 10, head: 3 };
 const LYING = { d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 };
-const SHOT = { shotgun: 'sniper', rifle: 'sniper', assault: 'assault', pistol: 'pistol', liner: 'beam', bow: 'bowLoose' };
+const SHOT = { shotgun: 'shotgun', rifle: 'sniper', assault: 'assault', pistol: 'pistol', liner: 'beam', bow: 'bowLoose' };
 
 /**
  * Play it over everything. o: { duel, ops: [ours, theirs], names, items: [item|null, item|null], crowd: [[ops], [ops]], result: { won, text } }.
@@ -84,6 +85,7 @@ export function playRoofDuel(o) {
   const F = o.ops.map((op, i) => { const f = new RoofFighter(root.querySelectorAll('.rd-fig')[i], figure(op, { id: `rd${i}`, build: 'sd', style: 'cool' }), d.held[i], heldArt(d.held[i], op, o.items?.[i])); f.i = i; return f; });
   const other = (f) => F[1 - f.i];
   const wasFocus = document.activeElement;
+  loadSounds(); holdScene('fight'); // the fight's music while it is on screen
   let live = true, leave; const left = new Promise((ok) => { leave = ok; });
 
   // ---- the backdrop, and the two tongs along the wall, each drawn once in two poses
@@ -150,7 +152,7 @@ export function playRoofDuel(o) {
   const hop = (f, h, dur) => tween(dur, (t) => { f.air = h * 4 * t * (1 - t); }, 'lin').then(() => { f.air = 0; dust(f.x, f.y, 4, 0.6); });
   const flip = (f, dir, dur) => tween(dur, (t) => { f.spin = 360 * dir * t; }, 'io').then(() => { f.spin = 0; });
   const roll = (f, x, dur) => { f.act([[0, TUCK, 900], [dur * 0.82, {}, 400]], 0); f.whirl = 0; dust(f.x, f.y, 5); return Promise.all([move(f, x, dur, { e: 'io' }), flip(f, (x - f.x) * f.face > 0 ? 1 : -1, dur)]); };
-  const swing = (f, n, hold = 0.12) => { f.whirl = 0; if (f.rods) f.nv += n === 1 ? 900 : -900; f.act((f.rods ? SWINGS.rods : SWINGS.fists)[n], hold); hear('miss', f); };
+  const swing = (f, n, hold = 0.12) => { f.whirl = 0; if (f.rods) f.nv += n === 1 ? 900 : -900; f.act((f.rods ? SWINGS.rods : SWINGS.fists)[n], hold); hear('swing', f); };
   const body = (f, h = 92) => [f.x - f.face * 4, f.y - (h + f.air) * f.s];
 
   /** A blow lands: the beat's own numbers, once. */
@@ -218,7 +220,7 @@ export function playRoofDuel(o) {
       }
       const order = [0, 1, 2].sort(() => rng() - 0.5); const n = Math.floor(rnd(3)); // blows that are read before the one that counts
       for (let i = 0; i < n; i++) { swing(a, order[i]); go(near2(a, 122, 0.12, { run: 0 })); await wait(0.15); const p = [v.x - v.face * -30, v.y - 92 * v.s]; v.act(v.hold ? [[0, { ga: -72, gx: 24, gy: 12, rr: -6 }, 1700]] : [[0, { armN: 100, armNe: 66, armF: 96, armFe: 60, rr: -8 }, 1700]], 0.1); sparks(p, a.face, 5, '#ffe08a', 380); hear('crack', v); await wait(0.13); }
-      if (rng() < 0.4) { a.act(KICK, 0.14); go(near2(a, 98, 0.14, { run: 0 })); hear('miss', a); await wait(0.16); } else { swing(a, order[2]); go(near2(a, 120, 0.12, { run: 0 })); await wait(0.15); }
+      if (rng() < 0.4) { a.act(KICK, 0.14); go(near2(a, 98, 0.14, { run: 0 })); hear('swing', a); await wait(0.16); } else { swing(a, order[2]); go(near2(a, 120, 0.12, { run: 0 })); await wait(0.15); }
       if (b.hit) { const ends = hurt(v, b, { push: 30, high: rng() < 0.5 }); if (ends) return ends; } else block(v, b, 24);
       await wait(0.28); return null;
     },
@@ -305,7 +307,7 @@ export function playRoofDuel(o) {
   }
 
   // ---- controls
-  const close = () => { if (!live) return; live = false; cut(); window.removeEventListener('resize', size); document.removeEventListener('keydown', key, true); root.remove(); wasFocus?.focus?.({ preventScroll: true }); leave(); };
+  const close = () => { if (!live) return; live = false; holdScene(null); cut(); window.removeEventListener('resize', size); document.removeEventListener('keydown', key, true); root.remove(); wasFocus?.focus?.({ preventScroll: true }); leave(); };
   const key = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (root.classList.contains('is-over')) close(); else finish(); return; }
     if (e.key !== 'Tab') return;
