@@ -23,7 +23,7 @@ import { asideFor, capLog } from './advlog.js';
 import { CONTRACT_KINDS, SLOT_PAY, POST_THREAT, INCIDENT_LINES, HELP_ROUNDS } from '../data/contracts.js';
 import { CLIENTS } from '../data/clients.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
+import { availability, crewRoll, wound, setInjury } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { d20, hashRng, pick } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -214,7 +214,7 @@ function playDay(state, c) {
     const text = fill(pick(rng, k.rough), vars);
     const extra = [];
     if (rng() < 0.5) {
-      setInjury(roll.op, worsenInjury(roll.op.condition.injury, 'light'));
+      wound(roll.op, 'light');
       noteInjury(state, roll.op, roll.op.condition.injury);
       extra.push(`${roll.op.handle}: ${roll.op.condition.injury} injury.`);
     } else {
@@ -385,7 +385,6 @@ export function finishPost(state) {
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }

@@ -8,7 +8,7 @@ import { incidentById, incidentDifficulty, difficultyParts, handlerFor, bestSave
 import { overwatchKit, kitsFor } from './gear.js';
 import { crewRoll, effectiveStat, APPROACHES, spottedBodies, luckyRoll } from './crew.js';
 import { successChance, riskLabel, rollTarget, assessJob } from './risk.js';
-import { availability, MAX_EXTRA_CREW, maxCrew } from './crew.js';
+import { availability, MAX_EXTRA_CREW, maxCrew, canStabilise } from './crew.js';
 import { jobView } from './jobs.js';
 import { intelFor } from './sidetasks.js';
 import { WATCHED_PENALTY, watchedIn } from './heat.js';
@@ -59,7 +59,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
     diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null,
     job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}),
     lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null,
-    wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value } : null,
+    wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value, ...(canStabilise(wheels) ? { keeps: true } : {}) } : null,
     // The shotgun's cone reads the map (2026-12-16): with one in the crew the read plays on the job's site, as the run will (core/runfight.js fightStage).
     ...(crew.some((op) => weaponOf(op)?.shotgun) && BATTLE.spotsIn.includes(template.district) ? { spots: stageSpots(pickSite(template.district, jobId, template.id), zone, stageNeed(crew.length)) } : {}),
   });

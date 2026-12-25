@@ -13,7 +13,7 @@ import { SIDE_TASKS } from '../data/sideTasks.js';
 import { CLIENTS } from '../data/clients.js';
 import { CAST } from '../data/cast.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury } from './crew.js';
+import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { nextRng } from './random.js';
 import { d20 } from './rng.js';
@@ -189,7 +189,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
     const f = task.fail ?? {};
     if (f.heat) { addHeat(state, task.district, f.heat); results.push({ tone: 'warn', text: `Heat +${f.heat} in ${districtText(task.district)}.` }); }
     if (f.injury) {
-      setInjury(roll.op, worsenInjury(roll.op.condition.injury, f.injury));
+      wound(roll.op, f.injury);
       noteInjury(state, roll.op, roll.op.condition.injury);
       results.push({ tone: 'bad', text: `${roll.op.handle}: ${roll.op.condition.injury} injury.` });
     }

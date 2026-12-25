@@ -48,7 +48,7 @@ export function duelFor(state, m) {
   const duel = m?.payload?.duel; if (!duel) return null;
   const op = state.crew.find((o) => o.id === duel.opId); const card = state.rivals.cards.find((c) => c.id === duel.cardId);
   if (!op || !card) return null;
-  const ours = state.crew.filter((o) => o.id !== op.id && !o.freelance && !isAway(state, o) && ['healthy', 'light'].includes(o.condition.injury)).slice(0, 4);
+  const ours = state.crew.filter((o) => o.id !== op.id && !o.freelance && !isAway(state, o) && !o.condition.patched && ['healthy', 'light'].includes(o.condition.injury)).slice(0, 4);
   const theirs = state.rivals.cards.filter((c) => c.tongId && c.tongId === card.tongId && c.id !== card.id).slice(0, 4).map((c) => dossierOf(state, c));
   return { duel, op, card, rival: dossierOf(state, card), ours, theirs };
 }
