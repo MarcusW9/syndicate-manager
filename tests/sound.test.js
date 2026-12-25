@@ -17,6 +17,11 @@ test('our shot: the gun, then what lands', () => {
   assert.deepEqual(ids({ do: 'fire', from: 'a', to: 'e:1', wide: [0.4, 0], dur: 240 }), ['pistol', 'ricochet']);
 });
 
+test('the small people raise the gun first, and the shot sounds as the round leaves it', () => {
+  const at = (from, to) => stepSounds({ do: 'fire', from, to, hit: true, dur: 240, leaves: 130 }, units).map((x) => x.at);
+  assert.deepEqual(at('a', 'e:1'), [130, 240]); assert.deepEqual(at('e:1', 'a'), [130, 240]);
+});
+
 test('the hit sounds when the picture lands it', () => {
   const [gun, hit] = stepSounds({ do: 'fire', from: 'a', to: 'e:1', hit: true, dur: 240 }, units);
   assert.equal(gun.at, 0);

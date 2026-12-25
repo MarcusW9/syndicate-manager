@@ -2981,6 +2981,22 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-trail.is-old { opacity: 0.55; }
 .fs-trail.is-route { stroke: #fff3b0; opacity: 1; }
 .fs-trail.is-gone { opacity: 0; }
+/* A round among the small people (ui/fightrounds.js, 2026-12-25): it takes its tail with it, and the hit cracks. */
+.fs-streak, .fs-spit, .fs-crackle { pointer-events: none; }
+.fs-streak__glow { fill: #ffa62e; opacity: 0.85; filter: drop-shadow(0 0 2.5px #ff8a1e); }
+.fs-streak__core { fill: #fffbe6; }
+.fs-spit { stroke: #ffd27a; stroke-width: 0.8; stroke-linecap: round; }
+.fs-crackle { fill: #fffbe6; filter: drop-shadow(0 0 3px #ffb040); transform-box: fill-box; transform-origin: center; animation: fs-crackle 0.2s ease-out forwards; }
+@keyframes fs-crackle { 0% { transform: scale(0.4); } 35% { transform: scale(1.15); } 100% { transform: scale(0.5); opacity: 0; } }
+.fs-streak.is-foe .fs-streak__glow { fill: #ff5d6e; filter: drop-shadow(0 0 2px #ff3b52); }
+.fs-streak.is-shock .fs-streak__glow, .fs-streak.is-light .fs-streak__glow { fill: #7fd8ff; filter: drop-shadow(0 0 2px #7fd8ff); }
+.fs-streak.is-arrow .fs-streak__glow { fill: #b9c2cf; filter: none; }
+.fs-spit.is-stone { stroke: #a9afba; } .fs-stonechip { fill: #6c7381; pointer-events: none; } .fs-brass { fill: #e2b04e; pointer-events: none; }
+.fs-puff { fill: #aab0bb; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: fs-puff 0.6s ease-out forwards; }
+@keyframes fs-puff { from { opacity: 0.5; transform: scale(0.5); } to { opacity: 0; transform: translateY(-4px) scale(2.3); } }
+.fs-hang { stroke: #c9d0da; stroke-linecap: round; pointer-events: none; animation: fs-hang 0.7s ease-out forwards; }
+@keyframes fs-hang { from { opacity: 0.4; stroke-width: 0.7; } to { opacity: 0; stroke-width: 3; } }
+@media (prefers-reduced-motion: reduce) { .fs-crackle { animation: none; } }
 .fs-sparkle { stroke: #fff3b0; stroke-width: 1; stroke-linecap: round; animation: fs-ghost 0.38s ease-out forwards; }
 .fs-impact { fill: none; stroke: #ffd860; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: fs-impact 0.5s ease-out forwards; }
 @keyframes fs-impact { from { transform: scale(0.5); opacity: 1; } to { transform: scale(5); opacity: 0; } }
@@ -6601,6 +6617,18 @@ button.rband__h:disabled { cursor: default; }
 .fb.is-carried > .fb__body { filter: brightness(0.8); }
 .fb.is-foe.is-down { opacity: 0.5; }
 .fb.is-litter { opacity: 0.45; } .fb.is-litter .fb__ring { display: none; } .fb.is-litter > .fb__body { filter: saturate(0.3) brightness(0.5); }
+/* What the small people do in a move (ui/fightacts.js, 2026-12-25): the flames, the ice and the frost are on the person, so the rings that stood for them go. */
+.siteplan--tilt .sp-token > :is(.fs-st--burning, .fs-st--frozen), .siteplan--tilt .sp-token > .fs-st--chilled :is(.fs-frost__rim, .fs-frost__spike), .siteplan--tilt .fs-bow { display: none; } /* the bow in their hands is the bow */
+.fb-flame { fill: #ff7a2e; transform-origin: 0 0; animation: fb-lick 0.5s ease-in-out infinite alternate; } .fb-flame.is-core { fill: #ffe08a; }
+@keyframes fb-lick { from { transform: scale(0.8, 0.7) skewX(-8deg); } to { transform: scale(1.08, 1.22) skewX(9deg); } }
+.fb-ice { animation: fb-close 0.22s ease-out; } .fb-ice path { fill: #8fdcff; fill-opacity: 0.42; stroke: #e6f8ff; stroke-width: 0.7; stroke-linejoin: round; }
+.fb-ice .is-side { fill: #3f9fd0; fill-opacity: 0.4; stroke: none; } .fb-ice .is-line { fill: none; stroke-opacity: 0.8; stroke-width: 0.6; }
+@keyframes fb-close { from { transform: scale(1.5, 0.2); opacity: 0; } }
+.fb-rime { fill: #d9f4ff; opacity: 0.85; } .fb-breath { fill: #e6f8ff; opacity: 0; animation: fb-breath 1.4s ease-out infinite; }
+@keyframes fb-breath { 0% { opacity: 0; transform: none; } 25% { opacity: 0.75; } 100% { opacity: 0; transform: translate(6px, -4px); } }
+.fb-piece { fill: #8fdcff; fill-opacity: 0.5; stroke: #eafaff; stroke-width: 0.6; } .fb-chunk { fill: #c4cad3; stroke: #39424f; stroke-width: 0.5; } .fb-chunk.is-acid { fill: #a6d94a; }
+.fb__body.is-dark { filter: brightness(0.45) saturate(0.4); }
+@media (prefers-reduced-motion: reduce) { .fb-flame, .fb-ice, .fb-breath { animation: none; } }
 .fb.is-iced > .fb__body { filter: brightness(1.25) saturate(0.5) hue-rotate(-12deg); }
 .fb.is-hot > .fb__body { filter: brightness(2.4) saturate(0.4); }
 .fs-spotlit .fb:not(.is-lit) > .fb__body { filter: brightness(0.45) saturate(0.6); }
