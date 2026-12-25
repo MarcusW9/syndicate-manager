@@ -24,9 +24,9 @@
   }
   function round(m) { let c = base(m); c.guards.forEach((g) => { g.st = undefined; }); if (m.lines) { c.lines = m.lines(c); return c; } return forceEffect(c, m.effect); }
   async function play() {
-    const id = ++run, m = cur, acted = ver > 0; globalThis.Moves = acted ? Acting : null; Acting.fire = acted && m.looks ? m.looks[ver - 1].id : null;
+    const id = ++run, m = cur, acted = ver > 0; globalThis.Moves = acted ? Acting : null;
     plan?.syncFight(null);
-    $('map').innerHTML = `${SCENE.svg}<span class="watch__caption" hidden></span>`; const svg = $('map').querySelector('.siteplan'), cap = $('map').querySelector('.watch__caption'); svg.classList.toggle('acted', acted); svg.classList.toggle('firing', !!Acting.fire); $('map').classList.toggle('is-close', close); let ct = 0;
+    $('map').innerHTML = `${SCENE.svg}<span class="watch__caption" hidden></span>`; const svg = $('map').querySelector('.siteplan'), cap = $('map').querySelector('.watch__caption'); svg.classList.toggle('acted', acted); $('map').classList.toggle('is-close', close); let ct = 0;
     const crew = SCENE.crew.map((o, i) => ({ ...o, gear: { weapon: SCENE.items[i === 0 ? m.w : ['assault', 'pistol', 'rifle'][i - 1]] } }));
     const me = plan = bindSitePlan(svg, { team: crew, zone: 'in', site: SCENE.site, speed: () => slow, pace: () => 'watch', crew: (q) => crew.find((o) => o.id === q) ?? null, caption: (t, tier) => { if (!t || id !== run) return; cap.textContent = t; cap.dataset.tier = tier ?? ''; cap.hidden = false; clearTimeout(ct); ct = setTimeout(() => { cap.hidden = true; }, 2400 * slow); } });
     me.syncFight(base(m)); await wait(900); if (id !== run) return;

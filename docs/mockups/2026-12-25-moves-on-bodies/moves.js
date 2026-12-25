@@ -9,10 +9,7 @@
   const out = (c, n) => { const g = c.guards.find((q) => q.n === n); g.out = true; g.hp = g.hpExact = 0; c.stage.units[`e:${n}`].stance = 'down'; };
   window.MOVES = [
     ['Every shot', [
-      { id: 'gunfire', name: 'Ordinary fire', w: 'assault', calm: 9000, now: 'Each shot is a line drawn all at once. Between moves, faint lines appear beside people, nobody aims or fires them, and they land on nothing.', looks: [
-        { id: 'land', name: 'A: Every round lands', note: 'They aim, fire and kick. A fast round leaves the gun and always ends somewhere: a hit cracks on the body, a miss chips the street by their feet or flies on past, and they duck it.' },
-        { id: 'flash', name: 'B: Flash and strike', note: 'No round to see, as with a real gun: a muzzle flash, smoke, a brass case, a ripple in the air, and the strike at the same instant.' },
-        { id: 'guns', name: 'C: Each gun its own', note: 'Look A, and every weapon fires its own way: assault rifles in bursts of three, a pistol in single shots, the sniper’s rifle in one heavy round that leaves smoke hanging. Cases drop by their feet.' }],
+      { id: 'gunfire', name: 'Ordinary fire', w: 'assault', calm: 9000, built: 'You picked C: Each gun its own, and it is built: this is the game’s own.',
         lines: (c) => { st(c, 1); st(c, 3); return [hit(1), shotAt(2, 'r2'), hit(3, { actor: 'r4' }), hit(2, { actor: 'r3', success: false, key: 'attackMiss', damage: 0, hpDamage: 0, hpLeft: 25 }), shotAt(1, 'r1'), hit(2, { actor: 'r2', success: false, key: 'attackMiss', damage: 0, hpDamage: 0, hpLeft: 25 })]; } }]],
     ['Special moves', [
       { id: 'ricochet', name: 'Ricochet', w: 'assault', built: 'You picked A: Hot round, and it is built: this is the game’s own.', lines: () => [hit(1, { burst: true }), hit(2, { burst: true }), hit(3, { burst: true })] },

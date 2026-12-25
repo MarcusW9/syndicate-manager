@@ -20,7 +20,7 @@ Owner: "do you want to do all the moves, abilities and how they appear", after t
 
 - `moves.js`: the 33 moves, their notes, and the made-up round each one plays.
 - `acts.js`: the proposal, all of it (`muzzle`, `step`, `hold`, `frame`). What gets picked is built from here.
-- `shots.js`: ordinary fire, three looks (2026-12-25, the owner: "right now they're lines which sometimes miss"): A Every round lands, B Flash and strike, C Each gun its own. Waiting for the pick. A move with `looks` in `moves.js` shows each as its own version.
 - **Decided:** Ricochet, A Hot round (2026-12-25), built in `src/ui/fightrounds.js`; the page plays the game's own (`built` in `moves.js`). Its other two looks are in git history (`ricochet.js`).
+- **Decided:** Ordinary fire, C Each gun its own (2026-12-25), built in the same file. Its three looks are in git history (`shots.js`).
 - `page.js`, `page.css`, `index.html`: the page.
 - `scene.js`, `stage.js`, `stage.css`: made by `node docs/mockups/2026-12-25-moves-on-bodies/build.mjs` (from the repo root) out of the game's own stage, with the hooks `acts.js` needs added at build time. Don't edit them; run it again if the stage changes.

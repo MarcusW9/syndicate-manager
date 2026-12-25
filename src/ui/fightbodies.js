@@ -192,7 +192,7 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
         }
         aim(A, pb);
         if (s.look === 'ricochet') { kick(A, true); B.from = pa; B.hard = true; if (s.hit || s.fell) spin(B, pa, s.dur + 70); else after(land, () => duck(B, pa)); break; }
-        if (s.close || s.counter) { look(B, pa); swing(A, s.hitAt ?? s.dur); } else kick(A, A.w === 'shotgun');
+        if (s.close || s.counter) { look(B, pa); swing(A, s.hitAt ?? s.dur); } else if (s.leaves == null) kick(A, A.w === 'shotgun'); // else the gun jumps as each round leaves it (recoil)
         B.from = pa; B.hard = !!s.strong;
         if (!s.hit && !s.fell) after(land, () => duck(B, pa));
         break;
@@ -410,6 +410,20 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
       const u = all.get(id); if (!u?.f || u.perch || u.bare || u.f.kind !== 'gun' || out(u)) return null;
       const x = u.at[0] + u.sx, y = u.at[1] + u.sy, d = Math.hypot(to[0] - x, to[1] - y) || 1, r = u.f.hold === 'long' ? 11 : 9;
       return [x + ((to[0] - x) / d) * r, y + ((to[1] - y) / d) * r * 0.8 + (u.low ? 3 : -1)];
+    },
+    /** What they fire: a key of ui/fightrounds.js GUNS, or null for whoever shoots nothing (nunchaku, bare hands). */
+    gun: (id) => { const u = all.get(id); return !u || u.bare || u.f?.kind === 'nun' ? null : u.w ?? 'smg'; },
+    /** Free to fire between moves: up, in the fight, and not keeping down, on the move, frozen or busy with something else. */
+    idle: (id) => { const u = all.get(id); return !!u && !u.hidden && !u.perch && !out(u) && !u.iced && u.v < 12 && !u.f?.clip && !u.g.classList.contains('fs-hunker') && !u.g.classList.contains('is-ducked'); },
+    aim: (id, at) => { const u = all.get(id); if (u) aim(u, at, 0.9); },
+    /** The gun jumps in their hands; k: against a pistol's. */
+    recoil: (id, k) => { const u = all.get(id); if (!u || out(u) || still()) return; if (u.mach) { u.kick = 1.3; return; } const v = u.f.vel; v.gx -= 260 * k; v.ga -= 330 * k; v.rr -= 90 * k; },
+    dodge: (id, from) => { const u = all.get(id); if (u && !u.f?.clip && !u.iced) duck(u, from); },
+    /** The point of their cover a round from `from` strikes: the barrier they keep behind, else just in front of them. Null in the open. */
+    shelter: (id, from) => {
+      const u = all.get(id); if (!u || u.perch || !covered(u)) return null;
+      const x = u.at[0] + u.sx, y = u.at[1] + u.sy, w = walls.find((q) => Math.hypot(q.at[0] - u.at[0], q.at[1] - u.at[1]) < 14 && (q.at[0] - x) * (from[0] - x) >= 0), d = Math.hypot(from[0] - x, from[1] - y) || 1;
+      return w ? [w.at[0], w.at[1] + 2] : [x + ((from[0] - x) / d) * 9, y + ((from[1] - y) / d) * 9 + 2];
     },
     /** How far this one's body stands aside of their spot, or null. */
     aside: (id) => { const u = all.get(id); return u && !u.perch && (u.sx || u.sy) ? [u.sx, u.sy] : null; },

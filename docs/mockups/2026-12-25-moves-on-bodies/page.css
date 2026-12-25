@@ -30,10 +30,4 @@ nav h3{font-size:19px;color:var(--mut);margin:12px 0 4px}nav h3:first-child{marg
 .acted .fs-bow{display:none} /* the bow in their hands is the bow */
 .two.is-many{grid-template-columns:repeat(4,auto);width:100%}.two.is-many button{min-width:0;padding-inline:8px;font-size:17px;line-height:1.1}
 @media(max-width:760px){.two.is-many{grid-template-columns:1fr 1fr}}
-/* Ordinary fire (shots.js) */
-.firing .sp-flash{display:none}.fs-streak.is-foe .fs-streak__glow{fill:#ff5d6e;filter:drop-shadow(0 0 2px #ff3b52)}
-.fs-spit.is-stone{stroke:#a9afba;stroke-width:.8}.sh-mark{fill:#6c7381}.sh-brass{fill:#e2b04e}
-.sh-dust,.sh-smoke{fill:#aab0bb;opacity:0;transform-box:fill-box;transform-origin:center;animation:sh-puff .6s ease-out forwards}.sh-smoke{fill:#c9d0da;animation-duration:.7s}@keyframes sh-puff{from{opacity:.5;transform:scale(.5)}to{opacity:0;transform:translateY(-4px) scale(2.3)}}
-.sh-air{fill:none;stroke:#e8f1ff;stroke-width:.4;transform-origin:0 0;animation:sh-fade .25s ease-out forwards}@keyframes sh-fade{from{opacity:.45}to{opacity:0}}
-.sh-trail{stroke:#c9d0da;stroke-width:.9;stroke-linecap:round;animation:sh-hang .7s ease-out forwards}@keyframes sh-hang{from{opacity:.4;stroke-width:.7}to{opacity:0;stroke-width:3}}
 [hidden]{display:none!important}

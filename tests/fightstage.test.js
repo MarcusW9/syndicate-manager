@@ -206,6 +206,9 @@ test('a forced special move, in each of its three looks: the rules\' targets in 
         const near = stageScript(drawn, cue, { pace, reduced, small: true });
         assert.deepEqual(near.steps.map((s) => [s.do, s.from, s.to, s.hit]), sc.steps.map((s) => [s.do, s.from, s.to, s.hit]));
         assert.ok(look === 'ricochet' && pace !== 'resolve' ? near.end < sc.end : near.end === sc.end, `${look}: ${near.end} against ${sc.end}`);
+        // An ordinary shot there raises the gun first, and the round has left it before it lands; never in the portraits' script.
+        assert.ok(near.steps.every((s) => s.leaves == null || (s.leaves < s.dur || !s.dur) && !s.close && !s.look));
+        assert.ok(sc.steps.every((s) => s.leaves == null));
         if (look === 'ping') assert.ok(fires.every((s) => s.from === star), 'ping: every bolt from the star');
         else {
           assert.equal(fires[0].from, star, 'the first attack starts from the star');
