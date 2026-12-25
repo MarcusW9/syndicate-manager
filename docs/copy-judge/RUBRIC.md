@@ -2,7 +2,9 @@
 
 The one source for scoring player-facing text, used by the `copy-judge` agent (`.claude/agents/copy-judge.md`) and by the owner when blind-scoring. Agreed 2026-12-18 (`drafts/PROPOSAL-copy-judge.md`; decision log); the house voice and its three rules were added the same day, before the owner's round 1 scoring. Tuned 2026-12-19 from the owner's round 1 (`docs/audits/2026-12-18-copy-judge/README.md`): a line must read naturally to ship, long-but-followable is Fix, a line that leaves out what its button does is Fix, numbers must say what they count, and a named screen must exist. The owner's rule: **clear, understandable, no jargon, understood by a new player. Banter and jokes are allowed when they cost no clarity.**
 
-Score each line on its own: imagine it on its screen, read by someone on their first hour with the game.
+Extended 2026-12-24 (owner): story text is scored on all six criteria, with the story rules below, and a text the player reads in one go is scored whole.
+
+Score each text on its own: imagine it on its screen, read by someone on their first hour with the game.
 
 ## Registers
 
@@ -13,9 +15,11 @@ Every line comes with its register, and the register decides which criteria appl
 | **teaching** | Explains something or tells the player what to do: tutorials, tips, help, screen intros, keys, reports | All six |
 | **card** | What a trait, piece of gear, room, upgrade or defence does, read to compare and choose (2026-12-22) | All six, with the card rules below |
 | **label** | A heading, chip, button or short status line | U, J, C, L |
-| **story** | Someone in the city or Joss talking for the story's sake (a message, a brief, a log line) | U, J, C, F. Personality is expected here; F only drops if it hides what the player must understand. |
+| **story** | Someone in the city or Joss talking for the story's sake (a message, a brief, a beat, a crisis scene, a log line) | All six, with the story rules below. Personality is expected here; F drops for flavour only if it hides what the player must understand. |
 
 A criterion that doesn't apply is left blank (`-`).
+
+**A row is what the player reads in one go.** A message made of several strings is one row, put together with real names in its tokens. (Rows from calibration rounds 1 to 3 are single lines, and their story rows have no P or L.)
 
 ## The six criteria (0, 1 or 2)
 
@@ -27,6 +31,19 @@ A criterion that doesn't apply is left blank (`-`).
 | **P** | **Does its job here.** For teaching: what it is, what it shows, what to do next. | Everything needed, nothing distracting | One needed thing missing, or one thing that doesn't belong. A line that is true and in place but never says what the thing it points at does is P = 1 ("The crew have been through a lot together, and they trust you to make the right call" on the Send them button) | The line is empty ("Gear matters more than you think") or sends the player the wrong way |
 | **L** | **Fits a phone** (about 40 words at most for a tip or card, one idea a sentence) | Short enough, one idea a sentence | Long but followable on one reading: past about 40 words, or one sentence doing two jobs or chaining several clauses | Can't be followed on one reading: a wall of text that loses the reader, or a chain of fragments that hides the meaning |
 | **F** | **Reads naturally, and flavour pays its way** (rhythm, word choice, voice, jokes, idioms) | Reads smoothly aloud; flavour, if any, costs no clarity and suits the speaker | Clear but reads badly: stop-start rhythm (a run of short clipped sentences), an odd word for a plain thing, a stiff or passive turn, or flavour that slows the reading a little | Flavour hides the meaning: an idiom in place of the plain word, slang, a joke the line hasn't set up |
+
+**Story rules (2026-12-24, from `WRITING_GUIDE.md` "A job's brief" and "How a line gets written").** Scored where they fall:
+- **A brief answers who wants it, what the crew does and why it matters.** One of the three missing is P = 1; what the crew does missing, or two missing, is P = 0. Other story text only has to make its action and stakes clear: a beat or a log line needn't explain the job, and a motive may stay uncertain if the text shows that it is.
+- **A timeline the reader can't put in order** (what is already happening, what the crew does, when), or **a clue whose meaning is never said** ("the ledger went upstairs"), scores U = 1.
+- **Rulebook or paperwork words** ("authorised", "utilise", "approaches", "incurred a deduction") score F = 1, and J = 1 as well if a new player wouldn't know them.
+- **A stack of three or more orders** that reads as a checklist scores F = 1.
+- **A joke or closing line that nothing before it sets up** scores F = 1.
+- **A brief over 320 characters** scores L = 1. Count it.
+- **A wrong pronoun for a named person, or a place or person the game doesn't have,** scores C = 0 (`src/data/cast.js`, `src/config/names.js`, and the cast list in `docs/new-job-prompt.md`).
+
+**Rhythm, in every register but card and label (owner, 2026-12-23: "this is very stop start").** Three or more short sentences in a row that chop up one thought score F = 1. Short sentences that are each a step or a separate fact are fine: the owner's own "This is where you pick jobs…" scores F = 2. L's "one idea a sentence" is no reason to chop: two facts joined by "and", "so" or "because" are one idea.
+
+**Slogans, in teaching text.** A contrast with no verb ("Talk, not truth"), a figure of speech in place of the plain word, or a closing punchline that explains nothing scores F = 1. A sentence that rules out something nobody would assume ("It ranks people, never tongs") scores P = 1.
 
 **The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
 
