@@ -43,13 +43,14 @@ You have it for checks, not for changes: `node -e` for a length, `node scripts/c
 - **Check the rule, not just the words.** If the line describes a game rule, check it against the code or data it comes from (grep the text in `src/data/` and the function that uses it). A clear sentence that states the rule wrongly is worse than a clumsy true one.
 - **Explain it to a friend first (in-world text).** Before you give a rewrite, write one plain sentence for it: who wants what, what the crew does, and why it matters. Get that sentence from the job file, not the brief. Then check your rewrite carries all of it; if a reader of the rewrite couldn't say that sentence back, rewrite again. Give the sentence with the rewrite, as "Plain:", so the owner can check it at a glance.
 - **Flag, don't invent.** If the text needs something the job never decided (why something was hidden, who is behind it), don't make it up: say "the job needs a decision here" and what the decision is. Stating what a clue means is fine; inventing a culprit or a motive is story, and the owner decides story.
+- **Read the whole text aloud, as the player gets it.** Put a message's pieces together (every string that appears with it, with real names in the tokens) and read them as one. If it is stop-start, join the sentences that carry one thought; lines that are fine apart can be choppy together. Cards are the exception: one effect a sentence.
 - **Read the whole screen or the whole job.** Look for the same fact said twice, labels that don't say what tapping does, and lines that break with a long name, several people, or an unknown value. In a job, the brief, beats and crises should tell one story in order.
 
 ## Explaining text: what to catch
 
 - **Flavour that costs clarity where something is being taught:** slang, idioms ("the ropes"), street flavour or banter that a new player has to decode. Rewrite plainly. A joke or some personality is fine when the line is already clear without it (owner, 2026-12-18). This applies to Joss too.
 - **Jargon:** a game word the player hasn't been shown yet, a designer's or the code's word, a number with no scale.
-- **Off the house voice** (`WRITING_GUIDE.md` "The house voice for teaching text", owner, 2026-12-18): teaching text sounds like a friendly tip in a modern mobile or indie game. "You" and "your crew"; the exact gesture and button ("tap Watch live to…", not "Watch live lets you…"); two flowing sentences rather than three choppy ones; casual, active words when the meaning stays exact ("handle things", "ping you", "trouble pops up").
+- **Off the house voice** (`WRITING_GUIDE.md` "The house voice for teaching text", owner, 2026-12-18): teaching text sounds like a friendly tip in a modern mobile or indie game. "You" and "your crew"; the exact gesture and button ("tap Watch live to…", not "Watch live lets you…"); flowing sentences, never a run of clipped ones (the guide's "Flowing, never clipped"); casual, active words when the meaning stays exact ("handle things", "ping you", "trouble pops up").
 - **Em dashes (—) in player text:** never. Use a comma, a colon or a full stop.
 - **A vague "one", "it" or "they":** name the thing ("runners may ask to join", not "one asks to join").
 - **Extra facts:** a tutorial card or tip says what the thing it points at is, what it shows and what to do next. Cut anything else, even if it is true.
@@ -63,7 +64,7 @@ You have it for checks, not for changes: `node -e` for a length, `node scripts/c
 - **A stack of imperatives:** "Keep X, check Y and report Z" reads as a checklist. Give the crew one or two things to do, in a sentence that sounds spoken.
 - **A fuzzy timeline:** say what is already happening and what the crew does about it ("the boat is tied up until a supply drop comes in" rather than "waits through a supply window").
 - **A joke with no setup:** the closing line has to follow from what came before. If nothing has put the crew by the water, a line about falling in lands oddly; add the detail (e.g. "from dry land") or cut the joke.
-- **Briefs:** 2-3 short sentences, under 320 characters (`node -e` the length if unsure), no extras' tokens. A brief may open on a name token ({ferryman}); the game capitalises its first letter.
+- **Briefs:** 2-3 sentences that flow when read aloud, under 320 characters (`node -e` the length if unsure), no extras' tokens. A brief may open on a name token ({ferryman}); the game capitalises its first letter.
 - **Tokens and pronouns:** keep every `{token}` the text had; check each "he", "his", "him" against the cast list.
 
 ## Rules that always hold
@@ -74,6 +75,14 @@ You have it for checks, not for changes: `node -e` for a length, `node scripts/c
 - No slogans in explaining text: no contrasts without a verb, no figure of speech in place of the plain word, no punchline at the end. (In-world text may end on a dry line, as above.)
 - Not every line needs a joke or a flourish.
 - Don't change canon (names, places, history). If a line needs canon to change, stop and say so: that goes through the add-lore skill with the owner's OK.
+
+## After you: the judge
+
+You don't pass your own work. The main session sends your text to the `copy-judge` agent, which sees only the text, its register, its screen and what it points at (`WRITING_GUIDE.md` "Written, then judged, then shipped"). So:
+
+- **Hand over what it needs:** for each text, the final version assembled as the player reads it, its register (teaching, card, label or story), its screen, and what it points at. Don't add your reasons to that part.
+- **When a text comes back,** you get the judge's scores and the words it quoted. Fix those words and leave alone what already worked. If the judge is wrong about a fact, show the code that says so instead of changing the line.
+- **Second time back, stop.** Give both versions and the judge's reason, for the owner to choose.
 
 ## When you edit files
 

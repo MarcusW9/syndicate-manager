@@ -21,6 +21,7 @@ export const SKILL_KIND = {
   slug: 'move', knockedBack: 'move', bothBarrels: 'move', // the shotgun's (2026-12-17)
   ricochet: 'move', counter: 'move', throughAndThrough: 'move', pinningShot: 'move', overcharge: 'move', surgeArrow: 'pinned', cytotoxic: 'infected', contagion: 'infected', incendiary: 'burning', spotter: 'marked', breacher: 'exposed', rout: 'shaken', shortcircuit: 'shock', iceRounds: 'chilled', frostGrenade: 'chilled', fragGrenade: 'move', jumpStart: 'shock',
   cashIn: 'marked', cashInMove: 'move', rend: 'move', corrosive: 'exposed', secondWind: 'move', chainReaction: 'burning', // combo batch 1 (2026-12-12, drafts): colours by what each reads
+  payback: 'move', gotYou: 'move', stareDown: 'pinned', // batch 2 (2026-12-24)
   overHere: 'passive', // always on (2026-12-22)
   marksman: 'spec', droneJockey: 'spec', stringer: 'spec', duelist: 'spec', lookout: 'spec', sapper: 'spec', firestarter: 'spec',
 };
@@ -137,6 +138,25 @@ function artD(id) {
       <path d="M24 20c3.500 2.600 4 7 0 10-4-3-3.500-7.400 0-10z" fill="#ffe07a"/><rect x="13" y="34" width="22" height="5" rx="2.500" fill="${M}"/>
       <circle cx="6" cy="31" r="3" fill="${M}"/><path d="M3 44c.500-6 2-9 3-9s3 3 4 9z" fill="${M}"/><circle cx="42" cy="31" r="3" fill="${M}"/><path d="M38 44c1-6 3-9 4-9s2.500 3 3 9z" fill="${M}"/>
       <path d="M10 27l-3-2M38 27l3-2" stroke="${rim}" stroke-width="1.600" stroke-linecap="round"/>`,
+    // Combo batch 1 (drawn 2026-12-24; blank until then). Spike, a spike driven down into a body with sparks of its troubles round it; Corrosive
+    // Rounds, a drip eating a hole in a plate; Adrenaline Rush, a pulse line with an arrow coming back round; Chain Reaction, a burst reaching two more.
+    rend: `<path d="M19 3h10l-5 24z" fill="${C}"/><path d="M24 3h5l-5 24z" fill="${rim}" opacity=".6"/><ellipse cx="24" cy="35" rx="15" ry="8" fill="${M}"/><path d="M24 27l3 6-3 7-3-7z" fill="${K}"/>
+      <circle cx="9" cy="20" r="2.600" fill="${rim}"/><circle cx="39" cy="20" r="2.600" fill="${rim}"/><circle cx="12" cy="11" r="1.800" fill="${C}"/><circle cx="36" cy="11" r="1.800" fill="${C}"/>`,
+    corrosive: `<path d="M6 24h36v17H6z" fill="${M}"/><path d="M6 24h36v2H6z" fill="${steelRim}"/><path d="M14 24h20c0 5-3 5-3 9s-4 5-5 2-4 1-5-3-7-3-7-8z" fill="${K}"/>
+      <path d="M24 3c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="${C}"/><path d="M24 3c4 6 7 9 7 13a7 7 0 0 1-3 5.800C29 16 27 9 24 3z" fill="${rim}" opacity=".6"/>
+      <path d="M14 24h20" stroke="${C}" stroke-width="2.400" stroke-linecap="round"/><circle cx="20" cy="38" r="1.600" fill="${C}"/><circle cx="29" cy="40" r="1.200" fill="${C}"/>`,
+    secondWind: `<path d="M9 19a16 16 0 0 1 29-3M39 29a16 16 0 0 1-29 3" fill="none" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/><path d="M41 8v11H30z" fill="${rim}"/><path d="M7 40V29h11z" fill="${rim}"/>
+      <path d="M12 24h6l3-7 5 14 3-7h7" fill="none" stroke="${C}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`,
+    chainReaction: `<path d="M20 8l3.600 8.400L32 13l-3.400 8.400L37 25l-8.400 3.600L32 37l-8.400-3.400L20 42l-3.600-8.400L8 37l3.400-8.400L3 25l8.400-3.600L8 13l8.400 3.400z" fill="${C}"/><circle cx="20" cy="25" r="5" fill="#ffe07a"/>
+      <path d="M33 18l5-5M34 32l5 4" stroke="${rim}" stroke-width="2.200" stroke-linecap="round"/><circle cx="42" cy="10" r="4.500" fill="${M}"/><circle cx="43" cy="39" r="4.500" fill="${M}"/>`,
+    // Batch 2 (2026-12-24). Payback, a shot coming in and one going straight back; I've Got You, a shield with a shot leaving from behind it;
+    // Stare Down, an eye over a body held in place.
+    payback: `<path d="M42 14H16" stroke="${M}" stroke-width="3.600" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M18 7L7 14l11 7z" fill="${M}"/>
+      <path d="M6 33h24" stroke="${C}" stroke-width="5" stroke-linecap="round"/><path d="M29 23l15 10-15 10z" fill="${C}"/><path d="M29 23l15 10H29z" fill="${rim}" opacity=".6"/>`,
+    gotYou: `<path d="M19 5l14 5v12c0 10-6 17-14 21C11 39 5 32 5 22V10z" fill="${M}"/><path d="M19 5l14 5v12c0 10-6 17-14 21z" fill="${steelRim}" opacity=".45"/><circle cx="19" cy="18" r="4.600" fill="${K}"/><path d="M11 32c1-6 4-8 8-8s7 2 8 8z" fill="${K}"/>
+      <path d="M26 25h12" stroke="${C}" stroke-width="4" stroke-linecap="round"/><path d="M36 18l10 7-10 7z" fill="${C}"/>`,
+    stareDown: `<path d="M4 16C10 7 17 4 24 4s14 3 20 12c-6 9-13 12-20 12S10 25 4 16z" fill="${M}"/><circle cx="24" cy="16" r="8" fill="${C}"/><circle cx="24" cy="16" r="3.400" fill="${K}"/><circle cx="27" cy="13" r="1.600" fill="${rim}"/>
+      <path d="M24 31v7M12 41h24" stroke="${C}" stroke-width="3.200" stroke-linecap="round"/><path d="M15 34l3 4M33 34l-3 4" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>`,
     droneJockey: `<path d="M13 13l22 22M35 13L13 35" stroke="${M}" stroke-width="3.400" stroke-linecap="round"/>
       <circle cx="11" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="11" r="6.500" fill="${C}" opacity=".85"/><circle cx="11" cy="37" r="6.500" fill="${C}" opacity=".85"/><circle cx="37" cy="37" r="6.500" fill="${C}" opacity=".85"/>
       <rect x="17.500" y="17.500" width="13" height="13" rx="2.500" fill="${M}"/><rect x="21" y="21" width="6" height="6" rx="1.200" fill="${C}"/>`,

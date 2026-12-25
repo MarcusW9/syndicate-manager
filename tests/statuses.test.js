@@ -104,6 +104,14 @@ test('exposed: a crack exposes the next of the group; its next hit skips its pla
   assert.equal(b.enemies[1].exposed, null, 'used up');
 });
 
+test('Breacher: a plate broken by a hit that also hurts exposes the next one too (owner, 2026-12-24: a bought gun hits past the plate)', () => {
+  const b = fight('breacher', [foe(1, 'police', { hp: 60, max: 60, absorb: 1 }), foe(2, 'police', { absorb: 1 }), foe(3, 'police', { absorb: 1 })]);
+  for (const r of b.runners) r.hit = 20;
+  const r = F.playRound(b, HIT);
+  assert.ok(r.lines.some((l) => l.enemy === 1 && l.cracked && l.damage > 0), 'through the plate');
+  assert.ok(b.enemies[1].exposed); assert.equal(b.enemies[2].exposed, null, 'one enemy a break');
+});
+
 test('targetHas: a hit on a marked body exposes the next one (the spotter beside the breacher)', () => {
   const b = fight('breacher', [foe(1, 'corp', { marked: { by: 'wing', round: 0, payload: 'spotter' } }), foe(2, 'police', { absorb: 1 })]);
   F.playRound(b, HIT);

@@ -262,7 +262,7 @@ and combat across the job; keep social, cool and tech together to about half the
   costs next to the choice in the cost fields; don't make players infer them from the
   scene or repeat them in the label. success/failure lines are one sentence each.
 - Quality (lessons from the first batches of jobs; follow these as well):
-  - Brief: under 320 characters, 2-3 short sentences sized for a phone screen.
+  - Brief: under 320 characters, 2-3 sentences that flow when read aloud, sized for a phone screen.
     - Voice: a grounded street fixer sending a short brief by phone: direct, slightly
       wry, spoken like a person, not an SOP or a security manual. No stiff bureaucratic
       words ("authorised", "utilise", "approaches", "report trouble").

@@ -6,13 +6,15 @@ Now and next, on one screen. Read `CLAUDE.md` first; its rules are not repeated 
 
 ## State
 
-- **`main`:** everything up to #457 (save v150, 2026-12-25). Since 2026-12-19: the way out and the backup call (#405, #421), fights on tower floors with glass as cover (#408-#416), the New fight look, off by default (#426-#440, #454), drawing fire (#435), settling it on a roof (#432, #444), rooftop maps (#442), the trait review (#445, #446, #449), new sounds and music (#448), the whole-game text review (#450), journeys (#451, #453, #456) and playing hurt (#452). Older: `docs/changelog/`. PRs are squash-merged, one per feature.
+- **`main`:** everything up to #461 (save v150, 2026-12-25). Since 2026-12-19: the way out and the backup call (#405, #421), fights on tower floors with glass as cover (#408-#416), the New fight look, off by default (#426-#440, #454), drawing fire (#435), settling it on a roof (#432, #444), rooftop maps (#442), the trait review (#445, #446, #449), new sounds and music (#448), the whole-game text review (#450), journeys (#451, #453, #456) and playing hurt (#452). Older: `docs/changelog/`. PRs are squash-merged, one per feature.
 - **Playing hurt (2026-12-25, save v150):** a runner in the last ten days of a serious wound can be sent, and may die if they go down. Rules: `docs/BATTLES.md` "Playing hurt". **For the playtest:** is the warning clear, and does anyone take the risk?
 - **Journeys, slices 1 and 2 built 2026-12-24/25 (save v149; `drafts/PROPOSAL-journeys.md`):** they replaced expeditions, with three to five fights each: small ones on the street, on the journey's own screen (`ui/journey.js`), and one big one on the map. **Next:** the owner plays it; then resting on the way, journeys across districts, other kinds of fight. **Open:** the fight lines in `src/data/advlog/road.js` are Claude's draft for the owner to mark.
 - **Built and in the game:** the tong (halls with compounds, posts and forecourts, heat per district, police and gang raids, heists slice A1, the other tongs C0-C5 with the Anchor's Book, retirement, loyalty, rival offers, the oath); the navigation rework (`docs/SCREENS.md`); the battle rework slices 1-3 (Engine 2, `core/fight.js`, plays every fight, raids too; Engine 1 only finishes old saves' fights, `docs/BATTLES.md`); watchable combat slices 0-1 and the live battle view steps 1-3 (fights play on the job's own map); job maps in hard light; security posts, the adventure log, journeys, multi-map jobs (`core/multimap.js`; three so far); loot on a clean main job (`core/loot.js`).
 - **Tests:** 2630 passing in the full `npm test` (2026-12-25). `npm run test:fast` (about 2 minutes) while working and before every push; the full `npm test` (about 9 minutes on 4 cores; CI runs it on every PR) by hand when risk, fights, death, growth, heat or saves change (CLAUDE.md "Tests"). `npm run monkey` taps the built game at random at phone sizes (CI runs it).
 
 ## Next
+
+**The moves (owner, 2026-12-23 and 24):** every card reworded; Payback, I've Got You and Stare Down built, and Breacher, Adrenaline Rush, Overcharge and the medic's Protect orders put right. Next: the owner's playtest (is Payback too strong at +13? if so, one use), and their own looks in the Ability Lab if the shared ones feel plain. Surge Arrow and Corrosive Rounds were buffed on 2026-12-25 (`docs/sims/surge-corrosive-2026-12-25.md`). Firebomb waits for the element decision (`drafts/PROPOSAL-elements.md`).
 
 **Selling the game (owner, 2026-12-16; decision log):** App Store and Google Play. Read `PLAN-IOS.md` "Review, 2026-12-16" first. The tutorial is **decided, not built** (`drafts/PROPOSAL-tutorial.md`, owner accepted all five recommendations): build it in the proposal's order. Waiting on the owner: `drafts/privacy-policy.md` (placeholders; a business address, phone and email). Next step that needs no Mac: Phase 1, the phone audit.
 
@@ -58,7 +60,7 @@ The agreed order (owner, 2026-11-16): **the save fix (done, #185), then builds, 
 
 ## Open branches
 
-On 2026-12-25: #458 (more places to fight at the Docks and in Old Town), #459 (the week row) and #447 (a dependabot bump). **Fights on the map (#370, merged 2026-12-12)** was step 1 of the owner's plan; steps 2 and 3 are not written down in the repo (only step 1 is, in the decision log row), so ask the owner what they were before building them.
+On 2026-12-25: #458 (more places to fight at the Docks and in Old Town) and #447 (a dependabot bump). **Fights on the map (#370, merged 2026-12-12)** was step 1 of the owner's plan; steps 2 and 3 are not written down in the repo (only step 1 is, in the decision log row), so ask the owner what they were before building them.
 
 ## Agreed rules still live
 

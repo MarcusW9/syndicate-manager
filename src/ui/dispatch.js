@@ -75,8 +75,8 @@ export function dispatchCaption() {
 
 /** The week as a plain row (owner, 2026-11-30, mockup B in docs/mockups/2026-11-30-today-header/): today marked, then only what
  *  costs you if ignored: a raid (red), the bills with their amount (amber; red when short; a tap shows wages and rent), a lead's
- *  last day by name, a new season, crews coming home (quiet). Jobs ending are left to the board and the feed, which tag them. */
-const WEEK_KINDS = ['raid', 'bills', 'lead-last', 'season', 'back'];
+ *  last day by name, a new season, runners coming home (quiet; counted as people, whichever job they were on: #402). Jobs ending are left to the board and the feed, which tag them. */
+const WEEK_KINDS = ['raid', 'bills', 'lead-last', 'season', 'report', 'back'];
 function weekParts() {
   const items = upcoming(state).filter((i) => WEEK_KINDS.includes(i.kind));
   const bill = billDue(state);
@@ -85,14 +85,14 @@ function weekParts() {
     const today = d === state.day;
     const on = today ? [] : items.filter((i) => i.day === d).sort((a, b) => WEEK_KINDS.indexOf(a.kind) - WEEK_KINDS.indexOf(b.kind));
     const first = on[0];
-    const back = on.filter((i) => i.kind === 'back');
+    const back = on.flatMap((i) => (i.kind === 'report' ? i.names : i.kind === 'back' ? [i.name] : []));
     let tone = '';
     let word = ''; // today is the teal mark; the word went with the one-line bar (2026-12-10)
     if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
     else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `<span class="dsp-day__long">Bills </span>${esc(money(bill.total))}`; }
     else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${esc(first.name ?? 'a lead')}<span class="dsp-day__long"> walks</span>`; }
     else if (first?.kind === 'season') { word = '<span class="dsp-day__long">New </span>season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0].name)}<span class="dsp-day__long"> returns</span>` : `${back.length} runners<span class="dsp-day__long"> return</span>`; }
+    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0])}<span class="dsp-day__long"> returns</span>` : `${back.length}<span class="dsp-day__long"> runners</span> return`; }
     const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
     const isBills = first?.kind === 'bills';
     const w = isBills

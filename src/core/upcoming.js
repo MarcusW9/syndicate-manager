@@ -7,6 +7,7 @@ import { templateById } from './jobs.js';
 import { NOTICE_COOLDOWN_DAYS } from './renewals.js';
 import { awayJobs } from './autorun.js';
 import { sideTasksOut } from './sidetasks.js';
+import { contractsOf } from './contracts.js';
 
 /** Why someone can't work today, in a few words: "hurt", "exhausted", "unlucky day". */
 export function outReason(reason = '') {
@@ -75,21 +76,27 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   }
 
   // A hands-off crew coming back is one line with its report, not one line per person.
-  // Nobody on a job gets a line of their own, whatever their seat: a crew holding on a call is out a day past the job's return day, and
-  // read as "returns tomorrow" though they are home as soon as it's answered (issue 402).
+  // Nobody on a job gets a line of their own, whatever their seat (inside, overwatch, driving, standing by): they come back with the crew.
+  // A crew due home today that holds on a call is free as soon as it's answered, and `awayUntil` says tomorrow only to hold them until
+  // then, so no day is promised (#402). The same goes for a post on its last day. A journey is different: after a fight on its last day
+  // the crew does come home tomorrow (core/expeditions.js carryOn).
   const reporting = new Set();
-  const onJob = new Set((state.awayJobs ?? []).flatMap(({ mission: am }) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]));
+  const held = new Set([
+    ...awayJobs(state).flatMap((j) => j.allIds),
+    ...contractsOf(state).active.filter((c) => !c.ended && c.endDay <= state.day).flatMap((c) => c.crewIds),
+  ]);
   for (const j of [...awayJobs(state), ...sideTasksOut(state)]) {
     if (!within(j.returnDay)) continue;
-    const names = j.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean).map((o) => o.handle);
-    j.crewIds.forEach((id) => reporting.add(`${id}@${j.returnDay}`));
+    const ids = j.allIds ?? j.crewIds;
+    const names = ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean).map((o) => o.handle);
+    ids.forEach((id) => reporting.add(`${id}@${j.returnDay}`));
     items.push({ day: j.returnDay, kind: 'report', name: j.name, names });
   }
 
   for (const op of state.crew) {
     const c = op.condition;
     if (c.injury === 'dead') continue;
-    if (isAway(state, op) && within(c.awayUntil) && !onJob.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
+    if (isAway(state, op) && within(c.awayUntil) && !held.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
     if (c.injury !== 'healthy' && c.injuryDays > 0 && within(state.day + c.injuryDays)) {
       items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.patched ? 'serious' : c.injury });
     }
