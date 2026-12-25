@@ -74,7 +74,7 @@ export const BEFORE_THE_FAULT = {
         { id: 'route', label: 'Find the covered way round', kind: 'adapt', stat: 'awareness', difficulty: 11,
           success: '{op} spots the unlocked laundry passage below and directs the crew there.', failure: 'The first door is padlocked; the crew has to take the bags back up two flights.', failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} found a covered route to the next stair.', failure: 'A locked door forced the crew to carry the bags back upstairs. Pay -15%.' } },
-        { id: 'abort', label: 'Abort: take the usual stairs out', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+        { id: 'abort', label: 'Abort: leave by the open stair', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'The bags go back inside their owners\' doors; the crew leaves by the open stair.', failure: '', failureInjury: 'none',
           report: { success: 'The crew returned the bags before leaving by the open stair. Pay -100%.' } },
       ],

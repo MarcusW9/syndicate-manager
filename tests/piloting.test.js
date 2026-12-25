@@ -131,7 +131,7 @@ test('in the first week a bad getaway keeps the tail but nobody is followed home
   for (let seed = 1; seed <= 40; seed++) {
     const r = playWeeks(1, seed, carefulPolicy, { startCrew: 'pick' });
     assert.equal((r.state.raids ?? []).filter((x) => x.warnedDay <= FOLLOW.graceDays).length, 0, `seed ${seed}: no raid in the first week`);
-    lost += r.state.inbox.filter((m) => m.type === 'report' && m.timeline?.outcome?.some((o) => /lost them before our door/.test(o.text))).length;
+    lost += r.state.inbox.filter((m) => m.type === 'report' && m.timeline?.outcome?.some((o) => /lost them before they reached our door/.test(o.text))).length;
   }
   assert.ok(lost > 0, 'some first-week getaways go badly, and the report says they were lost before the door');
 });

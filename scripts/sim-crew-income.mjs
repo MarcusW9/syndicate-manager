@@ -32,6 +32,8 @@ if (process.env.CASH) EXPEDITION.cashPerPersonDay = Number(process.env.CASH);
 const POST_PAY = Number(process.env.POST_PAY ?? 1); // POST_PAY=0.8 scales every district's slot pay (to compare)
 for (const d of Object.keys(SLOT_PAY)) SLOT_PAY[d] = Math.round(SLOT_PAY[d] * POST_PAY / 50) * 50;
 
+const TRAIT = process.env.TRAIT ?? null; // TRAIT=greedy: every founder's born traits are taken off and the first has this one; TRAIT=none for the pair to compare with (2026-12-24)
+
 const SEEDS = Number(process.argv[2] ?? 20);
 const SIZES = (process.argv[3] ?? '3,5,7,10,14').split(',').map(Number);
 for (const kv of (process.argv[4] ?? '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); ARRIVALS[k] = Number(v); }
@@ -47,6 +49,7 @@ function run(size, seed) {
     const r = generateRecruit(s, { quality: 'pro' });
     s.crew.push(recruitToOperative(r, { condition: structuredClone(s.crew[0].condition), history: [] }));
   }
+  if (TRAIT) s.crew.forEach((o, i) => { o.traits = i === 0 && TRAIT !== 'none' ? [TRAIT] : []; });
   s.cash = 1e6;
   const weeks = Array.from({ length: WEEKS }, () => ({ gross: 0, jobs: 0, idle: 0, open: 0, bill: 0, trips: 0, met: 0 }));
   for (let day = 0; day < WEEKS * 7; day++) {

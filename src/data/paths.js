@@ -23,7 +23,7 @@ export const PATHS = [
     id: 'enforcer', name: 'Enforcer', line: 'When it turns into a fight, the crew wants them in it.',
     conditions: [
       { field: 'fightsWon', label: 'fights won', elite: 20, legend: 40 },
-      { field: 'carriesByStat.combat', label: 'hard calls on combat', elite: 8, legend: 16 },
+      { field: 'carriesByStat.combat', label: 'hard calls on shooting', elite: 8, legend: 16 },
     ],
   },
   {

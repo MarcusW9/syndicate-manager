@@ -33,7 +33,7 @@ export const ESSENTIAL_LOAD = {
       text: 'The meter and battery serials are right. The unit code is wrong. The same code appears beside a shuttered shop on the engineer’s sheet.',
       choices: [
         { id: 'trace', label: 'Trace both entries on the service sheet', kind: 'push', stat: 'tech', difficulty: 15, success: '{op} identifies which unit was wrongly filed as empty.', failure: 'The field lead sends both entries back to dispatch rather than accepting a match.', failureInjury: 'none', failureCost: { clientTrust: -5 }, report: { success: 'The crew matched the live meter to the correct room.', failure: 'Dispatch had to confirm the competing entries. Trust -5.' } },
-        { id: 'note', label: 'Log the room as occupied pending review', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { heat: 1 }, success: 'The field lead enters an exception and records the tong as witness.', failure: '', failureInjury: 'none', report: { success: 'The tong went on the occupation exception. Heat +1.' } },
+        { id: 'note', label: 'Log the room as occupied pending review', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { heat: 1 }, success: 'The field lead enters an exception and records the tong as witness.', failure: '', failureInjury: 'none', report: { success: 'The tong went on record as witness that the room is occupied. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave both entries with dispatch', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 }, success: 'The crew hands the paperwork back without signing for either unit.', failure: '', failureInjury: 'none', report: { success: 'The crew withdrew before the code was corrected. Pay -100%.' } },
       ],
     },
@@ -57,7 +57,7 @@ export const ESSENTIAL_LOAD = {
     },
     {
       id: 'essential_load_spare', situations: ['corp-tech', 'threat'], after: 2, order: 2,
-      text: 'Dispatch’s spare is on paper only. Mok goes quiet when the field lead asks where it went. There is enough reserve for the room if the office leaves it here.',
+      text: 'Dispatch’s spare battery exists only on paper. Mok goes quiet when the field lead asks where it went. The battery here holds enough reserve for the room if the office leaves it in place.',
       choices: [
         { id: 'measure', label: 'Have the field lead confirm the reserve', kind: 'push', stat: 'tech', difficulty: 15, success: 'The field lead verifies the overnight load and signs the reserve figure herself.', failure: 'The figure needs a second reading; Mok has to extend the field team’s shift.', failureInjury: 'none', failureCost: { payCut: 0.15 }, report: { success: 'The field lead verified the reserve against overnight demand.', failure: 'The reserve check required overtime. Pay -15%.' } },
         { id: 'record', label: 'Put the missing spare on record', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { clientTrust: -5 }, success: 'Mok agrees to put the shortage under his own name. The field lead defers the return.', failure: '', failureInjury: 'none', report: { success: 'Mok logged the missing spare and the return was deferred. Trust -5.' } },
@@ -69,7 +69,7 @@ export const ESSENTIAL_LOAD = {
       text: 'The collection truck is outside. The driver has a pickup notice that has not caught up with the field lead’s signed extension.',
       choices: [
         { id: 'acknowledge', label: 'Have dispatch confirm the extension', kind: 'push', stat: 'social', difficulty: 14, success: 'The driver hears the confirmation on his own handset and cancels the pickup.', failure: 'The driver waits for a supervisor and records who stopped the pickup.', failureInjury: 'none', failureCost: { heat: 1 }, report: { success: 'Dispatch confirmed the extension directly to the driver.', failure: 'The driver logged the crew’s intervention. Heat +1.' } },
-        { id: 'wait', label: 'Pay the waiting charge from the fee', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.2 }, success: 'The driver waits through the correction and leaves with the bed empty.', failure: '', failureInjury: 'none', report: { success: 'The crew covered the truck’s wait while dispatch corrected the notice. Pay -20%.' } },
+        { id: 'wait', label: 'Pay the waiting charge from the fee', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.2 }, success: 'The driver waits through the correction and leaves with an empty truck.', failure: '', failureInjury: 'none', report: { success: 'The crew covered the truck’s wait while dispatch corrected the notice. Pay -20%.' } },
         { id: 'extract', label: 'Extract: let the field lead handle dispatch', kind: 'extract', stat: 'cool', difficulty: 0, cost: { payCut: 1 }, success: 'The field lead stays with the caretaker and the crew walks out together.', failure: '', failureInjury: 'none', report: { success: 'The crew left the extension dispute with the field lead. Pay -100%.' } },
       ],
     },

@@ -120,9 +120,9 @@ export const THE_CURRENT_COPY = {
       choices: [
         { id: 'plain_answer', label: '{op} answers plainly without naming the client', kind: 'push', stat: 'social', difficulty: 13,
           success: '{op} says the crew is collecting plans under {edith}’s release, and the executor accepts that.',
-          failure: 'The executor takes the answer and writes down the crew’s faces for her own file.',
+          failure: 'The executor takes the answer and writes a description of the crew for her own file.',
           failureInjury: 'none', failureCost: { heat: 1 },
-          report: { success: '{op} answered the executor plainly without naming the client.', failure: 'The executor wrote down the crew’s faces for her own file. Heat +1.' } },
+          report: { success: '{op} answered the executor plainly without naming the client.', failure: 'The executor wrote a description of the crew for her own file. Heat +1.' } },
         { id: 'let_edith_speak', label: 'Let {edith} answer for the release', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 },
           success: '{edith} explains the release and the executor leaves satisfied. The crew owes her a straight answer later.',
           failure: '', failureInjury: 'none',

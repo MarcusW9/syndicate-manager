@@ -21,7 +21,7 @@ export const STILL_CONNECTED = {
     'Above the lane, the crane hook shifts whenever the worker\'s fingers tighten.',
     'The maintenance station can close the session safely, but the crew must keep its local connection open.',
     'Security holds the station approach; the shift office wants control restored, with the worker treated as a separate problem.',
-    '{siu} takes charge of the worker\'s onward care while the dockworkers count the remaining collection money; "{siu:approve}"',
+    '{siu} takes charge of the worker\'s onward care while the dockworkers count the remaining collection money. "{siu:approve}"',
   ],
   crises: [
     {
@@ -65,9 +65,9 @@ export const STILL_CONNECTED = {
           report: { success: 'The crew paid to close the lane beneath the suspended load. Pay -20%.' } },
         { id: 'abort', label: 'Abort: clear the lane and withdraw', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1 },
-          success: 'The crew warns the lane and leaves the crane controls alone.',
+          success: 'The crew warns everyone out of the lane and leaves the crane controls alone.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew withdrew after warning the lane. Pay -100%.' } },
+          report: { success: 'The crew withdrew after clearing the lane. Pay -100%.' } },
       ],
     },
     {
@@ -150,7 +150,7 @@ export const STILL_CONNECTED = {
           failure: 'The supervisor withdraws the offer and tells the dockworkers the crew refused help.',
           failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} refused to blame the apprentice in the incident statement.', failure: 'The supervisor blamed the crew for losing the treatment offer. Client trust -5.' } },
-        { id: 'care_fund', label: 'Reserve the crew\'s fee for immediate care', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
+        { id: 'care_fund', label: 'Reserve part of the fee for immediate care', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
           cost: { payCut: 0.3 },
           success: '{siu} takes the money for immediate care without asking the apprentice to sign anything.',
           failure: '', failureInjury: 'none',

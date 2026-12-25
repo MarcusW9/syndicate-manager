@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fight sounds and music</title>
+<meta name="claude:search" content="A listening page for a cyberpunk crew game's new audio: four looping lofi tracks with waveforms, a recording of a real fight, and a board of every fight sound to tap and hear, with each take. Dark street-terminal look, sharp cut-corner panels. Also a soundboard or sound test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0c11;--panel:#14161d;--line:#2b2e3a;--ink:#f0f1f6;--soft:#a9adbd;--red:#ff4155;--cyan:#3fe6d6}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:32px max(16px,4vw) 72px}
+h1,h2,h3,button{font-family:Rajdhani,system-ui,sans-serif}h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:700}h2{font-size:27px;margin:48px 0 4px;line-height:1.1}h3{font-size:19px;margin:26px 0 8px;font-weight:600}
+p{margin:0 0 14px;max-width:66ch;color:var(--soft)}
+.track{display:grid;grid-template-columns:64px 1fr;gap:4px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin-top:12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.track b{font:600 21px/1.15 Rajdhani,system-ui,sans-serif}.track small{display:block;font-size:14px;color:var(--soft)}
+.wave{display:flex;align-items:center;gap:1px;height:64px;grid-column:1/-1;cursor:pointer;margin-top:6px}.wave i{flex:1;background:#4b5064}.wave i.on{background:var(--red)}
+button{min-height:44px;border:1px solid var(--line);background:#1b1e28;color:var(--ink);font-size:17px;font-weight:600;padding:6px 14px;cursor:pointer;border-radius:0}
+button:hover{border-color:var(--cyan)}button:focus-visible,.wave:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}button.on{background:var(--red);border-color:var(--red);color:#14060a}
+.play{width:64px;height:64px;padding:0;background:var(--red);border-color:var(--red)}.play svg{width:26px;fill:#14060a;display:block;margin:auto}
+#layer{grid-column:1/-1;justify-self:start;margin-top:8px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}.board button{text-align:left;line-height:1.15;min-height:58px}.board small{display:block;font:14px/1.3 system-ui,sans-serif;color:var(--soft)}.board .on small{color:#14060a}
+#err{color:var(--red)}
+</style></head><body><main>
+<h1>Fight sounds and music</h1>
+<p>Everything here is the file the game plays. Tap a track or a sound to hear it; tap a sound again for its next take.</p>
+<p id="err" role="status"></p>
+<h2>Music</h2><div id="music"></div>
+<h2>A real fight, recorded from the game</h2>
+<p>The opening of a fight, music and sounds together at the levels the game uses.</p><div id="real"></div>
+<h2>Every fight sound</h2><div id="sounds"></div>
+</main><script>{
+const BASE = '../../../src/ui/', HERE = './';
+const WAVE = {"hub1":[81,57,34,26,8,87,52,21,53,27,85,84,40,72,59,85,71,67,74,62,90,76,43,73,60,95,78,69,78,73,100,80,49,71,63,86,83,71,82,38,95,79,43,84,46,93,74,67,81,35,95,77,42,78,46,94,73,65,83,35,95,61,48,76,47,97,71,69,79,34,95,84,47,79,41,95,70,71,87,29,98,46,37,40,37,96,48,34,65,47,90,53,53,46,61,94,50,33,55,73,81,69,42,79,74,82,77,72,79,81,83,70,62,75,86,84,79,69,77,77,79,77,77,73,77,81,62,78,69,78,86,73,83,64,78,85,70,79,75,84,80,73,75,74,78,90,68,70,79,84,84,46,71,65,90,74,71,74,74,75],"hub2":[77,62,47,35,39,73,65,52,37,39,72,55,37,32,34,76,60,42,36,39,84,70,74,68,61,81,71,77,71,69,87,63,78,78,52,90,69,79,77,50,79,83,69,77,69,74,79,72,82,54,71,89,77,91,55,80,84,76,79,45,68,86,69,80,47,81,86,56,83,44,86,96,48,79,45,77,100,45,87,58,81,93,49,85,75,60,99,42,86,72,66,92,40,84,75,59,93,38,92,71,60,92,35,85,73,55,89,61,76,40,55,62,42,46,42,52,65,39,57,73,59,91,75,90,80,63,91,73,82,81,65,98,70,76,76,73,88,68,93,84,78,86,76,89,74,76,82,73,85,83,84,83,73,68,80,84,87,75,87,74],"job":[87,95,95,49,38,97,41,70,57,35,94,92,82,49,37,89,36,73,55,42,96,94,82,51,39,93,39,73,54,33,84,88,82,47,38,91,42,76,56,36,94,91,77,46,43,86,46,88,52,45,98,98,95,52,52,91,49,90,67,47,95,92,75,46,50,100,51,80,66,45,98,83,74,43,48,90,53,92,50,51,96,86,77,43,83,79,56,76,67,90,85,76,75,41,96,51,49,77,56,84,83,72,77,46,96,56,60,85,52,89,81,67,81,47,84,44,53,91,42,94,88,80,85,49,88,41,61,92,44,85,86,80,88,49,88,43,70,92,42,97,87,81,74,45,94,39,74,75,46,92,86,75,90,46,93,42,64,89,41,87],"real":[6,6,6,6,6,6,6,6,9,10,6,7,8,19,10,8,63,18,12,26,15,57,29,12,10,21,60,26,13,7,23,54,36,13,17,47,47,43,11,48,53,43,34,8,18,9,8,7,22,15,9,7,6,17,12,10,6,42,27,10,62,26,47,27,21,9,6,6,9,7,31,34,15,9,7,14,17,14,47,24,17,68,51,48,28,11,10,7,16,9,8,7,15,18,8,7,7,17,8,8,7,8,7,6,8,6,20,14,9,7,8,32,40,58,40,42,17,10,8,19,14,27,20,11,17,17,23,11,19,15,8,8,14,18,9,24,10,9,7,12,8,28,25,14,10,100,69,39,59,42,20,66,50,53,28,23,24,20,54,60]};
+const LOOP = { hub1: 103.7838, hub2: 93.6585, job: 87.2727, fight: 21.8182 };
+const TRACKS = [['hub1', 'Lantern Hours', 'Behind the tabs. 74 bpm: rain, electric piano, slow drums, a glass bell'], ['hub2', 'Wet Neon', 'Behind the tabs, taking turns with the first. 82 bpm: a soft arpeggio over warm pads'], ['job', 'Quiet Channel', 'While runners are on a job. 88 bpm: a low pulse and ticks of data. The drums below join when a fight starts']];
+const GROUPS = [
+['Weapons', [['pistol', 4, 'Sidearm'], ['theirs', 3, 'Enemy gun'], ['assault', 3, 'Assault rifle'], ['shotgun', 2, 'Shotgun', 'Was a pistol shot'], ['sniper', 1, 'Long rifle'], ['glint', 1, 'Perch glint'], ['rake', 1, 'Suppress'], ['bowLoose', 2, 'Bow'], ['arrowHit', 2, 'Arrow lands'], ['beam', 1, 'Liner beam'], ['bank', 2, 'Bank shot'], ['flurry', 2, 'Nunchaku'], ['swing', 2, 'Close swing', 'New']]],
+['Hits', [['hitThem', 4, 'Enemy hit'], ['hitUs', 3, 'Runner hit'], ['crit', 1, 'Critical hit'], ['crack', 2, 'Plate cracks'], ['miss', 3, 'Miss'], ['ricochet', 3, 'Ricochet'], ['kill', 2, 'Enemy drops'], ['down', 1, 'Runner down'], ['knock', 1, 'Knocked back', 'New'], ['pin', 1, 'Pinned'], ['glass', 2, 'Window breaks', 'New']]],
+['Grenades, ice and current', [['fragToss', 1, 'Frag thrown', 'New'], ['frag', 1, 'Frag goes off', 'New'], ['blast', 1, 'Chain Reaction', 'New'], ['frost', 1, 'Frost Grenade', 'New'], ['freeze', 1, 'Frozen', 'New'], ['shatter', 1, 'Shatters', 'New'], ['shard', 1, 'Ice shard', 'New'], ['shock', 2, 'Shocked'], ['jump', 1, 'Jump Start', 'New'], ['burn', 1, 'Burning', 'New'], ['venom', 1, 'Infection', 'New'], ['melt', 1, 'Corrosive Rounds', 'New']]],
+['Moments', [['heal', 1, 'Patched up'], ['dome', 1, 'Shield', 'New'], ['jam', 1, 'Jam works', 'New'], ['jamFail', 1, 'Jam fails', 'New'], ['rush', 1, 'Adrenaline Rush', 'New'], ['special', 1, 'Special move', 'New'], ['step', 1, 'Closing in'], ['alarm', 1, 'Alarm'], ['door', 1, 'Backup arrives', 'New'], ['van', 1, 'The van', 'New'], ['tick', 1, 'Round starts'], ['orders', 1, 'Orders open'], ['win', 1, 'Fight won'], ['lose', 1, 'Crew pulls out']]]];
+const $ = (q) => document.querySelector(q), PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"/></svg>';
+const row = (id, name, note) => `<div class="track" data-t="${id}"><button class="play" id="play-${id}" aria-label="Play ${name}">${PLAY}</button><div><b>${name}</b><small>${note}</small></div><div class="wave" aria-hidden="true">${WAVE[id].map((h) => `<i style="height:${h}%"></i>`).join('')}</div>${id === 'job' ? '<button id="layer" aria-pressed="false">Fight drums: off</button>' : ''}</div>`;
+$('#music').innerHTML = TRACKS.map((t) => row(...t)).join('');
+$('#real').innerHTML = row('real', 'Recorded fight', 'Shots, ricochets, grunts, a patch-up');
+$('#sounds').innerHTML = GROUPS.map(([g, list]) => `<h3>${g}</h3><div class="board">${list.map(([id, n, name, note]) => `<button id="s-${id}" data-s="${id}" data-n="${n}">${name}<small>${[note, n > 1 ? `${n} takes` : ''].filter(Boolean).join(' · ') || '1 take'}</small></button>`).join('')}</div>`).join('');
+let ac, now = null, drums = false, ask = 0; const buf = {}, turn = {};
+const get = (url) => buf[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)));
+const wake = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
+const fail = () => { $('#err').textContent = 'That sound could not be loaded. Reload the page and try again.'; };
+const paint = () => document.querySelectorAll('.track').forEach((t) => { const on = now?.id === t.dataset.t, p = on ? ((ac.currentTime - now.t0) % now.len) / now.len : -1; t.querySelectorAll('.wave i').forEach((b, i) => b.classList.toggle('on', i / 160 <= p)); const k = t.querySelector('.play'); if (k.dataset.on !== String(on)) { k.dataset.on = on; k.innerHTML = on ? STOP : PLAY; k.setAttribute('aria-label', `${on ? 'Stop' : 'Play'} ${t.querySelector('b').textContent}`); } });
+const halt = () => { now?.src.forEach((s) => s.stop()); now = null; paint(); };
+async function track(id, from = 0) {
+  wake(); const me = ++ask; halt(); try {
+    const names = id === 'real' ? [HERE + 'fight-recorded.mp3'] : (id === 'job' ? ['job', 'fight'] : [id]).map((n) => `${BASE}music/${n}.mp3`);
+    const bs = await Promise.all(names.map(get)); if (me !== ask) return;
+    const len = LOOP[id] ?? bs[0].duration, t = ac.currentTime + 0.05, gains = [];
+    const src = bs.map((b, i) => { const s = ac.createBufferSource(), g = ac.createGain(), l = i ? LOOP.fight : len; s.buffer = b; if (LOOP[id]) { s.loop = true; s.loopStart = 0.25; s.loopEnd = 0.25 + l; } g.gain.value = id === 'real' ? 1 : i ? (drums ? 0.7 : 0) : 0.7; s.connect(g); g.connect(ac.destination); s.start(t, (LOOP[id] ? 0.25 : 0) + ((from * len) % l)); gains.push(g); return s; });
+    now = { id, src, gains, len, t0: t - from * len }; if (id === 'real') { const mine = now; src[0].onended = () => { if (now === mine) halt(); }; } paint();
+  } catch { fail(); }
+}
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('.track'), s = e.target.closest('[data-s]');
+  if (e.target.closest('#layer')) { drums = !drums; const l = $('#layer'); l.classList.toggle('on', drums); l.setAttribute('aria-pressed', drums); l.textContent = `Fight drums: ${drums ? 'on' : 'off'}`; if (now?.id === 'job') now.gains[1].gain.linearRampToValueAtTime(drums ? 0.7 : 0, ac.currentTime + 0.8); else if (drums) track('job'); return; }
+  if (t && e.target.closest('.play')) { if (now?.id === t.dataset.t) { ask++; halt(); } else track(t.dataset.t); return; }
+  const w = e.target.closest('.wave'); if (w) { const r = w.getBoundingClientRect(); track(t.dataset.t, Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width))); return; }
+  if (s) { wake(); const id = s.dataset.s; turn[id] = ((turn[id] ?? 0) % s.dataset.n) + 1; try { const b = await get(`${BASE}sounds/${id}-${turn[id]}.mp3`), x = ac.createBufferSource(); x.buffer = b; x.connect(ac.destination); x.start(); s.classList.add('on'); x.onended = () => s.classList.remove('on'); } catch { fail(); } }
+});
+setInterval(() => { if (now) paint(); }, 200);
+}</script></body></html>

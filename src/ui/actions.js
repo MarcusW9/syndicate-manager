@@ -50,6 +50,7 @@ import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
 import { learnSkill } from '../core/levelup.js';
 import { previewSound } from './sound.js';
+import { musicChanged } from './music.js';
 
 /** On a journey's screen when it ends: their report opens in its place. */
 function journeyHome(next) {
@@ -111,6 +112,7 @@ export function onClick(e) {
     case 'theme': setPref('theme-red', id === 'red'); break;
     case 'fight-look': setPref('fight-look', id === 'new'); break; // Save › Look: small people on tilted tower floors (2026-12-22)
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
+    case 'music-mode': setPref('music-off', id === 'off'); setPref('music-quiet', id === 'quiet'); musicChanged(); break; // Save › Look: music (2026-12-24, ui/music.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
     case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.journey = null; V.pickSlot = null; break;
     case 'continue': {
@@ -336,7 +338,7 @@ export function onClick(e) {
     case 'pass': V.openRecruitId = null; return setState(passRecruit(state, id));
     case 'expand-hall': { // halls (core/halls.js)
       const x = nextHallExpansion(state, id);
-      if (x && confirm(`${x.partName ? `Take ${x.partName.toLowerCase()} for the ${cityName(id)} hall` : `Expand the ${cityName(id)} hall`} for ${money(x.cost)}? +${x.beds} beds; ${x.rentIncrease ? `its rent goes up by ${money(x.rentIncrease)} a week` : 'no rent'}.`)) {
+      if (x && confirm(`${x.partName ? `Take ${x.partName.replace(/^The /, 'the ')} for the ${cityName(id).replace(/^The /, '')} hall` : `Expand the ${cityName(id).replace(/^The /, '')} hall`} for ${money(x.cost)}? +${x.beds} beds; ${x.rentIncrease ? `its rent goes up by ${money(x.rentIncrease)} a week` : 'no rent'}.`)) {
         if (V.buildView) V.buildView = { ...V.buildView, part: null };
         return setState(expandHall(state, id));
       }
@@ -394,7 +396,7 @@ export function onClick(e) {
     case 'seat-let-go': { const op = state.backroom?.seats?.[id]; if (op && confirm(`Let ${op.handle} go? They leave the tong for good.`)) return setState(letSeatGo(state, id)); break; }
     case 'buy-hall': { // buying a hall outright (core/halls.js)
       const price = buyPrice(state, id);
-      if (price != null && confirm(`Buy the ${cityName(id)} hall for ${money(price)}? No more rent on it, and expanding it adds none.`)) return setState(buyHall(state, id));
+      if (price != null && confirm(`Buy the ${cityName(id).replace(/^The /, '')} hall for ${money(price)}? No more rent on it, and expanding it adds none.`)) return setState(buyHall(state, id));
       break;
     }
     case 'heist-buy': { // a prep step that went wrong, bought from a fixer (core/heists.js)

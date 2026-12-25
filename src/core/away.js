@@ -234,7 +234,7 @@ export function letThemRun(prev) {
   const am = s.activeMission;
   const { returnDay, ...away } = am.away;
   s.activeMission = null;
-  s.awayJobs = [...(s.awayJobs ?? []), { returnDay, mission: { ...am, away }, today: { day: s.day, lines: ['Back on their own, on their orders.'] } }];
+  s.awayJobs = [...(s.awayJobs ?? []), { returnDay, mission: { ...am, away }, today: { day: s.day, lines: ['Back on their own, following their orders.'] } }];
   return s;
 }
 

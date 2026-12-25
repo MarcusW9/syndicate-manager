@@ -120,7 +120,7 @@ export function POACH_RESOLVER(state, msg, optionId) {
   if (optionId === 'match') {
     op.wage = Math.max(op.wage, p.pay);
     addLoyalty(op, MOBILITY.matchLoyalty);
-    op.history.push(`Day ${state.day}: matched an offer from ${tong?.name ?? 'a rival tong'}; now ${op.wage} a week`);
+    op.history.push(`Day ${state.day}: matched an offer from ${tong?.name ?? 'a rival tong'}; now ${money(op.wage)} a week`);
     return done(fill(POACH_TEXT.match, { op: op.handle, pay: money(op.wage) }));
   }
   if (optionId !== 'go') return;

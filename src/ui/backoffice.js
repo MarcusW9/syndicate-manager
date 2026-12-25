@@ -58,7 +58,7 @@ export function renderBackOffice(state) {
   return `
     <section class="jx-panel tx-table" aria-label="${esc(NAMES.backOffice)}">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${esc(NAMES.backOffice)} // </span>${filled} of ${SEAT_IDS.length} seats</h2><span class="jx-ph__r">${esc(money(backroomWages(state)))}/wk</span></div>
-      <p class="tx-intro">Old hands keep working here: no jobs, a quarter of their wage, and each seat helps the whole crew. A seat opens to a runner at ${BACKROOM.offer.age}, after a year with us, or once injuries have worn them down; one who asks to retire can take one too.</p>
+      <p class="tx-intro">Old hands keep working here: no jobs, a quarter of their wage, and each seat helps the whole crew. A seat opens to a runner at ${BACKROOM.offer.age}, after a year with us, or once injuries have worn them down. A runner who asks to retire can take a seat too.</p>
       <ul class="tx-seats">${SEAT_IDS.map((seat, i) => {
         const op = seated(state, seat);
         const away = state.backroom?.reserved?.[seat] ? state.crew.find((o) => o.id === state.backroom.reserved[seat]) : null;

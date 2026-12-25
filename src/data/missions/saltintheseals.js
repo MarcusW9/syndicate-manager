@@ -78,23 +78,23 @@ export const SALT_IN_THE_SEALS = {
           kind: 'adapt',
           stat: 'tech',
           difficulty: 12,
-          success: '{op} records the accessible cargo-space condition and the documents the operator allows to be copied, marking the gaps.',
+          success: '{op} records the state of the cargo space, copies the documents the operator allows, and marks the gaps.',
           failure: 'The emptied cargo space offers no clear comparison, leaving the boat’s part in the water damage unresolved.',
           failureInjury: 'none',
           failureCost: { payCut: 0.15 },
           report: {
-            success: '{op} recorded the accessible boat evidence and its limits.',
+            success: '{op} recorded what the boat could show and where the gaps were.',
             failure: 'The emptied cargo space left the boat’s part in the damage unresolved. Pay -15%.',
           },
         },
         {
           id: 'abort_lighter_account',
-          label: 'Abort: report the operator’s condition',
+          label: 'Abort: report the operator’s bargain to Lau',
           kind: 'abort',
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 1, clientTrust: -5 },
-          success: 'Lau receives the attempted bargain, but no completed comparison of the cargo’s journey.',
+          success: 'Lau hears about the attempted bargain, but gets no full account of the cargo’s journey.',
           failure: '',
           failureInjury: 'none',
           report: {
@@ -266,7 +266,7 @@ export const SALT_IN_THE_SEALS = {
       situations: ['law', 'threat'],
       after: 1,
       order: 1,
-      text: 'A receiving worker privately admits signing the cartons in before checking their undersides. They remember a wet loading apron, but not whether the cartons touched it. The manager wants the signature treated as proof they arrived dry.',
+      text: 'A receiving worker privately admits signing the cartons in before checking their undersides. The worker recalls a wet loading apron, but not whether the cartons touched it. The manager wants the signature treated as proof they arrived dry.',
       choices: [
         {
           id: 'approve_limited_correction',
@@ -400,7 +400,7 @@ export const SALT_IN_THE_SEALS = {
           failureInjury: 'none',
           failureCost: { payCut: 0.1 },
           report: {
-            success: '{op} separated supported supply questions from cargo claims.',
+            success: '{op} separated the supply questions from the cargo claims.',
             failure: 'The manager disputed the use of the limited supply record. Pay -10%.',
           },
         },

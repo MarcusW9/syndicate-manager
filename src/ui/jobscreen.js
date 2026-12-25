@@ -50,7 +50,7 @@ export function renderCallIns(t, days = t.days) {
     live: byDay ? ['Watch each stop', `They go over ${days} days. They call you to each stop and to the job itself on its day, and you watch it on the map.`] : ['Watch live', 'You watch the whole job now, on the map.'] };
   // Folded to one line until tapped (2026-11-05): most players set these once and leave them.
   const fights = V.plan.watchFights === false ? 'off' : 'on';
-  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : `Call me in ${callIn === 'never' ? 'never' : CALL_IN[callIn].name.toLowerCase()}`, mode === 'away' ? (fights === 'on' ? 'Call me to watch fights' : 'Fights on their own') : '', callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
+  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : callIn === 'never' ? 'Never call me in' : `Call me in ${CALL_IN[callIn].name.toLowerCase()}`, mode === 'away' ? (fights === 'on' ? 'Call me to watch fights' : 'Fights on their own') : '', callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
   const head = `<h2 class="foldh2"><button class="foldh2__btn" data-action="toggle-orders" aria-expanded="${V.ordersOpen}" aria-controls="plan-orders">
         <span>Orders</span><span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>`;
   if (!V.ordersOpen) {
@@ -355,7 +355,7 @@ function renderCallIn(s) {
     const v = describePending(s);
     return `
       <div class="crisis">
-        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: the guards are still standing' : v.kind === 'wayout' ? 'The crew is calling in: the way out' : 'The crew is calling in: someone is down'}</p>
+        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: enemies are still standing' : v.kind === 'wayout' ? 'The crew is calling in: the way out' : 'The crew is calling in: someone is down'}</p>
         <p>${esc(v.text)}</p>
         ${dyingLine(s) ? `<p class="warntext">${esc(dyingLine(s))}</p>` : ''}
         ${v.fight ? fightHealth(v.fight) : ''}

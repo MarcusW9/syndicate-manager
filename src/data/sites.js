@@ -1105,7 +1105,7 @@ export const HALLS = {
     // tack trunk, a retired horsebox trailer, an old water trough, a tip-seller's cart.
     covers: ['#6b5a2a', '#4a5566', '#8b9aab', '#3a2d22', SADDLE, '#2f3442', '#5d6b7a', '#7a2a2a'],
     parts: [
-      { name: 'The Unlisted Flat', about: 'Rooms over the tack workshop, up its trapdoor, the windows on the Old Stand; leather dressing and wet coats below. Rooms and beds go in here.' },
+      { name: 'The Unlisted Flat', about: 'Rooms over the tack workshop, up through its trapdoor, with windows facing the Old Stand. Leather dressing and wet coats below. Rooms and beds go in here.' },
       { name: 'The Buckle Passage', about: 'The passage between the buildings, up from Workshop Row, named for a brass buckle on an old repair-shop sign. Outside: a raid from the front is fought here.' },
       { name: 'The Saddler\'s Store', about: 'A stockroom with high shelves and chalk outlines where the saddle trees hung. Room for more beds and a room or two.' },
       { name: 'The Wash Yard', about: 'The walled yard where tack was washed, with the Course Gate onto the course lane. The old fittings stay; no horses. Outside: defences go here, and a raid can come through the gate.' },

@@ -107,7 +107,7 @@ export function advanceDay(prev) {
     }
   }
 
-  dailyTraits(state); // scars set once a critical wound heals; idle spells end temporary traits
+  dailyTraits(state); // scars set once a critical wound, or a third bad one, heals; idle spells end temporary traits
   returnLastJobs(state); // the back room: anyone home from their one last job takes their seat again
   checkLevelUps(state); // side tasks grow stats too, so a skill can come ready between jobs
 
@@ -180,7 +180,7 @@ function settleWeek(state) {
   const cooled = coolHeat(state); // every district cools the same (heat per district, save v39)
   fadeGrudges(state); // the gangs' grudges ease a little (core/gangs.js)
   const hot = hottest(state);
-  const heatLine = cooled ? ` Heat cooled by ${HEAT_COOL_WEEKLY} everywhere${hot ? `; hottest now ${NAMES.districts[hot.district]} ${hot.heat}/10` : '; nowhere is hot'}.` : '';
+  const heatLine = cooled ? ` Heat cooled by ${HEAT_COOL_WEEKLY} everywhere${hot ? `; it's highest in ${NAMES.districtsInText[hot.district]}, at ${hot.heat}/10` : '; nowhere is hot'}.` : '';
 
   state.inbox.unshift({
     id: `week-${state.day}`,

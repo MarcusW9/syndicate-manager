@@ -48,7 +48,7 @@ export const ABOVE_THE_WATERLINE = {
       id: 'wrapping_torn',
       situations: ['weather', 'street-tech'],
       after: 1, order: 0,
-      text: 'A damaged wrapping exposes one crate to spray from the passing punts. Wet filters are worth nothing, and the cost is not the crew’s to lose.',
+      text: 'A damaged wrapping exposes one crate to spray from the passing punts. Wet filters are worth nothing, and these are not the crew’s to lose.',
       choices: [
         { id: 'reseal_the_wrap', label: '{op} reseals the wrap with a battery-warmed seam', kind: 'push', stat: 'tech', difficulty: 12, neural: 10,
           success: '{op} welds the torn seam with the heat from a scrap battery and the spray beads off.',
@@ -57,7 +57,7 @@ export const ABOVE_THE_WATERLINE = {
           report: { success: '{op} resealed the torn wrapping.', failure: '{op} fused the seam unevenly and damp reached the crate. Pay -15%.' } },
         { id: 'shield_it', label: '{op} shields the crate with their own coat and keeps it moving', kind: 'adapt', stat: 'cool', difficulty: 11,
           success: '{op} walks the crate through the spray without slowing and delivers it dry.',
-          failure: '{op} slows to adjust the coat, and the next punt’s wash soaks the sleeve and the corner.',
+          failure: '{op} slows to adjust the coat, and the next punt’s wash soaks the sleeve and the corner of the crate.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} shielded the crate with a coat and kept moving.', failure: '{op} slowed in the spray and the crate got damp. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave the damp crate for the pump people to judge', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.6 },
@@ -74,7 +74,7 @@ export const ABOVE_THE_WATERLINE = {
       choices: [
         { id: 'check_the_fit', label: '{op} checks the thread and the seal against the old part', kind: 'push', stat: 'tech', difficulty: 13,
           success: '{op} measures the thread, finds it is a half-turn off and says so before anyone fits it.',
-          failure: '{op} misjudges the fit, and the operator spends a quarter hour trying it anyway.',
+          failure: '{op} misjudges the fit, and the operator spends a quarter of an hour trying it anyway.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} identified the mismatched coupling before it was fitted.', failure: '{op} misjudged the fit and the operator tried the filter anyway. Pay -15%.' } },
         { id: 'ask_the_pump_people', label: '{op} asks the pump people to decide whether it is safe to fit', kind: 'adapt', stat: 'social', difficulty: 11,
@@ -113,7 +113,7 @@ export const ABOVE_THE_WATERLINE = {
     {
       id: 'slack_water',
       situations: ['weather', 'escape'],
-      after: 3, order: 0,
+      after: 2, order: 2, // on the mud road, before the crew reach the Pump House
       text: 'The tide is turning, and the last stretch to the Pump House goes under in minutes. {ferryman} calls from the deck that the gap will not wait.',
       focusRole: 'driver',
       choices: [
@@ -122,10 +122,10 @@ export const ABOVE_THE_WATERLINE = {
           failure: '{driver} gets caught by the turn and the crew has to haul the punt in by the line.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{driver} ran the last stretch across slack water.', failure: '{driver} was caught by the turn and the crew hauled the punt in. Pay -15%.' } },
-        { id: 'wait_it_out', label: 'Wait at the Pump House steps for the water to settle', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 },
-          success: 'The crew waits with the crates on the top step until the pump people say it is safe.',
+        { id: 'wait_it_out', label: 'Wait on higher ground for the water to settle', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 },
+          success: 'The crew waits with the crates on higher ground until the pump people wave them on.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew waited out the turn at the Pump House. Pay -10%.' } },
+          report: { success: 'The crew waited out the turn on higher ground. Pay -10%.' } },
         { id: 'abort', label: 'Abort: let the water have the gap', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You stay with the crates above the waterline and send word to {ferryman}.',
           failure: '', failureInjury: 'none',

@@ -78,7 +78,7 @@ function rankRow(state, n) {
   const face = n.yours ? faceOfOurs(state, n.name, 44) : n.id ? faceOfCard(state, n.id, 44, { dash: true }) : '';
   const op = n.yours ? state.crew.find((o) => o.id === n.opId) : null;
   const name = op ? `${esc(op.name)} <q>"${esc(op.handle)}"</q>` : esc(n.name);
-  const where = n.yours ? 'one of ours' : n.tong ?? (n.free ? 'between tongs' : '');
+  const where = n.yours ? 'our tong' : n.tong ?? (n.free ? 'between tongs' : '');
   const body = `<span class="rrow__n">${n.rank}</span>${face}<span class="rrow__m"><span class="rrow__name">${name}</span><span class="rrow__sub">${sealOf}<span>${esc([n.role, where].filter(Boolean).join(' · '))}</span></span>${n.mark ? `<span class="rrow__tag rrow__tag--${esc(n.mark)}">${esc(SLATE_MARK[n.mark])}</span>` : ''}</span><span class="rrow__mv rrow__mv--${cls}" aria-hidden="true">${esc(mark)}</span>`;
   const label = `Number ${n.rank}, ${n.name}${moveWord ? `, ${moveWord}` : ''}${n.mark ? `, ${SLATE_MARK[n.mark]}` : ''}`;
   const c = `rrow${n.yours ? ' rrow--ours' : ''}`;
@@ -445,7 +445,7 @@ const knowPanel = (r, k, foot = '', read = '') => `<section class="jx-panel tong
 function dealParts(state, card, r) {
   const a = approachFor(state, card.id);
   const out = (state.sideOut ?? []).some((x) => x.scout === card.id);
-  const premium = a.premium > 0 ? 'They would want a bit more than they are worth to be convinced.' : "They'd come for the going rate.";
+  const premium = a.premium > 0 ? 'To be convinced, they would want a bit more than they are worth.' : "They'd come for the going rate.";
   const helps = persuasionHelps(persuasion(state, card)).map((k) => PERSUADE_TEXT.parts[k]).filter(Boolean); // what drew them, in words (2026-12-09)
   const top = helps.slice(0, 3); // the three biggest
   const drew = top.length ? `${PERSUADE_TEXT.lead} ${top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0]}.` : PERSUADE_TEXT.none;

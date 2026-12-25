@@ -22,7 +22,7 @@ export const THE_SECOND_FITTING = {
       text: 'One family has a printed deposit slip. The other has a receipt on a phone with a cracked screen. The slips use different order numbers.',
       choices: [
         { id: 'check', label: 'Match both receipts to the tailor’s order book', kind: 'adapt', stat: 'tech', difficulty: 6, failureInjury: 'none', failureCost: { payCut: 0.1 },
-          success: '{op} matches both payments to the same garment. Neither family made a mistake.', failure: 'The tailor has to call both shops to verify the payments. The delay costs the crew ten percent of the fee.',
+          success: '{op} matches both payments to the same garment. Neither family made a mistake.', failure: 'The tailor has to call both shops to verify the payments. The delay costs the crew ten per cent of the fee.',
           report: { success: '{op} proved that both deposits paid for the same outfit.', failure: 'The tailor verified the payments by phone. Pay -10%.' } },
         { id: 'call', label: 'Call both shops before anyone takes the bag', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 }, failureInjury: 'none', failure: '',
           success: 'Both shops confirm the deposits. The extra time comes out of the crew’s fee.', report: { success: 'The crew verified both payments by phone. Pay -10%.' } },

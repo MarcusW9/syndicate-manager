@@ -99,7 +99,7 @@ export function RETIREMENT_RESOLVER(state, msg, optionId) {
     op.wage = stayWage(op);
     op.retireAsks = (op.retireAsks ?? 0) + 1;
     op.retireSnoozeUntil = state.day + RETIREMENT.snoozeStay;
-    op.history.push(`Day ${state.day}: stayed one more season at ${op.wage} a week`);
+    op.history.push(`Day ${state.day}: stayed one more season at ${money(op.wage)} a week`);
     return done(fill(RETIRE_REPLY.stay, { op: op.handle, wage: money(op.wage) }));
   }
   if (optionId?.startsWith('seat:')) {

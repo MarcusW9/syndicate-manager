@@ -43,10 +43,11 @@ import { renderInbox, renderDesk, workWaiting } from './today.js';
 import { renderDispatch, mountFeed, fitReader } from './dispatch.js';
 import { renderMail } from './mail.js';
 import { root, setRoot, state, setGame, backLabel, V, WIDE_QUERY } from './view.js';
-import { armSound } from './sound.js';
+import { armSound, loadSounds } from './sound.js';
+import { musicScene, sceneOf } from './music.js';
 
 export function mountApp(el, initialState) {
-  armSound(); // the first tap makes fight sound ready (ui/sound.js)
+  armSound(); // the first tap makes fight sound ready and starts the music (ui/sound.js, ui/music.js)
   setRoot(el);
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
@@ -225,6 +226,8 @@ export function render() {
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  musicScene(sceneOf(state)); // the music follows the player: the tabs, a job, a fight (ui/music.js)
+  if (am) loadSounds(); // a crew is out: the fight sounds are fetched before the first shot
   fitTopbar(root); // the top bar's right end lines up with the page's, however wide the window
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere

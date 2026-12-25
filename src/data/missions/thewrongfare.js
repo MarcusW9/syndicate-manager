@@ -53,7 +53,7 @@ export const THE_WRONG_FARE = {
       after: 1, order: -1,
       text: 'The security supervisor displays a hardware lease and points at its serial number; nothing on the screen says the passenger agreed to stay.',
       choices: [
-        { id: 'challenge_claim', label: 'Separate the lease from the person', kind: 'push', stat: 'social', difficulty: 14,
+        { id: 'challenge_claim', label: 'Argue that the lease covers the hardware, not the person', kind: 'push', stat: 'social', difficulty: 14,
           success: '{op} makes the supervisor admit the document covers hardware, not permission to detain its wearer.',
           failure: 'The supervisor ends the discussion and circulates {op}\'s image.',
           failureInjury: 'none', failureCost: { heat: 1 },
@@ -111,7 +111,7 @@ export const THE_WRONG_FARE = {
           report: { success: '{op} helped shield the visitor patch\'s signal.', failure: 'The visitor patch sent a tamper alert. Heat +1.' } },
         { id: 'abort', label: 'Abort: let Binta arrange another route', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1 },
-          success: 'The crew withdraws rather than turn consent into another instruction.',
+          success: 'The crew withdraws rather than give the passenger one more order.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew stopped and left the route to {binta}. Pay -100%.' } },
       ],

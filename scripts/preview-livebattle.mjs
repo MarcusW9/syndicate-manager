@@ -10,14 +10,14 @@
 // choice ('none': one token each). --foes and --crew pad the preview fight (more hired guns, more runners from the
 // roster) to measure a crowd; --throttle slows the CPU that many times (Chromium's CDP) for a phone-class frame rate.
 //
-// --sound (2026-12-11, ui/sound.js) counts the sounds started (recordings and synth voices) and the recordings loaded,
-// and prints them after each round.
+// --sound (2026-12-11, ui/sound.js) counts the sounds started and the files loaded, and prints them after each round.
+// --record <file.webm> (2026-12-24) keeps what the game plays, music and fight sounds together, from the first tap to the end.
 //
 // Pictures only; it changes nothing in the repo. Uses the pre-installed Playwright Chromium.
 
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -105,7 +105,8 @@ const port = 5900 + Math.floor(Math.random() * 90);
 const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort', '--bypass-lock'], { cwd: repo, stdio: 'pipe' });
 await new Promise((ok, fail) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); server.on('exit', (c) => fail(new Error(`vite exited ${c}`))); });
 
-const sound = bool('sound');
+const record = flag('record');
+const sound = bool('sound') || !!record;
 const browser = await chromium.launch(sound ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
 const page = await browser.newPage({ viewport: wide ? { width: 1440, height: 900 } : land ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: scale, reducedMotion: reduced ? 'reduce' : 'no-preference' });
 page.on('pageerror', (e) => console.error(`page error: ${e.message}`));
@@ -123,6 +124,18 @@ if (sound) await page.addInitScript(() => {
   const count = (P, key) => { const f = P.prototype.start; P.prototype.start = function (...a) { window.__voices[key === 'buf' ? (Math.abs((this.buffer?.duration ?? 0) - 2) < 0.001 ? 'syn' : 'rec') : key] += 1; return f.apply(this, a); }; };
   count(AudioBufferSourceNode, 'buf'); count(OscillatorNode, 'syn');
   const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (...a) { const r = d.apply(this, a); r?.then?.(() => { window.__voices.buffers += 1; }); return r; };
+});
+if (record) await page.addInitScript(() => {
+  // Whatever is wired to the speakers is wired to a recorder too.
+  const wire = AudioNode.prototype.connect; let rec = null;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to === this.context.destination && !(this.context instanceof OfflineAudioContext)) {
+      const d = this.context.createMediaStreamDestination(); wire.call(this, d);
+      const parts = []; rec = new MediaRecorder(d.stream, { audioBitsPerSecond: 192000 }); rec.ondataavailable = (e) => parts.push(e.data); rec.start(500);
+      window.__recorded = () => new Promise((ok) => { rec.onstop = async () => { const b = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); ok(btoa(s)); }; rec.stop(); });
+    }
+    return wire.call(this, to, ...rest);
+  };
 });
 const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
 const spent = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); // where the time went, with --throttle
@@ -185,6 +198,7 @@ try {
   // Frame rate while a round plays (rough: requestAnimationFrame callbacks a second).
   const fps = await page.evaluate(() => new Promise((ok) => { let f = 0; const t0 = performance.now(); const tick = () => { f++; if (performance.now() - t0 < 1000) requestAnimationFrame(tick); else ok(f); }; requestAnimationFrame(tick); }));
   console.log(`frames in a second: ${fps}`);
+  if (record) { const b64 = await page.evaluate(() => window.__recorded?.() ?? null); if (b64) { writeFileSync(record, Buffer.from(b64, 'base64')); console.log(`recorded ${record}`); } else console.log('nothing recorded'); }
 } finally {
   await browser.close();
   server.kill();

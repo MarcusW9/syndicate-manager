@@ -23,15 +23,16 @@ export const MAX_TEMPORARY = 2;
 export const NEEDS = {
   steadyUnderFire: 3, // cool or combat rolls passed after a crewmate is hurt on the job
   clinicHands: 3, // medical rolls passed
-  cleanProfessional: 10, // finished jobs without personally causing heat
+  cleanProfessional: 25, // finished jobs in a row without personally causing heat (10 in all until 2026-12-24: everyone had it by week 13; Joss's note and the history say the number)
   ghostDriver: 5, // piloting rolls passed with no heat and no injury
   crewAnchor: 12, // jobs with the same crewmate, both back unhurt (5 until 2026-11-27: a first bond came in week 5; at 12, about week 15)
+  scars: 3, // serious or critical wounds (scar marks, core/marks.js) that make someone Scarred; one critical is enough by itself
   shakyInjuries: 2, // injuries within a week (or one critical)
   shakyClean: 3, // clean jobs to settle again
   ridingHigh: 3, // jobs in a row without a failed roll, an injury or heat they caused
   ridingIdleDays: 7,
-  rhythmJobs: 5, rhythmDays: 14, rhythmAway: 2,
-  knownFaceJobs: 3, knownFaceDays: 14,
+  rhythmJobs: 4, rhythmDays: 21, rhythmAway: 2, // 5 in 14 until 2026-12-24: now four in three weeks, in one district
+  knownFaceJobs: 2, knownFaceDays: 14,
   secondWind: 2, secondWindUses: 3,
   favouriteJobs: 3, favouriteAway: 5,
   // group 2 (situations)
@@ -162,7 +163,7 @@ function becomeHothead(state, op) {
 export function fade(state, op, entry, why = '', newId = null) {
   op.earned = (op.earned ?? []).filter((e) => e !== entry);
   const name = EARNED_TRAITS[entry.id].name;
-  op.history.push(`Day ${state.day}: no longer ${name}${why ? ` (${why})` : ''}.`);
+  op.history.push(`Day ${state.day}: no longer ${name}${why ? ` (${why === 'makes room' ? 'made room for a newer trait' : why})` : ''}.`);
   const about = entry.district ? ` (${districtText(entry.district)})` : entry.client ? ` (${clientName(entry.client)})` : '';
   const body = why === 'makes room' && newId
     ? `${op.handle} carries two passing traits at most, and ${EARNED_TRAITS[newId].name} has pushed out ${name}, the older one.`
@@ -228,7 +229,7 @@ export function jobMods(op, { stat, job }) {
   if (sit.has('neural') && earnedOf(op, 'burned_out')) out.push({ value: -1, note: 'Burned Out (neural work) −1' });
   if (earnedOf(op, 'overconfident')) {
     if ((job.difficulty ?? 0) >= VERY_HARD) out.push({ value: 1, note: 'Overconfident +1' });
-    if (job.safest) out.push({ value: -1, note: 'Overconfident (thinks this beneath them) −1' });
+    if (job.safest) out.push({ value: -1, note: 'Overconfident (thinks this is beneath them) −1' });
   }
   if (!job.side && op.condition?.injury === 'light' && earnedOf(op, 'second_wind') && !(job.secondWindUsed ?? []).includes(op.id)) out.push({ value: 2, note: 'Second Wind (shrugs off the hurt) +2' });
   if (job.side && job.solo && earnedOf(op, 'shaky')) out.push({ value: -1, note: 'Shaky, alone −1' });
@@ -300,7 +301,9 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
     t.cleanDrives = (t.cleanDrives ?? 0) + weigh(every.filter((e) => e.stat === 'piloting' && e.success && sitOf(e).has('escape') && !heatOf(e) && !e.injury));
     if (t.cleanDrives >= NEEDS.ghostDriver) earnHere(op, 'ghost_driver');
 
-    if (done && !causedHeat) t.cleanJobs = (t.cleanJobs ?? 0) + 1;
+    // Clean Professional: finished jobs in a row without causing heat (a total until 2026-12-24); a job they didn't finish only breaks it if they caused heat.
+    if (causedHeat) t.cleanJobs = 0;
+    else if (done) t.cleanJobs = (t.cleanJobs ?? 0) + 1;
     if ((t.cleanJobs ?? 0) >= NEEDS.cleanProfessional) earnHere(op, 'clean_professional');
 
     // Synergy (crew_anchor): jobs together with someone, both back unhurt.
@@ -416,12 +419,13 @@ export function afterJob(state, { events, district, clientId, outcome, crewIds, 
   }
 }
 
-/** Daily: scars set once a critical wound has healed; idle and quiet spells end temporary traits. */
+/** Daily: scars set once a critical wound, or the third bad one, has healed; idle and quiet spells end temporary traits. */
 export function dailyTraits(state) {
   for (const op of state.crew) {
     if (op.freelance) continue;
     const t = op.track ?? {};
-    if (t.wasCritical && op.condition.injury === 'healthy') {
+    const scars = (op.marks ?? []).filter((m) => m.kind === 'scar').length;
+    if (op.condition.injury === 'healthy' && (t.wasCritical || scars >= NEEDS.scars)) {
       delete t.wasCritical;
       earn(state, op, 'scarred');
     }

@@ -12,13 +12,13 @@ export const NOT_FOR_SALE = {
   days: 1,
   crewSize: 4,
   keyStats: ['medical', 'social', 'combat'],
-  brief: '{ferryman} passes over a retirement receipt with a thumbprint in feed dust. "A stable worker paid to have a horse put out to grass. Someone sold it to a private race instead. Mak has transport. Make sure it reaches him."',
+  brief: '{ferryman} passes over a retirement receipt with a thumbprint in feed dust. "A stable worker paid to have a horse put out to grass. Someone sold it to a private race instead. Mak has transport. Make sure the horse reaches him."',
   beats: [
     '{mak} waits beside an empty horse trailer with the retirement receipt folded into its booking papers.',
     'The horse stands under a yard lamp, wearing a new sale tag over an old rubbed patch on its halter.',
     '{mak} leads the horse towards its separate transport while the crew keeps the buyer\'s men occupied.',
     'The crew falls back towards its own pickup through a yard full of rails, feed sacks and men refusing to lose a sale.',
-    'From his boat, {ferryman} studies the transport message and folds the receipt carefully; "{ferryman:approve}"',
+    'From his boat, {ferryman} studies the transport message and folds the receipt carefully. "{ferryman:approve}"',
   ],
   crises: [
     {
@@ -105,7 +105,7 @@ export const NOT_FOR_SALE = {
           cost: { cash: -500 },
           success: 'The worker follows separately with the original retirement papers.',
           failure: '', failureInjury: 'none',
-          report: { success: 'The crew paid for the stable worker\'s separate transport. Cash -500.' } },
+          report: { success: 'The crew paid for the stable worker\'s separate transport. Cash -¥500.' } },
         { id: 'abort', label: 'Abort: let the worker decide another way', kind: 'abort', stat: 'cool', difficulty: 0,
           cost: { payCut: 1 },
           success: 'The crew stops rather than make the worker surrender the horse again.',

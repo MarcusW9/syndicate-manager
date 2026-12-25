@@ -79,7 +79,7 @@ export function mapDistricts(picked = V.cityDistrict) {
       based: hallIn(state, key) ? residents(state, key).length : null, // ⌂ n here on the plate
       turf: card.locked ? null : turfHex(key),
       label: [cityName(key), card.locked ? 'locked' : `${jobs || 'no'} job${jobs === 1 ? '' : 's'} on the board`, faction && `${faction} turf`,
-        home && 'the home hall is here', hall && 'a hall of ours is here', raidOn(state, key) && 'a raid is coming', heatIn(state, key) > 0 && `heat ${heatIn(state, key)} of 10`, out && `${out} of yours out here`, talk === key && 'street talk about it'].filter(Boolean).join(', '),
+        home && 'the home hall is here', hall && 'a hall of ours is here', raidOn(state, key) && 'a raid is coming', heatIn(state, key) > 0 && `heat ${heatIn(state, key)} of 10`, out && `${out} of our runners out here`, talk === key && 'street talk about it'].filter(Boolean).join(', '),
     };
   });
 }
@@ -148,7 +148,7 @@ function renderOps() {
       <div class="jx-ph ops__head"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Out now // </span>${n ? `${n} out${calls ? ` · ${calls} calling` : ''}` : 'Nobody out'}</h2>
         ${f ? `<span class="jx-ph__r"><button class="cx-filter" data-action="city-whole">${esc(cityName(f).replace(/^The /, ''))} only · show all</button></span>` : ''}</div>
       ${n ? `<div class="cx-out__rows">${outRows([...jobs.map(jobRow), ...trips.map(tripRow), ...side.map(sideRow)])}</div>`
-        : `<p class="jx-empty muted small">${any ? `Nobody of ours is out in ${esc(cityName(f))}.` : 'Nobody is out. Crews you send away are followed here, day by day.'}</p>
+        : `<p class="jx-empty muted small">${any ? `None of our runners are out in ${esc(cityName(f))}.` : 'Nobody is out. Crews you send away are followed here, day by day.'}</p>
            ${any ? '' : '<button class="jx-foot" data-action="nav" data-id="jobs">Find work ›<span>The job board</span></button>'}`}
     </section>`;
 }
@@ -245,7 +245,7 @@ function districtCard(key) {
         ${turf ? `<span class="jx-ph__r citycard__turf">${esc(turf)}</span>` : ''}</div>
       <div class="cx-hero">${art ? `<div class="cx-hero__art" aria-hidden="true">${art}</div>` : ''}
         <h2 class="nomargin">${esc(cityName(key))} <span class="muted">${esc(c.chinese)}</span></h2>
-        <p class="muted small cx-hero__side">${esc(c.side)}${turf ? ` · ${esc(turf)}` : ''}${key === SAFEHOUSE_DISTRICT ? ' · our home hall' : h ? ' · a hall of ours' : ''}${out ? ` · ${out} of yours out here` : ''}${heat ? ` · heat ${heat}/10` : ''}</p></div>
+        <p class="muted small cx-hero__side">${esc(c.side)}${turf ? ` · ${esc(turf)}` : ''}${key === SAFEHOUSE_DISTRICT ? ' · our home hall' : h ? ' · a hall of ours' : ''}${out ? ` · ${out} of our runners out here` : ''}${heat ? ` · heat ${heat}/10` : ''}</p></div>
       ${c.locked ? '' : `<div class="cx-reads">
         ${readout('Hall', esc(where))}
         ${readout('Out here', out ? `${out}` : '—')}

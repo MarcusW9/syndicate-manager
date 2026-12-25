@@ -48,11 +48,11 @@ export const LAST_MANIFEST = {
       id: 'last_manifest_surveyor', situations: ['law', 'threat'], after: 0, order: -1,
       text: 'A second launch is standing off with its engine idling: {lau}, the Morrow & Venn surveyor, come to witness the sinking for the claim. Her torch finds the crew\'s launch and stays there.',
       choices: [
-        { id: 'signal', label: '{op} lamps her the truth: a box, then we leave', kind: 'push', stat: 'social', difficulty: 15,
+        { id: 'signal', label: '{op} signals her the truth: one box, then we leave', kind: 'push', stat: 'social', difficulty: 15,
           success: 'Her torch goes off. When the report is filed, it will say the deck cargo was not inspected.',
           failure: 'She photographs the crew\'s launch, the ship and the time, and keeps the torch on.',
           failureInjury: 'none', failureCost: { heat: 1, clientTrust: -5 },
-          report: { success: '{op} lamped {lau}, and she left the deck cargo out of her report.', failure: '{lau} photographed the crew\'s launch. Heat +1, trust -5.' } },
+          report: { success: '{op} signalled {lau} the truth, and she left the deck cargo out of her report.', failure: '{lau} photographed the crew\'s launch. Heat +1, trust -5.' } },
         { id: 'shadow', label: 'Come round under the bow, out of her light', kind: 'adapt', stat: 'piloting', difficulty: 13,
           success: '{op} brings the launch round in the ship\'s own shadow. {lau}\'s torch sweeps an empty sea.',
           failure: 'The bow wave slaps the launch into the light for a second, long enough.',
@@ -73,7 +73,7 @@ export const LAST_MANIFEST = {
           failure: 'He can\'t take the weight. Two of the crew carry him, and the box waits.',
           failureInjury: 'none', failureCost: { payCut: 0.2 },
           report: { success: '{op} splinted {deckhand}\'s leg and got him into the launch.', failure: 'The crew carried {deckhand} down and lost time on the box. Pay -20%.' } },
-        { id: 'lau', label: 'Lamp the surveyor\'s launch to take him', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
+        { id: 'lau', label: 'Signal the surveyor\'s launch to take him', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
           cost: { heat: 1, clientTrust: -5 }, success: '{lau}\'s launch comes in under the stern for him. She will put him in her report, and she will put the crew\'s launch next to him.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew handed {deckhand} to the surveyor\'s launch. Heat +1, trust -5.' } },
@@ -105,7 +105,7 @@ export const LAST_MANIFEST = {
     },
     {
       id: 'last_manifest_timer', situations: ['escape', 'threat'], after: 2, order: 1,
-      text: 'The engine room has gone quiet. Then the deck tilts a degree, and keeps tilting. The scuttling charges have gone early, or somebody set them early.',
+      text: 'The engine room has gone quiet. Then the deck tilts a degree, and keeps tilting. The scuttling charges have gone off early, or somebody set them early.',
       choices: [
         { id: 'race', label: '{op} rolls the box to the rail on the tilt', kind: 'push', stat: 'agility', difficulty: 15,
           success: '{op} rides the box down the slope of the deck and lashes it to the rail as the launch comes under.',

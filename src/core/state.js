@@ -149,7 +149,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
   return state;
 }
 
-const pickWelcome = () => `Before anything else: who's in? I found six people who'd work for street wages, and the room above the noodle shop sleeps three. Pick them and we start. — ${NAMES.partner}`;
+const pickWelcome = () => `Before anything else: who's in? I found six people who'd work for street wages, and the room above the noodle shop sleeps three. Pick three and we start. — ${NAMES.partner}`;
 
 /**
  * The player's founders: FOUNDERS_TO_PICK ids from state.founding.candidates. Returns the new
