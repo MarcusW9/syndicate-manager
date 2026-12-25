@@ -27,6 +27,17 @@ const INJURY_ORDER = ['healthy', 'light', 'serious', 'critical', 'dead'];
 export const isAway = (state, op) => (op.condition.awayUntil ?? 0) > state.day;
 
 /**
+ * Everyone out on work: a job (here or away, every seat), side work or scouting, a security post, a journey. Whoever is in here can't leave
+ * the crew: a job whose only runner had gone could not be played on, and threw on every Continue (2026-12-25).
+ */
+export const busyIds = (state) => new Set([
+  ...[state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].filter(Boolean).flatMap((am) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]),
+  ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
+  ...(state.contracts?.active ?? []).filter((c) => !c.ended).flatMap((c) => c.crewIds ?? []),
+  ...(state.expeditions?.active ?? []).flatMap((e) => e.crewIds ?? []),
+].filter(Boolean));
+
+/**
  * Can this operative take a job today? Returns { ok, reason }. A patched-up runner is not ok, so nothing picks one by itself, but the
  * answer carries `patched: true`: only the plan of a main job offers them, with the warning (ui/hurt.js).
  */

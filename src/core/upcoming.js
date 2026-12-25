@@ -76,13 +76,15 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   }
 
   // A hands-off crew coming back is one line with its report, not one line per person.
-  // Whoever is on overwatch, driving or standing by comes back with them.
+  // Nobody on a job gets a line of their own, whatever their seat (inside, overwatch, driving, standing by): they come back with the crew.
+  // A crew due home today that holds on a call is free as soon as it's answered, and `awayUntil` says tomorrow only to hold them until
+  // then, so no day is promised (#402). The same goes for a post on its last day. A journey is different: after a fight on its last day
+  // the crew does come home tomorrow (core/expeditions.js carryOn).
   const reporting = new Set();
-  // Due home today but still out: they wait on a call, and are free the moment it's answered. `awayUntil` says tomorrow only to
-  // hold them until then, so it is no day to promise (#402). A journey is different: after a fight on its last day the crew does come home tomorrow (core/expeditions.js carryOn).
-  const waiting = new Set();
-  const posts = contractsOf(state).active.filter((c) => !c.ended).map((c) => ({ returnDay: c.endDay, crewIds: c.crewIds }));
-  for (const j of [...awayJobs(state), ...posts]) if (j.returnDay <= state.day) (j.allIds ?? j.crewIds).forEach((id) => waiting.add(id));
+  const held = new Set([
+    ...awayJobs(state).flatMap((j) => j.allIds),
+    ...contractsOf(state).active.filter((c) => !c.ended && c.endDay <= state.day).flatMap((c) => c.crewIds),
+  ]);
   for (const j of [...awayJobs(state), ...sideTasksOut(state)]) {
     if (!within(j.returnDay)) continue;
     const ids = j.allIds ?? j.crewIds;
@@ -94,7 +96,7 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   for (const op of state.crew) {
     const c = op.condition;
     if (c.injury === 'dead') continue;
-    if (isAway(state, op) && within(c.awayUntil) && !waiting.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
+    if (isAway(state, op) && within(c.awayUntil) && !held.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
     if (c.injury !== 'healthy' && c.injuryDays > 0 && within(state.day + c.injuryDays)) {
       items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.patched ? 'serious' : c.injury });
     }

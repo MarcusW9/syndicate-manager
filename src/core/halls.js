@@ -175,7 +175,7 @@ export function expandHall(prev, district) {
   layBeds(h, x.beds, part?.inside ? part.id : null);
   syncHalls(state);
   state.inbox.unshift({
-    id: `hall-expand-${district}-${state.day}`, type: 'finance', day: state.day,
+    id: `hall-expand-${district}-${state.day}-${h.level}`, type: 'finance', day: state.day,
     subject: `${districtName(district)} hall expanded: ${bedsOf(h)} beds`,
     body: `${x.partName ? `${x.partName} is ours now.` : 'We took over the rooms next door.'} Paid ${money(x.cost)}. Rent for the hall is now ${money(h.rent)} a week.`, blocking: false, read: false,
   });
