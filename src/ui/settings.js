@@ -14,6 +14,7 @@ import { TONG_NAME_MAX } from '../core/tongname.js';
 import { state, V } from './view.js';
 import { STATS } from '../core/development.js';
 import { soundMode } from './sound.js';
+import { musicMode } from './music.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -195,15 +196,22 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>Fight sound: <strong>${{ on: 'on', big: 'big moments only', off: 'off' }[soundMode()]}</strong></p>
-        <p class="muted small">Shots, hits and falls as a fight plays on the map. Big moments are the long rifle, critical hits, falls, the alarm and the fight's end. At Fast speed you only hear those, and at Resolve only the end. Kept on this device, not in the save.</p>
+        <p class="muted small">Shots, hits and falls as a fight plays on the map. Big moments are the long rifle, explosions, critical hits, falls, the alarm and the fight's end. At Fast speed you only hear those, and at Resolve only the end. Kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           ${[['on', 'On', 'Everything'], ['big', 'Big moments', 'Only the big ones'], ['off', 'Off', 'Silent']].map(([id, name, sub]) => `<button class="seg ${soundMode() === id ? 'is-on' : ''}" data-action="sound-mode" data-id="${id}" aria-pressed="${soundMode() === id}"><strong>${name}</strong><span>${sub}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="riskcard">
+        <p>Music: <strong>${{ on: 'on', quiet: 'quiet', off: 'off' }[musicMode()]}</strong></p>
+        <p class="muted small">Slow, quiet music behind the tabs, with its own track while your runners are on a job. Drums join in when a fight starts. Kept on this device, not in the save.</p>
+        <div class="segmented segmented--grid">
+          ${[['on', 'On', 'Normal volume'], ['quiet', 'Quiet', 'In the background'], ['off', 'Off', 'Silent']].map(([id, name, sub]) => `<button class="seg ${musicMode() === id ? 'is-on' : ''}" data-action="music-mode" data-id="${id}" aria-pressed="${musicMode() === id}"><strong>${name}</strong><span>${sub}</span></button>`).join('')}
         </div>
       </div>
 
       <h2>Credits</h2>
       <div class="riskcard credits">
-        <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Trimmed and converted for this game. The guns' sounds are made in the game.</p>
+        <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mixed into this game's own sounds. The guns, the rest of the effects and the music were made for this game.</p>
       </div>
 
       <p class="muted small">Playing: ${esc(DIFFICULTIES[state.difficulty]?.name ?? state.difficulty)} · Save format v${state.version} · ${SLOT_COUNT} slots</p>
