@@ -41,6 +41,7 @@ test('the batch are born traits recruits can roll, each with its leanings, and t
     for (const t of pair) seen.add(t);
     for (const [a, b] of TRAIT_CLASHES) assert.ok(!(pair.includes(a) && pair.includes(b)), `${a} with ${b} (seed ${i})`);
   }
+  assert.ok(TRAIT_CLASHES.some((p) => p.includes('loyal') && p.includes('greedy')), 'Loyal and Greedy never together (2026-12-24)');
   for (const id of BATCH) assert.ok(seen.has(id), `${id} turns up on recruits`);
 });
 
