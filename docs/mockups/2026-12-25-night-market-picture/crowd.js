@@ -95,9 +95,9 @@ export function lane(mix, S) {
   near += f({ x: 266, y: N + 14, k: 1.36, pose: 'brolly', wear: 'coat', top: '#4a3060', hat: 'long', lit: G, dir: -1, dark: 0.75, umb: '#6a2a7a' });
   return { far, mid, near };
 }
-function trolley(mix, x, y, d) { return `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-5 -19V-2H12" stroke="#8a90a4" stroke-width="1.2" fill="none"/><circle cx="-3" cy="-.6" r="1.8" fill="#15111c"/><circle cx="9" cy="-.6" r="1.8" fill="#15111c"/><path d="M-3.6 -10h13v7.4h-13z" fill="#b8683a"/><path d="M-2.6 -18h11v7.4h-11z" fill="#3a8a9a"/><path d="M8 -18h1.2v7.4H8zM9 -10h1.2v7.4H9z" fill="#ffc070"/><path d="M-3.6 -6.4h13M-2.6 -14.4h11" stroke="#000" stroke-width=".7" opacity=".35"/></g>`; }
+export function trolley(mix, x, y, d) { return `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-5 -19V-2H12" stroke="#8a90a4" stroke-width="1.2" fill="none"/><circle cx="-3" cy="-.6" r="1.8" fill="#15111c"/><circle cx="9" cy="-.6" r="1.8" fill="#15111c"/><path d="M-3.6 -10h13v7.4h-13z" fill="#b8683a"/><path d="M-2.6 -18h11v7.4h-11z" fill="#3a8a9a"/><path d="M8 -18h1.2v7.4H8zM9 -10h1.2v7.4H9z" fill="#ffc070"/><path d="M-3.6 -6.4h13M-2.6 -14.4h11" stroke="#000" stroke-width=".7" opacity=".35"/></g>`; }
 /** A small drone that keeps to one person's shoulder. */
-function pet(mix, x, y) { return `<g transform="translate(${x} ${y})"><circle r="7" fill="#ff5fae" opacity=".2"/><ellipse rx="3.2" ry="2.4" fill="#e8e2f4"/><circle cx="1" r="1.1" fill="#ff5fae"/><path d="M-5 -2.4h10" stroke="#8a86a0" stroke-width=".8"/></g>`; }
+export function pet(mix, x, y) { return `<g transform="translate(${x} ${y})"><circle r="7" fill="#ff5fae" opacity=".2"/><ellipse rx="3.2" ry="2.4" fill="#e8e2f4"/><circle cx="1" r="1.1" fill="#ff5fae"/><path d="M-5 -2.4h10" stroke="#8a86a0" stroke-width=".8"/></g>`; }
 
 /** People on a deck or a footbridge between a and b, spaced in ones, twos and threes. */
 export function strollers(mix, a, b, y, k, lit, r, many) {
