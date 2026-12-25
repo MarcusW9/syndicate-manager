@@ -15,7 +15,7 @@
 // Night and rain are paint, not layers: every colour that is not a light is mixed towards the night (dusk), so nothing is blended while a
 // fight plays and the people are never darkened. Pure strings, no DOM; the same site gives the same picture.
 import { hashRng } from '../core/rng.js';
-import { MOOD_LOOK, siteHeight } from '../data/sites.js';
+import { BAMBOO, BURNER, MOOD_LOOK, siteHeight } from '../data/sites.js';
 import { COVER } from '../core/fightspots.js';
 import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
@@ -95,6 +95,12 @@ const table = (x, y, w, h, look, r) => {
   if (h > 12) return box(x, y, w, h, 12, t, f, e) + R(x + w / 2 - 3, y + h - 8, 6, 4, '#11151c') + C(x + w / 2, y + h - 6, 1.2, RED) + L(`M${x + 2} ${y - 9}h${w - 4}v${h - 5}h${4 - w}Z`, e, 0.5, op(0.5));
   return low + R(sx + 3, y - 7, 4, 2, '#1a1e26') + R(sx, y - 14.4, 10, 8, '#10141b') + R(sx + 0.8, y - 13.6, 8.4, 6.2, '#1f7f7c') + L(`M${sx + 2} ${y - 11.8}h4M${sx + 2} ${y - 10}h6`, CYAN, 0.6) + P(`M${x + w - 4.6} ${y - 6}l3 .4l-.5 3.4l-3 -.4Z`, '#ded8c8') + (r() < 0.5 ? C(x + 2, y - 5, 0.9, '#c6453f') : '');
 };
+/** Bamboo scaffolding: planks stacked at its foot (the cover), poles lashed above them, a green net over one bay. */
+const scaffold = (x, y, w, h) => { const n = Math.max(2, Math.round(w / 13)), k = (w - 3) / n, b = y + h, t = b - 34; return box(x, y, w, h, 8, '#8a6d38', '#5a4522', '#c4a262') + L(`M${x + 1} ${b - 5.4}h${w - 2}M${x + 1} ${b - 2.8}h${w - 2}`, '#33260f', 0.7) + R(x + 1.5 + k, t + 3, k, 19, '#3f8a62', op(0.4))
+  + L(times(n + 1, (i) => `M${x + 1.5 + i * k} ${b - 1}V${t}`) + `M${x - 1} ${t + 3}h${w + 2}M${x - 1} ${t + 14}h${w + 2}M${x + 1.5} ${t + 14}L${x + 1.5 + k} ${t + 3}`, '#b8944e', 1.3) + L(times(n + 1, (i) => `M${x + 0.4 + i * k} ${t + 3}h2.2M${x + 0.4 + i * k} ${t + 14}h2.2`), '#c6453f', 1); };
+/** A stone planter with shrubs in it, and a bronze incense burner with its sticks lit. */
+const planter = (x, y, w, h) => box(x, y, w, h, 7, '#6d7078', '#43464e', '#9a9da6') + R(x + 1.6, y - 5.6, w - 3.2, h - 2.4, '#1c1a16') + times(w / 6, (i) => { const c = x + 4 + i * 6, r = 3.4 + (i % 2); return C(c, y - 5 + h * 0.3, r, '#23523a') + C(c + 1, y - 6 + h * 0.3, r * 0.6, '#3f8a5c'); });
+const burner = (x, y, w, h) => { const c = x + w / 2, b = y + h; return R(x + 1.4, b - 5, 2, 5, '#6a4a1c') + R(x + w - 3.4, b - 5, 2, 5, '#6a4a1c') + P(`M${x} ${b - 13}h${w}l-2 9h${4 - w}Z`, '#8a6428') + R(x, b - 13, 1.8, 6, '#d8b060') + E(c, b - 13, w / 2, 2.4, '#d8b060') + E(c, b - 13, w / 2 - 1.4, 1.5, '#2a1c10') + L(times(3, (i) => `M${c - 3 + i * 3} ${b - 13}v-6`), '#c6453f', 0.7) + times(3, (i) => C(c - 3 + i * 3, b - 19, 0.7, LAMP)) + L(`M${c} ${b - 20}q-3 -4 0 -8t0 -8`, '#dfe6f2', 0.8, op(0.4)); };
 const cot = (x, y, w, h) => box(x, y, w, h, 5, '#d8d2c0', '#39424f', '#f2ede0') + RR(x + 0.8, y - 4.2, 3, h - 1.6, 0.8, '#f6f2e8') + R(x + 4.6, y - 5, w - 4.6, h, '#4f8fa0') + R(x + 4.6, y + h - 5, w - 4.6, 3, '#35626f') + R(x + 4.6, y - 5, 1, h, '#8fc3d0');
 
 const van = (v, b) => E(v + 25, b, 27, 2.8, '#020306', op(0.6)) + P(`M${v} ${b - 3}V${b - 27}Q${v} ${b - 29} ${v + 3} ${b - 29}H${v + 36}L${v + 44} ${b - 15}L${v + 50} ${b - 12}V${b - 3}Z`, '#39465c') + R(v + 2, b - 29, 34, 1.6, '#8b9cb8') + P(`M${v + 30} ${b - 15}V${b - 25}H${v + 35.4}L${v + 41} ${b - 15}Z`, '#1c3a48') + P(`M${v + 32} ${b - 15.6}l4 -8h1.4l-4 8Z`, '#9fd4ee', op(0.5))
@@ -265,6 +271,9 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     if (q.cls === 'sp-stall') as('stall', 13, stall(q, r1), { fades: true });
     else if (q.cls === 'sp-desk') as('table', h > 12 ? 12 : 9, table(x, y, w, h, look, r1), { up: h > 12 ? 0 : 6, fades: true });
     else if (q.cls === 'sp-cot') as('cot', 5, cot(x, y, w, h));
+    else if (q.cls === 'sp-planter') as('planter', 7, planter(x, y, w, h), { up: 4, fades: true });
+    else if (q.fill === BAMBOO) as('scaffold', 8, scaffold(x, y, w, h), { up: 26 - h, fades: true });
+    else if (q.fill === BURNER) as('burner', 13, burner(x, y, w, h), { up: 7, fades: true });
     else if (q.cls !== 'sp-cover') as('crate', 11, crate(x, y, w, h, 11, GOODS[0]), { fades: true }); // not drawn yet: a crate on its footprint, so cover is never missing
     else if (look === 'docks') { if (Math.max(w, h) >= 27) as('container', T.box, container(x, y, w, h, T.box, TONE[q.fill] ?? 'grey', number(r1)), { shade: 22 }); else as('goods', w > 20 ? 12 : 11, goods(q, r1), { fades: true }); }
     else if (houses.some((k) => within(k, x, y))) as('bench', 6, bench(x, y, w, h));

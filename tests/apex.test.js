@@ -154,7 +154,9 @@ test('an Apex drop moves no roll in the shared stream', () => {
   };
   let checked = 0;
   for (let seed = 1; seed <= 40 && checked < 5; seed++) {
-    const on = forceApex(() => run(seed));
+    // Nor a lucky second piece (core/loot.js secondLootFor), which the forced odds would make Apex too: this is about the one drop.
+    const second = LOOT.second; LOOT.second = { 3: 0 };
+    let on; try { on = forceApex(() => run(seed)); } finally { LOOT.second = second; }
     const chance = LOOT.chance; const spare = LOOT.spareChance;
     LOOT.chance = 0; LOOT.spareChance = 0; // nothing drops at all, not even a spare piece
     let off; try { off = run(seed); } finally { LOOT.chance = chance; LOOT.spareChance = spare; }

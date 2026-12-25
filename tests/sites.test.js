@@ -4,7 +4,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SITES, PLOTS, allSites, pickSite, targetsFor } from '../src/data/sites.js';
+import { createHash } from 'node:crypto';
+import { SITES, PLOTS, MAPS, allSites, pickSite, targetsFor } from '../src/data/sites.js';
 import { ROOFTOPS } from '../src/data/rooftops.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { DISTRICTS } from '../src/data/districts.js';
@@ -195,8 +196,8 @@ test('job ids give stable places and the new map parts all come up', () => {
   for (const district of ['docks', 'oldTown', 'heights', 'basin']) {
     const seen = { approach: new Set(), cover: new Set(), target: new Set() };
     for (let n = 1; n <= 90; n++) {
-      const site = pickSite(district, `job-${n}`);
-      assert.deepEqual(pickSite(district, `job-${n}`), site, 'stable');
+      const site = pickSite(district, `job-${n}${MAPS}`);
+      assert.deepEqual(pickSite(district, `job-${n}${MAPS}`), site, 'stable');
       for (const part of Object.keys(seen)) seen[part].add(site.parts[part]);
     }
     assert.equal(seen.approach.size, PLOTS[district].approaches.length, `${district}: every way in comes up`);
@@ -204,4 +205,42 @@ test('job ids give stable places and the new map parts all come up', () => {
     assert.equal(seen.target.size, targetsFor(PLOTS[district], null).length, `${district}: every usual target comes up`);
   }
   assert.equal(pickSite('nowhere', 'job-3'), SITES.generic);
+});
+
+// --- more maps for new work (2026-12-25) --------------------------------------------------------
+
+// What every job and journey id from before the 2026-12-25 parts drew, taken from the code as it was: 150 jobs, a stop each, and 150 journeys' five fights.
+const BEFORE = {
+  docks: 'f6068e30d20d1e3a',
+  oldTown: '00e3cbf9688e6a42',
+  nightMarket: '83460fc477609782',
+  heights: 'aefe7e576de4f208',
+  basin: 'bad8ebf7fb7ce6a6',
+};
+test('work already on offer, or under way, keeps the map it had before the new parts', () => {
+  for (const [d, was] of Object.entries(BEFORE)) {
+    const h = createHash('sha256');
+    for (let n = 1; n <= 150; n++) {
+      h.update(JSON.stringify(pickSite(d, `job-${n}`))); h.update(JSON.stringify(pickSite(d, `job-${n}:stop2`)));
+      for (let i = 1; i <= 5; i++) h.update(JSON.stringify(pickSite(d, `x${n}-${i}`, `exp:${d}`)));
+    }
+    assert.equal(h.digest('hex').slice(0, 16), was, `${d}: an old id's map moved (a new part needs \`added\`, and a new letter in MAPS)`);
+  }
+});
+
+test('new work gets every layout of its district, none of them much more than the rest', () => {
+  for (const [d, plot] of Object.entries(PLOTS)) {
+    const all = plot.approaches.length * plot.covers.length * targetsFor(plot, null).length, seen = {}, N = all * 60;
+    for (let n = 1; n <= N; n++) { const v = Object.values(pickSite(d, `job-${n}${MAPS}`).parts).join('+'); seen[v] = (seen[v] ?? 0) + 1; }
+    assert.equal(Object.keys(seen).length, all, `${d}: every layout comes up`);
+    assert.ok(Math.max(...Object.values(seen)) < 60 * 1.7, `${d}: ${JSON.stringify(seen)}`);
+    if (['docks', 'oldTown'].includes(d)) assert.ok(all >= 36, `${d} has ${all} layouts`);
+  }
+});
+
+test('a new offer and a new journey ask for the new maps', async () => {
+  const { planFights } = await import('../src/core/expeditions.js');
+  const s = createNewGame({ seed: 5, startCrew: 'fresh' }); addOffer(s, 'warehouse');
+  assert.match(s.jobs.at(-1).id, new RegExp(`^job-\\d+${MAPS}$`));
+  for (const f of planFights(s, { id: 'x1', goal: 'weapon', district: 'docks' })) assert.match(f.key, new RegExp(`^x1${MAPS}-`));
 });
