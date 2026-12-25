@@ -196,7 +196,7 @@ export function renderFightOrders(state, esc, face = () => '') {
     if (picked) list.push(btn(picked, MOVE_WORD[picked.cover], `no shot · ${COVER_WORD[picked.cover]} from now on`, ''));
     for (const o of opts.filter((x) => x.kind === 'patch' || x.kind === 'stabilise')) {
       const who = b.runners.find((r) => r.id === o.target);
-      list.push(btn(o, `${o.kind === 'patch' ? 'Patch' : 'Stabilise'} ${who.id === sel.id ? 'yourself' : who.handle}`, o.heal ? `+${o.heal} health` : 'keeps them from bleeding out'));
+      list.push(btn(o, `${o.kind === 'patch' ? 'Patch' : 'Stabilise'} ${who.id === sel.id ? 'yourself' : who.handle}`, o.heal ? `+${o.heal} health` : state.difficulty === 'story' ? 'stops the bleeding' : 'keeps them from bleeding out'));
     }
     if (talk) list.push(btn(talk, `Talk ${guardName(b, n).toLowerCase()} down`, 'they back off'));
     const lights = of('lights');

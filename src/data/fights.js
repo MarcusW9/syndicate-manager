@@ -9,8 +9,8 @@
 
 // The Liner, the laser blaster (2026-12-10; core/fight.js strike). Bank: every hit the beam lands (a kill or a cracked plate too) banks into
 // one more enemy for `bankLess` less damage, the same group first; a bank never banks again. Overcharge: one shot at `overMore` more
-// damage, then the Liner vents and its carrier sits the next round out. A fight where one fires adds GEAR.liner.heat once.
-export const LINER = { bankLess: 1, overMore: 2 };
+// damage (2 until 2026-12-24, when it also cost the next round to a vent). A fight where one fires adds GEAR.liner.heat once.
+export const LINER = { bankLess: 1, overMore: 4 };
 // Cryo (2026-12-11; drafts/PROPOSAL-elements.md 4.4, docs/BATTLES.md "Cryo: chilled and frozen"). shard: the HP a shatter kill throws into the next
 // enemy of its group, straight off the body (past any plate). noFreeze: enemy tags that chill but never freeze (a raid's boss, since 2026-12-15).
 // grenadeMin (2026-12-11): the Frost Grenade is thrown only at a group with at least this many enemies it would chill; else the runner shoots.

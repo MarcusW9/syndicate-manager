@@ -1,5 +1,7 @@
 # Plan: tagged backstories, personalities and steered traits
 
+> **Finished (status, 2026-12-25):** every step is built. Kept for the reasoning; numbers below are from when it was written.
+
 Agreed 2026-10-24. One step per session, in order. Each step must stand alone:
 read CLAUDE.md, this file, and only the code it names. Tick a step off here
 (and add its CHANGELOG entry and DESIGN.md log row) in the same commit that ships it.

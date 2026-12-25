@@ -626,6 +626,28 @@ test('Adrenaline Rush, Chain Reaction and Corrosive Rounds are drawn: the rush o
   }
 });
 
+test('Payback, I’ve Got You and Stare Down are drawn: the move’s word over whose move it is, the shot from the runner who answers, the pin (2026-12-24)', () => {
+  const { cue, prev, ens, crew } = forged([]);
+  const [a, b] = ens;
+  const shot = { kind: 'attack', rule: 'attack', key: 'paybackHit', guard: a, success: true, damage: 1, hpDamage: 9 };
+  cue.lines = [{ ...shot, actor: crew[0], answer: 'payback' }, { ...shot, key: 'gotYouHit', actor: crew[0], answer: 'gotYou', answerBy: crew[1] }, { kind: 'note', rule: 'pin', key: 'stareDown', guard: b, payload: 'stareDown' }];
+  for (const pace of ['watch', 'fast']) {
+    const st = stepsOf(cue, prev, pace);
+    const words = st.filter((s) => s.do === 'tag' && ['Payback', 'I’ve got you'].includes(s.big));
+    assert.deepEqual(words.map((s) => [s.to, s.big]), [[crew[0], 'Payback'], [crew[1], 'I’ve got you']]);
+    const fires = st.filter((s) => s.do === 'fire');
+    assert.deepEqual(fires.map((s) => s.from), [crew[0], crew[0]]);
+    assert.ok(words[1].t <= fires[1].t, 'the word, then the shot');
+    assert.deepEqual(st.filter((s) => s.do === 'pin').map((s) => s.to), [`e:${b}`]);
+  }
+});
+
+test('the feed carries who answers, and for whom', async () => {
+  const { feedLine } = await import('../src/core/runfight.js');
+  const l = feedLine({ kind: 'attack', key: 'gotYouHit', enemy: 2, actor: 'jax', answer: 'gotYou', answerBy: 'mei', damage: 9, text: '' });
+  assert.equal(l.answer, 'gotYou'); assert.equal(l.answerBy, 'mei');
+});
+
 test('the feed carries what the stage needs for the new abilities: Spike\'s flag and count, and Corrosive\'s payload on an expose', async () => {
   const { feedLine } = await import('../src/core/runfight.js');
   const spike = feedLine({ kind: 'attack', key: 'rendHit', enemy: 2, actor: 'jax', rend: true, cashed: 2, damage: 18, text: '' });

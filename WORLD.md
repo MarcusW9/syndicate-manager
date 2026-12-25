@@ -320,7 +320,7 @@ The game shows the **English names**; the Chinese names are flavour for district
 
 **The *Hei Lok*** (喜樂, Hei Lok, "joy"; Cantonese check pending), the Night Market's casino airship. A long, patched-silver hull tethered to a mooring mast above the market, with a sealed micro-reactor in its keel, so it has never needed Hoi-Sing's grid. It belongs to **Hei Lok Leisure**, a small family company that also runs function rooms and hotel bars; the ship is its "private members" baccarat floor. Gaming licences cover premises on the ground, which is the point: the Racing Association keeps trying to close the loophole, and the Silver Fan takes the same floor fee from it as from any stall below. Guests ride a cage lift up the mast; staff, caterers and contractors use the service gantry. In a Signal 8 it comes down onto a cradle on a car-park roof, and the tables keep running. *Rumour:* the reactor's shielding was bought second-hand, from a ship nobody will name.
 
-**Unlocking:** at District tong rank (three halls), the Ferryman introduces you to the Silt. Once introduced, access stays open. The Amber Reach and Iron Peak are still locked.
+**Unlocking:** with the tong's third hall, the Ferryman introduces you to the Silt. Once introduced, access stays open. The Amber Reach and Iron Peak are still locked.
 
 **Lantern Course** (燈籠馬場), the Basin. Opened in 1891 on marshland at the bottom of the bowl; by 2057 it's surrounded by towers.
 - *Real horses.* In 2057 the city still races flesh-and-blood horses: not holograms, not robots, not engineered cyber-horses. Everything around the horse has gone cyberpunk. Biometric telemetry streams off every animal (heart rate, blood oxygen, gait, muscle temperature, sectionals), jockeys are allowed legally limited neural assistance, odds change live across people's optic implants, prediction models are sold in stairwells, and corporate owners spend fortunes on bloodlines and gene screening. Plenty of punters still clutch paper slips because they don't trust Hoi-Sing's network, and Uncle Chan in the cheap stand still puts ¥200 on number 6 because his granddaughter turned six yesterday. Sometimes he wins. Half the crowd won't touch number four.
@@ -391,7 +391,7 @@ Someone who buys the crew dinner on Sunday may refuse to recognise them in a lob
 
 ### The Silt: life at high water
 
-Owner's lore, 2026-11-08. The Ferryman's introduction opens the Silt at District tong rank.
+Owner's lore, 2026-11-08. The Ferryman's introduction opens the Silt with the tong's third hall.
 
 #### The tide clock
 
@@ -1201,7 +1201,7 @@ DISTRICTS (always use these English names):
   2057 telemetry, live odds and illegal betting; hired viewing pods hover over the course
   on race nights; Racing Association officially, Silver Fan in the Undercroft; jobs from
   Fung, Okonkwo and the Ferryman).
-- Opens at District tong rank: the Silt (sinking shanty shelf on the 1994 wreckage,
+- Opens with the tong's third hall: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not
   yet worth taking; AHL surveys it every week).

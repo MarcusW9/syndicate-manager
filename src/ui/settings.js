@@ -87,7 +87,7 @@ function founderTraits(cands) {
 // --- save --------------------------------------------------------------
 const DIFFICULTIES = {
   story: { name: 'Story', desc: 'Nobody dies. Critically wounded runners always pull through.' },
-  standard: { name: 'Standard', desc: 'Death only if you choose "push on". Backups can be restored.' },
+  standard: { name: 'Standard', desc: 'Runners die only after a risk you were shown and took, such as pushing on with someone critically wounded. Backups can be restored.' },
   ironman: { name: 'Ironman', desc: 'As Standard, but no going back: no backups to restore, and older save files are refused.' },
 };
 

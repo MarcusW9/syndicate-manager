@@ -134,7 +134,7 @@ function riskPicker(esc, b, d, hurt = false) { // hurt: someone went out patched
   const level = d.risk ?? b.risk.level;
   return `<div class="fs-risk" role="group" aria-label="Risk">
     <div class="fs-seg">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${level === k ? 'is-on' : ''}" data-action="fs-risk" data-id="${k}" aria-pressed="${level === k}" ${hurt && k === 'committed' ? 'disabled' : ''}>${esc(riskWords(k).label)}</button>`).join('')}</div>
-    <p class="fs-riskdesc">${esc(riskWords(level).description)}${d.risk && d.risk !== b.risk.level ? ' <b>(from next round)</b>' : ''}</p>
+    <p class="fs-riskdesc">${esc(riskWords(level, !!b.nobodyDies).description)}${d.risk && d.risk !== b.risk.level ? ' <b>(from next round)</b>' : ''}</p>
     ${hurt ? '<p class="fs-riskdesc">Committed is closed, because someone here was sent before they had healed.</p>' : ''}
   </div>`;
 }
@@ -327,7 +327,7 @@ export function renderFightPlan(esc, args, risk, { adviceOpen = false } = {}) {
       </li>`).join('')}</ul>
       <h4 class="fs-h">If it goes badly</h4>
       <div class="fs-seg" role="group" aria-label="Risk">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${risk === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${risk === k}">${esc(riskWords(k).label)}</button>`).join('')}</div>
-      <p class="fs-riskdesc">${esc(riskWords(risk).description)}</p>
+      <p class="fs-riskdesc">${esc(riskWords(risk, !!args.nobodyDies).description)}</p>
       <p class="fs-loss"><b>${esc(p.loss[risk])}</b></p>
     </section>`;
 }

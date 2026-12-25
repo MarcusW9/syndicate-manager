@@ -25,7 +25,7 @@ export const PEOPLE_LINES = {
   dealt: (hp, total) => `Did ${hp} of the crew's ${total} damage.`,
   covered: (hp, names) => `Took ${hp} damage meant for ${names}.`,
   saved: (who) => `Got ${who} out of trouble.`,
-  hurt: (severity, days) => `Hurt: ${severity}, ${days} ${days === 1 ? 'day' : 'days'}.`,
+  hurt: (severity, days) => `Hurt: ${severity}, heals in ${days} ${days === 1 ? 'day' : 'days'}.`,
   missing: 'Left behind; back in a week, badly hurt.',
   calledIn: 'Called in from standby.',
 };

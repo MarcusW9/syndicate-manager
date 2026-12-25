@@ -56,7 +56,7 @@ import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
 import { loudFightDue, loudIncident, foeLabel } from './battle.js';
 import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
-import { lineText } from './fighttext.js';
+import { lineText, storyText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { FIGHT, UNCALLED } from '../data/fights.js';
@@ -690,11 +690,11 @@ export function describePending(state, { risks = true } = {}) {
   }
   const text = am.pending.kind === 'alert'
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
-    : am.pending.kind === 'door' ? (engine2 ? lineText('callin.deathsDoor', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. They'll live if you get them out now.`)
+    : am.pending.kind === 'door' ? (engine2 ? storyText('callin.deathsDoor', state.difficulty === 'story', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. ${state.difficulty === 'story' ? 'They will live either way.' : "They'll live if you get them out now."}`)
       : am.pending.kind === 'standoff' ? `${am.battle.round} rounds in and ${guardCount(guardsUp(am.battle), am.battle)} still standing.`
         : `${patient?.handle ?? 'Someone'} ${patient?.condition.injury === 'light' ? 'went down' : 'is badly hurt'} and out of the job.`.replace('went down and out', 'went down and is out');
   const old = oldWoundRisk(state, am.pending.opId); // a patched-up runner who went down may die whatever is picked: every way out says so
-  const choices = decisionChoices(am.pending, { oldWound: old ? riskWords(old) : null, patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit && !old ? 'safe' : null }));
+  const choices = decisionChoices(am.pending, { story: state.difficulty === 'story', oldWound: old ? riskWords(old) : null, patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit && !old ? 'safe' : null }));
   // A fight's call-ins show everyone's health (the watch screen's call-in card).
   const b = am.battle;
   const fight = b && (am.pending.kind === 'door' || am.pending.kind === 'standoff')
@@ -746,7 +746,7 @@ export function resolvePending(prev, optionId) {
   const am0 = prev.activeMission;
   if (!am0?.pending) return prev;
   if (am0.pending.kind === 'wayout') return resolveWayOut(prev, optionId);
-  const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2, canClear: am0.battle?.engine === 2 && canClear(am0.battle, am0.pending.opId) });
+  const choices = am0.pending.kind === 'dilemma' ? fightChoices(am0.pending, am0.battle) : decisionChoices(am0.pending, { story: prev.difficulty === 'story', patient: am0.pending.opId ? opById(prev, am0.pending.opId) : null, standby: am0.battle?.engine === 2 ? null : standbyReady(prev, am0), raid: !!am0.raid, engine2: am0.battle?.engine === 2, canClear: am0.battle?.engine === 2 && canClear(am0.battle, am0.pending.opId) });
   const choice = choices.find((c) => c.id === optionId);
   if (!choice) return prev;
   const state = copyStepState(prev);
@@ -1199,7 +1199,7 @@ export function describeCritical(state) {
   choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
   const deathRisk = medic ? 'high' : 'extreme';
   choices.push({ id: 'push', label: 'Push on and finish the job', available: true, cost: '',
-    risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` });
+    ...(state.difficulty === 'story' ? { risk: 'safe', riskReason: `${op.handle} survives with a serious injury` } : { risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` }) });
   return { op: { id: op.id, handle: op.handle, name: op.name }, stabiliseFailed: am.stabiliseFailed, choices };
 }
 
@@ -1294,6 +1294,7 @@ export function dyingLine(state) {
   const ops = dyingOps(state);
   if (!ops.length) return '';
   const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
+  if (state.difficulty === 'story') return `${who} still down. They will live, but they need ${INJURY_DAYS.serious} days to heal.`;
   if (ops.some((o) => oldWoundRisk(state, o.id))) return `${who} still bleeding out, and the old wound has opened. Pull out now for their best chance.`;
   return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
 }

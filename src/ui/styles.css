@@ -2812,8 +2812,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .fs-beam.is-thin .fs-beam__core { --w: 0.7; } .fs-beam.is-thin .fs-beam__glow { stroke-width: 2.4; opacity: 0.16; } .fs-beam.is-thin .fs-beam__crawl { stroke-width: 0.3; }
 .fs-beam.is-over .fs-beam__core { --w: 2.4; } .fs-beam.is-over .fs-beam__glow { stroke-width: 7; opacity: 0.3; } .fs-beam.is-over .fs-beam__crawl { stroke-width: 1; }
 .fs-scorch { fill: #ff7a3d; pointer-events: none; animation: fs-scorch 1.4s ease-out forwards; }
-.fs-vent { stroke: #c9ced6; stroke-width: 0.8; fill: none; stroke-linecap: round; opacity: 0; animation: fs-vent 0.9s ease-out forwards; }
-.fs-float.is-over { fill: #fff3c4; } .fs-float.is-vent { fill: #c9ced6; }
+.fs-float.is-over { fill: #fff3c4; }
 .fs-float.is-ready { fill: #ffd84a; }
 @keyframes fs-beam-reach { to { stroke-dashoffset: 0; } }
 @keyframes fs-beam-shimmer { 0% { stroke-width: var(--w); } 33% { stroke-width: calc(var(--w) * 1.45); } 66% { stroke-width: calc(var(--w) * 0.78); } }
@@ -2821,8 +2820,7 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 @keyframes fs-beam-on { to { opacity: 0.8; } }
 @keyframes fs-beam-spark { 0% { transform: scale(0.8); } 50% { transform: scale(1.3); } }
 @keyframes fs-scorch { 0% { opacity: 0.9; fill: #ff7a3d; } 60% { opacity: 0.6; fill: #5a2a1a; } 100% { opacity: 0; fill: #2a1a14; } }
-@keyframes fs-vent { 0% { opacity: 0.8; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .fs-beam__glow, .fs-beam__core { animation: none; stroke-dashoffset: 0; } .fs-beam__crawl, .fs-beam__spark, .fs-scorch, .fs-vent { animation: none; } .fs-beam__crawl { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fs-beam__glow, .fs-beam__core { animation: none; stroke-dashoffset: 0; } .fs-beam__crawl, .fs-beam__spark, .fs-scorch { animation: none; } .fs-beam__crawl { opacity: 0.6; } }
 .fs-drip--ember { fill: #ff8a3d; filter: drop-shadow(0 0 2px #ff8a3d); }
 @keyframes fs-st-flicker { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 @keyframes fs-st-jitter { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0.6px, -0.4px); } }

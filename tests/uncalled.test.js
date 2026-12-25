@@ -14,7 +14,7 @@ import { riskThreshold, buildFight, playRound, startRound, runnerOf, pullOutSubj
 import { UNCALLED, FIGHT_JOBS } from '../src/data/fights.js';
 import { availability, busyIds } from '../src/core/crew.js';
 import { makeRng } from '../src/core/rng.js';
-import { stageScript } from '../src/ui/fightstage.js';
+import { stageScript, uncalledSay } from '../src/ui/fightstage.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 
@@ -150,4 +150,13 @@ test('while the fight lasts they can be neither sent elsewhere nor let go; after
   s.activeMission.battle.end = { how: 'won' };
   assert.equal(availability(s, op).ok, true);
   assert.ok(!busyIds(s).has(op.id));
+});
+
+test('what they say varies from one fight to the next, partner or not, and is the same in a replay', () => {
+  for (const slots of [{ who: 'Stitch' }, { who: 'Stitch', partner: 'Cove' }]) {
+    const said = Array.from({ length: 40 }, (_, seed) => uncalledSay(slots, seed));
+    assert.equal(new Set(said).size, 3);
+    assert.ok(said.every((x) => !x.includes('{')));
+    assert.equal(uncalledSay(slots, 7), said[7]);
+  }
 });

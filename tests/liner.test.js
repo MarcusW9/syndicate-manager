@@ -1,5 +1,5 @@
 // The Liner, the laser blaster (2026-12-10; docs/mockups/2026-12-10-laser-blaster, the owner's picks): the item, the weapon order, its
-// looks and drawings, Bank on every hit, the heat it draws, Ricochet from a Liner, and Overcharge with its vent and its jobs gate.
+// looks and drawings, Bank on every hit, the heat it draws, Ricochet from a Liner, and Overcharge and its jobs gate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
@@ -208,7 +208,7 @@ test('Ricochet works with a Liner: drawn as the beam, said as a beam, and its bo
 
 // --- Overcharge ----------------------------------------------------------------------------------------------------------------------------
 
-test('Overcharge: once a fight, a bigger beam on a target a plain hit would not drop, then the Liner vents a round', () => {
+test('Overcharge: once a fight, a bigger beam on a target a plain hit would not drop, and the runner fires again next round (no vent since 2026-12-24)', () => {
   assert.ok(MOVES.overcharge.liner);
   const b = fixture({ build: { move: 'overcharge', payload: null } });
   const r = R(b, 'jax');
@@ -220,13 +220,9 @@ test('Overcharge: once a fight, a bigger beam on a target a plain hit would not 
   assert.ok(r.overHit > r.hit);
   assert.ok(res.lines.some((l) => /^bank/.test(l.key)), 'it banks like any Liner shot');
   assert.equal(r.used.overcharge, 1);
-  assert.equal(r.vent, b.round + 1);
-  const start = F.startRound(b, makeRng(9)); b.threats = [];
-  assert.equal(b.round, r.vent);
-  assert.ok((Array.isArray(start) ? start : start?.lines ?? []).some((l) => l.key === 'linerVents'), 'the vent is said');
+  F.startRound(b, makeRng(9)); b.threats = [];
   const next = F.playRound(b, always(0.5));
-  assert.ok(!next.lines.some((l) => l.actor === 'jax' && l.kind === 'attack'), 'no shot while it vents');
-  assert.match(lineText('linerVents', { who: 'Jax' }), /vents/);
+  assert.ok(next.lines.some((l) => l.actor === 'jax' && l.kind === 'attack'), 'the next shot comes as usual');
 });
 
 test('Overcharge holds on a target a plain hit drops, and needs a Liner in hand', () => {

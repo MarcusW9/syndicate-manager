@@ -232,6 +232,8 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // Cash In (owner's pick, 2026-12-13, the Ability Lab's "Shroud rising"): a blue shroud lifts off the afflicted body, a plume for each status
       // it pays on, then the free shot lands. Nothing travels to the carrier.
       if (l.rend && units[enemyId(l.guard)]) { push({ do: 'shroud', to: enemyId(l.guard), n: Math.min(3, Math.max(1, l.cashed ?? 1)), dur: ms(MS.shroud) }); adv(MS.shroud * 0.6); }
+      // Payback and I've Got You (2026-12-24): the move's word over the runner whose move it is, then a plain shot by the one who answers.
+      if (l.answer && units[l.answerBy ?? l.actor]) { push({ do: 'tag', to: l.answerBy ?? l.actor, big: word(`stage.${l.answer}`), small: null, tone: 'good', dur: 0 }); adv(MS.gap); }
       const sp = l.burst ? special : null;
       // Ricochet and slash: each attack from where the last landed. Ping: every bolt from the star. A Liner's bank (2026-12-10): from the
       // body the beam banked off.
@@ -271,10 +273,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       adv(MS.knock * 0.5);
     } else if (rule === 'stepOut' && l.actor && units[l.actor]) {
       push({ do: 'tag', to: l.actor, big: word('stage.inOpen'), small: null, tone: 'bad', dur: 0 }); // the move up itself is the next snapshot's place
-    } else if (rule === 'vent' && units[l.actor]) {
-      push({ do: 'vent', id: l.actor, dur: ms(MS.pin) }); // the Liner sits a round out after an Overcharge (2026-12-10)
-      adv(MS.pin);
-    } else if (rule === 'pin' && (l.key === 'pin' || l.key === 'shortOut') && l.guard != null && units[enemyId(l.guard)]) {
+    } else if (rule === 'pin' && (l.key === 'pin' || l.key === 'shortOut' || l.key === 'shortOutNext' || l.key === 'stareDown') && l.guard != null && units[enemyId(l.guard)]) {
       // A pin goes on (2026-12-07): Pinning Shot's arrow at the feet ("Pinned to the spot"), or Surge Arrow's spark crawl and blackout. The
       // resting look is the status itself (STATUS_LOOK pinned and shorted), put on here and kept by the next snapshot.
       push({ do: 'pin', to: enemyId(l.guard), short: l.payload === 'surgeArrow', dur: ms(MS.pin) });
@@ -530,6 +529,8 @@ const node = (tag, attrs = {}, text = '') => {
   return e;
 };
 const word = (key, slots = {}) => lineText(key, slots);
+/** What a runner nobody sent for says: picked by the fight as well as by who they are, so they don't say the same thing every time; a replay reads the same. */
+export const uncalledSay = (slots, seed = 0) => word(slots.partner ? 'uncalled.sayPartner' : 'uncalled.say', { ...slots, seed });
 // Preview only (scripts/preview-livebattle.mjs sets it; the game never does): { knots: [kinds] } draws those kinds as knots,
 // { special: look } forces a special move on a round's attacks. It changes a copy of the cue the stage draws, never core or the save.
 const preview = () => (typeof window !== 'undefined' ? window.__stagePreview ?? null : null);
@@ -642,11 +643,17 @@ export function forceEffect(cue, kind) {
     c.lines = [L({ rule: 'throw', key: 'frostGrenade', actor: crew[0], guard: a, targets: foes }), ...foes.map((n) => L({ rule: 'chill', key: 'chillCloud', guard: n, actor: crew[0] })),
       L({ rule: 'throw', key: 'grenadierPop', actor: crew[0], guard: a, targets: foes, pop: true }), ...foes.map((n) => L({ rule: 'freeze', key: 'freezeCloud', guard: n, actor: crew[0] }))];
   } else if (kind === 'beam') {
-    // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second, which vents after.
+    // The Liner (2026-12-10): a street beam that hits and banks into the next body, then a pro Overcharge on the second.
     const g = guard(a); const max = Math.max(3, g?.max ?? 3); if (g) { g.max = max; g.hp = max - 1; }
     units[crew[0]].beam = { glow: 'red', street: true }; units[crew[1]].beam = { glow: 'cyan', street: false };
     const hit = (actor, n, key, extra = {}) => L({ kind: 'crew', rule: 'attack', key, actor, guard: n, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, beam: true, ...extra });
-    c.lines = [hit(crew[0], a, 'attackHit'), hit(crew[0], b, 'bankHit', { bank: true, bankFrom: a, hpDamage: 5 }), hit(crew[1], b, 'overchargeHit', { overcharge: true, hpDamage: 25 }), L({ rule: 'vent', key: 'linerVents', actor: crew[1] })];
+    c.lines = [hit(crew[0], a, 'attackHit'), hit(crew[0], b, 'bankHit', { bank: true, bankFrom: a, hpDamage: 5 }), hit(crew[1], b, 'overchargeHit', { overcharge: true, hpDamage: 25 })];
+  } else if (kind === 'answers') {
+    // Batch 2 (2026-12-24): Payback's word and shot, I've Got You's word over the protector and the covered runner's shot, Stare Down's pin.
+    const [ga, gb] = [guard(a), guard(b)]; const max = Math.max(4, ga?.max ?? 4);
+    if (ga) { ga.max = max; ga.hp = max - 2; } if (gb) gb.st = ['pinned'];
+    const back = (actor, extra) => L({ kind: 'crew', rule: 'attack', key: 'paybackHit', actor, guard: a, success: true, damage: 1, hpDamage: 10, hpLeft: (max - 1) * 10, ...extra });
+    c.lines = [back(crew[0], { answer: 'payback' }), back(crew[0], { key: 'gotYouHit', answer: 'gotYou', answerBy: crew[1] }), L({ rule: 'pin', key: 'stareDown', guard: b, payload: 'stareDown' })];
   } else if (kind === 'newabilities') {
     // The four new abilities (2026-12-14, drafts): Spike's shroud and free shot, Corrosive's melt, Chain Reaction's shockwave, Adrenaline Rush.
     const [ga, gb] = [guard(a), guard(b)]; const max = Math.max(4, ga?.max ?? 4);
@@ -1970,7 +1977,6 @@ export function createStage(svg, deps) {
         }
         break;
       }
-      case 'vent': { const a = pos(s.id); if (a) { float(a, word('stage.vent'), 'is-vent'); if (!deps.reduced()) for (let k = 0; k < 3; k++) { const w = gone(node('path', { class: 'fs-vent', d: `M${a[0] - 4 + k * 4} ${a[1] - 8} q2 -3 0 -6`, }), 900); w.style.animationDelay = `${k * 90}ms`; } } break; }
       case 'helpDoor': {
         if (!s.dur || deps.reduced() || !s.at) break;
         cinema(true);
@@ -2262,7 +2268,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'specialEnd': cinema(false); unspot(); if (s.look === 'ricochet') ricoEnd(s.hold ?? 900); else ricoClear(); put(host(s.id), drawn[s.id]?.at, 260); break;
-      case 'uncalled': deps.onUnits?.(cue); marks(stage); deps.banner?.({ id: s.id, title: word('uncalled.title'), text: word(s.slots.partner ? 'uncalled.sayPartner' : 'uncalled.say', s.slots), hold: s.hold }); break;
+      case 'uncalled': deps.onUnits?.(cue); marks(stage); deps.banner?.({ id: s.id, title: word('uncalled.title'), text: uncalledSay(s.slots, stage.seed), hold: s.hold }); break;
       case 'caption': {
         // A clutch finish gets the showcase's weight: the big gold plate on whoever did it, and a bigger caption (tier 'clutch').
         const clutch = isClutch(s.key);

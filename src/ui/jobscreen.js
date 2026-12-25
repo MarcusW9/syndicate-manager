@@ -361,7 +361,7 @@ function renderCallIn(s) {
         <p>${esc(v.text)}</p>
         ${dyingLine(s) ? `<p class="warntext">${esc(dyingLine(s))}</p>` : ''}
         ${v.fight ? fightHealth(v.fight) : ''}
-        <div class="choices">${v.choices.map((c) => choiceButton({ ...c, risk: c.exit ? 'safe' : c.push ? 'extreme' : 'moderate', riskReason: c.cost, cost: '' }, 'pending')).join('')}</div>
+        <div class="choices">${v.choices.map((c) => choiceButton({ ...c, risk: c.exit ? 'safe' : c.push && s.difficulty !== 'story' ? 'extreme' : 'moderate', riskReason: c.cost, cost: '' }, 'pending')).join('')}</div>
       </div>`;
   }
   if (am.battle?.engine === 2 && currentStep(am)?.type === 'battle' && needsPlayer(s)) return renderFightRound(s, esc, (id) => { const op = s.crew.find((o) => o.id === id); return op ? face(op, 'sm') : ''; });
@@ -424,7 +424,7 @@ function renderWayOut(s, v) {
           ${sends.length ? `<p class="bk-list__head"><span>Or send a runner from your tong</span><span>Risk</span><span>Arrives</span></p>` : ''}
           ${sends.map((c) => { const op = opOf(c.opId); return row(c, `<span class="bk-row__pic">${op ? face(op, 'sm') : ''}</span><span class="bk-row__t"><strong>${esc(op?.handle ?? c.label)}</strong><small>${esc(op ? fightStat(op) : '')}${c.from ? ` · ${esc(c.from)}` : ''}</small></span>${riskDot(c.risk, c.id)}<span class="bk-row__rd">Rd ${c.delay}</span>`); }).join('')}
         </div>
-        <p class="small muted bk__why" data-bk="why">${esc(pick?.cost ?? '')} Risk is the chance that someone goes down, dies or is left behind, found by playing the fight through many times beforehand.</p>
+        <p class="small muted bk__why" data-bk="why">${esc(pick?.cost ?? '')} Risk is the chance that someone goes down${s.difficulty === 'story' ? '' : ', dies'} or is left behind, found by playing the fight through many times beforehand.</p>
         <div class="bk__go" role="status">${wait ? keyBtn(calculating, 'data-bk="go"', { busy: true }) : keyBtn(go, `data-bk="go" data-action="pending" data-id="${esc(pick?.id ?? '')}"`, { disabled: !pick })}</div>
         <div class="choices">${choiceButton({ ...out, riskReason: out.cost, cost: '' }, 'pending')}</div>
       </div>`;

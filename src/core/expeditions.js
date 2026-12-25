@@ -134,7 +134,7 @@ function fightOf(state, { goal, district }, fight, edge, crew, rng, watched) {
   const level = raidLevel(state);
   const { threat } = ROAD.byLevel[level];
   const site = pickSite(district, fight.key, expeditionTemplate(district, goal).id);
-  const b = buildFight({ type: 'holdYard', diff: fightDiff(Math.round(rollTarget({ threat }))), threat, site: district, job: null, crew, approach: 'loud', risk: 'steady', watched, foes: foesOf(fight, edge, level) }, rng);
+  const b = buildFight({ type: 'holdYard', diff: fightDiff(Math.round(rollTarget({ threat }))), threat, site: district, job: null, crew, approach: 'loud', risk: 'steady', watched, foes: foesOf(fight, edge, level), nobodyDies: state.difficulty === 'story' }, rng);
   b.spots = stageSpots(site, 'target', stageNeed(crew.length));
   return { b, site, threat };
 }
