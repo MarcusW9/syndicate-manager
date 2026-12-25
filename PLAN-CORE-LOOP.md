@@ -1,5 +1,7 @@
 # Plan: the squad run (manager-first core loop)
 
+> **Finished (status, 2026-12-25):** all six slices are built. Fights have since moved to a new engine; `docs/BATTLES.md` has the rules as they are now. Kept for the reasoning; numbers below are from when it was written.
+
 Agreed 2026-10-27 after the core-loop discussion (`drafts/core-loop.md`) and two prototypes
 (`drafts/prototypes/container409-plan.html`, `drafts/prototypes/container409-squad.html`).
 The owner played v2 and called it "pretty damn cool". The design calls are in `DESIGN.md`'s
