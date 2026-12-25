@@ -338,7 +338,7 @@ Object.assign(PAYLOADS, {
     id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, lines: { exposed: 'corrode' }, linesNext: { exposed: 'corrodeNext' },
     pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onPlate', who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onKill', who: 'nextInGroup', what: { apply: 'exposed' } }], // onPlate and onKill (2026-12-25, owner: "buff ... corrosive"): it used to need a status, so alone it never fired
     slot: 'payload', needs: { tech: 10 },
-    desc: 'Breaking an enemy’s armour plate, or hurting an enemy with a status, exposes that enemy. Dropping an enemy, or hurting one with a status, exposes the next enemy in the group with a plate. The next hit on an exposed enemy ignores the plate and does 20 HP more.',
+    desc: 'Breaking an enemy’s armour plate, or hurting an enemy who already has a status, exposes that enemy. Dropping an enemy, or hurting one who has a status, exposes the next enemy in the group with a plate. The next hit on an exposed enemy ignores the plate and does 20 HP more.',
     offer: '{op} could load rounds that go on eating through armour after they hit.',
   },
   secondWind: {
