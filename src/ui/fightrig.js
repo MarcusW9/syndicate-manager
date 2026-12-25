@@ -7,7 +7,7 @@
 const R = Math.PI / 180, S = Math.sin, C = Math.cos;
 const HIP = 60.02, TH = 26.4, SH = 24, ANK = 9.6; // the sd build's measures (ui/figure.js)
 const SHN = [1.12, -92.66], SHF = [-3.36, -92.66], UA = 20.16, FA = 21.78; // the shoulders, and the arm's two bones
-const CH = ['legN', 'legNk', 'legF', 'legFk', 'ftN', 'ftF', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'rr', 'sq', 'd', 'na', 'gx', 'gy', 'ga', 'pump', 'gate', 'tuck'];
+const CH = ['legN', 'legNk', 'legF', 'legFk', 'ftN', 'ftF', 'armN', 'armNe', 'armF', 'armFe', 'head', 'rx', 'rr', 'sq', 'd', 'na', 'gx', 'gy', 'ga', 'pump', 'gate', 'tuck', 'fn', 'ff'] /* fn, ff: the near and far arm, 0 on the gun, 1 free (their own angles) */;
 const zero = () => Object.fromEntries(CH.map((k) => [k, 0]));
 const reach = (sh, t) => { // two bones to a point: shoulder and elbow angles
   const dx = t[0] - sh[0], dy = t[1] - sh[1], d = Math.min(UA + FA - 0.1, Math.max(2, Math.hypot(dx, dy)));
@@ -92,6 +92,7 @@ export class Fighter {
       aN = reach(SHN, at(1, 3)); aF = reach(SHF, this.hold === 'pistol' ? at(3, 4) : at(24 - a.pump * 9 - a.gate * 16, -1 + a.gate * 5));
       put(this.w.gun, 'transform', `translate(${f1(g[0])} ${f1(g[1])}) rotate(${f1(a.ga)})`);
     }
+    if (this.kind === 'gun') { if (a.fn > 0.01) aN = aN.map((v, i) => v + ([a.armN, a.armNe][i] - v) * Math.min(1, a.fn)); if (a.ff > 0.01) aF = aF.map((v, i) => v + ([a.armF, a.armFe][i] - v) * Math.min(1, a.ff)); }
     T('armN', -aN[0]); T('armNe', -aN[1]); T('armF', -aF[0]); T('armFe', -aF[1]);
     if (this.kind === 'nun') {
       const e = [SHN[0] + UA * S(aN[0] * R), SHN[1] + UA * C(aN[0] * R)], q = (aN[0] + aN[1]) * R, h = [e[0] + FA * S(q), e[1] + FA * C(q)];

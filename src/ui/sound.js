@@ -45,12 +45,12 @@ export function stepSounds(s, units = {}) {
       if (s.from === 'perch') {
         if (s.kit === 'drone') add('pistol', 0, s.to);
         else { add('glint', 0, s.to); add('sniper', Math.max(0, land - 40), s.to); }
-      } else if (foe) add('pistol', 0, s.from, { theirs: true });
+      } else if (foe) add('pistol', s.leaves ?? 0, s.from, { theirs: true }); // leaves: the small people raise the gun first
       else if (s.beam) add(s.thin ? 'bank' : 'beam', 0, s.from);
       else if (s.arrow) { add('bowDraw', 0, s.from); add('bowLoose', Math.max(0, land - 160), s.from); }
       else if (s.close && s.blow?.look === 'rods') add('flurry', 0, s.from);
       else if (s.close) add('swing', 0, s.from);
-      else if (!s.counter && !s.cone) add(gunOf(units[s.from]), 0, s.from);
+      else if (!s.counter && !s.cone) add(gunOf(units[s.from]), s.leaves ?? 0, s.from);
       // What lands.
       if (s.absorbed || s.shield) add('crack', land, s.to);
       else if (s.cracked) { add('crack', land, s.to); if (s.hit || s.fell) add(s.strong ? 'crit' : 'hitThem', land + 280, s.to); }
