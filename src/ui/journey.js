@@ -19,6 +19,7 @@ import { money } from '../core/money.js';
 import { figure } from './figure.js';
 import { lightOf, gearArt } from './art.js';
 import { RoofFighter, HOLDS } from './roofrig.js';
+import { streetOf } from './journeyStreet.js';
 import { heldArt } from './roofduel.js';
 import { WEAR, MACHINE, bareMachine } from './fightwear.js';
 import { foeFace } from './fightsides.js';
@@ -28,7 +29,7 @@ import { state, backLabel } from './view.js';
 
 let PICS = {};
 try { PICS = import.meta.glob('./art/journey/*.webp', { eager: true, query: '?url', import: 'default' }); } catch { /* not under Vite: the tests */ }
-const pic = (layer, district) => PICS[`./art/journey/${layer}-${district}.webp`];
+const pic = (name) => PICS[`./art/journey/${name}.webp`];
 
 const calm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const watched = new Set(); // small fights seen this session ('trip|fight day'): today's plays by itself once
@@ -107,10 +108,17 @@ const person = (id, name, wear) => ({ id, name, age: 30, traits: [], stats: {}, 
 let uid = 0;
 
 function play(e, show, key, run0) {
-  const box = document.createElement('div'); box.className = 'jny__stage'; box.setAttribute('role', 'img');
-  box.innerHTML = `<div class="jny__lay is-far"></div><div class="jny__lay is-mid"></div><div class="jny__haze"></div><div class="jny__lay is-floor"></div><div class="jny__figs"></div><svg class="jny__fx" aria-hidden="true"></svg><div class="jny__lay is-front"></div><div class="jny__say" aria-hidden="true"></div>${show ? '<button class="btn jny__skip" data-journey-skip>Skip</button>' : ''}`;
+  const street = streetOf(state.seed, e.id, e.district);
+  const box = document.createElement('div'); box.className = `jny__stage is-${street.light}`; box.setAttribute('role', 'img');
+  box.innerHTML = `<div class="jny__lay is-far"></div><div class="jny__lay is-mid"></div><div class="jny__haze"></div><div class="jny__air"></div><div class="jny__lay is-floor"></div><div class="jny__dim"></div><div class="jny__figs"></div><svg class="jny__fx" aria-hidden="true"></svg><div class="jny__lay is-front"></div>${street.light === 'rain' ? '<div class="jny__rain"></div>' : ''}<div class="jny__say" aria-hidden="true"></div>${show ? '<button class="btn jny__skip" data-journey-skip>Skip</button>' : ''}`;
   const $ = (q) => box.querySelector(q); const figs = $('.jny__figs'), fx = $('.jny__fx'), word = $('.jny__say');
-  const layers = [['far', 0.1, 1320 / 660], ['mid', 0.62, 4], ['floor', 1, 5], ['front', 1.7, 5.5]].map(([n, rate, wide]) => { const el = $(`.is-${n}`); const src = pic(n, e.district); if (src) el.style.backgroundImage = `url("${src}")`; return { el, rate, wide, h: 0 }; });
+  // Each layer's pictures, how fast it goes by, and one picture's width by its height. A layer of several has them in a row twice over, so it comes round unseen.
+  const layers = [['far', 0.1, 2, [`far-${e.district}`]], ['mid', 0.62, 2, street.sections], ['floor', 1, 5, [`floor-${e.district}`]], ['front', 1.7, 2.75, street.close]].map(([n, rate, wide, names]) => {
+    const el = $(`.is-${n}`), src = names.map(pic).filter(Boolean);
+    if (names.length > 1) el.innerHTML = [...src, ...src].map((s) => `<img src="${s}" alt="" draggable="false">`).join('');
+    else if (src[0]) el.style.backgroundImage = `url("${src[0]}")`;
+    return { el, rate, wide: wide * names.length, h: 0 };
+  });
   const still = calm(); const home = e.fights.length > 0 && !nextFight(e) && !show; // the big fight is won: the other way, with the prize
   const last = e.waiting ? nextFight(e) : null;
   let K = 0.57, W = 680, BASE = 420;
