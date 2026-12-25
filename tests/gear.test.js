@@ -126,6 +126,7 @@ test('no changing gear while out on an unfinished job; resting or hurt is fine',
 test('gear adds to rolls and says so in the breakdown; a pro item adds one more', () => {
   const s = fresh();
   const op = s.crew[0];
+  op.traits = []; // gear alone: a born trait can change a roll made alone (Pack Animal)
   const before = effectiveStat(op, 'combat').value;
   arm(s, op.id, 'pistol');
   const armed = effectiveStat(op, 'combat');
