@@ -57,8 +57,8 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'nearest', what: 'burst' }],
     slot: 'move', needs: { combat: 10 },
     beamLook: 'beam', // fired from a Liner (2026-12-10): the held beam banking through them (data/fightLooks.js SPECIAL_MOVES beam)
-    desc: 'Once per fight, when the runner shoots with at least two enemies standing, the shot ricochets by itself through up to three of them. Each hit is rolled as a normal shot. It works with any weapon except a close weapon.',
-    offer: '{op} has the eye for Ricochet: one shot through several targets. We could make something of that.',
+    desc: 'Fires one shot through up to three enemies, with a separate roll to hit each. Triggers on the first attack with at least two enemies standing. Once per fight. Works with any weapon except a close weapon.',
+    offer: '{op} has the eye to put one shot through several targets.',
   },
   // Counter (2026-12-01, the stat line's slice 2; owner's call 4): Agility's move. When an enemy shot at its carrier misses (the trigger
   // `onMissed`), they close on the shooter and strike (`strike`): a close attack, rolled on Close combat, ignoring cover, with Strength
@@ -68,8 +68,8 @@ export const MOVES = {
     id: 'counter', name: 'Counter', uses: 1, look: 'slash',
     pieces: [{ when: 'onMissed', who: 'shooter', what: 'strike' }],
     slot: 'move', needs: { agility: 10 },
-    desc: 'Once per fight, when an enemy\'s shot misses the runner, the runner steps in and strikes the shooter in close combat. Agility adds to the blow, on top of Strength.',
-    offer: '{op} is never where the shot lands. With Counter, they would be on the shooter before the next one.',
+    desc: 'Strikes back at the shooter in close combat when an enemy’s shot misses the runner. The strike needs a roll to hit but ignores cover, and high Strength and Agility add damage. Once per fight. Works with any weapon.',
+    offer: '{op} is quick enough to reach a shooter who misses, before the next shot comes.',
   },
   // The bow's own moves (2026-12-06; docs/mockups/2026-12-06-cyber-bow, the owner's pick "Bow-only abilities"; any weapon once learned,
   // 2026-12-11). Names and wording are drafts (drafts/writing-tasks.md); every number a first value.
@@ -79,20 +79,44 @@ export const MOVES = {
     id: 'throughAndThrough', name: 'Through and Through', uses: 1, look: 'through', bow: true,
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: 'burst' }],
     slot: 'move', needs: { marksmanship: 10 },
-    desc: 'Once per fight, an attack that drops its target carries on into the next enemy of the same group, as a second attack. Learned after bow jobs; works with any weapon.',
-    offer: '{op} could put an arrow through one of them and into the one behind.',
+    desc: 'An attack that drops an enemy carries on into another enemy in the same group, as a second attack with a new roll to hit. Once per fight. Learned after bow jobs, and works with any weapon.',
+    offer: '{op} could put a shot through one enemy and into the one behind.',
   },
   // Pinning Shot: a hit that gets past the plate pins the target (status `pinned`): its next action is lost. Every such hit, no uses:
   // a pinned body cannot be pinned again until the pin has cost it an action (core/fight.js put).
   // The Liner's own move (2026-12-10; the owner's pick of docs/mockups/2026-12-10-laser-blaster). Overcharge: once a fight, on the first
-  // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js); then the Liner vents and
-  // its carrier sits the next round out (no attack: their order's fallback). Draft name and wording (drafts/writing-tasks.md).
+  // attack whose target a plain hit would leave standing, one shot at LINER.overMore more damage (data/fights.js). Until 2026-12-24 the
+  // Liner then vented a round, which cost what the beam gained. Draft name and wording (drafts/writing-tasks.md).
   overcharge: {
     id: 'overcharge', name: 'Overcharge', uses: 1, look: 'overcharge', liner: true,
     pieces: [{ when: 'onAttack', who: 'target', what: 'charge' }],
     slot: 'move', needs: { marksmanship: 9, tech: 7 },
-    desc: 'Once per fight, with a Liner, the runner fires one beam for 6 HP more than a plain shot, at a target a plain shot would not drop. Then the Liner vents and the runner sits out the next round.',
-    offer: '{op} has worked out how to dump the whole cell into one beam. The Liner hates it.',
+    desc: 'Fires one beam for 12 HP more than a normal shot, at an enemy a normal shot would not drop. Once per fight. Needs a Liner.',
+    offer: '{op} has worked out how to dump a Liner’s whole cell into one beam.',
+  },
+  // Moves, batch 2 (2026-12-24, the owner's go-ahead; drafts/PROPOSAL-moves-batch-2.md; docs/sims/moves-2026-12-23.md). Payback: an enemy's shot
+  // hurt another runner, and this one shoots back. I've Got You: this runner took a shot for another, and the one they covered shoots back.
+  // Stare Down: every enemy they drop pins the next of its group. Names and wording are Claude's (drafts/writing-tasks.md B23).
+  payback: {
+    id: 'payback', name: 'Payback', uses: 2,
+    pieces: [{ when: 'onMateHit', who: 'shooter', what: 'attack' }],
+    slot: 'move', needs: { cool: 9, combat: 8 },
+    desc: 'Takes a free shot at an enemy who hurts or drops another runner. Up to twice per fight, at most once a round. Works with any weapon, but a close weapon needs the enemy within reach.',
+    offer: '{op} does not let it go when someone hurts another runner, and could shoot straight back.',
+  },
+  gotYou: {
+    id: 'gotYou', name: 'I’ve Got You', uses: 2,
+    pieces: [{ when: 'onShield', who: 'covered', what: 'attack' }],
+    slot: 'move', needs: { cool: 8, endurance: 8 },
+    desc: 'When this runner shields another from a shot and stays up, the shielded runner takes a free shot back at the enemy. Up to twice per fight, at most once a round. A close weapon needs the enemy within reach.',
+    offer: '{op} could take a shot meant for another runner and leave that runner free to shoot back.',
+  },
+  stareDown: {
+    id: 'stareDown', name: 'Stare Down', word: 'Pin', lines: { pinned: 'stareDown' },
+    pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'pinned' } }],
+    slot: 'move', needs: { cool: 10 },
+    desc: 'Dropping an enemy pins the next one in the group. A pinned enemy loses the next action, usually the shot due this round. Works on every enemy dropped, with any weapon.',
+    offer: '{op} could drop one enemy and stop the next one cold with a look.',
   },
   // The Frost Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frostgrenade.js, "Canister and cloud",
   // billowing). Once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it to chill): no roll,
@@ -103,8 +127,8 @@ export const MOVES = {
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { throw: 'chilled' } }],
     lines: { chilled: 'chillCloud', frozen: 'freezeCloud' },
     slot: 'move', needs: { combat: 8, tech: 8 },
-    desc: 'Once per fight, instead of shooting, the runner throws a frost canister at a group of two or more enemies. Each enemy in the group is chilled, delaying the enemy\'s turn by a round. A chilled enemy that is hit by another chilling attack, such as Ice Rounds, is frozen.',
-    offer: '{op} has been keeping a frost canister from the reefer stores. One throw, and a whole group fires late.',
+    desc: 'Throws a frost canister instead of attacking, with no roll and no damage. Every enemy in a group of two or more is chilled, delaying the enemy’s turn by a round. A chilled enemy that is hit by another chilling attack, such as Ice Rounds, is frozen. Once per fight.',
+    offer: '{op} has a frost canister from the reefer stores, and one throw slows a whole group.',
   },
   // The Frag Grenade (2026-12-11; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/frag.js, "Bounce, fireball (no fuse
   // wait)"). The basic grenade: once a fight, in place of an attack, thrown at the chosen target's group (at least CRYO.grenadeMin of it up):
@@ -114,8 +138,8 @@ export const MOVES = {
     id: 'fragGrenade', name: 'Frag Grenade', uses: 1, look: 'fragBlast', word: 'Frag',
     pieces: [{ when: 'onAttack', if: { enemiesUp: 2 }, who: 'group', what: { blast: 8 } }],
     slot: 'move', needs: { combat: 5 },
-    desc: 'Once per fight, instead of shooting, the runner throws a frag grenade at a group of two or more enemies. It needs no roll and hits every enemy in that group for about 8 HP. A plated enemy only has its plate cracked.',
-    offer: '{op} has been carrying a frag grenade since the docks job. One throw, and a whole group gets hurt.',
+    desc: 'Throws a frag grenade instead of attacking, hitting every enemy in a group of two or more for about 8 HP. An enemy with an armour plate has the plate cracked instead. Once per fight, with no roll.',
+    offer: '{op} has been carrying a frag grenade, and one throw hurts a whole group.',
   },
   // Jump Start (2026-12-12; the owner's pick in the Ability Lab, docs/mockups/ability-lab/abilities/jumpstart.js, "Arc across the floor").
   // The first move that protects the crew: once a fight, the moment a crewmate goes down, the runner jolts them back up with 10 HP. No roll,
@@ -124,15 +148,15 @@ export const MOVES = {
     id: 'jumpStart', name: 'Jump Start', uses: 1, word: 'Jolt',
     pieces: [{ when: 'onDowned', who: 'downed', what: { revive: 10 } }],
     slot: 'move', needs: { tech: 8, medical: 8 },
-    desc: 'Once per fight, the moment a crewmate goes down, the runner jolts that crewmate straight back to their feet with 10 HP. It needs no roll and doesn\'t use up the runner\'s action. It never works on the runner who has it.',
-    offer: '{op} has rigged a shock glove off a defib pack. If someone drops, one jolt and they are back up.',
+    desc: 'Brings another runner back up with 10 HP the moment that runner goes down. Needs no roll and does not use up a turn. Once per fight.',
+    offer: '{op} has rigged a shock glove from a defib pack, and one jolt puts a downed runner back up.',
   },
   pinningShot: {
     id: 'pinningShot', name: 'Pinning Shot', bow: true, word: 'Pin',
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }],
     slot: 'move', needs: { marksmanship: 8, cool: 8 },
-    desc: 'A hit that gets past the armour pins its target, which loses its next action, usually the shot it had coming this round. Learned after bow jobs; works with any weapon.',
-    offer: '{op} could pin a shooter where they stand, before they get their shot off.',
+    desc: 'A hit that gets past the armour pins the enemy. A pinned enemy loses the next action, usually the shot due this round. Works on every hit. Learned after bow jobs, and works with any weapon.',
+    offer: '{op} could pin a shooter on the spot, before the enemy gets a shot off.',
   },
   // The shotgun's pieces (2026-12-17; the owner's picks of 2026-12-16, looks picked in the Ability Lab: abilities/slug.js "One heavy round",
   // knockedback.js "The cover badge drops a step", bothbarrels.js "Double tap"). `shotgun`: learned only after SHOTGUN_JOBS jobs on the inside
@@ -145,8 +169,8 @@ export const MOVES = {
     id: 'slug', name: 'Slug', uses: 1, shotgun: true, word: 'Slug',
     pieces: [{ when: 'onAttack', who: 'target', what: 'heavy' }],
     slot: 'move', needs: { combat: 9, cool: 7 },
-    desc: 'Once per fight, the first time the runner fires from cover at an enemy with armour plate, the shot is one slug instead of the spread. If it lands, it hits as hard as up close at any range, and goes straight through the plate, cracking it. Needs a shotgun.',
-    offer: '{op} keeps one slug back for whatever the spread won’t stop. We could make something of that.',
+    desc: 'Fires one slug from cover instead of the spread, the first time the target has an armour plate. A hit does full damage at any range and goes through the plate, cracking it. Once per fight. Needs a shotgun.',
+    offer: '{op} keeps one slug back for whatever the spread won’t stop.',
   },
   // Knocked Back: every body a blast of their shotgun fired up close (stepped out of cover) hits past the plate and leaves up is knocked
   // back (first built on the aimed body only; the sim had it rare, as that body up close is mostly dropped or missed): next round its cover counts a step worse (full to half, half to open) for every shot at it (core/fight.js coverOf). A
@@ -155,8 +179,8 @@ export const MOVES = {
     id: 'knockedBack', name: 'Knocked Back', shotgun: true, word: 'Knocked back',
     pieces: [{ when: 'onHit', who: 'target', what: 'knock' }],
     slot: 'move', needs: { combat: 8, strength: 8 },
-    desc: 'When the runner fires a shotgun from up close, out of cover, every enemy in cover that the blast hurts and leaves standing is knocked back. For the next round that enemy\'s cover is a step worse (full to half, half to the open), so every shot at them lands more easily. Needs a shotgun.',
-    offer: '{op} doesn’t just hit people up close: they move them. We could make something of that.',
+    desc: 'A shotgun blast fired up close, out of cover, knocks back each enemy the blast hurts but does not drop. For the next round, that enemy’s cover is a step worse (full to half, half to open), so shots land more easily. Needs a shotgun.',
+    offer: '{op} hits hard enough up close to knock people back from cover.',
   },
   // Both Barrels: once a fight, by itself, the first time they fire with at least three enemies up in the target's group: the shotgun fires
   // twice that round at the same target, each blast its own cone with its own rolls and shares.
@@ -164,8 +188,8 @@ export const MOVES = {
     id: 'bothBarrels', name: 'Both Barrels', uses: 1, shotgun: true, word: 'Both barrels',
     pieces: [{ when: 'onAttack', if: { groupUp: 3 }, who: 'target', what: 'barrels' }],
     slot: 'move', needs: { combat: 9, strength: 7 },
-    desc: 'Once per fight, the first time the runner fires at a group with three or more enemies still standing, the shotgun fires twice at that group in the same round. Each blast can hit everyone in the spread, as a normal blast does. Needs a shotgun.',
-    offer: '{op} never fires one barrel when two will do. We could make something of that.',
+    desc: 'Fires the shotgun twice in one round, the first time the runner attacks a group with at least three enemies standing. Each blast can hit every enemy in the spread. Once per fight. Needs a shotgun.',
+    offer: '{op} never fires one barrel when two will do.',
   },
 };
 
@@ -189,8 +213,8 @@ export const PAYLOADS = {
     // piece), so Cytotoxic is the answer to plates and Contagion to crowds. Supersedes the 2026-11-17 rule for this payload only.
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'infected' } }, { when: 'onCrack', who: 'target', what: { apply: 'infected' } }],
     slot: 'payload', needs: {},
-    desc: 'A hit infects a surviving target, even one that only cracks their armour, costing it 10 HP at the end of each round until it falls. Does not stack or affect machines.',
-    offer: '{op} could carry Cytotoxic Vector. Even through armour, it keeps eating away until the target drops.',
+    desc: 'Infects any enemy hit, even when the shot only cracks the armour. An infected enemy loses 10 HP at the end of every round, from the next round until the enemy goes down. Does nothing to machines.',
+    offer: '{op} could carry Cytotoxic Vector, which works through armour and keeps going until the target drops.',
   },
   // Contagion Vector (draft, 2026-11-17): the owner's bio weapon (PROPOSAL-swarm-and-special-moves.md 2.3), a variation of the Cytotoxic Vector (family 'vector'): the same slot, so a
   // runner picks one. It trades staying power for reach: the infection burns out after `rounds` rounds, but it jumps when its host falls.
@@ -198,8 +222,8 @@ export const PAYLOADS = {
     id: 'contagion', name: 'Contagion Vector', family: 'vector', word: 'Contagion', dot: { tick: 10, rounds: 2 }, immune: ['synthetic'],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'infected' } }, { when: 'onKill', who: 'nextInGroup', what: { spread: 'infected' } }],
     slot: 'payload', needs: { medical: 8 },
-    desc: 'A hit that gets past the armour infects its target, costing 10 HP at the end of each of two rounds. If an infected enemy goes down, or the hit drops it, the infection jumps to one other enemy in its group, armour or not. It does not stack and does nothing to machines.',
-    offer: '{op} could carry Contagion Vector. It burns out sooner, but jumps when the target drops. We choose this or Cytotoxic, not both.',
+    desc: 'Infects any enemy hit past the armour. An infected enemy loses 10 HP at the end of each of the next two rounds. When that enemy goes down, or the runner drops any enemy, the infection jumps to one other enemy in the group, even through armour. Does nothing to machines.',
+    offer: '{op} could carry Contagion Vector, which burns out sooner than Cytotoxic but jumps when the target drops.',
   },
 };
 
@@ -220,29 +244,29 @@ Object.assign(PAYLOADS, {
     id: 'incendiary', name: 'Incendiary Rounds', family: 'fire', word: 'Fire', dot: { tick: 10, rounds: 2 }, immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'burning' } }, { when: 'onCrack', who: 'target', what: { apply: 'burning' } }],
     slot: 'payload', needs: { combat: 10 },
-    desc: 'Hits and armour cracks set the target burning, costing it 10 HP at the end of each of two rounds. Machines burn too. A burn never spreads, stacks or renews.',
-    offer: '{op} could leave a target burning, even when the shot only cracks its armour.',
+    desc: 'Sets any enemy hit burning, even when the shot only cracks the armour. A burning enemy loses 10 HP at the end of each of the next two rounds. Burns machines too, and never spreads.',
+    offer: '{op} could leave a target burning, even when the shot only cracks the armour.',
   },
   spotter: {
     id: 'spotter', name: 'Spotter’s Eye', family: 'mark', word: 'Mark', immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'marked' } }, { when: 'onCrack', who: 'target', what: { apply: 'marked' } }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'Hits and armour cracks mark the target. A mark does nothing alone, but a crewmate\'s Breacher or Rout can use it.',
-    offer: '{op} could mark whoever they hit, giving the crew something to work with.',
+    desc: 'Marks any enemy hit, even when the shot only cracks the armour. A mark does nothing alone, but sets up another runner’s Breacher or Rout. A mark also counts as a status for Spike, Corrosive Rounds and Adrenaline Rush.',
+    offer: '{op} could mark targets, giving the crew something to work with.',
   },
   breacher: {
     id: 'breacher', name: 'Breacher', family: 'breach', word: 'Breach', immune: [], expose: { extra: 10 },
-    pieces: [{ when: 'onCrack', who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
+    pieces: [{ when: 'onPlate', who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'Armour cracks, and hits on marked enemies, expose the next enemy in that group with a plate. The next hit it takes skips the plate and does 10 HP extra.',
+    desc: 'Breaking an enemy’s armour plate, or hurting a marked enemy, exposes the next enemy in the group with a plate. Does nothing if the first enemy goes down. The next hit on an exposed enemy ignores the plate and does 10 HP more.',
     offer: '{op} could read one enemy’s armour and show us how to get through another’s.',
   },
   rout: {
     id: 'rout', name: 'Rout', family: 'fear', word: 'Fear', immune: [],
     pieces: [{ when: 'onKill', who: 'nextInGroup', what: { apply: 'shaken' } }, { when: 'onKill', if: { targetHas: 'marked' }, who: 'nextInGroup', what: { apply: 'shaken' } }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'Each enemy they drop shakes the next one in its group who might run, and a marked one shakes two. A shaken enemy counts as gone when its group decides whether to run. Security officers, enforcers and machines never run, but armoured corporate security can.',
-    offer: '{op} could make a fall shake the others, if they’re the kind who run.',
+    desc: 'Dropping an enemy shakes the next one in the group, or the next two if the dropped enemy was marked. A shaken enemy counts as gone when the group decides whether to run. Security officers, enforcers, bosses and machines cannot be shaken.',
+    offer: '{op} could make one enemy’s fall shake the rest of the group, if they are the kind who run.',
   },
 });
 
@@ -251,13 +275,15 @@ Object.assign(PAYLOADS, {
 // is untouched and says nothing (core/builds.js offTarget). A shock head: a hit, or a shot that only cracks the plate, shorts a machine
 // out for its next action (status `pinned`, as Pinning Shot). Learned with a bow (`bow: true`); any weapon carries it once learned (2026-12-11).
 // Next to Surge Rounds below on a gun: the rounds take HP off a machine, the arrow's shock takes its action.
+// Since 2026-12-25 (owner: "buff surge arrow") the shock also jumps to the next machine of the group, from a hit, a crack or a drop: a gun drops
+// most machines at a hit, so the shock used to be wasted (docs/sims/surge-corrosive-2026-12-25.md).
 Object.assign(PAYLOADS, {
   surgeArrow: {
-    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' },
-    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }],
+    id: 'surgeArrow', name: 'Surge Arrow', family: 'shock', word: 'Shock', immune: [], only: ['synthetic'], bow: true, lines: { pinned: 'shortOut' }, linesNext: { pinned: 'shortOutNext' },
+    pieces: [{ when: 'onHit', who: 'target', what: { apply: 'pinned' } }, { when: 'onCrack', who: 'target', what: { apply: 'pinned' } }, ...['onHit', 'onCrack', 'onKill'].map((when) => ({ when, who: 'nextInGroup', what: { apply: 'pinned' } }))],
     slot: 'payload', needs: { tech: 8 },
-    desc: 'A hit on a machine, even one that only cracks its armour, shorts it out so it loses its next action. Does nothing to people. Learned after bow jobs; works with any weapon.',
-    offer: '{op} could tip their arrows with a shock head. Drones hate it.',
+    desc: 'Shorts out any machine hit, and the shock jumps to the next machine in the group, even if the first is dropped. A shorted machine loses the next action. Does nothing to people. Learned after bow jobs, and works with any weapon.',
+    offer: '{op} could make any shot short out a drone, and the one beside it.',
   },
 });
 
@@ -271,8 +297,8 @@ Object.assign(PAYLOADS, {
     id: 'shortcircuit', name: 'Surge Rounds', family: 'shock', word: 'Shock', immune: [],
     pieces: [{ when: 'onHit', if: { targetTag: 'synthetic' }, who: 'target', what: { shock: 10 } }],
     slot: 'payload', needs: { tech: 10 },
-    desc: 'A hit on a machine shocks it for 10 HP more, straight past its armour, even when the shot only cracks a plate. Does nothing to people.',
-    offer: '{op} could load rounds that short out drones. Useless on people; murder on machines.',
+    desc: 'Shocks any machine hit for 10 HP more, straight past the armour, even when the shot only cracks a plate. Does nothing to people.',
+    offer: '{op} could load rounds that are useless on people and murder on machines.',
   },
 });
 
@@ -286,8 +312,8 @@ Object.assign(PAYLOADS, {
     id: 'iceRounds', name: 'Ice Rounds', family: 'cryo', word: 'Ice', immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'chilled' } }, { when: 'onCrack', who: 'target', what: { apply: 'chilled' } }],
     slot: 'payload', needs: { combat: 10 },
-    desc: 'A hit or an armour crack chills the enemy, delaying the enemy\'s turn by a round. A chilled enemy that is hit again is frozen.',
-    offer: '{op} could load frangible ice rounds: whatever they hit fires late, and a second hit freezes it solid.',
+    desc: 'Any enemy hit is chilled, even when the shot only cracks the armour, delaying the enemy’s turn by a round. A chilled enemy that is hit by another chilling attack is frozen.',
+    offer: '{op} could load ice rounds that slow an enemy with one hit and freeze them solid with a second.',
   },
 });
 // Combo batch 1 (2026-12-12; drafts/PROPOSAL-combo-batch-1.md; owner: "I want to start developing new combos and abilities", all four picked).
@@ -310,17 +336,17 @@ Object.assign(PAYLOADS, {
   },
   corrosive: {
     id: 'corrosive', name: 'Corrosive Rounds', family: 'acid', word: 'Acid', immune: [], expose: { extra: 20 }, lines: { exposed: 'corrode' }, linesNext: { exposed: 'corrodeNext' },
-    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onCrack', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }],
+    pieces: [{ when: 'onHit', if: { targetHas: 'any' }, who: 'target', what: { apply: 'exposed' } }, { when: 'onPlate', who: 'target', what: { apply: 'exposed' } }, { when: 'onHit', if: { targetHas: 'any' }, who: 'nextInGroup', what: { apply: 'exposed' } }, { when: 'onKill', who: 'nextInGroup', what: { apply: 'exposed' } }], // onPlate and onKill (2026-12-25, owner: "buff ... corrosive"): it used to need a status, so alone it never fired
     slot: 'payload', needs: { tech: 10 },
-    desc: 'When this runner hits an enemy who already has a status, that enemy is exposed, and so is the next armoured enemy in their group. A shot that only cracks the armour counts too. An exposed enemy\'s next hit goes straight through their armour plate and deals 20 HP more. Burning, infected, marked, shaken, pinned, chilled and frozen all count as a status.',
-    offer: '{op} could load rounds that eat through the armour of anyone the crew has already hurt.',
+    desc: 'Breaking an enemy’s armour plate, or hurting an enemy who already has a status, exposes that enemy. Dropping an enemy, or hurting one who has a status, exposes the next enemy in the group with a plate. The next hit on an exposed enemy ignores the plate and does 20 HP more.',
+    offer: '{op} could load rounds that go on eating through armour after they hit.',
   },
   secondWind: {
     id: 'secondWind', name: 'Adrenaline Rush', family: 'payoff', word: 'Rush', immune: [],
-    pieces: [{ when: 'onKill', if: { targetHas: 'any' }, who: 'self', what: 'refresh' }],
+    pieces: [{ when: 'onKill', who: 'self', what: 'refresh' }],
     slot: 'payload', needs: { cool: 11 },
-    desc: 'Once a fight, when this runner drops an enemy who has a status, they get back one use of a special move they have already used. It only helps if they have used one.',
-    offer: '{op} gets a rush from a clean drop and can use their special move a second time.',
+    desc: 'Dropping an enemy gives back one use of a move the runner has used up. A move with several uses, such as Spike, must have none left. Once per fight.',
+    offer: '{op} gets a rush from dropping an enemy, and can use a spent move again.',
   },
 });
 // Cash In as a move (2026-12-13; owner: "build Cash In as a move and sim it", after the sweeps found a payload on one runner's hits is capped by how
@@ -350,15 +376,15 @@ MOVES.rend = {
     { when: 'onLand', if: { targetHas: 'any', inMove: true }, who: 'target', what: { more: { hp: 10, per: 'status', cap: 3 } } },
   ],
   slot: 'move', needs: { combat: 9, tech: 10 },
-  desc: 'When anyone on the crew puts a status on an enemy (burning, infected, marked, exposed, shaken, pinned, chilled or frozen), this runner gets a free shot at them. The more statuses the enemy has, the harder it hits. Up to three times a fight, and at most once a round.',
-  offer: '{op} carries an overload rig and waits for the moment someone is left weak. The worse off they are, the harder the spike lands.',
+  desc: 'Takes a free shot at an enemy when any runner puts a status on that enemy (infected, burning, marked, exposed, shaken, pinned, chilled or frozen). The more statuses the enemy has, the harder the shot hits. Up to three times per fight, at most once a round.',
+  offer: '{op} carries an overload rig, and the worse off an enemy is, the harder the spike lands.',
 };
 MOVES.chainReaction = {
   id: 'chainReaction', name: 'Chain Reaction', uses: 1, look: 'blast',
   pieces: [{ when: 'onFall', if: { targetHas: 'dot' }, who: 'group', what: { splash: 0.5 } }],
   slot: 'move', needs: { combat: 9, tech: 10 },
-  desc: 'Once a fight, when a burning or infected enemy goes down and this runner either dropped it or gave it that status, it bursts. Every other enemy in its group takes half of the hit that dropped it, and armour still takes its share.',
-  offer: '{op} knows how to make one enemy’s fall hurt the rest of their group.',
+  desc: 'A burning or infected enemy bursts on going down, hitting every other enemy in the group for half of the runner’s normal damage, with no roll. Works if the runner dropped that enemy or gave that enemy a status. An armour plate stops up to 10 HP. Once per fight.',
+  offer: '{op} knows how to make one enemy’s fall hurt the rest of the group.',
 };
 
 // Passives (2026-12-22, save v143; the owner: Loudmouth "toned down a bit and then the same stronger effect also be an actual ability you select
@@ -369,8 +395,8 @@ export const PASSIVES = {
   overHere: {
     id: 'overHere', name: 'Over Here', slot: 'passive', needs: { endurance: 10 },
     notice: { ability: 0.4, above: 0.5 },
-    desc: 'In a fight, a 40% chance to draw each enemy attack aimed at a crewmate, while above half HP. The Loudmouth trait adds 15%. When several runners draw fire, only the highest chance counts, and they share it.',
-    offer: '{op} can take a hit, and could keep the guns pointed that way instead of at the rest of the crew.',
+    desc: '40% chance to draw each enemy attack aimed at another runner, while above half HP. The Loudmouth trait adds 15%. When several runners draw fire, only the highest chance counts, and those runners share the attacks.',
+    offer: '{op} can take a hit, and could draw fire away from the rest of the crew.',
   },
 };
 

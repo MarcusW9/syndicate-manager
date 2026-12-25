@@ -124,7 +124,8 @@ export const FIGHT_TEXT = {
   'stage.coverDown': 'Cover down',
   'stage.overcharge': 'Overcharge', // over a Liner as it fires its Overcharge (2026-12-10)
   'stage.ready': 'Ready', // over a runner whose special move came back (Adrenaline Rush, 2026-12-14)
-  'stage.vent': 'Venting', // over a Liner that sits a round out after it (2026-12-10)
+  'stage.payback': 'Payback', // over the runner who answers a shot at another (2026-12-24)
+  'stage.gotYou': 'I’ve got you', // over the runner who took the shot, as the one they covered shoots back (2026-12-24)
   // Round feed (one per thing that happens)
   'arrive': '{kind} {n} arrives.',
   'pressure': '{kind} {n} joins the fight.',
@@ -145,7 +146,7 @@ export const FIGHT_TEXT = {
   'view.status.burning.textFall': 'Takes {hp} at the end of each round until this enemy falls. Fire never spreads to others.',
   'view.status.burning.textLast': 'Takes {hp} at the end of this round, then the fire goes out. Fire never spreads to others.',
   'view.status.marked': 'Marked',
-  'view.status.marked.text': 'Does nothing on its own. A hit on it sets off Breacher, and killing it gives Rout its extra shake.',
+  'view.status.marked.text': 'Does nothing on its own. Sets up Breacher and Rout, and counts as a status for skills that need one.',
   'view.status.exposed': 'Exposed',
   'view.status.exposed.text': 'The next hit this enemy takes ignores its armour plate and uses up Exposed.',
   'view.status.exposed.textExtra': 'The next hit ignores its armour plate, deals {extra} more and uses up Exposed.',
@@ -158,9 +159,9 @@ export const FIGHT_TEXT = {
   'view.status.chilled': 'Chilled',
   'view.status.chilled.held': 'Chilled · shot held',
   'view.status.chilled.late': 'Chilled · firing late',
-  'view.status.chilled.text': 'Its next shot comes a round late. Hit it again before then and it freezes.',
-  'view.status.chilled.textHeld': 'Its shot is held: it comes at the end of next round instead of a new one, unless this enemy goes down first. Hit it again and it freezes.',
-  'view.status.chilled.textLate': 'This round\'s shot is the one it held from last round. Hit it again before it lands and it freezes, losing the shot.',
+  'view.status.chilled.text': 'This enemy’s next action comes a round late. Another chilling hit before then freezes any enemy but a boss.',
+  'view.status.chilled.textHeld': 'This enemy’s action is held, and comes next round instead of a new one. Another chilling hit before then freezes any enemy but a boss.',
+  'view.status.chilled.textLate': 'The action this round is the one held from last round. Another chilling hit before the enemy acts freezes any enemy but a boss, and the action is lost.',
   'view.status.frozen': 'Frozen · brittle',
   'view.status.frozen.text': 'It loses its next action. The next hit on it ignores its armour, lands double and shatters it. It thaws a round after the lost action.',
   'view.threat.late': 'This is the shot it held from last round.',
@@ -325,7 +326,7 @@ export const FIGHT_TEXT = {
   'knockedRound': '{enemy} was knocked back, so their cover is a step worse this round.',
   'bothBarrels': '{who} fires both barrels at {enemy}.',
   // The Liner (the laser blaster, 2026-12-10; Claude's drafts, the owner's to rewrite). Bank: the held beam banks off the body it landed
-  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge, and the round after it, when the Liner vents.
+  // on into one more. A Ricochet fired from a Liner ('beam'). Overcharge.
   'bankHit': "{who}'s beam banks off and burns into {enemy}.",
   'bankCrack': "{who}'s beam banks off and scores {enemy}'s armour.",
   'bankOut': "{who}'s beam banks off and drops {enemy} too.",
@@ -338,7 +339,6 @@ export const FIGHT_TEXT = {
   'overchargeCrack': "{who} overcharges the Liner: the beam melts through {enemy}'s armour.",
   'overchargeOut': '{who} overcharges the Liner, and {enemy} goes down.',
   'overchargeMiss': '{who} overcharges the Liner, but the beam carves the wall beside {enemy}.',
-  'linerVents': "{who}'s Liner vents, too hot to fire this round.",
   // Pinned (Pinning Shot, Surge Arrow): a pin from last round costs the body this round's action.
   'pinnedRound': '{enemy} is still pinned and loses this round.',
   // Ice Rounds (2026-12-11, Claude's drafts): chilled holds a shot a round; a second chill freezes; a hit on a frozen body shatters it.
@@ -388,6 +388,16 @@ export const FIGHT_TEXT = {
   'rendCrack': "{who} spikes {enemy} and splits their armour.",
   'rendOut': "{who} spikes {enemy} and finishes them.",
   'rendMiss': "{who} goes for the spike, but {enemy} twists clear.",
+  // Payback, I've Got You and Stare Down (2026-12-24, Claude's wording). In the first two {who} is the runner who shoots.
+  'paybackHit': '{who} hits back at once, and catches {enemy}.',
+  'paybackCrack': "{who} hits back at once and cracks {enemy}'s armour.",
+  'paybackOut': '{who} hits back at once, and {enemy} goes down.',
+  'paybackMiss': '{who} goes straight for {enemy} in return, but misses.',
+  'gotYouHit': '{who}, shielded from the shot, hits {enemy} in return.',
+  'gotYouCrack': "{who}, shielded from the shot, cracks {enemy}'s armour in return.",
+  'gotYouOut': '{who}, shielded from the shot, drops {enemy} in return.',
+  'gotYouMiss': '{who}, shielded from the shot, tries for {enemy} in return and misses.',
+  'stareDown': '{who} turns straight to {enemy} and pins them where they stand.',
   'cashHit': "{who}'s round goes through {enemy}, already in trouble, and hits all the harder.",
   'cashCrack': "{who}'s round cracks the armour on {enemy}, who was already in trouble.",
   'cashOut': "{who}'s round finishes {enemy}, who was already in trouble.",
@@ -695,8 +705,8 @@ export const FIGHT_TEXT_VARIANTS = {
   ],
   'corrodeNext': [
     "The acid spreads to {enemy}'s armour.",
-    "It runs on to {enemy}, and their plate starts to hiss.",
-    "Some of it splashes onto {enemy}'s armour and eats in.",
+    "The acid runs on to {enemy}, and their plate starts to hiss.",
+    "Some of the acid splashes onto {enemy}'s armour and eats in.",
   ],
   'rendHit': [
     "{who} spikes {enemy} at a weak moment.",
@@ -864,6 +874,11 @@ export const FIGHT_TEXT_VARIANTS = {
     '{enemy} cracks like glass under the hit.',
     'The ice on {enemy} shatters with the blow.',
     '{enemy}\'s frozen shell breaks apart.',
+  ],
+  'shortOutNext': [
+    'The shock jumps to {enemy} and shorts it out.',
+    'The current arcs across to {enemy}, which stalls.',
+    '{enemy} is caught by the same shock and goes dark for a moment.',
   ],
   'shortOut': [
     '{who}\'s shock shorts {enemy} out.',

@@ -339,3 +339,20 @@ test('every skill has a badge, Counter included (owner\'s pick "Sidestep", 2026-
   const { SPECIALISATIONS } = await import('../src/data/specialisations.js');
   for (const id of [...Object.keys(MOVES), ...Object.keys(PAYLOADS), ...Object.keys(SPECIALISATIONS)]) assert.ok(SKILL_KIND[id], `${id} badge`);
 });
+
+test('Surge Arrow: the shock jumps to the next machine of the group from a hit, a crack or a drop, never from or to a person (owner, 2026-12-25)', () => {
+  const at = (first, second) => {
+    const b = fixture({ build: { move: null, payload: 'surgeArrow' } });
+    b.enemies = [first, second]; b.orders.jax.target = 1;
+    draw(b, [{ enemy: 2, kind: 'aim', target: 'jax' }]);
+    return { b, res: F.playRound(b, always(0.1)) };
+  };
+  const big = { hp: 200, max: 200 };
+  for (const [why, first] of [['hit', foe(1, 'drone', { ...big, absorb: 0 })], ['crack', foe(1, 'drone', { ...big, absorb: 1 })], ['drop', foe(1, 'drone', { hp: 1, max: 10, absorb: 0 })]]) {
+    const { b, res } = at(first, foe(2, 'drone', big));
+    assert.ok(res.lines.some((l) => l.key === 'shortOutNext' && l.enemy === 2), why);
+    assert.ok(b.threats[0].cancelled, `${why}: the second machine loses its shot`);
+  }
+  assert.ok(!at(foe(1, 'corp', { hp: 1, max: 10, absorb: 0 }), foe(2, 'drone', big)).res.lines.some((l) => l.status === 'pinned'), 'a person dropped shocks no machine');
+  assert.ok(!at(foe(1, 'drone', { hp: 1, max: 10, absorb: 0 }), foe(2, 'corp', big)).res.lines.some((l) => l.status === 'pinned'), 'nor does it reach a person');
+});
