@@ -20,6 +20,7 @@ import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
 import { foeFace, isHeavy } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
+import { hotRound } from './fightrounds.js';
 import { stepSounds } from './sound.js';
 
 /** A fight's end that plays the win sting (`how`, core/runfight.js b.end.result). */
@@ -85,7 +86,7 @@ function during(u, before, van) {
  * already played this fight, for the director's budget). Returns { steps, end, final, spent }: steps in time order,
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
-export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0 } = {}) {
+export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0, small = false } = {}) { // small: the new fight look's people (ui/fightbodies.js)
   const stage = holdFallen(prev, cue.stage);
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
@@ -241,7 +242,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // legs show together; a bank is thinner. A Ricochet from a Liner is drawn as the beam too (its look 'beam').
       const beamed = !counter && !l.close && !arrow ? units[l.actor]?.beam ?? null : null;
       const banks = !!beamed && !sp && lines[i + 1]?.bank && lines[i + 1]?.actor === l.actor;
-      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
+      const fly = sp ? MS.fire * ((small && sp.mv.near) || sp.mv.slow) : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
       const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Surge Rounds: the round that shocks flies blue
       push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.cone != null ? { cone: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       if (l.slug) adv(MS.slug); // the slug's hit-stop (2026-12-17)
@@ -1036,12 +1037,18 @@ export function createStage(svg, deps) {
   // each landing, a trail that stays and dims, a ring and sparks and a numbered badge at each landing, and at the end the
   // whole route glows for a hold and fades. `rico` holds the move's trail and badges until `ricoEnd`.
   let rico = { n: 0, trails: [], badges: [] };
+  let route = []; // the targets of the move being played, in the rules' order
   function ricoClear() { rico.trails.forEach((l) => l.remove()); rico.badges.forEach((g) => g.remove()); rico = { n: 0, trails: [], badges: [] }; }
   function ricoEnd(hold) {
     const { trails, badges } = rico; rico = { n: 0, trails: [], badges: [] };
     trails.forEach((l) => l.classList.add('is-route'));
     setTimeout(() => { trails.forEach((l) => l.classList.add('is-gone')); badges.forEach((g) => g.classList.add('is-gone')); }, Math.max(0, hold));
     setTimeout(() => { trails.forEach((l) => l.remove()); badges.forEach((g) => g.remove()); }, Math.max(0, hold) + 520);
+  }
+  /** The same move among the small people: "Hot round" (ui/fightrounds.js), from the gun itself and then from body to body. */
+  function ricochetNear(a, b, s) {
+    const i = rico.n++, next = route[i + 1] ? shown(route[i + 1]) : null;
+    hotRound({ fx, node, gone }, (i ? null : deps.bodies.muzzle(s.from, b)) ?? a, landing(b, s), { dur: s.dur, first: !i, next, still: deps.reduced() });
   }
   const sparks = (at, n = 8, len = 13) => { for (let k = 0; k < n; k++) { const a = (Math.PI * 2 * k) / n + hash01(at[0], at[1], k) * 0.5; gone(node('line', { class: 'fs-sparkle', x1: at[0] + Math.cos(a) * 3, y1: at[1] + Math.sin(a) * 3, x2: at[0] + Math.cos(a) * (3 + len), y2: at[1] + Math.sin(a) * (3 + len) }), 380); } };
   function ricochet(a, b, s) {
@@ -1826,7 +1833,7 @@ export function createStage(svg, deps) {
         const a = see(s.from); const b = see(s.to);
         if (!a || !b) break;
         if (s.from === 'perch' && s.dur > 0 && !deps.reduced()) overwatch(a, b, s);
-        else if (s.look === 'ricochet') ricochet(a, b, s);
+        else if (s.look === 'ricochet') (deps.bodies ? ricochetNear : ricochet)(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
         else if (s.look === 'through' && s.arrow) throughShot(a, b, s); // the arrow's own picture; from any other weapon, its usual shot (2026-12-11)
@@ -2201,7 +2208,7 @@ export function createStage(svg, deps) {
         const b = pos(s.id);
         if (b) gone(node('circle', { class: 'fs-special', cx: b[0], cy: b[1], r: 8 }), Math.max(600, s.dur));
         if (s.dur > 0 && !deps.reduced()) { cinema(true); spot([s.id, ...(s.targets ?? [])]); }
-        ricoClear();
+        ricoClear(); route = s.targets ?? [];
         deps.caption?.(word(s.key, s.slots), 'special');
         break;
       }
@@ -2258,7 +2265,7 @@ export function createStage(svg, deps) {
       if (cue.phase === 'round' && vanFx) vanTick(cue.round ?? stage.round);
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
-      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock });
+      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock, small: !!deps.bodies });
       deps.onUnits?.(cue);
       const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;

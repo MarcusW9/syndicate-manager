@@ -23,9 +23,8 @@ const patch = { name: 'moves-patch', enforce: 'pre', resolveId: (id) => (/save\/
   const swap = (a, b) => { if (code.split(a).length !== 2) throw new Error(`patch missed (${code.split(a).length - 1}): ${a}`); code = code.replace(a, () => b); };
   if (id.endsWith('/ui/fightstage.js')) {
     swap('const a = see(s.from); const b = see(s.to);\n        if (!a || !b) break;\n        if (s.from === \'perch\'', 'const b = see(s.to); const a = globalThis.Moves?.muzzle?.(s, b) ?? see(s.from);\n        if (!a || !b) break;\n        if (s.from === \'perch\'');
-    swap("else if (s.look === 'ricochet') ricochet(a, b, s);", "else if (s.look === 'ricochet' && globalThis.Moves?.ricochet?.(a, b, s, { fx, node, gone, landing, reduced: deps.reduced() })) { /* drawn by the mockup */ }\n        else if (s.look === 'ricochet') ricochet(a, b, s);");
-    swap('const fly = sp ? MS.fire * sp.mv.slow :', "const fly = sp ? MS.fire * sp.mv.slow * (sp.look === 'ricochet' ? globalThis.Moves?.ricoPace?.() ?? 1 : 1) :");
-    swap('look(s.focus, { close: !!s.close,', 'look(s.focus, { close: !!s.close || (s.focus?.length === 2 && !!globalThis.Moves?.ricoClose?.()),');
+    swap('else tracer(a, b, s);\n        setTimeout', 'else if (!globalThis.Moves?.shot?.(a, b, s, { fx, node, gone, reduced: deps.reduced() })) tracer(a, b, s);\n        setTimeout');
+    swap('if (shot) {\n        const a = pos(shot.from);', 'if (shot && !globalThis.Moves?.idle?.(shot, { fx, node, gone })) {\n        const a = pos(shot.from);');
   } else if (id.endsWith('/ui/siteplan.js')) swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,');
   else if (id.endsWith('/ui/fightbodies.js')) {
     swap("if (!(s.dur > 0)) return;\n    switch (s.do) {", "if (!(s.dur > 0)) return;\n    globalThis.BodyKit = kit; if (globalThis.Moves?.step?.(s, kit, A, B)) return;\n    switch (s.do) {");
@@ -41,7 +40,7 @@ const patch = { name: 'moves-patch', enforce: 'pre', resolveId: (id) => (/save\/
   else return null;
   return code;
 } };
-fs.writeFileSync(`${here}.entry.js`, `export { bindSitePlan } from '../../../src/ui/siteplan.js';\nexport { forceEffect, forceSpecial } from '../../../src/ui/fightstage.js';\nexport { armSound } from '../../../src/ui/sound.js';\n`);
+fs.writeFileSync(`${here}.entry.js`, `export { bindSitePlan } from '../../../src/ui/siteplan.js';\nexport { forceEffect, forceSpecial } from '../../../src/ui/fightstage.js';\nexport { armSound } from '../../../src/ui/sound.js';\nexport * as rounds from '../../../src/ui/fightrounds.js';\n`);
 await build({ root: here, configFile: false, logLevel: 'warn', plugins: [patch], build: { outDir: here, emptyOutDir: false, copyPublicDir: false, assetsInlineLimit: 1e8, lib: { entry: `${here}.entry.js`, name: 'GameMap', formats: ['iife'], fileName: () => 'stage.js' } } });
 fs.unlinkSync(`${here}.entry.js`);
 

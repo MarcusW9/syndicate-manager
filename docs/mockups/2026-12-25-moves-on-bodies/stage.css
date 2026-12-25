@@ -491,6 +491,13 @@ line.sp-glass { stroke: #7fe9ff; stroke-width: 1; opacity: 0.55; }
 .fs-trail.is-old { opacity: 0.55; }
 .fs-trail.is-route { stroke: #fff3b0; opacity: 1; }
 .fs-trail.is-gone { opacity: 0; }
+.fs-streak, .fs-spit, .fs-crackle { pointer-events: none; }
+.fs-streak__glow { fill: #ffa62e; opacity: 0.85; filter: drop-shadow(0 0 2.5px #ff8a1e); }
+.fs-streak__core { fill: #fffbe6; }
+.fs-spit { stroke: #ffd27a; stroke-width: 0.8; stroke-linecap: round; }
+.fs-crackle { fill: #fffbe6; filter: drop-shadow(0 0 3px #ffb040); transform-box: fill-box; transform-origin: center; animation: fs-crackle 0.2s ease-out forwards; }
+@keyframes fs-crackle { 0% { transform: scale(0.4); } 35% { transform: scale(1.15); } 100% { transform: scale(0.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fs-crackle { animation: none; } }
 .fs-sparkle { stroke: #fff3b0; stroke-width: 1; stroke-linecap: round; animation: fs-ghost 0.38s ease-out forwards; }
 .fs-impact { fill: none; stroke: #ffd860; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: fs-impact 0.5s ease-out forwards; }
 @keyframes fs-impact { from { transform: scale(0.5); opacity: 1; } to { transform: scale(5); opacity: 0; } }

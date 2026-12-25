@@ -11,6 +11,7 @@ import { TOWERS } from '../src/data/towers.js';
 import { tiltSite } from '../src/ui/tilt.js';
 import { WEAR, MACHINE, bareMachine } from '../src/ui/fightwear.js';
 import { fileSpots, hides, FILE_GAP } from '../src/ui/fightbodies.js';
+import { streakPath } from '../src/ui/fightrounds.js';
 import { figure } from '../src/ui/figure.js';
 
 const floor = (t, lay = 4, f = 16) => towerFloor(t, f, 'server', lay);
@@ -106,4 +107,12 @@ test('on a tilted floor a name with any part in frame is shown whole, and steps 
   assert.deepEqual(placeLabels([lifts], [], 240, view)[0], lifts, 'the flat map leaves it');
   const dining = { x: 53, y: 81, text: 'DINING ROOM' }, stood = placeLabels([dining], [[94, 81, 13]], 240, null, true)[0];
   assert.equal(stood.x, dining.x); assert.notEqual(stood.y, dining.y);
+});
+
+test('a round in the air is a streak: it leaves the gun with no tail, never reaches back past it, and ends where it lands', () => {
+  const xs = (k) => [...streakPath([100, 50], [20, 50], k, 2, 26).matchAll(/[ML]([-\d.]+) /g)].map((m) => Number(m[1]));
+  assert.ok(xs(0).every((x) => x <= 100 && x >= 98), 'at the gun');
+  assert.equal(Math.max(...xs(0.1)), 100, 'the tail starts at the gun');
+  const half = xs(0.5); assert.equal(Math.max(...half) - Math.min(...half), 28, 'the tail is short: nothing is left drawn behind it');
+  assert.equal(Math.min(...xs(1)), 20, 'and it stops at the body');
 });

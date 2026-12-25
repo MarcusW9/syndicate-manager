@@ -66,7 +66,6 @@
       const pa = A && [...A.at], pb = B && [...B.at], { after } = k;
       switch (s.do) {
         case 'special': {
-          if (s.look === 'ricochet') window.Acting.ricoRoute?.(s.targets);
           if (!A?.f || k.out(A)) return true;
           const t = k.all.get(s.targets?.[0]); if (t) k.look(A, t.at);
           if (s.look === 'ping') act(A, k, [[0, WRIST, 500]], s.dur / 1000 + 0.5);
@@ -74,6 +73,7 @@
           return true;
         }
         case 'fire': {
+          if (window.Acting.fire && !s.close && !s.look) { if (A && B) { k.aim(A, pb); B.from = pa; if (!s.hit && !s.fell) after(s.dur, () => k.duck(B, pa)); } return true; } // shots.js fires it and kicks
           if (!A || !B) return false;
           const land = s.hitAt ?? s.dur * 0.9;
           if (s.counter) {

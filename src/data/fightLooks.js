@@ -38,7 +38,8 @@ export const CLOSE_WEAPON_LOOKS = { nunchaku: 'rods' };
 //             on its spot (owner, 2026-11-14: the rules keep the star in their cover, so only the ghost travels).
 //   ping:     a shockwave from the star, then rapid bolts from the star to each target in the rules' order.
 export const SPECIAL_MOVES = {
-  ricochet: { title: 'stage.special.ricochet', lead: 900, slow: 2.6, gap: 300, after: 900 },
+  // near: `slow` for the small people of the new fight look, who stand close (2026-12-25, the owner's pick "Hot round"; ui/fightrounds.js).
+  ricochet: { title: 'stage.special.ricochet', lead: 900, slow: 2.6, near: 1.1, gap: 300, after: 900 },
   slash: { title: 'stage.special.slash', lead: 900, slow: 1.8, gap: 180, after: 600 },
   ping: { title: 'stage.special.ping', lead: 700, wave: 650, slow: 1.3, gap: 110, after: 600 },
   // The bow's Through and Through (2026-12-06): from the body that fell (the line's jumpFrom) to the one behind it. Its own look since

@@ -163,6 +163,8 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
     else u.f.act([[0, { rr: hard ? -34 : -22, head: -24, gx: 4, gy: 20, ga: 34, armN: 24, armF: -24, ...(u.low ? DUCK : { legN: 48, legF: -10 }) }, 1500]], hard ? 0.22 : 0.12);
   };
   const duck = (u, from) => { if (out(u) || still()) return; if (from) look(u, from); if (u.mach) u.hop = 0.4; else u.f.act([[0, { rr: 34, legN: 66, legNk: 104, legF: -24, legFk: 78, head: 10, gy: 18 }, 1300]], 0.22); };
+  /** Turned right round by a round that carries on, and shoved a little the way it goes. */
+  const spin = (u, from, ms) => after(ms, () => { if (out(u) || still()) return; const way = Math.sign(u.at[0] - from[0]) || 1; turn(u, way * 5); u.sx += way * 3; });
   function swing(u, ms) {
     if (out(u) || !u.f || still()) return;
     if (u.f.kind !== 'nun') { u.f.act([[0, { gx: 2, ga: -50, rr: -14 }, 1400], [0.12, { gx: 20, ga: 30, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200]], 0.2); return; }
@@ -182,7 +184,14 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
       case 'fire': {
         if (!A || !B) break;
         const land = s.hitAt ?? s.dur * (s.close ? 0.8 : 0.9);
+        // A round that goes on from a body it hit (a bounce, a bank, an arrow through): that enemy was shot, they don't shoot. The bounce spins them.
+        if (s.thin || (s.star && s.from !== s.star && s.look !== 'slash')) {
+          B.from = pa; B.hard = !!s.strong || s.look === 'ricochet';
+          if (!s.hit && !s.fell) after(land, () => duck(B, pa)); else if (s.look === 'ricochet') spin(B, pa, s.dur + 70);
+          break;
+        }
         aim(A, pb);
+        if (s.look === 'ricochet') { kick(A, true); B.from = pa; B.hard = true; if (s.hit || s.fell) spin(B, pa, s.dur + 70); else after(land, () => duck(B, pa)); break; }
         if (s.close || s.counter) { look(B, pa); swing(A, s.hitAt ?? s.dur); } else kick(A, A.w === 'shotgun');
         B.from = pa; B.hard = !!s.strong;
         if (!s.hit && !s.fell) after(land, () => duck(B, pa));
@@ -396,6 +405,12 @@ export function createBodies(svg, { things, op, team, perch = null, walked, redu
     /** The round's stage, and the one before it: where the rules have everyone, and who has cover. */
     cue: (stage) => { seed = stage?.seed ?? seed; plans = [stage?.units, plans[0]].filter(Boolean); },
     step, marks, glass, tick,
+    /** The end of this one's gun, toward `to`: where their shot leaves from. Null where there is no gun to see (a machine, bare hands, the window). */
+    muzzle: (id, to) => {
+      const u = all.get(id); if (!u?.f || u.perch || u.bare || u.f.kind !== 'gun' || out(u)) return null;
+      const x = u.at[0] + u.sx, y = u.at[1] + u.sy, d = Math.hypot(to[0] - x, to[1] - y) || 1, r = u.f.hold === 'long' ? 11 : 9;
+      return [x + ((to[0] - x) / d) * r, y + ((to[1] - y) / d) * r * 0.8 + (u.low ? 3 : -1)];
+    },
     /** How far this one's body stands aside of their spot, or null. */
     aside: (id) => { const u = all.get(id); return u && !u.perch && (u.sx || u.sy) ? [u.sx, u.sy] : null; },
     get all() { return all; },
