@@ -130,11 +130,12 @@ function runnerRow(esc, face, r, { edited, sel, panel }) {
   </li>`;
 }
 
-function riskPicker(esc, b, d) {
+function riskPicker(esc, b, d, hurt = false) { // hurt: someone went out patched up, so committed is closed (core/runfight.js runFight)
   const level = d.risk ?? b.risk.level;
   return `<div class="fs-risk" role="group" aria-label="Risk">
-    <div class="fs-seg">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${level === k ? 'is-on' : ''}" data-action="fs-risk" data-id="${k}" aria-pressed="${level === k}">${esc(riskWords(k).label)}</button>`).join('')}</div>
+    <div class="fs-seg">${RISK_ORDER.map((k) => `<button class="fs-segbtn ${level === k ? 'is-on' : ''}" data-action="fs-risk" data-id="${k}" aria-pressed="${level === k}" ${hurt && k === 'committed' ? 'disabled' : ''}>${esc(riskWords(k).label)}</button>`).join('')}</div>
     <p class="fs-riskdesc">${esc(riskWords(level).description)}${d.risk && d.risk !== b.risk.level ? ' <b>(from next round)</b>' : ''}</p>
+    ${hurt ? '<p class="fs-riskdesc">Committed is closed, because someone here was sent before they had healed.</p>' : ''}
   </div>`;
 }
 
@@ -228,7 +229,7 @@ export function renderFightRound(state, esc, face = () => '') {
       <ul class="fs-list">${v.runners.map((r) => runnerRow(esc, face, r, { edited: labelOf(r.id), sel: d.panel && r.id === d.sel, panel: d.panel })).join('')}</ul>
       <div class="fs-ifnothing" aria-label="If nothing changes"><b>If nothing changes</b>${v.ifNothing.map((x) => `<p>${esc(x.text)}</p>`).join('')}${v.ticksLine ? `<p class="fs-ticks">${esc(v.ticksLine)}</p>` : ''}${v.scopeLine ? `<p class="fs-scopeline">${esc(v.scopeLine)}</p>` : ''}${v.deckLine ? `<p>${esc(v.deckLine)}</p>` : ''}</div>
       ${v.lead ? `<div class="fs-ifnothing fs-leading" aria-label="Leading"><b>Leading</b>${v.lead.lines.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-      ${riskPicker(esc, b, d)}
+      ${riskPicker(esc, b, d, !!am.patched?.length)}
       ${d.panel ? orderPanel(esc, b, v, d) : ''}
       ${lastRound(esc, am)}
       ${bar}

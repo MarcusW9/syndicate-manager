@@ -1656,6 +1656,12 @@ function migrate(state) {
     // A fight under way has none and plays on as it was; nothing to change.
     state.version = 147;
   }
+  if (state.version === 147) {
+    // v148 (2026-12-25; DESIGN.md "Playing hurt"): a runner near the end of a serious wound is patched up (`condition.patched`, set by the next
+    // day's tick), and a job keeps who went out like that (`patched`) and which of them went down (`patchedDown`). Nobody out now was sent hurt.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) { m.patched ??= []; m.patchedDown ??= []; }
+    state.version = 148;
+  }
   repairCrewsOut(state);
   return state;
 }

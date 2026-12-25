@@ -118,21 +118,24 @@ export function bestSave({ victim, able, overwatch, overwatchOp, zone, diff }) {
  * (slice 3): at max alert they can join the inside team (the alert stays up); for someone badly
  * hurt they can go in, get them out and take their place.
  */
-export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, backup = null, crewNames = null, ride = 'van' } = {}) {
+export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, backup = null, crewNames = null, ride = 'van', oldWound = null } = {}) {
   // A fight's call-ins (slice 6; core/battle.js). At death's door the safe way is listed first.
   // In a raid on a hall (core/raids.js) pulling back is walking out the back: the hall's costs.
   const pullBack = raid ? 'Everyone gets out the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
     : engine2 ? `Everyone comes home. No pay, heat +${FIGHT.retreat.heat}, reputation −${FIGHT.retreat.rep}. No parting shots: the whole crew pulls back together.`
       : `Everyone comes home. No pay, heat +${BATTLE.retreat.heat}, reputation −${BATTLE.retreat.rep}, and the guards get a parting shot as you run (it can hurt, never kill).`;
+  // Playing hurt (2026-12-25): a patched-up runner who has gone down may die whatever is picked (`oldWound`, "1 in 4"), so no choice says they are safe.
+  const old = oldWound ? ` ${patient?.handle ?? 'They'} wasn't healed, so there is still a ${oldWound} chance they die.` : '';
+  const withOld = (list) => (old ? list.map((c) => ({ ...c, cost: `${c.cost.replace('Everyone comes home', 'The crew goes home').replace(', out of danger,', '')}${old}` })) : list);
   if (pending.kind === 'door') {
     const who = patient?.handle ?? 'them';
-    return [
+    return withOld([
       { id: 'out', label: raid ? `Get ${who} out the back` : `Pull back and get ${who} out`, cost: pullBack, exit: true },
       ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${who} out`, cost: `${standby.handle} drags ${who} clear and takes their place in the fight.` }] : []),
       // The middle way (2026-12-15, owner: "not guaranteed to pull back"): a fight-2 crew with someone still standing drags them into cover and fights on one short.
-      ...(engine2 && canClear ? [{ id: 'clear', label: `Get ${who} clear and fight on`, cost: `${who} is dragged into cover, out of danger with a serious wound, and sits out the rest of the job. The rest fight on one short.` }] : []),
+      ...(engine2 && canClear ? [{ id: 'clear', label: `Get ${who} clear and fight on`, cost: `${who} is dragged into cover, out of danger, and sits out the rest of the job. The rest fight on one short.` }] : []),
       { id: 'fight', label: `Keep fighting with ${who} down`, cost: `${who} could die unless someone stabilises them in time.`, push: true },
-    ];
+    ]);
   }
   if (pending.kind === 'standoff') {
     return [
@@ -164,11 +167,11 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
       { id: 'out', label: 'Pull out', cost: 'Everyone comes home, but there is no pay.', exit: true },
     ];
   }
-  return [
+  return withOld([
     ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${patient?.handle ?? 'them'} out`, cost: `${standby.handle} takes their place on the team.` }] : []),
     { id: 'keep', label: `Keep going without ${patient?.handle ?? 'them'}`, cost: 'They sit out the rest of the job while the others carry on.' },
     { id: 'out', label: 'Pull everyone out', cost: 'Everyone comes home, but there is no pay.', exit: true },
-  ];
+  ]);
 }
 
 /** Does the backup call's read say the crew can hold alone (Low or Moderate)? Then "they handle it" is the call's first pick (ui/jobscreen.js) and what cautious and steady orders do. */

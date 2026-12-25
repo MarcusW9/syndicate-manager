@@ -39,7 +39,7 @@ import { homeOf, hasRoom, sleepersOf } from './halls.js';
 import { ROOM_EFFECT, DORM_TIERS } from '../data/hallBuild.js';
 import { brokerWeek } from './broker.js';
 import { medicExtra, seatedOps } from './seats.js';
-import { isAway } from './crew.js';
+import { isAway, HURT } from './crew.js';
 import { returnLastJobs, backroomWages } from './backroom.js';
 import { copyState } from './copy.js';
 
@@ -103,7 +103,14 @@ export function advanceDay(prev) {
       const medic = isAway(state, op) ? 0 : medicDays;
       const heal = hasRoom(home, 'clinic') ? ROOM_EFFECT.clinicHeal : 1;
       c.injuryDays = Math.max(0, c.injuryDays - heal - medic - podDays(heal * tier.heal, state.day));
-      if (c.injuryDays === 0 && c.injury !== 'dead') c.injury = 'healthy';
+      // The last days of a serious wound: patched up (core/crew.js HURT), a light wound's penalties and a real risk if they are sent.
+      if (['serious', 'critical'].includes(c.injury) && c.injuryDays <= HURT.window) { c.injury = 'light'; c.patched = true; }
+      if (c.injuryDays === 0 && c.injury !== 'dead') {
+        c.injury = 'healthy';
+        // Healed on the road: the old wound can't open any more, so the job they are on carries no risk of it.
+        if (c.patched) for (const j of state.awayJobs ?? []) if (j.mission.patched?.includes(op.id)) j.mission.patched = j.mission.patched.filter((id) => id !== op.id);
+        delete c.patched;
+      }
     }
   }
 

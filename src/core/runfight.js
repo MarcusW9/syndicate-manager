@@ -23,7 +23,7 @@ import { stageSpots, stageNeed, layoutFight, enemyUnit, paneSpots, paneBroken } 
 import { runPlace, runSite } from './multimap.js';
 import { insideFloorFor, floorSite, runSpots } from './towerfloor.js';
 import { BATTLE } from '../data/battle.js';
-import { setInjury, worsenInjury, effectiveStat, availability } from './crew.js';
+import { setInjury, wound, effectiveStat, availability, canStabilise, HURT } from './crew.js';
 import { helpArrival } from './contracts.js';
 import { NAMES } from '../config/names.js';
 import { HOME_HALL } from '../data/halls.js';
@@ -176,7 +176,7 @@ export function buildBreakout(state, am, tpl, id, zone, diff, able, { ambush = f
   const b = Fight.buildFight({
     type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
     job: breakout || (tpl.finaleFight && id !== 'finaleFight') ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
-    overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value } : null,
+    overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value, ...(canStabilise(wheels) ? { keeps: true } : {}) } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
     run: mode === 'run', helpShot: mode === 'hold', help,
@@ -267,7 +267,7 @@ export function runFight(prev, change = {}) {
   const state = copyStepState(prev);
   const am = state.activeMission;
   const b = am.battle;
-  if (change.risk) Fight.setRisk(b, change.risk);
+  if (change.risk && !(change.risk === 'committed' && am.patched?.length)) Fight.setRisk(b, change.risk); // committed is closed with a patched-up runner along (2026-12-25)
   for (const [id, o] of Object.entries(change.orders ?? {})) Fight.setOrder(b, id, o);
   if (change.sniper) Fight.setSniperOrder(b, change.sniper); // the sniper's order (2026-12-09)
   for (const [id, s] of Object.entries(change.stepCall ?? {})) Fight.setStepCall(b, id, s === 'call' ? null : s); // the shotgun's stance (2026-12-16)
@@ -388,8 +388,7 @@ function clearDowned(state, am, x, { text = null, choice = null, why = null } = 
   const op = opById(state, x.id);
   x.fightOn = true;
   x.stable = true;
-  setInjury(op, 'serious');
-  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  setInjury(op, 'serious'); // how bad it is comes out at the fight's end (knockedDown)
   const report = `The crew dragged ${op.handle} into cover and kept fighting one short.`;
   record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
   am.log.push({ kind: 'bad', text: report });
@@ -403,8 +402,7 @@ function carryDowned(state, am, b, x) {
   x.fightOn = true; x.stable = true; x.carriedBy = by?.id ?? null;
   if (by) by.carrying = x.id;
   if (by) for (const y of b.runners) if (y.carriedBy === x.id) y.carriedBy = by.id; // a carrier who falls: whoever picks them up takes theirs too
-  setInjury(op, 'serious');
-  op.condition.injuryDays = Math.max(op.condition.injuryDays, 21);
+  setInjury(op, 'serious'); // how bad it is comes out at the fight's end (knockedDown)
   const report = `${by?.handle ?? 'The crew'} got ${op.handle} over their shoulder and kept going.`;
   b.startLines.push({ kind: 'standby', key: 'runCarry', slots: { who: by?.handle ?? '', target: op.handle }, actor: by?.id ?? null, target: x.id, text: lineText('runCarry', { who: by?.handle ?? '', target: op.handle }) });
   am.log.push({ kind: 'bad', text: report });
@@ -483,6 +481,29 @@ export function backupRead(state, am, tpl, diff, able, { risks = true } = {}) {
 
 // --- the end ---------------------------------------------------------------------------------------
 
+/**
+ * Someone who went down in a fight and is out of it (2026-12-25, core/crew.js HURT): some knockdowns are a serious wound, the rest a week's
+ * light one, by a hash (no roll moves). Always serious for a runner who came in badly hurt or patched up, or who was fought on over; one who
+ * went out patched up is also noted (am.patchedDown), since the old wound may kill them at the job's end (mission.js finish), whatever the
+ * crew does next. `x`: them in the fight, if they were in it. Returns the wound, or null for someone still dying.
+ */
+export function knockedDown(state, am, op, x = null) {
+  const old = !!am.patched?.includes(op.id);
+  if (old && !am.patchedDown?.includes(op.id)) am.patchedDown = [...(am.patchedDown ?? []), op.id];
+  if (x?.fightOn && !x.stable) return null;
+  if (am.patched?.length && !am.downed?.includes(op.id)) am.downed = [...(am.downed ?? []), op.id]; // who can still look after a patched-up runner (mission.js oldWoundRisk)
+  const was = x?.badlyHurt || x?.pushed || (!x && op.condition.injury === 'serious');
+  const bad = old || was || hashRng(state.seed, 'knockdown', am.jobId, op.id)() < HURT.bad;
+  const days = op.condition.injury === 'light' ? op.condition.injuryDays : 0;
+  setInjury(op, bad ? 'serious' : 'light');
+  if (!bad) op.condition.injuryDays = Math.max(days, HURT.knockDays);
+  noteInjury(state, op, op.condition.injury);
+  return op.condition.injury;
+}
+
+/** Hurt in a fight and still standing: a light wound, a week of it for someone nearly down. A patched-up runner's old wound reopens. */
+export const standingHurt = (op, sev) => wound(op, 'light', { cap: 'serious', days: sev === 'serious' ? HURT.knockDays : 0 });
+
 /** HP left become the injury the game tracks; the dead and the left-behind are noted for the run's finish. */
 function fightInjuries(state, am, b) {
   const hurt = [];
@@ -498,16 +519,14 @@ function fightInjuries(state, am, b) {
     }
     if (o.down) {
       const x = b.runners.find((r) => r.id === op.id);
-      if (x.fightOn && !x.stable) continue; // still dying: the push-on rule decides (am.untreated, mission.js finish)
-      if (!x.stable) { setInjury(op, 'serious'); op.condition.injuryDays = Math.max(op.condition.injuryDays, 21); }
-      noteInjury(state, op, 'serious');
-      hurt.push({ id: op.id, handle: op.handle, severity: 'serious', down: true });
+      const severity = knockedDown(state, am, op, x);
+      if (!severity) continue; // still dying: the push-on rule decides (am.untreated, mission.js finish)
+      hurt.push({ id: op.id, handle: op.handle, severity, down: true });
       out(op.id);
       continue;
     }
     if (o.injury === 'none') continue;
-    const injury = worsenInjury(op.condition.injury, o.injury) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, o.injury);
-    setInjury(op, injury);
+    const injury = standingHurt(op, o.injury);
     noteInjury(state, op, injury);
     hurt.push({ id: op.id, handle: op.handle, severity: injury });
     if (injury === 'serious') out(op.id);
@@ -516,12 +535,12 @@ function fightInjuries(state, am, b) {
   // The sniper on the perch (FIGHT.sniper): knocked off, a serious wound and off the job; hurt, the wound their HP left says (as a runner's).
   const ow = b.overwatch; const sop = ow && ow.max != null && ow.hp < ow.max ? opById(state, ow.id) : null;
   if (sop) {
-    const sev = ow.down ? 'serious' : Fight.injuryFromHp(ow);
-    if (sev !== 'none') {
-      const injury = worsenInjury(sop.condition.injury, sev) === 'critical' ? 'serious' : worsenInjury(sop.condition.injury, sev);
-      setInjury(sop, injury); noteInjury(state, sop, injury);
+    const sev = Fight.injuryFromHp(ow);
+    if (ow.down || sev !== 'none') {
+      const injury = ow.down ? knockedDown(state, am, sop) : standingHurt(sop, sev);
+      if (!ow.down) noteInjury(state, sop, injury);
       hurt.push({ id: sop.id, handle: sop.handle, severity: injury, ...(ow.down ? { down: true } : {}) });
-      if (injury === 'serious' && am.overwatch?.id === sop.id) am.overwatch.off = true; // off the perch for the rest of the job (run.js overwatchOp)
+      if ((ow.down || injury === 'serious') && am.overwatch?.id === sop.id) am.overwatch.off = true; // off the perch for the rest of the job (run.js overwatchOp)
     }
   }
   return hurt;
@@ -550,7 +569,7 @@ function endFight(state, am) {
   const told = hurtLine(hurt, b.end.result === 'leftBehind'); // "The crew left X behind." already says who
   // Someone the crew kept fighting for is still dying: say so, every time (owner playtest, 2026-11-28: Plug's death came as a surprise).
   const bleeding = b.runners.filter((x) => x.fightOn && x.down && !x.stable && !x.dead).map((x) => x.handle);
-  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: pulling out gets them home alive.` : '';
+  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: ${b.runners.some((x) => bleeding.includes(x.handle) && am.patched?.includes(x.id)) ? 'pulling out gives them the best chance' : 'pulling out gets them home alive'}.` : '';
   // Ghost kills (the Stringer, 2026-12-07; owner's pick 3): no gun went off on the crew's side, a bow put someone down, and a Stringer was in it:
   // the fight leaves less heat on the job. Only heat the job has already earned comes off (a fight adds none of its own: the shots, the van).
   const ghost = ghostOf(am, b);
@@ -560,7 +579,7 @@ function endFight(state, am) {
   am.log.push({ kind: hurt.length ? 'bad' : 'good', text: report });
   am.report = [...(am.report ?? []), report];
   am.battle = null;
-  const serious = hurt.find((h) => h.severity === 'serious');
+  const serious = hurt.find((h) => h.severity === 'serious' || h.down); // out of the job, however long it takes to heal
   if (serious && !am.raid && !am.post && !am.expedition) am.pending = { kind: 'injury', opId: serious.id }; // a raid or a post is over when its fight is
   if (am.alertDue || (am.alert >= ALERT_MAX && !am.wentLoud)) {
     if (am.pending) am.alertDue = true;
@@ -687,6 +706,7 @@ export function resolveFightDecision(state, am, choice, view) {
     const x = b.runners.find((r) => r.id === am.pending.opId);
     const op = opById(state, x.id);
     x.fightOn = true;
+    x.pushed = true; // never a light one after this (knockedDown)
     setInjury(op, 'critical');
     noteInjury(state, op, 'critical');
     am.untreated = [...(am.untreated ?? []), op.id];

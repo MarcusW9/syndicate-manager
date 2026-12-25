@@ -38,6 +38,7 @@ import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownP
 import { canWork, ask, hurry, NOW, SOON } from './boardwork.js';
 import { renderCallIns, ordersLine } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
+import { asking, committedClosed, hurtAsk, hurtLine, hurtOdds, hurtOn, patchedTag } from './hurt.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
 import { fixerPrice } from '../core/seats.js';
 
@@ -260,6 +261,7 @@ export function renderPlan() {
   // A plan put back (Back) while it waited, with nothing out for it any more: ask again, or let the button be tapped again.
   if (V.plan.reading && !pending.has(V.plan)) { if (V.plan.reading === 'job') startPlan(job); else V.plan.reading = null; }
   warmLean(job);
+  if (V.plan.orders === 'committed' && hurtOn(V.plan).length) V.plan.orders = 'steady'; // a committed crew never takes a patched-up runner (2026-12-25)
   const v = jobView(state, job);
   const t = v.tpl;
   const freelancers = state.freelancers ?? [];
@@ -364,6 +366,8 @@ export function renderPlan() {
   const sendGo = reading ? `<div class="planbar__go">${keyBtn(`${NAMES.partner} is calculating…`, '', { cls: 'is-reading', busy: true })}</div>` : (() => {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
+    const ask = asking(V.plan); // someone on it is patched up: Send asks once more (ui/hurt.js)
+    if (ask) return hurtAsk(V.plan, ask, keyBtn(ask === 'send-job' ? 'Send them anyway' : 'Go live anyway', `data-action="${ask}"`));
     const away = V.plan.mode !== 'live' && canSend;
     const main = keyBtn(V.plan.crew.length ? (away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord) : 'Pick a crew',
       `data-action="${away ? 'send-job' : 'start-job'}"`, { disabled: !V.plan.crew.length });
@@ -455,6 +459,7 @@ export function renderPlan() {
             <div class="planbar">
               <p class="pcall__ch" aria-hidden="true">CH.02 // The call</p>
               ${readHtml}
+              ${asking(V.plan) ? '' : hurtLine(V.plan)}
               ${sendGo}
               ${planOrdersQuick(t)}
               ${lossHtml}
@@ -520,6 +525,7 @@ export function renderPlan() {
           ${calculating ? '<p class="pverdict__loss">Who goes, and the risk, in a moment</p>' : fp ? `<p class="pverdict__loss ${lost ? 'is-loss' : ''}">${lost ? `<b>${esc(lost)} chance</b> someone is killed or left behind.` : 'No one is forecast to be killed or left behind.'}</p>` : ''}
           ${!calculating && fp?.aim ? `<p class="pverdict__aim">${esc(fp.aim)}</p>` : ''}
           <p class="pverdict__orders">${esc(ordersLine(callNow, ordersNow))}</p>
+          ${asking(V.plan) ? '' : hurtLine(V.plan)}
           ${gaps.length && V.plan.gapsOpen ? `<ul class="pwarn">${gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
         </div>`;
   return `
@@ -547,7 +553,7 @@ export function renderPlan() {
               return better.length ? `<p class="papalt">With this crew: ${better.map((k) => `${esc(APPROACHES[k].name)} would be <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : '';
             })()}
             <small class="plbl">Who goes</small>
-            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : V.plan.reading === 'job' ? `<p class="muted small preading" role="status">${esc(`${NAMES.partner} is calculating…`)}</p>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
+            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span>${op.condition?.patched ? patchedTag() : ''}</span></li>`).join('')}</ul>` : V.plan.reading === 'job' ? `<p class="muted small preading" role="status">${esc(`${NAMES.partner} is calculating…`)}</p>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
             ${renderMentoring(picked)}
           </div>
           <div class="pplan__col pplan__col--meet">
@@ -604,7 +610,7 @@ function routePlan(job, v) {
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
 }
 
-const boardUi = { esc, face: (op, size) => face(op, size), riskBadge: (l) => riskBadge(l), riskWord, statusChip: (a) => statusChip(a), keyStats: (op, tpl, threat) => keyStatsFor(op, tpl, threat) };
+const boardUi = { esc, face: (op, size) => face(op, size), riskBadge: (l) => riskBadge(l), riskWord, statusChip: (a) => statusChip(a), hurtOdds, keyStats: (op, tpl, threat) => keyStatsFor(op, tpl, threat) };
 
 /**
  * The picker's read of the job (2026-11-06): each key stat with how it measures up to the job's
@@ -677,10 +683,10 @@ function planOrdersQuick(t) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
   const row = (label, list, on, action) => `<div class="qorders__row"><span>${esc(label)}</span><div class="qorders__chips">${Object.entries(list).map(([k, o]) =>
-    `<button class="qchip ${on === k ? 'is-on' : ''}" data-action="${action}" data-id="${k}" aria-pressed="${on === k}">${esc(o.name.replace("When it's risky", 'When risky'))}</button>`).join('')}</div></div>`;
+    `<button class="qchip ${on === k ? 'is-on' : ''}" data-action="${action}" data-id="${k}" aria-pressed="${on === k}" ${action === 'orders' && k === 'committed' && hurtOn(V.plan).length ? 'disabled' : ''}>${esc(o.name.replace("When it's risky", 'When risky'))}</button>`).join('')}</div></div>`;
   const fights = { on: { name: 'Call me' }, off: { name: 'Their own' } }; // the short words of jobscreen.js WATCH_FIGHTS
   const away = handsOffAllowed(t) && V.plan.mode !== 'live';
-  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${away ? row('Fights', fights, V.plan.watchFights === false ? 'off' : 'on', 'watchfights') : ''}${callIn === 'every' ? '' : row('On their own', ORDERS, orders, 'orders')}</div>`;
+  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${away ? row('Fights', fights, V.plan.watchFights === false ? 'off' : 'on', 'watchfights') : ''}${callIn === 'every' ? '' : `${row('On their own', ORDERS, orders, 'orders')}${committedClosed(V.plan)}`}</div>`;
 }
 
 /** On a heist job's plan: what this prep gives the finale, or what the finale has from its prep, and a link to the

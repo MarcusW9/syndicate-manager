@@ -24,6 +24,7 @@ import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
 import { esc, riskBadge, riskWord, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
 import { askBackup, wayOutView } from './backupread.js';
+import { committedClosed } from './hurt.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
 /** Call me to watch fights (2026-12-14, core/away.js fight call): a crew sent away calls when a fight starts. On by default. */
@@ -38,6 +39,7 @@ export const ordersLine = (callIn, orders) => callIn === 'every' ? 'They call yo
 
 export function renderCallIns(t, days = t.days) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
+  const closed = committedClosed(V.plan); // a patched-up runner is on it (ui/hurt.js)
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
   // The inside leader takes hard calls before calling you in (slice 3: by Leadership, core/lead.js callsFor; the fame rule is retired).
   const leadOp = state.crew.find((o) => o.id === planLeaders(V.plan, state.crew).inside);
@@ -80,10 +82,10 @@ export function renderCallIns(t, days = t.days) {
       <p class="muted small">Their orders decide each call they don't bring to you. They never push on with someone critically wounded. At worst, they abandon the job and come home.</p>
       <div class="segmented">
         ${Object.entries(ORDERS).map(([k, o]) => `
-          <button class="seg ${orders === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${orders === k}">
+          <button class="seg ${orders === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${orders === k}" ${closed && k === 'committed' ? 'disabled' : ''}>
             <strong>${esc(o.name)}</strong><span>${esc(o.desc)}</span>
           </button>`).join('')}
-      </div>`}
+      </div>${closed}`}
       </div>`;
 }
 

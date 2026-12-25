@@ -1,6 +1,6 @@
 # Proposal: playing hurt (2026-12-24)
 
-**Not built.** Agreed so far: the owner said yes to a patched-up runner being able to die on steady, if the player was clearly warned, and (the same day) to pulling out saving them only before they go down. The numbers below come from a prototype (`drafts/playing-hurt-prototype.diff`) and are for the owner to settle.
+**Built 2026-12-25** (`docs/BATTLES.md` "Playing hurt"; the numbers there win over the ones here). As it stood before: the owner said yes to a patched-up runner being able to die on steady, if the player was clearly warned, and (the same day) to pulling out saving them only before they go down. The numbers below come from a prototype (`drafts/playing-hurt-prototype.diff`) and are for the owner to settle.
 
 The owner: "maybe we should have more severe injuries, and then sending them out with injuries increases the risk of death, a bit like FM sending not fully healed".
 

@@ -20,7 +20,7 @@ import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, expeditionTemplate } from '../data/expeditions.js';
 import { POST_THREAT } from '../data/contracts.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
+import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -194,7 +194,7 @@ function snag(state, e, d, crew, l, rng) {
   const who = crew.find((o) => o.id === l?.whoId) ?? crew[0];
   let cost;
   if (l && HURT.test(l.text)) {
-    setInjury(who, worsenInjury(who.condition.injury, 'light'));
+    wound(who, 'light');
     noteInjury(state, who, who.condition.injury);
     cost = `${who.handle}: ${who.condition.injury} injury.`;
   } else {
@@ -335,7 +335,6 @@ export function finishExpeditionFight(state) {
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }

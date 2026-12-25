@@ -203,6 +203,7 @@ function rosterStatus(op) {
   if (a.ok) return a.reason === 'fatigued' ? ['worn', 'Tired'] : a.reason === 'light injury' ? ['worn', 'Hurt but can go'] : ['free', 'Free'];
   const back = /^away until day (\d+)$/.exec(a.reason);
   if (back) { const when = Number(back[1]) - state.day <= 1 ? 'tomorrow' : calendar(Number(back[1])).weekday; return ['out', `Out · back ${when}`, `Back ${when}`]; }
+  if (a.patched) return ['patched', `Patched up · ${op.condition.injuryDays}d`];
   const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
   if (hurt) return ['hurt', `Injured · ${hurt[2]}d`];
   // The long reasons get a short form for a phone's row (the monkey test, 2026-12-09: "Unlucky day (ends in 4)" pushed a 390 row wider than the screen).

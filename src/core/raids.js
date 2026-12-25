@@ -101,7 +101,7 @@ export function defenders(state, district) {
   ].filter(Boolean));
   return residents(state, district).filter((op) => !out.has(op.id)
     && !((op.condition.awayUntil ?? 0) > state.day)
-    && ['healthy', 'light'].includes(op.condition.injury ?? 'healthy'));
+    && ['healthy', 'light'].includes(op.condition.injury ?? 'healthy') && !op.condition.patched);
 }
 
 /**
@@ -117,7 +117,7 @@ export function dueBack(state, raid) {
   for (const t of state.sideOut ?? []) for (const id of t.crewIds ?? []) note(id, t.returnDay);
   return residents(state, raid.district)
     .filter((op) => !home.has(op.id) && back.has(op.id) && !state.activeMission?.crewIds?.includes(op.id)
-      && ['healthy', 'light'].includes(op.condition.injury ?? 'healthy'))
+      && ['healthy', 'light'].includes(op.condition.injury ?? 'healthy') && !op.condition.patched)
     .map((op) => ({ op, day: back.get(op.id) }));
 }
 
@@ -524,7 +524,6 @@ export function finishRaid(state) {
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else {
       deaths.push(op);

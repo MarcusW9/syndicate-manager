@@ -33,7 +33,7 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
@@ -218,6 +218,9 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   const placed = [...crewIds, ow?.id, ...new Set([wheels, standby])].filter(Boolean);
   if (new Set(placed).size !== placed.length) return prev;
   if ([wheels, standby].some((id) => id && !state.crew.some((o) => o.id === id))) return prev;
+  // Playing hurt (2026-12-25): who goes out patched up. A committed crew fights on with runners down, so it never takes one.
+  const patched = state.crew.filter((o) => placed.includes(o.id) && isPatched(o)).map((o) => o.id);
+  if (patched.length && opts.orders === 'committed') return prev;
   // Freelancers from the board join the crew for this job only.
   const hired = (state.freelancers ?? []).filter((f) => crewIds.includes(f.id));
   if (hired.length > MAX_FREELANCERS_PER_JOB) return prev;
@@ -299,7 +302,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     blasted: false, spotted: null, // breaching charges thrown, a twist seen coming (save v97; the stat line's slice 4)
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
-    critical: null, stabiliseFailed: false, untreated: [],
+    critical: null, stabiliseFailed: false, untreated: [], patched, patchedDown: [], // playing hurt: sent patched up, and which of them went down (core/runfight.js knockedDown)
     focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [],
     events: [], // the run as recorded facts, for the report's full log (save v16)
   };
@@ -688,8 +691,9 @@ export function describePending(state, { risks = true } = {}) {
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
     : am.pending.kind === 'door' ? (engine2 ? lineText('callin.deathsDoor', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. They'll live if you get them out now.`)
       : am.pending.kind === 'standoff' ? `${am.battle.round} rounds in and ${guardCount(guardsUp(am.battle), am.battle)} still standing.`
-        : `${patient?.handle ?? 'Someone'} is badly hurt and out of the job.`;
-  const choices = decisionChoices(am.pending, { patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null }));
+        : `${patient?.handle ?? 'Someone'} ${patient?.condition.injury === 'light' ? 'went down' : 'is badly hurt'} and out of the job.`.replace('went down and out', 'went down and is out');
+  const old = oldWoundRisk(state, am.pending.opId); // a patched-up runner who went down may die whatever is picked: every way out says so
+  const choices = decisionChoices(am.pending, { oldWound: old ? riskWords(old) : null, patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit && !old ? 'safe' : null }));
   // A fight's call-ins show everyone's health (the watch screen's call-in card).
   const b = am.battle;
   const fight = b && (am.pending.kind === 'door' || am.pending.kind === 'standoff')
@@ -1137,8 +1141,7 @@ export function chooseOption(prev, choiceId) {
     }
     if (hurts !== 'none') {
       const target = failureTarget(state, am, roller.op, choice);
-      const injury = worsenInjury(target.condition.injury, hurts);
-      setInjury(target, injury);
+      const injury = wound(target, hurts);
       noteInjury(state, target, injury);
       am.log.push({ kind: 'injury', text: `${target.handle}: ${injury} injury.` });
       event.injury = { id: target.id, handle: target.handle, severity: injury };
@@ -1214,7 +1217,6 @@ export function resolveCritical(prev, option) {
     }
   } else if (option === 'extract') {
     setInjury(op, 'serious');
-    op.condition.injuryDays = 21;
     am.payCut += 0.5;
     am.aborted = true;
     am.critical = null;
@@ -1252,6 +1254,19 @@ export function survivalChance(state) {
   return 0.35 + (medic ? 0.3 : 0);
 }
 
+/**
+ * Playing hurt: the chance a runner who went out patched up dies if they go down (or have gone down) in a fight on this job, else 0. Lower
+ * while someone else on the job who can keep them alive has not gone down. Never on story. The plan's warning says the same odds (ui/hurt.js).
+ */
+export function oldWoundRisk(state, id) {
+  const am = state.activeMission;
+  if (!id || !am?.patched?.includes(id) || state.difficulty === 'story') return 0;
+  const fell = (o) => (am.patchedDown ?? []).includes(o.id) || (am.downed ?? []).includes(o.id) || (am.untreated ?? []).includes(o.id) || (am.fightDead ?? []).includes(o.id)
+    || (am.missing ?? []).some((m) => m.id === o.id) || !!am.battle?.runners?.find((r) => r.id === o.id)?.down;
+  return patchedRisk(onJob(state, am).some((o) => o.id !== id && canStabilise(o) && !fell(o)));
+}
+const riskWords = (p) => `1 in ${Math.round(1 / p)}`;
+
 /** Who is dying on this run: pushed on for, not yet steadied, and not already dead in a fight (core/runfight.js am.fightDead). */
 export const dyingIds = (am) => (am?.untreated ?? []).filter((id) => !(am.fightDead ?? []).includes(id) && !am.battle?.runners?.find((r) => r.id === id)?.dead);
 
@@ -1263,6 +1278,7 @@ export function dyingLine(state) {
   const ops = dyingOps(state);
   if (!ops.length) return '';
   const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
+  if (ops.some((o) => oldWoundRisk(state, o.id))) return `${who} still bleeding out, and the old wound has opened. Pull out now for their best chance.`;
   return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
 }
 
@@ -1278,8 +1294,8 @@ export function fallenOf(am, deaths, how) {
     const way = how.get(op.id) ?? 'fight';
     return {
       id: op.id, handle: op.handle, name: op.name, role: op.role,
-      how: way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
-      call: push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
+      how: way === 'oldWound' ? `Sent to the ${templateById(am.templateId)?.name ?? 'job'} before they had healed. The old wound opened when they went down.` : way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
+      call: way === 'oldWound' ? { label: 'Sending them before they healed', crew: false } : push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
       // Pulling out later always brings the untreated home (finish: am.aborted), so a death on the way back could have been saved.
       saveable: way === 'wayBack',
       jobs: r.jobs, wins: r.wins, fightsWon: r.fightsWon ?? 0,
@@ -1308,12 +1324,23 @@ function finish(state) {
     record(am, { kind: 'aftermath', death: true, text: `${op.name} "${op.handle}" died in the fight.` });
   }
 
+  // Playing hurt (2026-12-25): a runner sent patched up who went down in a fight may die of it on any orders, and pulling out afterwards does
+  // not save them: the risk was shown and taken when they were sent. A hash, so no other roll moves.
+  for (const id of am.patchedDown ?? []) {
+    const op = opById(state, id);
+    if (!op || deaths.includes(op) || (am.missing ?? []).some((m) => m.id === id)) continue;
+    const died = hashRng(state.seed, 'oldwound', am.jobId, id)() < oldWoundRisk(state, id);
+    if (died) { deaths.push(op); how.set(op.id, 'oldWound'); }
+    const text = died ? `${op.name} "${op.handle}" died. The old wound opened and nobody could stop the bleeding.` : `${op.handle}'s old wound opened, but they pulled through.`;
+    am.log.push({ kind: died ? 'death' : 'good', text });
+    record(am, { kind: 'aftermath', ...(died ? { death: true } : {}), text });
+  }
+
   for (const id of am.untreated) {
     const op = opById(state, id);
-    if (deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
+    if (!op || deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
     if (nextRng(state)() < survivalChance(state)) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.log.push({ kind: 'good', text: `${op.handle} pulls through. Barely.` });
       record(am, { kind: 'aftermath', text: `${op.handle} pulled through. Barely.` });
     } else {
@@ -1386,7 +1413,7 @@ function finish(state) {
   const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `${how.get(op.id) === 'oldWound' ? 'Died of an old wound' : 'Died of wounds'} after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
   }
 
   // Growth: crisis lessons already landed during the job; finishing it also teaches its key stats.

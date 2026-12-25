@@ -19,7 +19,7 @@ function injuryLine(e) {
   const i = e.injury;
   if (!i) return null;
   return i.severity === 'serious'
-    ? { headline: `${i.handle} is badly hurt and out`, detail: 'Weeks in the clinic, at least.', tone: 'bad' }
+    ? { headline: `${i.handle} is badly hurt and out`, detail: 'About four weeks to heal.', tone: 'bad' }
     : { headline: `${i.handle} is hurt`, detail: `A ${i.severity} injury.`, tone: 'bad' };
 }
 

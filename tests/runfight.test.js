@@ -27,6 +27,7 @@ import { FIGHT_TEXT } from '../src/data/fightText.js';
 import { playRound } from '../src/core/fight.js';
 import { lineText } from '../src/core/fighttext.js';
 import { FIVE, APPROACHES, begin, until, inFight, atFight } from './runfight-helpers.js';
+import { HURT, INJURY_DAYS } from '../src/core/crew.js';
 
 
 // --- the five jobs, and everything else ---------------------------------------------------------------
@@ -322,7 +323,7 @@ test('the missing week is counted from the day the job finishes, however long th
   const op = done.crew.find((o) => o.id === a.id);
   assert.equal(op.condition.missing.until, finishDay + FIGHT.missingDays);
   assert.equal(op.condition.awayUntil, finishDay + FIGHT.missingDays, 'a full week missing');
-  assert.equal(op.condition.injuryDays, FIGHT.missingDays + 14);
+  assert.equal(op.condition.injuryDays, FIGHT.missingDays + INJURY_DAYS.serious);
 });
 
 test('an engine-2 death reaches the memorial through finish()', () => {
@@ -653,7 +654,7 @@ test("Last Tether's crew boards a launch, not a van: the fight's lines, the plan
   assert.ok(other);
 });
 
-test('the sniper knocked off the perch (2026-12-09): a serious wound, never a death, and no more shots or saves that job', async () => {
+test('the sniper knocked off the perch (2026-12-09): a wound of a week or more, never a death, and no more shots or saves that job', async () => {
   // Every run of seeds 1-40 where the perch is knocked down (2026-12-11: no longer tied to one seed, since the Glass Heights mix changed
   // that fight; the promise is checked in each run it happens in).
   const { makeItem } = await import('../src/core/gear.js');
@@ -671,7 +672,7 @@ test('the sniper knocked off the perch (2026-12-09): a serious wound, never a de
     knocked += 1;
     assert.ok(!keys.slice(keys.indexOf('perchDown')).some((k) => /^overwatch/.test(k)), `seed ${seed}: no shot after`);
     assert.equal(am.overwatch.off, true);
-    assert.equal(st.crew.find((o) => o.id === sn.id).condition.injury, 'serious', `seed ${seed}`);
+    assert.ok(st.crew.find((o) => o.id === sn.id).condition.injuryDays >= HURT.knockDays, `seed ${seed}: half of knockdowns are serious, the rest a week (2026-12-25)`);
     assert.ok(!am.result.deaths.includes(sn.handle), `seed ${seed}: the sniper is never killed`);
   }
   assert.ok(knocked >= 2, `the perch is knocked down in some runs (${knocked} of 40)`);

@@ -58,7 +58,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
                                                                              // Shooting/Hacking/Nerve (data/stats.js)
   background?,          // 'monk' (v95, a Cloud Stair monk: core/recruits.js withBackground; data/recruitPools.js BACKGROUNDS); none before
   traits, wage, color, bio, potential, scoutError, scoutReport, tier /*rookie|pro|veteran*/,
-  condition: {fatigue, morale, neuralLoad, burnout, injury /*healthy|light|…*/, injuryDays, awayUntil},
+  condition: {fatigue, morale, neuralLoad, burnout, injury /*healthy|light|…*/, injuryDays, patched? /*v148: light, but the end of a serious wound*/, awayUntil},
   trust: {},            // op→op; nothing reads it
   history: [strings], progress, startStats, growthLog, status: [{id, until}],
   jobsWithCrew, contractMainStat, lastNoticeDay, renewalAgain,
@@ -77,7 +77,7 @@ Morale and burnout exist and are written (in `finish`, `settleWeek`) but nothing
 
 **Per-runner history.** Skill tier moves rookie to pro (`GRADUATE_AT`) and pro to veteran (`VETERAN_AT`: main stat 16 and 50 jobs, checked after each job, `promoteVeteran` in development.js); fame is separate from tier. `op.history` (strings such as "Day 12: graduated from rookie"), `jobsWithCrew` counter, `growthLog`, `marks` (scar/implant/tattoo around 10 jobs), earned traits with hidden `op.track`, `spec`. **No per-runner kill, job-by-job win/loss or per-client record exists** — **unclear/not tracked** (kills aren't recorded; battle events record guard actions only).
 
-**Death / critical / memorial.** A failed roll can injure (`setInjury`, `noteInjury`); a bad injury makes the runner *critical* (`am.critical`). The player then chooses stabilise (difficulty 9, +1 heat), extract (serious injury, 21 days, payCut +0.5, job aborted) or push on (adds them to `am.untreated`). All deaths are resolved in `finish`: chance = 1 if story/aborted-rule case else 0.35 (+0.3 w/ medic). Design rule: **death only follows a player choice**. Dead are removed from `crew` and:
+**Death / critical / memorial.** A failed roll can injure (`setInjury`, `noteInjury`); a bad injury makes the runner *critical* (`am.critical`). The player then chooses stabilise (difficulty 9, +1 heat), extract (serious injury, 28 days, payCut +0.5, job aborted) or push on (adds them to `am.untreated`). All deaths are resolved in `finish`: chance = 1 if story/aborted-rule case else 0.35 (+0.3 w/ medic). Design rule: **death only follows a player choice**. Dead are removed from `crew` and:
 ```js
 memorial.push({id,name,handle,role,color,age,marks,day,cause, record: recordSummary(op)})
 ```
@@ -134,7 +134,7 @@ records an event `{actor, stat, value, notes, die, need, success, outcomeCost, i
 4. `advance` calls `finish` when the queue is empty.
 
 **The finish function.** `finish(state)` in `src/core/mission.js` (~line 861; private, not exported). Called from `advance`, `exitRun`, `resolvePending`, `resolveCritical`. Input: the (cloned) state with `activeMission`. Writes:
-- **Deaths** for `untreated` (→ remove from `crew`, push to `memorial`).
+- **Deaths** for `patchedDown` (each rolls `oldWoundRisk`, a hash, whatever the crew did next) and `untreated` (→ remove from `crew`, push to `memorial`).
 - **Cash:** `pay = round50(basePay*(1-payCut))`; `cash += pay − freelancer cuts`.
 - **Heat:** `heatGain = (aborted ? 0 : tpl.heat + APPROACHES[approach].heat) + extraHeat`; `state.heat = clampHeat(...)`.
 - **Reputation:**
@@ -181,8 +181,9 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 147 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 148 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v148 (2026-12-25): playing hurt. `condition.patched` on a runner in the last ten days of a serious wound (absent otherwise); a job in progress or away holds `patched` and `patchedDown` (ids sent patched up, and those of them who went down in a fight), `[]` in old saves, and `downed` once anyone goes down. Wounds already healing keep their days.
 - v147 (2026-12-23): a runner in a fight may hold `steady`, what Steady Hands adds to Medical there. A fight under way has none.
 - v146 (2026-12-23): a `rooftop` message has four answers (`go`, `go:press`, `go:wait`, `drop`), and once fought keeps `payload.duel` (`{ call, opId, cardId, beats, won, near, hp, max, start, held, dealt, landed }`, `core/roofduel.js`), so it can be watched again. An open challenge gets the new answers; one already settled has no fight to show.
 - v145 (2026-12-23): nothing new in the state. A fight of *Eviction Notice* or *Before the Fault* under way gets places on the roof (`battle.spots`, from `data/rooftops.js`).

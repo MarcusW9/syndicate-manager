@@ -10,6 +10,7 @@ import { sideTasksOut } from './sidetasks.js';
 
 /** Why someone can't work today, in a few words: "hurt", "exhausted", "unlucky day". */
 export function outReason(reason = '') {
+  if (/^patched up/.test(reason)) return 'patched up';
   if (/injury/.test(reason)) return reason.startsWith('critical') ? 'badly hurt' : 'hurt';
   if (/unlucky/.test(reason)) return 'unlucky day';
   return reason;
@@ -87,7 +88,7 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
     if (c.injury === 'dead') continue;
     if (isAway(state, op) && within(c.awayUntil) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
     if (c.injury !== 'healthy' && c.injuryDays > 0 && within(state.day + c.injuryDays)) {
-      items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.injury });
+      items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.patched ? 'serious' : c.injury });
     }
     if (c.fatigue > EXHAUSTED_AT) {
       const day = state.day + Math.ceil((c.fatigue - EXHAUSTED_AT) / FATIGUE_RECOVERY);
