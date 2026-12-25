@@ -331,6 +331,8 @@ Numbers in `core/crew.js HURT` and `INJURY_DAYS`. A serious wound takes 28 days;
 
 A downed runner who is not stabilised, carried or out of the fight bleeds only on committed (or when pushed on by hand), and never while a medic stands in the fight (the aura). From `FIGHT.bleedGrace` (2) rounds after going down they die with `FIGHT.bleedChance` (10%) each round (`playRound`). On a hack's way out (`holdHack`, stage 1), which has no deadline, the numbers are `FIGHT.wayOutBleed` instead: from the third round, at 5% (owner, "tune the committed death rates on the hack jobs"; `docs/sims/hack-deaths-2026-12-01.md`). Nearly every committed hack death came there before.
 
+On Story nobody dies in a fight, on any orders (2026-12-25, `nobodyDies`, `mayDie`; `tests/story.test.js`): they go down or are left behind instead.
+
 ## Death's door: get them clear and fight on (2026-12-15)
 
 On cautious or steady, someone going down used to end the fight with a pull back (`checkEnd`, `end.extracted`) unless the player pushed on. Now the door has a middle choice for fight 2 whenever someone else is still standing (`runfight.js canClear`, `incidents.js decisionChoices` `clear`): **Get {who} clear and fight on**. `clearDowned` marks the runner `stable` (no bleeding) and `fightOn` (they don't pull the crew back again), gives them a serious wound of at least 21 days, and the fight goes on one short. It is not a push: nobody can die of it. In a holdExtract boarding stage they still have to be carried to the van, or are left behind as before. A hands-off crew (`callIn` never) takes the call on its orders (`ordersDecision` door): steady and committed get them clear, cautious pulls back. Watched and away-call crews are asked, as before.
