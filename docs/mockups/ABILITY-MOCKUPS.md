@@ -24,6 +24,7 @@ Rules for a good mockup: same scene on every card so looks compare fairly; each 
 - **Team-combo proposals (2026-12-12):** `capacitor.js` stores charge for another runner's hit; `clockspike.js` pulls an already-due damage tick forward; `slipscreen.js` protects a teammate's next eligible shot after a miss. Each compares the current action with two looks. These are unbuilt, unbalanced proposals; charge attribution, tick ordering and screen reservation need engine work and testing.
 - **Help arrives in a raid (2026-12-15):** `helparrives.js`, the owner's "Rohan moment" (help sent from another hall comes in mid-raid): Now (today's run-in), The door bursts open, You see them coming, Alone, then the horn. Picked: The door bursts open, without the HELP'S HERE word (owner, 2026-12-15); built in `ui/fightstage.js` (`helpDoor`). Artifact "Ability Lab: help arrives".
 - `scripts/new-ability-mockup.mjs <id> "<Name>" "<rules line>"` scaffolds a new ability file (a Now card and two blank proposals) and adds it to the page.
+- **Every move on the small people (2026-12-25):** `docs/mockups/2026-12-25-moves-on-bodies/`, 33 built moves on the game's own stage with New fight look on, Now and Proposed. Waiting for the owner's picks. A new move's body action can be tried there (`acts.js`).
 - `docs/mockups/2026-11-20-fight-readability.html` the first, one-off version (fight pacing plus ricochet), kept as the record.
 
 ## Adding an ability (about ten minutes)

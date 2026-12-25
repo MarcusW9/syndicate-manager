@@ -1,0 +1,30 @@
+:root{color-scheme:dark;--bg:#0a0c0f;--panel:#12151b;--p2:#161a21;--line:#2a303b;--ink:#e9ecf1;--mut:#a0a8ba;--cy:#3de8d8;--red:#c92a46}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.pick b{font-family:Rajdhani,'Arial Narrow',sans-serif;font-weight:700}h1,h2,h3,p{margin:0}
+main{max-width:1180px;margin:auto;padding:14px max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{margin-bottom:12px}h1{font-size:32px;line-height:1.05}header p{color:var(--mut);max-width:68ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.map{position:relative;overflow:hidden;background:#0b0d11;border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.map .siteplan{display:block;width:100%;height:min(56svh,470px)}
+.map.is-close .siteplan{transform:scale(1.3);transform-origin:50% 50%}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:10px}.bar h2{font-size:25px;line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr}.two button{min-width:104px}.two [aria-checked=true]{background:#123a3b;border-color:var(--cy)}
+#note{min-height:3em;color:#c6ccd8;margin:6px 0 8px}
+button,.pick label{min-height:46px;padding:8px 14px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-size:18px;cursor:pointer;touch-action:manipulation}
+button:hover,.pick label:hover{border-color:var(--cy)}button[aria-pressed=true]{background:#123a3b;border-color:var(--cy)}
+.key{background:var(--red);border-color:var(--red);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding-inline:22px}:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.ctl button{padding-inline:6px}
+.pick{border:0;padding:0;margin:14px 0 8px;display:grid;grid-template-columns:repeat(3,1fr)}legend{color:var(--mut);padding:0;margin-bottom:4px}.pick label{position:relative;display:grid;place-items:center;text-align:center;line-height:1.1;padding-inline:4px}.pick label:has(:checked){background:#123a3b;border-color:var(--cy)}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.pick label:has(:focus-visible){outline:2px solid var(--cy)}
+.say{display:block;color:var(--mut)}.say input,textarea{display:block;width:100%;min-height:46px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:16px/1.4 Inter,sans-serif;padding:8px 12px}
+nav h3{font-size:19px;color:var(--mut);margin:12px 0 4px}nav h3:first-child{margin-top:0}nav div{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}nav button{border:0;text-align:left;font:600 15px/1.25 Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;background:var(--panel)}nav button[aria-current=true]{background:#123a3b;color:#fff}nav small{font-weight:400;font-size:13px;color:var(--cy)}
+.sum{margin-top:28px;display:grid;gap:8px;justify-items:start}.sum h2{font-size:23px}.sum p{color:var(--mut)}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.map{margin-inline:-16px}.map .siteplan{height:min(46svh,380px)}h1{font-size:28px}.ctl{grid-template-columns:repeat(3,1fr)}nav div{grid-template-columns:1fr 1fr}}
+@media(max-height:480px){.map .siteplan{height:74svh}}
+/* the proposal: rings on the body give way to what is on the person */
+.acted .sp-token>:is(.fs-st--burning,.fs-st--frozen){display:none}.acted .sp-token>.fs-st--chilled :is(.fs-frost__rim,.fs-frost__spike){display:none}
+.mv-flame{fill:#ff7a2e;transform-origin:0 0;animation:mv-lick .5s ease-in-out infinite alternate}.mv-flame.is-core{fill:#ffe08a}.mv-fire{filter:drop-shadow(0 0 2.5px #ff6a2a)}@keyframes mv-lick{from{transform:scale(.8,.7) skewX(-8deg)}to{transform:scale(1.08,1.22) skewX(9deg)}}
+.mv-ice{animation:mv-close .22s ease-out}.mv-ice path{fill:#8fdcff;fill-opacity:.42;stroke:#e6f8ff;stroke-width:.7;stroke-linejoin:round}.mv-ice .is-side{fill:#3f9fd0;fill-opacity:.4;stroke:none}.mv-ice .is-line{fill:none;stroke-opacity:.8;stroke-width:.6}@keyframes mv-close{from{transform:scale(1.5,.2);opacity:0}}
+.mv-rime{fill:#d9f4ff;opacity:.85}.mv-breath{fill:#e6f8ff;opacity:0;animation:mv-puff 1.4s ease-out infinite}@keyframes mv-puff{0%{opacity:0;transform:none}25%{opacity:.75}100%{opacity:0;transform:translate(6px,-4px)}}
+.mv-piece{fill:#8fdcff;fill-opacity:.5;stroke:#eafaff;stroke-width:.6}.mv-gone{opacity:.7}.mv-chunk{fill:#c4cad3;stroke:#39424f;stroke-width:.5}.mv-chunk.is-acid{fill:#a6d94a;filter:drop-shadow(0 0 1.5px #b8ff3a)}.mv-dark{filter:brightness(.45) saturate(.4)}
+@media(prefers-reduced-motion:reduce){.mv-flame,.mv-ice,.mv-breath{animation:none}}
+.map .tm-labels{display:none}
+.acted .fs-bow{display:none} /* the bow in their hands is the bow */
