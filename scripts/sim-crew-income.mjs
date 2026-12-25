@@ -105,7 +105,8 @@ for (const size of SIZES) {
     const ws = runs.flatMap((r) => r.weeks.slice(a, b));
     const m = (k) => Math.round(median(ws.map((w) => w[k])));
     const gross = m('gross'), bill = m('bill');
-    return `margin ${Math.round(((gross - bill) / bill) * 100)}% · gross ¥${gross} · bill ¥${bill} · net ¥${gross - bill} · jobs ${m('jobs')} · idle/day ${(median(ws.map((w) => w.idle)) / 7).toFixed(1)} · open ${(median(ws.map((w) => w.open)) / 7).toFixed(1)}${EXPEDITIONS ? ` · trips ${(ws.reduce((n, w) => n + w.trips, 0) / runs.length / (b - a)).toFixed(1)}/wk (met ${Math.round((100 * ws.reduce((n, w) => n + w.met, 0)) / Math.max(1, ws.reduce((n, w) => n + w.trips, 0)))}%)` : ''}`;
+    const mean = (k) => ws.reduce((n, w) => n + w[k], 0) / ws.length; // a journey pays in a lump, so the middle week can miss it: read the average too
+    return `avg net ¥${Math.round(mean('gross') - mean('bill'))} · margin ${Math.round(((gross - bill) / bill) * 100)}% · gross ¥${gross} · bill ¥${bill} · net ¥${gross - bill} · jobs ${m('jobs')} · idle/day ${(median(ws.map((w) => w.idle)) / 7).toFixed(1)} · open ${(median(ws.map((w) => w.open)) / 7).toFixed(1)}${EXPEDITIONS ? ` · trips ${(ws.reduce((n, w) => n + w.trips, 0) / runs.length / (b - a)).toFixed(1)}/wk (met ${Math.round((100 * ws.reduce((n, w) => n + w.met, 0)) / Math.max(1, ws.reduce((n, w) => n + w.trips, 0)))}%)` : ''}`;
   };
   console.log(`crew ${size} (rep wk26 ${median(runs.map((r) => r.rep))})`);
   console.log(`  wk1-4   ${band(0, 4)}`);

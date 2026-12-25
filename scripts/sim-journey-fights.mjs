@@ -1,4 +1,4 @@
-// Journeys, played day by day with the real code, every fight left to the crew on steady orders (core/expeditions.js). MEASURES ONLY.
+// Journeys, played day by day with the real code, every fight left to the crew on steady orders, the big one gone into (core/expeditions.js). MEASURES ONLY.
 //   node scripts/sim-journey-fights.mjs [seeds=100] [part]     part: crew:division:size, such as fresh:0:3 or seasoned:3:3 (none: all, slower)
 //   Each part prints its own rows, so parts can run side by side. ROAD_SIZES / ROAD_LEVEL='{"hp":10}' try other numbers.
 // Division is data/pyramid.js DIVISIONS' index (0 Back Rooms ... 5 Great). fresh: the starting crew; seasoned: the same with every stat +4,
@@ -17,29 +17,29 @@ if (process.env.ROAD_SIZES) Object.assign(ROAD.sizes, JSON.parse(process.env.ROA
 if (process.env.ROAD_LEVEL) for (const l of ROAD.byLevel.filter(Boolean)) Object.assign(l, JSON.parse(process.env.ROAD_LEVEL));
 const pct = (a, b) => `${Math.round((100 * a) / b)}%`;
 
-if (!process.argv[3]) console.log('| crew | level | runners | goal | goal met | partial | failed | won fight 1, 2, 3 ... | hurt badly a journey | carried home | deaths | first / last fight, as shown |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+if (!process.argv[3]) console.log('| crew | level | runners | goal | goal met | small fights not won, a journey |  hurt badly a journey | carried home | deaths | big fight, as shown |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const part of PARTS) {
   const [crew, division, size] = part.split(':');
   for (const goal of Object.keys(GOALS)) {
-    const n = { met: 0, partial: 0, failed: 0 }; const won = GOALS[goal].fights.map(() => 0); let hurt = 0; let deaths = 0; let haul = 0; let first = 0; let last = 0; let level = 0;
+    const n = { met: 0, failed: 0 }; let hurt = 0; let deaths = 0; let haul = 0; let through = 0; let last = 0; let level = 0;
     for (let seed = 1; seed <= SEEDS; seed++) {
       let s = createNewGame({ seed, startCrew: 'fresh' });
       if (s.pyramid) s.pyramid.division = Number(division);
       if (crew === 'seasoned') for (const op of s.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(s, op.id, 'pistol:verified', 'vest:verified'); }
       level = raidLevel(s);
       const ids = s.crew.slice(0, Number(size)).map((o) => o.id); const district = EXPEDITION_DISTRICTS[seed % EXPEDITION_DISTRICTS.length];
-      const odds = expeditionOdds(s, goal, ids, district); first += odds.first.win; last += odds.last.win;
+      const odds = expeditionOdds(s, goal, ids, district); last += odds.last.win;
       s = sendExpedition(s, { goal, district, crewIds: ids });
       for (let i = 0; i < GOALS[goal].days + 2 && expeditionsOut(s).length; i++) { for (const m of s.inbox) if (m.blocking) m.blocking = false; s = advanceDay(s); }
       const r = s.inbox.find((m) => m.timeline?.expedition);
       if (!r) throw new Error(`${part} ${goal} ${seed}: no report`);
       n[r.timeline.expedition.outcome]++;
       const text = r.timeline.outcome.map((o) => o.text).join(' ');
-      const w = Number(/Fights won: (\d)/.exec(text)[1]); for (let i = 0; i < w; i++) won[i]++;
+      through += Number(/Got past (\d)/.exec(text)?.[1] ?? 0);
       haul += Number((/Picked up on the way: ¥([\d,]+)/.exec(text)?.[1] ?? '0').replaceAll(',', ''));
       deaths += s.memorial.length;
       hurt += s.crew.filter((o) => ids.includes(o.id) && !['healthy', 'light'].includes(o.condition.injury)).length;
     }
-    console.log(`| ${crew} | ${level} | ${size} | ${goal} | ${pct(n.met, SEEDS)} | ${pct(n.partial, SEEDS)} | ${pct(n.failed, SEEDS)} | ${won.map((x) => pct(x, SEEDS)).join(', ')} | ${(hurt / SEEDS).toFixed(2)} | ¥${Math.round(haul / SEEDS)} | ${deaths} | ${pct(first, SEEDS)} / ${pct(last, SEEDS)} |`);
+    console.log(`| ${crew} | ${level} | ${size} | ${goal} | ${pct(n.met, SEEDS)} | ${(through / SEEDS).toFixed(2)} | ${(hurt / SEEDS).toFixed(2)} | ¥${Math.round(haul / SEEDS)} | ${deaths} | ${pct(last, SEEDS)} |`);
   }
 }

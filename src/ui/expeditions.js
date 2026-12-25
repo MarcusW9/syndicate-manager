@@ -1,6 +1,6 @@
 // Jobs › Trips: journeys (2026-12-24, core/expeditions.js; expeditions before). The crews out on our own errands, each with its latest log
 // line and the whole log on tap, then the goals to send a crew after; and the plan screen (goal, district, who goes, the road's fights and
-// the first and last one's risk). Planned on the side plan's home (V.sidePlan.expGoal), like posts.
+// the big one's risk). Planned on the side plan's home (V.sidePlan.expGoal), like posts.
 
 import { keyBtn } from './keybtn.js';
 import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
@@ -19,7 +19,7 @@ export function renderExpeditions() {
   return `
       <h2>Journeys</h2>
       <div class="infoline"><p class="muted small">Send runners after something the tong wants, and fight for it on the way.</p>${infoButton('expeditions', 'About journeys')}</div>
-      ${infoText('expeditions', `Up to ${EXPEDITION.maxCrew} runners go to one district for a week or more, after a weapon, cash or a recruit. There is a fight every other day, and what you came for is behind the last one. They call you before each fight, so you can watch it, let them fight it on their own, or bring them home. Wounds stay with them from one fight to the next. If you bring them home, they keep everything they picked up. If they are driven off in a fight, they lose half of it. Nobody pays for a journey, and it earns no fame.`)}
+      ${infoText('expeditions', `Up to ${EXPEDITION.maxCrew} runners go to one district for a week or more, after a weapon, cash or a recruit. There is a fight every other day. The small ones happen on the street and they always get through, but they can be hurt, and the wounds stay with them. The last one is the big one, and what you came for is behind it. They call you before it, so you can go in and watch, let them fight it, or bring them home. If you bring them home, they keep everything they picked up. If they are driven off, they lose half of it. Nobody pays for a journey, and it earns no fame.`)}
       ${outRows(out.map(tripRow), 'Out on a journey')}
       <ul class="list list--cols sidelist">
         ${GOAL_ORDER.map((id) => {
@@ -50,11 +50,11 @@ export function renderExpeditionPlan() {
     <section class="panel postplan">
       <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
       <h1>Journey: ${esc(g.name.toLowerCase())}</h1>
-      <p class="muted">${g.days} days away · ${g.fights.length} fights · up to ${EXPEDITION.maxCrew} runners</p>
+      <p class="muted">${g.days} days away · ${g.fights.length - 1} small fights and a big one · up to ${EXPEDITION.maxCrew} runners</p>
       <p class="body">${esc(g.pitch)}</p>
       <div class="riskcard">
-        <p><strong>If they win every fight:</strong> they bring home ${esc(g.met)}. If only the last one beats them, they bring home ${esc(g.partial)}.</p>
-        <p><strong>On the way:</strong> they pick up cash and gear from the fights they win. Bring them home whenever you like and they keep it all. If they are driven off, they lose half.</p>
+        <p><strong>If they win the big fight:</strong> they bring home ${esc(g.met)}.</p>
+        <p><strong>On the way:</strong> they pick up cash and gear from the fights they win. They always get through the small ones, but not always unhurt. Bring them home whenever you like and they keep it all. If the big fight beats them, they lose half.</p>
         <p class="muted small">On the days between fights they use ${g.stats.map(statName).join(', ')}. A good day means one enemy fewer in the next fight, and a bad one means one more. Wounds stay with them, and a badly hurt runner sits out the rest.</p>
       </div>
       <h2>Where</h2>
@@ -65,8 +65,8 @@ export function renderExpeditionPlan() {
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? foeCount(f) : ''}</li>`; }).join('')}
       </ol>
-      <p class="muted small">Each marked day is a fight, with how many enemies come.</p>
-      <p class="road__read"><span>First fight ${riskBadge(odds.first.risk)}</span><span>Last fight, if nobody is hurt by then ${riskBadge(odds.last.risk)}</span></p>` : ''}
+      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.</p>
+      <p class="road__read"><span>The big fight, if nobody is hurt by then ${riskBadge(odds.last.risk)}</span></p>` : ''}
       <h2>Who goes</h2>
       ${picked.length ? `<div class="slotchips postslots">${picked.map((op) => `<button class="slotchip slotchip--on" data-action="exp-remove" data-id="${esc(op.id)}" aria-label="${esc(op.handle)} is going. Tap to take them off.">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${shown.map((st) => `${statName(st)} ${op.stats[st]}`).join(' · ')}</small></button>`).join('')}</div>` : ''}
       <ul class="list postbench">
@@ -83,7 +83,7 @@ export function renderExpeditionPlan() {
     <div class="planbar">
       <div class="planbar__read">
         ${odds ? riskBadge(odds.last.risk) : '<span class="risk risk--none">nobody yet</span>'}
-        <span class="planbar__why">${esc(odds ? 'The last fight\'s risk, if nobody is hurt by then' : `Pick up to ${EXPEDITION.maxCrew}`)}</span>
+        <span class="planbar__why">${esc(odds ? 'The big fight\'s risk, if nobody is hurt by then' : `Pick up to ${EXPEDITION.maxCrew}`)}</span>
       </div>
       ${keyBtn(can.ok ? `Send ${picked.length}` : can.reason, 'data-action="exp-send"', { disabled: !can.ok })}
     </div>`;

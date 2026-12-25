@@ -12,7 +12,7 @@ function offline() {
     generateBundle(_, bundle) {
       // With the pictures baked, the SVG scenes (ui/districtScenes.js, ui/roomScenes.js, ui/compoundScenes.js) are never asked for: don't store them
       // (2026-12-09). Without a bake they are kept, so a picture still draws offline.
-      const baked = Object.keys(bundle).some((f) => f.endsWith('.webp') && !/(^|\/)roof-(far|near)-/.test(f)); // the rooftop fight's own two pictures (ui/roofduel.js) are always there
+      const baked = Object.keys(bundle).some((f) => f.endsWith('.webp') && !/(^|\/)(roof-)?(far|near|mid|floor|front)-/.test(f)); // the rooftop fight's own pictures (ui/roofduel.js) and a journey's streets (ui/journey.js) are always there
       const built = Object.keys(bundle).filter((f) => f !== 'sw.js' && !(baked && /(^|\/)(districtScenes|roomScenes|compoundScenes)-[\w-]+\.js$/.test(f)));
       const files = ['./', ...new Set(['index.html', ...built])].map((f) => (f === './' ? f : `./${f}`));
       const version = createHash('sha256').update(built.sort().join('\n')).digest('hex').slice(0, 12);

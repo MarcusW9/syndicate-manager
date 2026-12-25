@@ -1,6 +1,7 @@
-// Capture (journeys, 2026-12-24; expeditions before): Jobs › Trips with the three goals; the plan for a weapon with three picked; two crews
-// out (one on day 6 with its log opened); Today and the call before a fight, with a haul; the fight on screen; the finished fight; the report
-// when a weapon journey comes home. Builds the states with the game's own core and loads them into the page.
+// Capture (journeys, 2026-12-24; their own screen, 2026-12-25): Jobs › Trips with the three goals; the plan for a weapon with three picked;
+// two crews out (one on day 5 with its log opened); Today and the call before the big fight, with a haul; the fight on screen; the finished
+// fight; the report when a weapon journey comes home; the journey's own screen: a small fight on the street in each district, on the road,
+// the big fight waiting, on the way home, and the report opening when they are brought home from it. Builds the states with the game's own core and loads them into the page.
 // Run: node scripts/capture-expeditions.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
@@ -28,8 +29,8 @@ let two = trip(1, 'weapon', 2, 3);
 two = sendExpedition(two, { goal: 'cash', district: 'nightMarket', crewIds: two.crew.slice(2, 4).map((o) => o.id) });
 two = advanceDay(advanceDay(two));
 if (expeditionsOut(two).length !== 2) throw new Error('two out');
-const calling = trip(3, 'weapon', 3, 6);
-if (!call(calling)) throw new Error('no call on day 6');
+const calling = trip(3, 'weapon', 3, 10);
+if (!call(calling)) throw new Error('no call on day 10');
 const won = closeReady(resolveDecision(calling, call(calling).id, 'fight'));
 let home = null;
 for (let seed = 1; seed < 40 && !home; seed++) {
@@ -37,6 +38,8 @@ for (let seed = 1; seed < 40 && !home; seed++) {
   const r = s.inbox.find((m) => m.timeline?.expedition?.outcome === 'met');
   if (r) home = { state: s, id: r.id };
 }
+
+const street = (seed, district, days) => { let s = fresh(seed); s = sendExpedition(s, { goal: 'weapon', district, crewIds: s.crew.slice(0, 3).map((o) => o.id) }); for (let i = 0; i < days; i++) s = advanceDay(s); return s; };
 
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5194', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -46,8 +49,8 @@ const load = async (p, st) => { await p.goto('http://localhost:5194/'); await p.
 const vis = (p, sel) => p.locator(sel).filter({ visible: true }).first();
 const toTrips = async (p) => { await vis(p, '[data-action="nav"][data-id="jobs"]').click(); await vis(p, '[data-action="jobs-tab"][data-id="expeditions"]').click(); await p.waitForTimeout(200); };
 try {
-  for (const [tag, vp] of [['phone', { width: 390, height: 844 }], ['landscape', { width: 844, height: 390 }]]) {
-    const p = await b.newPage({ viewport: vp, deviceScaleFactor: 1 });
+  await Promise.all([['phone', { width: 390, height: 844 }], ['landscape', { width: 844, height: 390 }]].map(async ([tag, vp]) => {
+    const p = await b.newPage({ viewport: vp, deviceScaleFactor: 1 }); p.on('pageerror', (e) => { console.error(tag, e.stack); process.exitCode = 1; });
     const full = tag === 'phone';
     await load(p, fresh(21));
     await toTrips(p);
@@ -78,8 +81,23 @@ try {
     await vis(p, `[data-action="open-message"][data-id="${home.id}"]`).click();
     await p.waitForTimeout(3500);
     await p.screenshot({ path: `${out}/08-${tag}-report.png`, fullPage: full });
+    // the journey's own screen
+    const watch = async (st) => { await load(p, st); await toTrips(p); await vis(p, '[data-action="journey-open"]').click(); };
+    for (const [i, [seed, d, n]] of [[3, 'docks', 2], [4, 'nightMarket', 4], [5, 'heights', 4], [6, 'oldTown', 4], [7, 'basin', 6]].entries()) {
+      await watch(street(seed, d, n)); await p.waitForTimeout(2600);
+      await p.screenshot({ path: `${out}/09-${tag}-street-${i + 1}-${d}.png` });
+    }
+    await vis(p, '[data-journey-skip]').click(); await p.waitForTimeout(3200);
+    await p.screenshot({ path: `${out}/10-${tag}-road.png`, fullPage: full });
+    await watch(calling); await p.waitForTimeout(1500);
+    await p.screenshot({ path: `${out}/11-${tag}-big-fight.png`, fullPage: full });
+    await load(p, won); await p.waitForTimeout(800);
+    await vis(p, '[data-action="close-mission"]').click(); await p.waitForTimeout(2500);
+    await p.screenshot({ path: `${out}/12-${tag}-won-road.png` });
+    await watch(street(3, 'docks', 3)); await vis(p, '[data-action="exp-pull"]').click(); await p.waitForTimeout(600);
+    await p.screenshot({ path: `${out}/13-${tag}-brought-home.png` });
     await p.close();
-  }
+  }));
 } finally {
   await b.close();
   process.kill(-srv.pid);

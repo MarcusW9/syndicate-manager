@@ -364,7 +364,7 @@ The stat line's slice 2 (owner's calls: `drafts/PROPOSAL-stats.md` section 11). 
 
 ## A hit post's fight and help that arrives (2026-11-21, save v85)
 
-A journey's fight (2026-12-24, `core/expeditions.js`): `holdYard` with `foes` ({ left: waves of kinds, every, capAfter, body }), so its enemies come in waves with the raids' weaker bodies (`raidWave`), from `data/expeditions.js ROAD`. Nobody else is called in (`maxExtra` 0), and it is won when the last wave is down or gone.
+A journey's fight (2026-12-24, `core/expeditions.js`; since 2026-12-25 only the last is seen here, and the small ones are settled the same way at once and shown on the street by `ui/journey.js`): `holdYard` with `foes` ({ left: waves of kinds, every, capAfter, body }), so its enemies come in waves with the raids' weaker bodies (`raidWave`), from `data/expeditions.js ROAD`. Nobody else is called in (`maxExtra` 0), and it is won when the last wave is down or gone.
 
 A security post that is hit (`core/contracts.js`) can be fought: `holdYard` (rout them) on the district's map at the client's place, threat `CONTRACT.fightThreat` 3 plus the district's `POST_THREAT`, risk steady to start. Help is anyone free, at most two: `buildFight({ reinforce: [{ op, round }] })` keeps them on `b.reinforce`, and `startRound` pushes each into `b.runners` at the start of its round with the line `reinforceIn` (kind `standby`, so the stage runs them in like the standby). Round 2 from a hall in the same district, 3 from next door, 4 from further (`HELP_ROUNDS`). `finishPost` ends it like `finishRaid`, plus `fightDead` and `missing`; deaths only as any engine-2 fight allows.
 ## The crew's shots and a job's difficulty (2026-11-20)

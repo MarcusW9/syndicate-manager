@@ -1666,6 +1666,20 @@ function migrate(state) {
     }
     state.version = 148;
   }
+  if (state.version === 148) {
+    // v149 (2026-12-25; DESIGN.md "Small fights on the street"): a journey's fights before the last happen on the day with nothing to answer,
+    // and keep `replay` (and `through` when they were got past, not won). A call waiting on one is closed; they fight it the next day. A
+    // small fight already on screen is played out on the terms it started on.
+    for (const e of state.expeditions?.active ?? []) {
+      const fight = Array.isArray(e?.fights) ? e.fights.find((f) => !f.done) : null;
+      if (!e?.waiting || !fight || fight.last || state.activeMission?.expedition === e.id) continue;
+      e.waiting = false;
+      for (const m of state.inbox ?? []) if (m?.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === e.id) Object.assign(m, { resolved: true, blocking: false, read: true });
+      // Their day is already in the log as a call: it is told again when they fight it.
+      e.log = (e.log ?? []).filter((l) => !(l.day === fight.day && l.tone === 'bad'));
+    }
+    state.version = 149;
+  }
   repairCrewsOut(state);
   return state;
 }

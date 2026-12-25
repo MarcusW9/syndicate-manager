@@ -28,8 +28,6 @@ export function jobRow(c) {
   };
 }
 
-const callOf = (id) => state.inbox.find((m) => m.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === id)?.id;
-
 /** A journey (core/expeditions.js expeditionsOut): the fights won against the fights on the way, every fight day marked on its track, the ones ahead too. */
 export function tripRow(x) {
   const log = x.log ?? [];
@@ -38,9 +36,9 @@ export function tripRow(x) {
     district: x.district, waiting: x.waiting, log, lines: log.length ? [log.at(-1).text] : [],
     leads: new Set(log.filter((l) => l.tone === 'good' && l.stat).map((l) => l.day)),
     calls: new Set(x.fightDays),
-    goal: x.need ? { label: 'Fights won', n: x.progress, of: x.need } : null,
+    goal: x.need ? { label: 'Fights behind them', n: x.progress, of: x.need } : null,
     status: 'on the way home',
-    action: x.waiting ? { label: 'Take call', action: 'open-message', id: callOf(x.id) } : null,
+    action: { label: x.waiting ? 'Big fight' : 'Watch them', action: 'journey-open', id: x.id },
     pull: x.id,
   };
 }
@@ -74,7 +72,7 @@ function row(r) {
   const open = V.outOpen === r.key;
   const when = r.days ? (r.day ? `day ${r.day} of ${r.days}` : 'leaving today') : `back ${backDay(r.returnDay)}`;
   const right = r.action
-    ? `<button class="outrow__act is-call" data-action="${esc(r.action.action)}" data-id="${esc(r.action.id)}">${esc(r.action.label)}</button>`
+    ? `<button class="outrow__act ${r.waiting ? 'is-call' : ''}" data-action="${esc(r.action.action)}" data-id="${esc(r.action.id)}">${esc(r.action.label)}</button>`
     : `<span class="outrow__back">Back ${esc(backDay(r.returnDay).slice(0, 3))}</span>`;
   return `
       <li class="outrow is-${r.kind} ${r.waiting ? 'is-call' : ''} ${open ? 'is-open' : ''}">

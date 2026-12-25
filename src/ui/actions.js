@@ -4,7 +4,8 @@ import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
 import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
-import { sendExpedition, pullOutExpedition } from '../core/expeditions.js';
+import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
+import { seeAgain, leaveJourney } from './journey.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
 import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, moveToHall } from '../core/halls.js';
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
@@ -49,6 +50,15 @@ import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
 import { learnSkill } from '../core/levelup.js';
 import { previewSound } from './sound.js';
+
+/** On a journey's screen when it ends: their report opens in its place. */
+function journeyHome(next) {
+  if (V.screen !== 'jobs' || !V.journey || expeditionById(next, V.journey)) return next;
+  const report = next.inbox.find((m) => m.id.startsWith(`exp-${V.journey}-`) && m.timeline?.expedition);
+  V.journey = null;
+  if (report) { nav.clear(); V.screen = 'inbox'; V.openMessageId = report.id; V.scrollDue = 0; next.inbox = next.inbox.map((m) => (m === report ? { ...m, read: true } : m)); }
+  return next;
+}
 
 // --- events ------------------------------------------------------------
 export function onClick(e) {
@@ -102,14 +112,14 @@ export function onClick(e) {
     case 'fight-look': setPref('fight-look', id === 'new'); break; // Save › Look: small people on tilted tower floors (2026-12-22)
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
-    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.pickSlot = null; break;
+    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.journey = null; V.pickSlot = null; break;
     case 'continue': {
       if (isBlocked(state) || Date.now() < V.continueRestUntil) return;
       const next = advanceDay(state);
       V.dayCue = dayCueFor(state, next);
       V.continueRestUntil = Date.now() + CONTINUE_REST_MS;
       setTimeout(wakeContinue, CONTINUE_REST_MS);
-      return setState(next);
+      return setState(journeyHome(next));
     }
     // A district on the map: zoom onto it and open its card (2026-11-07). Tapping it again keeps it;
     // "× Whole city", Esc or the harbour zooms back out.
@@ -122,7 +132,7 @@ export function onClick(e) {
     case 'city-show': V.cityTab = 'map'; V.cityDistrict = V.cityDistrict === id ? null : id; V.cityMapDue = !!V.cityDistrict; break;
     // City's sub-tabs (the Book's own are 'lore-tab'): a different part of the tab, so no page stays open.
     case 'city-tab': V.cityTab = id; V.cityDistrict = null; V.tongsView = null; break;
-    case 'jobs-tab': V.jobsTab = id; V.clientPage = null; break;
+    case 'jobs-tab': V.jobsTab = id; V.clientPage = null; V.journey = null; break;
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
@@ -206,7 +216,7 @@ export function onClick(e) {
       if (view) { restoreView(view); V.focusNext = view.via; V.scrollDue = view.scrollY; } else toRoot();
       break;
     }
-    case 'decide': setState(resolveDecision(state, id, t.dataset.option)); return watchDuel(id); // a fight on a roof plays at once (ui/roofduel.js); nothing for any other message
+    case 'decide': setState(journeyHome(resolveDecision(state, id, t.dataset.option))); return watchDuel(id); // a fight on a roof plays at once (ui/roofduel.js); nothing for any other message
     case 'duel-watch': return watchDuel(id);
     case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
@@ -512,7 +522,10 @@ export function onClick(e) {
       V.screen = 'jobs'; V.jobsTab = 'expeditions';
       return setState(next);
     }
-    case 'exp-pull': return setState(pullOutExpedition(state, id));
+    case 'exp-pull': return setState(journeyHome(pullOutExpedition(state, id)));
+    // A journey's own screen (ui/journey.js, 2026-12-25), from its row, its news or the last fight; a small fight's day plays it again.
+    case 'journey-open': remember(action, id); leaveJourney(); goHome('journey'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = id; break;
+    case 'journey-again': { const [trip, d] = id.split('|'); seeAgain(trip, d); V.scrollDue = 0; break; }
     case 'post-help': { const [msgId, opId] = id.split('|'); return setState(toggleHelp(state, msgId, opId)); }
     case 'toggle-side-crew': {
       const task = sideTaskById(V.sidePlan.taskId);
@@ -586,7 +599,12 @@ export function onClick(e) {
     case 'fight-pull': takeOrders(); return setState(pullBack(state));
     case 'choose': return setState(chooseOption(state, id));
     case 'critical': return setState(resolveCritical(state, id));
-    case 'close-mission': nav.clear(); V.screen = 'inbox'; return setState(closeMission(state));
+    case 'close-mission': {
+      const trip = state.activeMission?.expedition;
+      nav.clear(); V.screen = 'inbox';
+      if (trip && expeditionById(state, trip)) { goHome('journey'); V.journey = trip; } // the big fight is won: back to the road with them
+      return setState(closeMission(state));
+    }
     case 'finale-close': closeFinale(); return;
     // Away crews calling in (core/away.js): take the call, then hand it back or take command.
     case 'take-call': V.openMessageId = null; return setState(takeCall(state, id));

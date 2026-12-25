@@ -5,22 +5,22 @@
 // save keep the older word, expedition; the player reads "journey".
 //
 // days: how long it is. Day 1 sets out, `fights` are the days with a fight, the days between roll the next fight's terms, the last day is
-// the way home. stats: what the days between roll on (the crew's best at each). boss: a gang's or a corp's boss stands in the last fight.
+// the way home. The last fight is the big one, on the map; the ones before it are small and happen on the street (owner, 2026-12-25). stats: what the days between roll on (the crew's best at each). boss: a gang's or a corp's boss stands in the last fight. light: the last fight brings one enemy fewer (the shortest journey).
 export const GOALS = {
   weapon: {
     name: 'A weapon', days: 11, fights: [2, 4, 6, 8, 10], boss: true, stats: ['stealth', 'social', 'tech', 'combat'],
     pitch: 'Find someone selling a good piece, and get it off them. Plenty of other people want it too.',
-    met: 'a Custom or Premium weapon', partial: 'a lesser piece', failed: 'only what they picked up on the way',
+    met: 'a Custom or Premium weapon',
   },
   cash: {
-    name: 'Cash', days: 7, fights: [2, 4, 6], stats: ['social', 'cool', 'tech'],
+    name: 'Cash', days: 7, fights: [2, 4, 6], light: true, stats: ['social', 'cool', 'tech'],
     pitch: 'An old debt, a stash or a skim: money owed or lying about, and people in the way of it.',
-    met: 'the whole sum', partial: 'half of it', failed: 'only what they picked up on the way',
+    met: 'the whole sum',
   },
   recruit: {
     name: 'A recruit', days: 9, fights: [2, 4, 6, 8], stats: ['social', 'cool', 'medical'],
     pitch: 'Someone good is said to be looking for a crew. Find them before the people they are running from do.',
-    met: 'a seasoned runner willing to meet you (in Roster › Leads)', partial: 'a rookie\'s name instead', failed: 'only what they picked up on the way',
+    met: 'a seasoned runner willing to meet you (in Roster › Leads)',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];
@@ -37,7 +37,7 @@ export const EXPEDITION = {
   snagDie: 5, // a failed roll on this die or lower is a snag (a small cost); other misses are dead ends or quiet days
   findCash: [100, 300], // a cash find
   snagCash: [100, 250], // a snag that costs money (one that hurts is a light injury instead)
-  cashPerPersonDay: 200, // the sum a cash journey brings home when met (half on a partial); below a side task's 250 a day, as the loot adds to it
+  cashPerPersonDay: 300, // the sum a cash journey brings home once the big fight is won. 200 until 2026-12-25: with a big fight that can be lost, sending two out earned the tong less than sending nobody (docs/sims/journeys-2026-12-25.md)
   xpFight: 8, // growth in a runner's own way of fighting, for each fight they stood in
   fatigueFight: 10,
   xpPerDay: 1, // growth in each day's stat, per person
@@ -45,13 +45,13 @@ export const EXPEDITION = {
   prizeTiers: { custom: 0.7, premium: 0.3 }, // a weapon hunt's prize
   prizeTypes: { pistol: 0.7, rifle: 0.3 },
   loot: { cash: [100, 300], gearChance: 0.25 }, // what a won fight leaves: cash, and now and then a Standard piece
-  beatenKeeps: 0.5, // driven off in a fight: the share of the haul they get home with (owner, 2026-12-24). Coming home by choice keeps it all
+  beatenKeeps: 0.5, // driven off in a fight: the share of the haul they get home with (owner, 2026-12-24). Coming home by choice keeps it all, and so does a small fight lost
 };
 
 /**
  * Who is on the road (core/expeditions.js planFights). `forces` by district: a journey takes them in turn, so two fights running are never
  * against the same people where the district has two. A force: its grunt, someone who leads the bigger fights, and its boss (as big raids').
- * `sizes`: how many come for three runners, wave by wave, in the first fights, the later ones and the last; one fewer a wave for each
+ * `sizes`: how many come for three runners, wave by wave, in the first fights, the later ones and the last (`boss`: the last where a boss comes too); one fewer a wave for each
  * runner under three (never under two in the first wave). `byLevel` is the tong's division level (1-5), as
  * raids in waves read it: how tough each one is, and how many more come. First values: docs/sims/journeys-2026-12-24.md.
  */
@@ -64,7 +64,7 @@ export const ROAD = {
     drones: { grunt: 'drone', lead: 'houndDrone', boss: 'juggernaut' },
   },
   byDistrict: { oldTown: ['hired', 'redLanterns'], docks: ['redLanterns', 'hired'], nightMarket: ['silverFan', 'hired'], basin: ['silverFan', 'hired'], heights: ['security', 'drones'] },
-  sizes: { first: [3], later: [3, 2], last: [3, 3] },
+  sizes: { first: [3], later: [3, 2], last: [4, 3], boss: [3, 3], light: [3, 3] },
   every: 3, // rounds between waves
   byLevel: [null,
     { extra: 0, hp: 10, absorb: 0, hit: 10, boss: { hp: 30, absorb: 1 }, threat: 2 },

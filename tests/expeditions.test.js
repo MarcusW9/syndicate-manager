@@ -1,8 +1,8 @@
 // Journeys (core/expeditions.js; owner, 2026-12-24, drafts/PROPOSAL-journeys.md; expeditions until save v148). The promises: a crew sent
-// has three to five fights ahead of it, one every other day, settled when it leaves, each on a map of its own; the call before a fight
-// never blocks, and left alone they fight it the next day; a won fight and they carry on, wounds and all; what they pick up is the tong's
-// when they get home, all of it if you bring them back and half if they are driven off; the goal is behind the last fight; cautious and
-// steady orders lose nobody; no pay, no fame; the days between fights roll no other dice; and older saves upgrade.
+// has three to five fights ahead of it, one every other day, settled when it leaves, each on a map of its own; the small ones happen on the
+// day with nothing to answer, and cost wounds at most, never the journey or a life (owner, 2026-12-25); the call before the big one, the
+// last, never blocks, and left alone they fight it the next day; what they pick up is the tong's when they get home, all of it if you bring
+// them back and half if the big fight beats them; the goal is behind the big fight and nowhere else; cautious and steady orders lose nobody; no pay, no fame; the days between fights roll no other dice; and older saves upgrade.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
@@ -11,7 +11,7 @@ import { resolveDecision } from '../src/core/decisions.js';
 import { availability } from '../src/core/crew.js';
 import { sendExpedition, canSend, expeditionsOut, expeditionOdds, pullOutExpedition, expeditionById, nextFight, planFights, foeCount, HURT } from '../src/core/expeditions.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS } from '../src/data/expeditions.js';
-import { GOAL_LINES, DISTRICT_LINES } from '../src/core/advlog.js';
+import { GOAL_LINES, DISTRICT_LINES, markDays } from '../src/core/advlog.js';
 import { closeMission } from '../src/core/mission.js';
 import { autoRun } from '../src/core/autorun.js';
 import { pickSite } from '../src/data/sites.js';
@@ -80,7 +80,7 @@ test('who can go: our own free runners, one to three, to a district with a file'
   assert.equal(expeditionsOut(two).length, EXPEDITION.maxOut);
   assert.ok(!canSend(two, 'recruit', 'docks', ids.slice(3, 4)).ok, `at most ${EXPEDITION.maxOut} out at once`);
   const odds = expeditionOdds(s, 'weapon', ids.slice(0, 2));
-  assert.ok(odds.first.win > 0 && odds.last.win >= 0 && odds.reads.length === GOALS.weapon.stats.length);
+  assert.ok(odds.last.win >= 0 && odds.last.risk && odds.reads.length === GOALS.weapon.stats.length);
   assert.equal(odds.fights.length, GOALS.weapon.fights.length);
 });
 
@@ -106,7 +106,7 @@ test('three to five fights a journey, one every other day, each on its own map a
 });
 
 test('left alone, a journey plays itself: every fight fought, nobody dead, and home with what the close says', () => {
-  const seen = { met: 0, partial: 0, failed: 0 };
+  const seen = { met: 0, failed: 0 };
   let driven = 0;
   for (const goal of Object.keys(GOALS)) {
     for (let seed = 1; seed <= 8; seed++) {
@@ -120,8 +120,9 @@ test('left alone, a journey plays itself: every fight fought, nobody dead, and h
       const last = days.at(-1).day;
       assert.deepEqual([...new Set(days.map((d) => d.day))], Array.from({ length: last }, (_, i) => i + 1), `${goal} ${seed}: no day missing`);
       const won = days.filter((d) => d.word === 'Fight won').length;
-      if (out === 'met') { assert.equal(won, GOALS[goal].fights.length); assert.equal(last, GOALS[goal].days); assert.equal(calls, won); }
-      else if (days.some((d) => d.word === 'Driven off')) { driven++; assert.ok(won < GOALS[goal].fights.length); }
+      const through = days.filter((d) => d.word === 'Got through').length;
+      if (out === 'met') { assert.equal(won + through, GOALS[goal].fights.length); assert.equal(last, GOALS[goal].days); assert.equal(calls, 1, 'only the big fight calls'); }
+      else if (days.some((d) => d.word === 'Driven off')) { driven++; assert.equal(won + through, GOALS[goal].fights.length - 1, 'only the big fight drives them off'); }
       assert.equal(s.memorial.length, 0, 'steady orders lose nobody');
       assert.equal(expeditionsOut(s).length, 0, 'back');
       assert.equal(s.activeMission, null);
@@ -158,59 +159,113 @@ test('no pay from a client and no fame or standing; a day without a fight rolls 
   let s = fresh(4);
   const ids = s.crew.slice(0, 2).map((o) => o.id);
   s = sendExpedition(s, { goal: 'weapon', district: 'docks', crewIds: ids });
-  const fame = s.crew.map((o) => [o.fame, o.standing]);
+  const known = (o) => [o.fame ?? 'unknown', o.standing ?? 0]; // the week's end writes the empty ones in
+  const fame = s.crew.map(known);
   const rng = s.rngCounter;
   const plain = advanceDay(fresh(4));
   const withTrip = advanceDay(s);
   assert.equal(withTrip.rngCounter - rng, plain.rngCounter - fresh(4).rngCounter, 'day 1 moved no shared roll');
   const { s: end } = trip(4, 'cash', { answer: 'give' });
-  for (const [i, op] of end.crew.entries()) if (fame[i]) assert.deepEqual([op.fame, op.standing], fame[i]);
+  for (const [i, op] of end.crew.entries()) if (fame[i]) assert.deepEqual(known(op), fame[i]);
 });
 
-/** A journey on its first fight's day, the call waiting. */
+/** A journey on the big fight's day, the call waiting. */
 function toCall(seed, goal = 'cash', n = 3) {
   let s = fresh(seed);
   s = sendExpedition(s, { goal, district: 'docks', crewIds: s.crew.slice(0, n).map((o) => o.id) });
-  s = advanceDay(advanceDay(s));
-  assert.ok(call(s), 'day 2 is a fight');
+  for (let i = 0; i < GOALS[goal].fights.at(-1); i++) { assert.ok(!call(s), 'a small fight asks nothing'); s = advanceDay(s); }
+  assert.ok(call(s), 'the big fight calls');
   return s;
 }
 const only = (s) => s.expeditions.active[0];
 const stash = (s) => s.stash?.length ?? 0;
 
-test('the call never blocks: carry on, and they fight it on their own the next day', () => {
+test('a small fight happens on its day, is on the record, and leaves what happened for the street', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    let s = fresh(seed);
+    s = sendExpedition(s, { goal: 'weapon', district: EXPEDITION_DISTRICTS[seed % 5], crewIds: s.crew.slice(0, 3).map((o) => o.id) });
+    s = advanceDay(advanceDay(s));
+    const e = only(s); const [f] = e.fights;
+    assert.equal(e.waiting, false);
+    assert.equal(s.activeMission, null);
+    assert.equal(f.done, true);
+    assert.ok(s.inbox.some((m) => m.kind === 'journey-fight' && m.read), 'told as news, not asked');
+    const { crew, foes, rounds } = f.replay;
+    assert.deepEqual(crew, e.crewIds);
+    assert.ok(foes.length >= 2 && foes.length <= foeCount(f, 1), 'who came is who was planned, give or take the day before');
+    assert.ok(foes.every(([kind, round]) => ENEMIES[kind] && round >= 1 && round <= rounds.length + 1));
+    const gone = new Set(); const down = new Set();
+    for (const [who, a, b, how] of rounds.flat()) {
+      if (who === 'c') { assert.ok(crew[a] && foes[b] && !gone.has(b), 'nobody shoots someone who has gone'); if (how === 2) gone.add(b); }
+      if (who === 'e') { assert.ok(foes[a] && crew[b]); if (how === 2) down.add(b); }
+      if (who === 'o' || who === 'f') gone.add(a);
+      if (who === 'd') down.add(a);
+      if (who === 'u') down.delete(a);
+    }
+    if (!f.through) assert.equal(gone.size, foes.length, 'won: every one of them went down or ran');
+    for (const [i, id] of crew.entries()) if (down.has(i)) assert.notEqual(s.crew.find((o) => o.id === id).condition.injury, 'healthy', 'whoever went down is hurt');
+    assert.ok(JSON.stringify(f.replay).length < 2500, 'small enough to save');
+  }
+});
+
+test('a small fight never ends a journey, a life, or everyone\'s fight', () => {
+  let through = 0; let hurt = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    let s = fresh(seed);
+    s = sendExpedition(s, { goal: 'weapon', district: EXPEDITION_DISTRICTS[seed % 5], crewIds: s.crew.slice(0, 1 + (seed % 3)).map((o) => o.id) });
+    for (let d = 1; d < GOALS.weapon.fights.at(-1); d++) {
+      s = advanceDay(s);
+      const e = only(s);
+      assert.ok(e, `seed ${seed}: still out on day ${d}`);
+      assert.equal(s.memorial.length, 0);
+      const f = e.fights.find((x) => x.day === d);
+      if (!f) { if (e.log.at(-1).tone === 'warn') break; continue; } // a snag's own wound is another matter
+      assert.ok(e.crewIds.some((id) => ['healthy', 'light'].includes(s.crew.find((o) => o.id === id).condition.injury)), 'someone can go on');
+      if (f.through) { through++; assert.match(markDays(e.log, 'trip').at(-1).word, /Got through/); }
+      if (e.crewIds.some((id) => s.crew.find((o) => o.id === id).condition.injury !== 'healthy')) hurt++;
+    }
+  }
+  assert.ok(through && hurt, JSON.stringify({ through, hurt }));
+});
+
+test('the call never blocks: carry on, and they fight the big one on their own the next day', () => {
   const s = toCall(2);
   const m = call(s);
   assert.equal(m.blocking, false);
   assert.equal(m.payload.enemies, foeCount(nextFight(only(s)), only(s).edge), 'the card counts who comes');
   const t = advanceDay(s);
   assert.ok(t.inbox.find((x) => x.id === m.id).resolved);
-  if (expeditionsOut(t).length) assert.equal(only(t).fights[0].done, true);
+  assert.equal(expeditionsOut(t).length, 0, 'and that was the day home');
   assert.equal(t.activeMission, null);
 });
 
-test('a won fight and the journey carries on: the loot is in their bags, not yours, and wounds stay', () => {
-  let s = toCall(2);
-  const before = { cash: s.cash, stash: stash(s) };
-  s = resolveDecision(s, call(s).id, 'fight');
-  assert.ok(s.activeMission?.expedition, 'the fight is on screen');
-  assert.ok(s.activeMission.battle.waves, 'their own people, in waves');
-  s = closeMission(autoRun(s, 'steady'));
-  assert.equal(expeditionsOut(s).length, 1, 'still out');
-  assert.ok(only(s).haul.cash >= EXPEDITION.loot.cash[0]);
-  assert.deepEqual({ cash: s.cash, stash: stash(s) }, before, 'nothing banked yet');
-  assert.ok(!reportOf(s));
-  s = advanceDay(s);
-  for (const id of only(s).crewIds) assert.ok(s.crew.find((o) => o.id === id).condition.awayUntil > s.day, 'still away');
+test('the big fight won: the loot is in their bags, not yours, until they are home with the goal', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    let s = toCall(seed);
+    const before = { cash: s.cash, stash: stash(s) };
+    s = resolveDecision(s, call(s).id, 'fight');
+    assert.ok(s.activeMission?.expedition, 'the fight is on screen');
+    assert.ok(s.activeMission.battle.waves, 'their own people, in waves');
+    s = closeMission(autoRun(s, 'steady'));
+    if (!expeditionsOut(s).length) continue;
+    assert.ok(only(s).haul.cash >= EXPEDITION.loot.cash[0]);
+    assert.deepEqual({ cash: s.cash, stash: stash(s) }, before, 'nothing banked yet');
+    assert.ok(!reportOf(s));
+    for (const id of only(s).crewIds) assert.ok(s.crew.find((o) => o.id === id).condition.awayUntil > s.day, 'still away');
+    s = advanceDay(s);
+    assert.equal(reportOf(s).timeline.expedition.outcome, 'met');
+    return;
+  }
+  assert.fail('no big fight won in 20 seeds');
 });
 
-test('bringing them home, from the call or any day, keeps everything they carry and hurts nobody', () => {
+const three = () => ['a', 'b', 'c'].map((uid) => ({ uid, type: 'pistol', tier: 'standard' }));
+
+test('bringing them home, from the call or any day, keeps everything they carry, hurts nobody and leaves the goal behind', () => {
   for (const how of ['give', 'pull']) {
-    let s = toCall(2);
-    s = resolveDecision(s, call(s).id, 'auto');
-    if (how === 'give') s = advanceDay(advanceDay(s));
+    let s = how === 'give' ? toCall(2) : advanceDay(advanceDay(sendExpedition(fresh(2), { goal: 'cash', district: 'docks', crewIds: fresh(2).crew.slice(0, 3).map((o) => o.id) })));
     const e = only(s);
-    e.haul = { cash: 450, items: [{ uid: 'a', type: 'pistol', tier: 'standard' }, { uid: 'b', type: 'pistol', tier: 'standard' }, { uid: 'c', type: 'pistol', tier: 'standard' }] };
+    e.haul = { cash: 450, items: three() };
     const was = { cash: s.cash, stash: stash(s), hurt: s.crew.map((o) => o.condition.injury) };
     const t = how === 'give' ? resolveDecision(s, call(s).id, 'give') : pullOutExpedition(s, e.id);
     assert.equal(expeditionsOut(t).length, 0);
@@ -222,28 +277,26 @@ test('bringing them home, from the call or any day, keeps everything they carry 
   }
 });
 
-test('driven off, they get home with half of it, and the report says what was left', () => {
+test('beaten in the big fight, they get home with half of it and not the goal, and the report says what was left', () => {
   for (let seed = 1; seed <= 40; seed++) {
     let s = toCall(seed, 'weapon', 1);
-    for (let i = 0; i < 12 && expeditionsOut(s).length; i++) {
-      if (!call(s)) { s = advanceDay(s); continue; }
-      only(s).haul = { cash: 400, items: ['a', 'b', 'c'].map((uid) => ({ uid, type: 'pistol', tier: 'standard' })) };
-      const was = { cash: s.cash, stash: stash(s) };
-      s = resolveDecision(s, call(s).id, 'auto');
-      if (expeditionsOut(s).length) continue;
-      const r = reportOf(s);
-      if (r.timeline.expedition.outcome === 'failed') assert.equal(stash(s) - was.stash, 2, 'half, and the odd one');
-      assert.equal(s.cash - was.cash, 200);
-      assert.match(r.timeline.outcome.map((o) => o.text).join(' '), /Left behind when they were driven off: ¥200, a sidearm/);
-      return;
-    }
+    only(s).haul = { cash: 400, items: three() };
+    const was = { cash: s.cash, stash: stash(s) };
+    s = resolveDecision(s, call(s).id, 'auto');
+    if (expeditionsOut(s).length) continue;
+    const r = reportOf(s);
+    assert.equal(r.timeline.expedition.outcome, 'failed');
+    assert.equal(stash(s) - was.stash, 2, 'half, and the odd one');
+    assert.equal(s.cash - was.cash, 200);
+    assert.match(r.timeline.outcome.map((o) => o.text).join(' '), /Left behind when they were driven off: ¥200, a sidearm/);
+    return;
   }
   assert.fail('nobody was driven off in 40 seeds');
 });
 
 test('nobody fit for the next fight: they turn for home with all of it', () => {
-  let s = toCall(2);
-  s = resolveDecision(s, call(s).id, 'auto');
+  let s = fresh(2);
+  s = sendExpedition(s, { goal: 'cash', district: 'docks', crewIds: s.crew.slice(0, 3).map((o) => o.id) });
   s = advanceDay(s);
   only(s).haul.cash = 300;
   for (const id of only(s).crewIds) Object.assign(s.crew.find((o) => o.id === id).condition, { injury: 'serious', injuryDays: 9 });
@@ -253,8 +306,30 @@ test('nobody fit for the next fight: they turn for home with all of it', () => {
   assert.equal(s.cash - cash, 300);
 });
 
+test('a v148 save calling on a small fight: the call closes, they fight it the next day, and the big one still calls', async () => {
+  let s = fresh(2);
+  s = sendExpedition(s, { goal: 'cash', district: 'docks', crewIds: s.crew.slice(0, 3).map((o) => o.id) });
+  s = advanceDay(s);
+  s.day += 1;
+  only(s).waiting = true;
+  only(s).log.push({ day: 2, tone: 'bad', text: 'Someone is in the way.' });
+  s.inbox.unshift({ id: 'exp-call-x1-2', type: 'job', day: s.day, kind: 'expedition', subject: 'Fight 1 of 3', body: '', options: [], payload: { expeditionId: 'x1', enemies: 3 }, blocking: false, resolved: false, read: false });
+  s.version = 148;
+  s = await importSave({ text: async () => JSON.stringify(s) });
+  assert.equal(s.version, SAVE_VERSION);
+  assert.ok(!call(s));
+  s = advanceDay(s);
+  assert.equal(only(s).fights[0].done, true);
+  for (let i = 0; i < 4 && !call(s); i++) s = advanceDay(s);
+  assert.ok(call(s), 'the big fight');
+});
+
 test('a v147 save with an expedition out and calling: the call closes and they bring the goal home', async () => {
-  let s = toCall(2, 'cash', 2);
+  let s = fresh(2);
+  s = sendExpedition(s, { goal: 'cash', district: 'docks', crewIds: s.crew.slice(0, 2).map((o) => o.id) });
+  s = advanceDay(s);
+  only(s).waiting = true;
+  s.inbox.unshift({ id: 'exp-call-old', type: 'job', day: s.day, kind: 'expedition', subject: 'It went wrong', body: '', options: [], payload: { expeditionId: 'x1' }, blocking: false, resolved: false, read: false });
   const e = only(s);
   for (const k of ['fights', 'edge', 'haul']) delete e[k];
   Object.assign(e, { days: 4, endDay: e.startDay + 4, progress: 1 });

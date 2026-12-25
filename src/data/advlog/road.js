@@ -1,6 +1,6 @@
 // Log lines: the fights on a journey (2026-12-24, drafts/PROPOSAL-journeys.md). Claude's draft, for the owner to mark.
-// `meet`: a fight is about to start, by who is in the way (data/expeditions.js ROAD.forces). The last fight of a journey uses its goal
-// file's `call` lines instead. `won`, `beaten`: how a fight went. {who} is one of the crew, {other} another of them, {district} the place.
+// `meet`: a small fight starts, by who is in the way (data/expeditions.js ROAD.forces). The big one, the last, uses its goal file's
+// `call` lines instead. `won`: how a fight went. `through`: a small one they did not win but got past. `beaten`: driven off the big one. {who} is one of the crew, {other} another of them, {district} the place.
 export default {
   meet: {
     hired: [
@@ -47,6 +47,13 @@ export default {
     'Nobody followed. {who} kept checking for another hour anyway.',
     'They left in a hurry and forgot some of their things. {who} did not.',
     'Someone upstairs clapped, once, and shut the window.',
+  ],
+  through: [
+    'They could not win it, so they went round it: over a wall and through two kitchens. {who} was the last one out.',
+    'It went badly. {who} found a gap and they all ran for it.',
+    'They left the street to the other side and carried on by the back lanes, slower than before.',
+    'The crew got past in the end. Nobody stopped to pick anything up.',
+    '{who} kept them moving until the shouting was a long way behind.',
   ],
   beaten: [
     'There were too many of them. The crew dropped what was slowing them down and got everybody out.',

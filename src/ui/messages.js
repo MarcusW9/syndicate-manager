@@ -103,6 +103,7 @@ export function renderMessage(m) {
       ${m.kind === 'retirement' ? renderRetirement(m) : ''}
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
+      ${m.kind === 'journey-fight' && expeditionById(state, m.payload?.expeditionId) ? keyBtn('See them on the road', `data-action="journey-open" data-id="${esc(m.payload.expeditionId)}"`) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
       ${m.kind === 'rooftop' ? renderRooftop(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
@@ -542,11 +543,11 @@ function renderHallOffer(m) {
 }
 
 /** A fight call's three ways (a post that is hit, a journey's fight): watch it, let them fight it, or come home. */
-function fightRows(m, give) {
+function fightRows(m, give, watch = { title: 'Watch the fight', line: 'You see it live and call the moves.' }) {
   const busy = !!state.activeMission;
   const go = (opt) => `data-action="decide" data-id="${esc(m.id)}" data-option="${opt}"`;
   return [
-    { id: 'fight', title: 'Watch the fight', line: 'You see it live and call the moves.', go: go('fight'), disabled: busy, reason: 'A job is on: finish it first.' },
+    { id: 'fight', ...watch, go: go('fight'), disabled: busy, reason: 'A job is on: finish it first.' },
     { id: 'auto', title: 'Let them fight it', line: 'Steady orders, a report back.', go: go('auto'), disabled: busy, reason: 'A job is on: finish it first.' },
     { id: 'give', title: give.title, line: give.line, cost: give.cost ?? '', tone: 'risk', go: go('give'), goLabel: give.label },
   ];
@@ -600,7 +601,9 @@ function renderContractCall(m) {
         foot: 'In the fight, cautious and steady never lose anyone without asking you.' })}`;
 }
 
-/** A journey's next fight (core/expeditions.js): who can still fight against how many, the risk played ahead, what they carry; then watch, let them, or come home. */
+/** The big fight's card for a journey's own screen (ui/journey.js), or '' when they are not waiting on one. */
+export const journeyCall = (tripId) => { const m = state.inbox.find((x) => isJourneyCall(x) && x.payload?.expeditionId === tripId); return m ? renderExpeditionCall(m) : ''; };
+/** A journey's big fight (core/expeditions.js): who can still fight against how many, the risk played ahead, what they carry; then watch, let them, or come home. */
 function renderExpeditionCall(m) {
   if (m.resolved) return m.payload?.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
   const e = expeditionById(state, m.payload?.expeditionId);
@@ -615,8 +618,8 @@ function renderExpeditionCall(m) {
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
   return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} against ${m.payload.enemies} · ${risk} risk`,
     when: 'Until you carry on',
-    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'The journey ends here', label: 'Bring them home' }),
-    foot: `${how ? `${how} ` : ''}${fight.last ? 'This is the last fight, and what you came for is behind it.' : `There ${e.fights.filter((f) => !f.done).length === 2 ? 'is one more fight' : `are ${e.fights.filter((f) => !f.done).length - 1} more fights`} after this one.`}${carry ? ` If they are driven off, they lose half of the ${carry}.` : ''}` });
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }),
+    foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they lose half of the ${carry}, and go home without it.` : ' If they are driven off, they go home without it.'}` });
 }
 
 function renderRetirement(m) {

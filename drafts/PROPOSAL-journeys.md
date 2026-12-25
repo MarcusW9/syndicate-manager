@@ -94,7 +94,7 @@ These use the three starting runners in the Docks, and "seasoned" is those three
 ## Build order
 
 1. **Built 2026-12-24 (save v148):** all three goals are journeys, with three to five fights, wounds carried over, the optional call, days that set the next fight's terms, the haul, and coming home by choice. Numbers in `docs/sims/journeys-2026-12-24.md`.
-2. **The journey screen.** Mockup ready for the owner, 2026-12-25: `docs/mockups/2026-12-25-journey-screen/` (runners crossing a side-on street that changes with the district).
+2. **The journey screen.** Built 2026-12-25 (`src/ui/journey.js`), with the owner's change: small fights on the street that can only wound, one big fight on the map that can be lost. Mockup: `docs/mockups/2026-12-25-journey-screen/` (runners crossing a side-on street that changes with the district).
 3. **Rest:** spend a day to patch someone up before the next fight.
 4. **Longer and more:** routes across districts, more ways a fight can go (hold a spot, run for the van).
 

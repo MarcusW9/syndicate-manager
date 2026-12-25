@@ -29,6 +29,7 @@ export const HOMES = Object.freeze({
   message: ['inbox', null],       // a message on Today
   plan: ['jobs', 'board'],        // a job's plan and the squad board
   sidePlan: ['jobs', 'side'],     // a side job's plan
+  journey: ['jobs', 'expeditions'], // a journey on the road (ui/journey.js)
   book: ['city', 'map'],          // the Book (Who's who and History since step 4), opened from a link in City's header
 });
 
@@ -131,7 +132,7 @@ export function tabBadges(state, { desk = false } = {}) {
 export function pageKind(ui) {
   const { screen } = ui;
   if (screen === 'inbox') return ui.openMessageId ? 'message' : null; // the Inbox tab ('mail') is a root with a selection, not a page
-  if (screen === 'jobs') return ui.plan ? 'plan' : ui.sidePlan ? 'sidePlan' : ui.clientPage ? 'client' : null;
+  if (screen === 'jobs') return ui.plan ? 'plan' : ui.sidePlan ? 'sidePlan' : ui.journey ? 'journey' : ui.clientPage ? 'client' : null;
   if (screen === 'crew') return ui.openRecruitId ? 'recruit' : ui.leadName ? 'leadName' : ui.openOperativeId ? 'runner' : null;
   if (screen === 'tong') return ui.buildView ? 'hallBuild' : ui.hallPage ? 'hall' : null;
   if (screen === 'lore') return 'book';
@@ -143,7 +144,7 @@ export function pageKind(ui) {
 }
 
 /** What a root view has open: nothing. */
-const NOTHING_OPEN = Object.freeze({ openMessageId: null, openOperativeId: null, openRecruitId: null, leadName: null, hallPage: null, buildView: null, tongsView: null, cityDistrict: null, clientPage: null, plan: null, sidePlan: null });
+const NOTHING_OPEN = Object.freeze({ openMessageId: null, openOperativeId: null, openRecruitId: null, leadName: null, hallPage: null, buildView: null, tongsView: null, cityDistrict: null, clientPage: null, plan: null, sidePlan: null, journey: null });
 
 /**
  * Back with no history (a direct link, a fresh load): the root view of the page's home tab, with no page
@@ -161,10 +162,10 @@ export function placeLabel(ui) {
   const kind = pageKind(ui);
   if (!kind) {
     const sub = ui[SUB_KEY[ui.screen]];
-    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs', runners: 'Runners' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
+    return { city: { map: 'City', districts: 'Districts', tongs: 'Tongs', runners: 'Runners' }, tong: { halls: 'Halls', armoury: 'the Armoury' }, crew: { roster: 'Roster', leads: 'Leads', wall: 'the Wall' }, jobs: { board: 'Jobs', heists: 'Heists', side: 'Side work', expeditions: 'Trips', clients: 'Clients' } }[ui.screen]?.[sub] ?? TAB_NAMES[ui.screen] ?? 'back';
   }
   if (kind === 'tong' || kind === 'name') return 'the tongs';
-  return { message: 'the message', plan: 'the job', sidePlan: 'the side job', client: 'the client', runner: 'the runner', recruit: 'the lead', leadName: 'the lead', book: 'the Book', hall: 'the hall', hallBuild: 'the build', district: 'the district' }[kind];
+  return { message: 'the message', plan: 'the job', sidePlan: 'the side job', journey: 'the journey', client: 'the client', runner: 'the runner', recruit: 'the lead', leadName: 'the lead', book: 'the Book', hall: 'the hall', hallBuild: 'the build', district: 'the district' }[kind];
 }
 
 /** The Back stack. `limit` keeps a long wander from growing for ever. */

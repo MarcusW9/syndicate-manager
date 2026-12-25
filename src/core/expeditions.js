@@ -1,7 +1,7 @@
 // Journeys (owner, 2026-12-24, drafts/PROPOSAL-journeys.md; expeditions until save v148, and still that in the code and the save). Pure logic.
 //
 // Our own tong's errands: a crew goes out for a week or more to get something specific (a weapon, cash, a recruit), sent from Jobs › Trips,
-// not the board. No client, no pay, no fame: the goal is the reward, and it is behind the last fight.
+// not the board. No client, no pay, no fame: the goal is the reward, and it is behind the last fight, the big one.
 //
 // The fights are the journey: `e.fights`, three to five, one every other day, settled when the crew sets out (planFights: who, how many, on
 // what map), so what a card shows is what they meet. Day 1 opens and names a contact or a place. A day between fights rolls on the goal's
@@ -11,9 +11,14 @@
 // Wounds stay with them from fight to fight, and a badly hurt runner sits the rest out. What they pick up (`e.haul`) is only the tong's when
 // they get home: coming home by choice, any day, keeps all of it; driven off in a fight, they get home with half.
 //
-// Each fight calls (engine 2, holdYard with `foes`): watch it, let them fight it, or come home. The call never blocks: carry on without
-// answering and they fight it on steady orders the next day, as jobs' fight calls do. Death only as any engine-2 fight allows (committed
-// risk, or pushing on at death's door): cautious and steady lose nobody. The fights count in the fight record only (record.js recordFight).
+// Every fight is engine 2, holdYard with `foes`. The little ones, all but the last (owner, 2026-12-25), happen on the day, on steady orders,
+// with nothing to answer: they always get through (streetFight), so what a little fight costs is wounds, never the journey and never a life,
+// and one of them is always left who can go on. Beaten in one, they fight their way past and pick nothing up. Each keeps a short record of
+// what happened, shot by shot (`fight.replay`), which the journey screen plays on the street (ui/journey.js).
+// The big one, the last, calls: watch it on the map, let them fight it, or come home with the haul and without the goal. The call never
+// blocks: carry on without answering and they fight it on steady orders the next day, as jobs' fight calls do. Beaten there, half the haul
+// is gone and so is the goal. Death only as any engine-2 fight allows (committed risk, or pushing on at death's door): cautious and steady
+// lose nobody. The fights count in the fight record only (record.js recordFight).
 //
 // Randomness: hashRng from the seed, the trip and the day for the days and the plan (so no other roll moves); the prize is made when the
 // crew sets out, and a fight draws from the run's stream as posts' fights do.
@@ -58,7 +63,9 @@ export const expeditionById = (state, id) => expeditionsOf(state).active.find((e
 const crewOf = (state, e) => e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter((o) => o && o.condition.injury !== 'dead' && !o.condition.missing);
 /** Who can still fight: a serious wound or worse sits out the rest of the journey. */
 const ableOf = (crew) => crew.filter((o) => ['healthy', 'light'].includes(o.condition.injury));
-const fightsWon = (e) => e.fights.filter((f) => f.done).length;
+/** Fights behind them, won or got through. */
+const fightsBehind = (e) => e.fights.filter((f) => f.done).length;
+const fightsWon = (e) => e.fights.filter((f) => f.done && !f.through).length;
 /** The next fight still to come, or null. */
 export const nextFight = (e) => e.fights.find((f) => !f.done) ?? null;
 
@@ -95,7 +102,7 @@ export function planFights(state, { id, goal, district, size = EXPEDITION.maxCre
     // The last fight is always the district's own force (the first listed); the ones before take turns.
     const force = last ? forces[0] : forces[(i + turn) % forces.length];
     const f = ROAD.forces[force];
-    const sizes = last ? ROAD.sizes.last : i >= 2 ? ROAD.sizes.later : ROAD.sizes.first;
+    const sizes = last ? (g.boss && f.boss ? ROAD.sizes.boss : g.light ? ROAD.sizes.light : ROAD.sizes.last) : i >= 2 ? ROAD.sizes.later : ROAD.sizes.first;
     const waves = sizes.map((n, w) => {
       const kinds = Array(Math.max(w === 0 ? 2 : 1, n - (EXPEDITION.maxCrew - size)) + (w === 0 ? lv.extra : 0)).fill(f.grunt);
       if (last && w === 0) kinds[0] = f.lead;
@@ -148,7 +155,7 @@ export function fightRead(state, trip, fight, edge, crewIds) {
   return reads.get(key);
 }
 
-/** The read before sending: the fights ahead, and the first and the last one's risk for this crew as they are today. Null with nobody picked. */
+/** The read before sending: the fights ahead, and the big one's risk for this crew as they are today. Null with nobody picked. */
 export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTRICTS[0]) {
   const crew = crewIds.filter((id) => state.crew.some((o) => o.id === id));
   if (!GOALS[goal] || !crew.length) return null;
@@ -158,7 +165,7 @@ export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTR
     const r = crewRoll(crew.map((id) => state.crew.find((o) => o.id === id)), stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district } });
     return { stat, op: r.op, value: r.value };
   });
-  return { fights, reads, first: fightRead(state, trip, fights[0], 0, crew), last: fightRead(state, trip, fights.at(-1), 0, crew) };
+  return { fights, reads, last: fightRead(state, trip, fights.at(-1), 0, crew) };
 }
 
 /** Can this crew go? Everyone free, one to EXPEDITION.maxCrew, no freelancers. */
@@ -197,7 +204,7 @@ export function sendExpedition(prev, { goal, district, crewIds }) {
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} They will be in ${districtText(district)} for ${g.days} days, with ${g.fights.length} fights on the way. They call you before each one. Their log is on Jobs › Trips.`,
+    body: `${g.pitch} They will be in ${districtText(district)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Trips.`,
     blocking: false, read: true,
   });
   return state;
@@ -255,7 +262,7 @@ function playDay(state, e, d, crew) {
   if (d >= e.days) { closeExpedition(state, e, e.fights.length ? tripOutcome(e) : 'met'); return; }
   const fight = nextFight(e);
   if (fight && d >= fight.day) {
-    if (ableOf(crew).length) callIn(state, e, d, crew, fight);
+    if (ableOf(crew).length) (fight.last ? callIn : streetFight)(state, e, d, crew, fight);
     else closeExpedition(state, e, tripOutcome(e), { text: 'Nobody was fit for another fight, so they turned for home with what they had.' });
     return;
   }
@@ -340,19 +347,78 @@ function find(state, e, d, crew, rng) {
   write(e, { day: d, tone: 'good', text: `${l?.text ?? 'A rumour, for later.'} Intel: +${INTEL_BONUS} on jobs in ${districtText(e.district)} until day ${state.day + INTEL_DAYS}.` });
 }
 
-/** How a journey cut short comes out: met once the last fight is won, a partial when only the last was left, else failed (as is a trip sent before journeys, which holds no fights). */
-export const tripOutcome = (e) => (!e.fights.length ? 'failed' : !nextFight(e) ? 'met' : fightsWon(e) >= e.fights.length - 1 ? 'partial' : 'failed');
+/** How a journey comes out: the goal is theirs once the big fight is won, and not before. */
+export const tripOutcome = (e) => (e.fights.length && !nextFight(e) ? 'met' : 'failed');
 
-/** A fight is about to start: the call. It never blocks (tickExpeditions fights it the next day if nobody answers). */
+/**
+ * A little fight, on its day, on steady orders, with nothing to answer (finishExpeditionFight says how it went). Played with the same engine
+ * as the big one, so the wounds are real ones. Mutates.
+ */
+function streetFight(state, e, d, crew, fight) {
+  write(e, { day: d, tone: 'bad', text: roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e)), street: true });
+  startExpeditionFight(state, e, { auto: true, street: true });
+  const done = closeMission(autoRun(state, 'steady'));
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, done);
+  const now = expeditionById(state, e.id); const how = now?.log.at(-1);
+  if (!how?.fight) return;
+  state.inbox.unshift({ // news, read already: the street has the rest
+    id: `exp-street-${e.id}-${d}`, type: 'job', day: state.day, kind: 'journey-fight',
+    subject: `${how.won ? 'A small fight won' : 'They got through a small fight'} in ${districtText(e.district)}`,
+    body: how.text, payload: { expeditionId: e.id }, blocking: false, read: true,
+  });
+}
+
+/**
+ * What happened in a little fight, short enough to save, for the street (ui/journey.js): { crew: [ids], foes: [[kind, round they came]],
+ * rounds: [[act]] }. An act is [who, from, to, how]: 'c' a runner's shot (crew index, enemy index, 0 missed 1 hit 2 out), 'e' an enemy's
+ * (enemy, runner, 0 1 or 2 down), 'o' an enemy out some other way and 'f' one who ran (index), 'd' a runner down some other way, 'u' one back
+ * on their feet. Read off the round's own lines, then squared with who is standing when the round ends.
+ */
+export function replayOf(events, crewIds) {
+  const foes = []; const rounds = []; const out = new Set(); const down = new Set(); const at = new Map();
+  const foe = (n) => at.get(n);
+  for (const ev of events.filter((x) => x.kind === 'battle' && x.guards)) {
+    for (const g of ev.guards) if (!at.has(g.n)) { at.set(g.n, foes.length); foes.push([ev.stage?.units?.[`e:${g.n}`]?.kind ?? 'hired', Math.max(1, ev.round ?? 1)]); }
+    if (ev.phase !== 'round') continue;
+    const acts = [];
+    const downNow = new Set(ev.runners.filter((r) => r.down).map((r) => crewIds.indexOf(r.id)));
+    const lastHit = new Map(ev.lines.map((l, i) => [l.kind === 'guard' && l.damage ? l.targetId : null, i]));
+    ev.lines.forEach((l, i) => {
+      if (l.kind === 'shoot' && l.guard != null) {
+        const c = crewIds.indexOf(l.actor?.id);
+        if (c < 0 || !at.has(l.guard) || out.has(l.guard)) return;
+        acts.push(['c', c, foe(l.guard), l.dropped ? 2 : l.success ? 1 : 0]);
+        if (l.dropped) out.add(l.guard);
+      } else if (l.kind === 'guard' && l.guard != null && l.targetId) {
+        const c = crewIds.indexOf(l.targetId);
+        if (c < 0 || !at.has(l.guard) || down.has(c)) return;
+        const falls = downNow.has(c) && lastHit.get(l.targetId) === i;
+        acts.push(['e', foe(l.guard), c, falls ? 2 : l.success && l.damage ? 1 : 0]);
+        if (falls) down.add(c);
+      }
+    });
+    const ran = ev.lines.some((l) => l.rule === 'flee');
+    for (const g of ev.guards) if (g.out && !out.has(g.n)) { out.add(g.n); acts.push([ran && g.hpExact > 0 ? 'f' : 'o', foe(g.n)]); }
+    crewIds.forEach((_, c) => {
+      if (downNow.has(c) && !down.has(c)) { down.add(c); acts.push(['d', c]); }
+      if (!downNow.has(c) && down.has(c)) { down.delete(c); acts.push(['u', c]); }
+    });
+    rounds.push(acts);
+  }
+  return { crew: [...crewIds], foes, rounds };
+}
+
+/** The big fight is about to start: the call. It never blocks (tickExpeditions fights it the next day if nobody answers). */
 function callIn(state, e, d, crew, fight) {
-  const text = (fight.last ? line(state, e, d, crew, 'call')?.text : null) ?? roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsWon(e));
+  const text = line(state, e, d, crew, 'call')?.text ?? roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
   write(e, { day: d, tone: 'bad', text });
   e.waiting = true;
   for (const op of crew) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, state.day + 1); // out until it's fought
   state.inbox.unshift({
     id: `exp-call-${e.id}-${fight.day}`, type: 'job', day: state.day, kind: 'expedition',
-    subject: `Fight ${fightsWon(e) + 1} of ${e.fights.length}: ${GOALS[e.goal].name.toLowerCase()}`,
-    body: `${text} Watch it and give the orders yourself, or let them fight it. If you carry on without answering, they fight it on their own.`,
+    subject: `The big fight: ${GOALS[e.goal].name.toLowerCase()}`,
+    body: `${text} What they came for is behind this one. Go in and watch it, let them fight it, or bring them home with what they are carrying. If you carry on without answering, they fight it on their own.`,
     options: [
       { id: 'fight', label: 'Watch the fight' },
       { id: 'auto', label: 'Let them fight it' },
@@ -369,8 +435,8 @@ export function EXPEDITION_RESOLVER(state, msg, optionId) {
   if (!e) { msg.resolved = true; msg.blocking = false; return; }
   if (optionId === 'give') {
     msg.resolved = true;
-    msg.payload.outcome = 'They turned for home with everything they were carrying.';
-    closeExpedition(state, e, tripOutcome(e), { text: 'You called them home before the fight. They kept everything they were carrying.' });
+    msg.payload.outcome = 'They turned for home with everything they were carrying, and without what they went for.';
+    closeExpedition(state, e, tripOutcome(e), { text: 'You called them home before the big fight. They kept everything they were carrying.' });
     return;
   }
   if (optionId !== 'fight' && optionId !== 'auto') return;
@@ -382,7 +448,7 @@ export function EXPEDITION_RESOLVER(state, msg, optionId) {
 }
 
 /** The next fight (engine 2, holdYard: rout them) on its own map in the district. Mutates the (cloned) state. */
-export function startExpeditionFight(state, e, { auto = false } = {}) {
+export function startExpeditionFight(state, e, { auto = false, street = false } = {}) {
   const tpl = expeditionTemplate(e.district, e.goal);
   const crew = ableOf(crewOf(state, e));
   const fight = nextFight(e);
@@ -391,7 +457,7 @@ export function startExpeditionFight(state, e, { auto = false } = {}) {
   b.startLines = [...startRound(b, nextRng(state))];
   const text = e.log.at(-1)?.text ?? 'Someone is in the way.';
   state.activeMission = {
-    jobId: fight.key, templateId: tpl.id, expedition: e.id, // jobId draws the map (ui/siteplan.js siteFor), so each fight has its own
+    jobId: fight.key, templateId: tpl.id, expedition: e.id, ...(street ? { street } : {}), // street: a little fight, never shown on the map; jobId draws the map (ui/siteplan.js siteFor), so each fight has its own
     crewIds: crew.map((o) => o.id), approach: 'loud', days: 0, bribe: 0,
     overwatch: null, wheels: null, standby: null, callIn: auto ? 'never' : 'every', orders: auto ? 'steady' : null,
     alert: 0, out: [], pending: null, wentLoud: true, battle: b, fought: true,
@@ -408,7 +474,8 @@ export function startExpeditionFight(state, e, { auto = false } = {}) {
 /**
  * The end of an expedition's fight (from mission.js finish): the fight's own costs as on a post (deaths only
  * as engine 2 allows; a pull-back saves everyone) and the fight record. Won, they take what was left behind and carry on (after the last
- * fight the goal is theirs, and tomorrow they go home); driven off, or with someone lost, the journey is over and half the haul with it.
+ * fight the goal is theirs, and tomorrow they go home); driven off the big one, or with someone lost, the journey is over and half the haul
+ * with it. A little one (`am.street`) can't end the journey or a life: beaten, they get past with their wounds and nothing picked up.
  * No fame or standing. Mutates.
  */
 export function finishExpeditionFight(state) {
@@ -424,7 +491,7 @@ export function finishExpeditionFight(state) {
   for (const id of am.untreated) {
     const op = state.crew.find((o) => o.id === id);
     if (!op || deaths.includes(op)) continue;
-    const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
+    const chance = am.street || state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
       op.condition.injuryDays = 21;
@@ -446,6 +513,11 @@ export function finishExpeditionFight(state) {
   }
   if (deaths.length) for (const op of state.crew) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));
+  if (am.street && e && !ableOf(crewOf(state, e)).length) { // somebody can always go on: whoever came out of it best keeps a light wound
+    const hp = new Map((am.events.findLast((x) => x.runners)?.runners ?? []).map((r) => [r.id, r.hpExact ?? r.hp]));
+    const best = [...survivors].sort((a, b) => (hp.get(b.id) ?? 0) - (hp.get(a.id) ?? 0))[0];
+    if (best) setInjury(best, 'light');
+  }
   const injuries = survivors.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury}, ${o.condition.injuryDays}d)`);
   for (const op of survivors) op.condition.fatigue = Math.min(100, op.condition.fatigue + EXPEDITION.fatigueFight);
   const growth = [];
@@ -454,9 +526,10 @@ export function finishExpeditionFight(state) {
     const won = !am.aborted && !deaths.length;
     e.waiting = false;
     for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey in ${districtText(e.district)}`).events);
-    line = won ? wonFight(state, e, survivors)
-      : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsWon(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;
-    if (!won) closeExpedition(state, e, tripOutcome(e), { text: line, fight: true, beaten: true });
+    if (am.street && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds);
+    line = won ? wonFight(state, e, survivors) : am.street ? gotThrough(state, e, survivors)
+      : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsBehind(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;
+    if (!won && !am.street) closeExpedition(state, e, tripOutcome(e), { text: line, fight: true, beaten: true });
     am.report.push(line);
   }
   const milestones = checkMilestones(state, survivors);
@@ -469,7 +542,7 @@ export function finishExpeditionFight(state) {
 /** A fight won: what they pick up, and on they go. Returns the line. Mutates. */
 function wonFight(state, e, crew) {
   const fight = nextFight(e);
-  const n = fightsWon(e);
+  const n = fightsBehind(e);
   const rng = hashRng(state.seed, 'expedition', e.id, 'loot', n);
   const cash = between(rng, EXPEDITION.loot.cash);
   e.haul.cash += cash;
@@ -480,17 +553,32 @@ function wonFight(state, e, crew) {
     text += ` and ${aPiece(item)}`;
   }
   text += '.';
-  if (fight) fight.done = true;
-  e.edge = 0;
-  write(e, { day: Math.min(e.days, fight?.day ?? state.day - e.startDay), tone: 'good', text, fight: true, won: true });
-  // A runner who can't fight on still travels with them; they are away as long as the journey is.
-  for (const op of crewOf(state, e)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, e.endDay, state.day + 1);
+  carryOn(state, e, fight, { tone: 'good', text, fight: true, won: true });
   return text;
 }
 
+/** Beaten in a little fight: past them all the same, hurt and with nothing to show for it. Returns the line. Mutates. */
+function gotThrough(state, e, crew) {
+  const fight = nextFight(e);
+  const text = roadLine(state, e, ROAD_LINES.through, crew, fightsBehind(e));
+  if (fight) fight.through = true;
+  carryOn(state, e, fight, { tone: 'warn', text, fight: true, through: true });
+  return text;
+}
+
+/** A fight behind them: the log's line, and on they go. Mutates. */
+function carryOn(state, e, fight, entry) {
+  if (fight) fight.done = true;
+  e.edge = 0;
+  // The big fight is written on its own day, though it may be answered the day after; a little one is always today's.
+  write(e, { day: Math.min(e.days, fight?.last ? fight.day : state.day - e.startDay), ...entry });
+  // A runner who can't fight on still travels with them; they are away as long as the journey is.
+  for (const op of crewOf(state, e)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, e.endDay, state.day + 1);
+}
+
 /**
- * The trip ends: the close line, the goal's reward (met: the prize; partial: a lesser piece, half the sum, a
- * rookie's name; failed: only the haul), the haul (half of it if they were driven off: `beaten`), everyone home today, a report with the
+ * The trip ends: the close line, the goal's reward (met only: the big fight won; until 2026-12-25 a trip that fell at the last fight brought a
+ * lesser prize, and older reports say `partial`), the haul (half of it if they were driven off: `beaten`), everyone home today, a report with the
  * days out. Mutates.
  */
 export function closeExpedition(state, e, outcome, { text = null, fight = false, beaten = false } = {}) {
@@ -500,24 +588,24 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   if (text) write(e, { day: d, tone: fight ? (outcome === 'met' ? 'good' : 'warn') : 'warn', text, ...(fight ? { fight: true } : {}) });
   if (crew.length) {
     const l = line(state, e, d, crew, `close.${outcome}`, { joss: false, aside: false, key: ':close' });
-    if (l) write(e, { day: d, tone: outcome === 'met' ? 'good' : outcome === 'partial' ? 'plain' : 'warn', text: `${l.text}${outcome === 'partial' ? '' : jossClose(state.seed, e.id, e.goal, outcome === 'met')}`, close: outcome });
+    if (l) write(e, { day: d, tone: outcome === 'met' ? 'good' : 'warn', text: `${l.text}${jossClose(state.seed, e.id, e.goal, outcome === 'met')}`, close: outcome });
   }
   const results = [];
-  if (outcome === 'met' || outcome === 'partial') {
+  if (outcome === 'met') {
     if (e.goal === 'weapon') {
-      const item = outcome === 'met' ? e.prize.item : makeItem(state, e.prize.item.type, hashRng(state.seed, 'expedition', e.id, 'lesser')() < 0.5 ? 'verified' : 'standard');
+      const { item } = e.prize;
       (state.stash ??= []).push(item);
       results.push({ tone: 'good', text: `To the stash: ${item.name ? `${item.name} (${itemName({ ...item, tier: null }).toLowerCase()})` : itemName(item)}.`, tier: item.tier, ...(item.perks?.length ? { perks: [...item.perks] } : {}) });
     }
     if (e.goal === 'cash') {
-      const sum = Math.round((e.prize.cash * (outcome === 'met' ? 1 : 0.5)) / 50) * 50;
+      const sum = e.prize.cash;
       moveCash(state, sum, 'A journey paid');
       results.push({ tone: 'good', text: `Brought home ${money(sum)}.` });
     }
     if (e.goal === 'recruit') {
-      const r = outcome === 'met' ? e.prize.recruit : generateRecruit(state, { role: e.prize.recruit.role, quality: 'rookie' });
+      const r = e.prize.recruit;
       (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
-      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, ${outcome === 'met' ? 'will meet you' : 'is a name to follow up'}: in Roster › Leads for ${LEAD_DAYS} days.` });
+      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, will meet you: in Roster › Leads for ${LEAD_DAYS} days.` });
     }
   }
   // The haul: half the cash and half the pieces (an odd one stays with them) when they were driven off.
@@ -529,7 +617,8 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   const list = (sum, pieces) => [sum ? money(sum) : '', ...pieces.map(aPiece)].filter(Boolean).join(', ');
   if (cashHome || home.length) results.push({ tone: 'good', text: `Picked up on the way: ${list(cashHome, home)}.` });
   if (cash > cashHome || items.length > home.length) results.push({ tone: 'bad', text: `Left behind when they were driven off: ${list(cash - cashHome, items.slice(home.length))}.` });
-  if (e.fights.length) results.push({ tone: 'plain', text: `Fights won: ${fightsWon(e)} of ${e.fights.length}.` });
+  const through = fightsBehind(e) - fightsWon(e);
+  if (e.fights.length) results.push({ tone: 'plain', text: `Fights won: ${fightsWon(e)} of ${e.fights.length}.${through ? ` Got past ${through} more without winning.` : ''}` });
   if (e.finds.length) results.push({ tone: 'plain', text: `Found on the way: ${e.finds.join('; ')}.` });
   if (e.spent) results.push({ tone: 'plain', text: `Spent on the way: ${money(e.spent)}.` });
   const hurt = crew.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury})`);
@@ -544,14 +633,14 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   const ex = expeditionsOf(state);
   ex.active = ex.active.filter((x) => x !== e);
   state.expeditions = ex;
-  const word = { met: 'got it', partial: 'part of it', failed: 'came back without it' }[outcome];
+  const word = outcome === 'met' ? 'got it' : 'came back without it';
   state.inbox.unshift({
     id: `exp-${e.id}-${state.day}`, type: 'report', day: state.day,
     subject: `${g.name}, ${districtText(e.district)}: ${word}`,
     body: [...e.log.map((l) => l.text), ...results.map((r) => r.text)].join(' '),
     back: { crewIds: [...e.crewIds], pay: 0, away: true, expedition: true },
     timeline: {
-      result: outcome === 'met' ? 'completed' : outcome === 'partial' ? 'aborted' : 'setback',
+      result: outcome === 'met' ? 'completed' : 'setback',
       steps: [], outcome: results,
       days: markDays(e.log, 'trip'),
       expedition: { goal: e.goal, district: e.district, outcome },
@@ -560,7 +649,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   });
 }
 
-/** Pull a crew out early (any day it isn't waiting on a call): everyone home today with the whole haul; the goal is met only if the last fight was won. */
+/** Pull a crew out early (any day it isn't waiting on a call): everyone home today with the whole haul; the goal is met only if the big fight was won. */
 export function pullOutExpedition(prev, id) {
   const e0 = expeditionById(prev, id);
   if (!e0 || e0.waiting) return prev;
@@ -575,6 +664,6 @@ export function expeditionsOut(state) {
   return expeditionsOf(state).active.map((e) => ({
     id: e.id, goal: e.goal, name: GOALS[e.goal].name, district: e.district, crewIds: e.crewIds,
     day: Math.min(e.days, Math.max(0, state.day - e.startDay)), days: e.days, endDay: e.endDay, returnDay: e.endDay,
-    log: e.log, waiting: e.waiting, progress: fightsWon(e), need: e.fights.length, fightDays: e.fights.map((f) => f.day), haul: e.haul,
+    log: e.log, waiting: e.waiting, progress: fightsBehind(e), need: e.fights.length, fightDays: e.fights.map((f) => f.day), haul: e.haul,
   }));
 }
