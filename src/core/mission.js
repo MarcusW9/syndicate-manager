@@ -59,7 +59,7 @@ import { playGetaway, getawayPilot, homeHallOf, FOLLOW } from './piloting.js';
 import { lineText } from './fighttext.js';
 import { HOME_HALL } from '../data/halls.js';
 import { crewOf, actors, overwatchOp, standbyOp, standbyReady, driver, onJob, opById, grow, record, takeWhy, addNeural } from './run.js';
-import { FIGHT } from '../data/fights.js';
+import { FIGHT, UNCALLED } from '../data/fights.js';
 import { startBattle, runBattle, resolveBattleDecision, guardsUp, guardCount, handOffFight, pullBack } from './runbattle.js';
 import { describeFightPending, fightChoices, callinFight, startFight, canClear, fightTypeOf, backupRead, addBackupRead } from './runfight.js';
 export { runBattle, handOffFight, pullBack };
@@ -1468,7 +1468,14 @@ function finish(state) {
       }
     }
   }
-  const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId));
+  // A runner who turned up in a fight uncalled (2026-12-25, core/runfight.js turnUp): not on the job (no pay, no days away), but what they learned
+  // and the wound they took are theirs, and the report says why they were there.
+  const uncalled = (am.uncalled ?? []).map((u) => ({ ...u, op: opById(state, u.id) })).filter((u) => u.op && !survivors.includes(u.op) && !deaths.includes(u.op));
+  for (const { op } of uncalled) {
+    op.condition.fatigue = Math.min(100, op.condition.fatigue + UNCALLED.fatigue);
+    op.history.push(`Day ${state.day}: turned up to help at the ${tpl.name}`);
+  }
+  const growthEvents = (am.growth ?? []).filter((e) => survivors.some((o) => o.id === e.opId) || uncalled.some((u) => u.id === e.opId));
   const graduatedOps = survivors.filter((o) => (am.graduated ?? []).includes(o.id));
   const growthLines = growthEvents.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`);
   for (const op of graduatedOps) {
@@ -1530,6 +1537,7 @@ function finish(state) {
         body: `${op.name} is at ${c.neuralLoad}/100. It doesn't slow them down, but a job that ends this high leaves more chrome showing. Rest brings it down.`, blocking: false, read: false });
     }
   }
+  for (const { op } of uncalled) if (op.condition.injury !== 'healthy') injuries.push(`${op.handle} (${op.condition.injury}, ${op.condition.injuryDays}d)`);
   // Left behind in a fight (slice 1 of the battle rework): missing for a week, then back badly hurt. Slice 4 builds the rescue, the ransom and the waiting.
   for (const m of am.missing ?? []) {
     const op = opById(state, m.id);
@@ -1601,7 +1609,7 @@ function finish(state) {
   const acted = (op) => events.some((e) => e.actor?.id === op.id || e.actor === op.id || (e.lines ?? []).some((l) => l.actor === op.id || l.actor?.id === op.id));
   const waited = survivors.find((op) => placeOf(op) === 'standby' && !am.standby?.joined && !acted(op)) ?? null;
   const hurtHere = {};
-  for (const op of survivors) {
+  for (const op of [...survivors, ...uncalled.map((u) => u.op)]) {
     const missing = (am.missing ?? []).some((m) => m.id === op.id);
     const hit = missing || events.some((e) => e.injury?.id === op.id || (e.hurt ?? []).some((h) => h.id === op.id));
     if (hit && (missing || op.condition.injury !== 'healthy')) hurtHere[op.id] = { severity: op.condition.injury, days: op.condition.injuryDays, missing };
@@ -1614,7 +1622,8 @@ function finish(state) {
   for (const op of levelled) if (survivors.some((o) => o.id === op.id)) (grew[op.id] ??= []).push({ text: 'Ready to learn something new' });
   const earnedBefore = new Map(survivors.map((op) => [op.id, new Set(op.earned ?? [])]));
   const people = survivors.length ? peopleOf(events, { hurt: hurtHere, grew, standby: waited ? { id: waited.id, handle: waited.handle } : null,
-    crew: survivors.filter((op) => op !== waited).map((op) => ({ id: op.id, handle: op.handle, role: op.role, place: placeOf(op) })) }) : null;
+    crew: [...survivors.filter((op) => op !== waited).map((op) => ({ id: op.id, handle: op.handle, role: op.role, place: placeOf(op) })),
+      ...uncalled.map(({ op }) => ({ id: op.id, handle: op.handle, role: op.role, place: 'uncalled' }))] }) : null;
   state.inbox.unshift({
     id, type: 'report', day: state.day, subject,
     body: [...steps, ...results.map((o) => o.text)].join(' '),

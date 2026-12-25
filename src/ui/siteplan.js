@@ -446,7 +446,7 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * out: people already back at the van hurt. speed: a function giving the current pace (1 normal, lower faster).
  * site: the district's site plan (data/sites.js).
  */
-export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, say = null, sides = null, crew = null }) {
+export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, banner = null, say = null, sides = null, crew = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given, 'plain', given.look, svg.dataset.city) : null; // the new fight look (2026-12-22): small people on a tilted floor
@@ -811,7 +811,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     pin: (id, at) => { if (at) fightAt.set(id, at); else fightAt.delete(id); },
     // The fight box round everyone; pushed in (tight) round a few for a spotlight or a special move, a quicker move.
     frame: (list, { tight = false, close = false, perch = false, bars = false } = {}) => { const box = frameOn(list, { close, perch, bars }); if (box) panTo(box, reduced() || pace() === 'resolve' ? 0 : tight ? 420 : 700); },
-    bodies, perch: street ? P.perch : null, pace, reduced, caption: (text, tier) => caption?.(text, tier), say: (entry) => say?.(entry),
+    bodies, perch: street ? P.perch : null, pace, reduced, caption: (text, tier) => caption?.(text, tier), banner: (x) => banner?.(x), say: (entry) => say?.(entry),
     speed, sound: (id, o) => playSound(id, { ...o, pace: pace() }), onUnits: (cue) => sides?.units(cue), onHp: (id, f) => sides?.hp(id, f), onAct: (id, w) => sides?.act(id, w),
   });
   // Run and gun (2026-12-19): letterbox bars over the map from the run's first picture to its last, as the stage plays it (not as the rules
@@ -827,6 +827,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       st.reset();
       sides?.hide();
       clearFight();
+      for (const [id, u] of Object.entries(c.stage?.units ?? {})) if (u.guest) tok(id)?.remove(); // nobody sent for them: they go home, not on with the crew
       // Everyone aboard (a fight out to the van: Run and gun, 2026-12-19, or any boarding fight that ends with all in): they are at the van, so
       // the map leaves them there and the walk out after it (enter 'out') has nothing left to walk, not a jump back to where they went in.
       const crew = Object.entries(c.stage?.units ?? {}).filter(([id]) => !id.startsWith('e:'));

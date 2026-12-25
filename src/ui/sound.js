@@ -91,6 +91,7 @@ export function stepSounds(s, units = {}) {
     case 'rush': add('rush', 0, s.id); break;
     case 'special': add('special', 0, s.id); break;
     case 'van': if (s.mode !== 'board') add('van', 0); break;
+    case 'uncalled': add('door', 0); break;
     case 'helpDoor': if (dur) add('door', 0); break;
     case 'helpShot': add(gunOf(units[s.from]), 0, s.from); add('hitThem', 140, s.to); if (s.fell) add('kill', 300, s.to); break;
     default: break;

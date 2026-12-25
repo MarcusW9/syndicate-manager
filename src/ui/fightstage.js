@@ -33,7 +33,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, leaves: 130, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // leaves: among the small people the gun comes up first, and the round leaves it this far into the shot (2026-12-25) // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { uncalled: 2000, cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, leaves: 130, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // leaves: among the small people the gun comes up first, and the round leaves it this far into the shot (2026-12-25) // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -126,6 +126,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     push({ do: 'helpShot', from, to, fell: !!helpShot.dropped, amount: helpShot.hpDamage ?? 0, dur: ms(MS.helpShot) });
     adv(MS.helpShot);
   } else if (helping) { push({ do: 'helpDoor', at: stage.door ?? stage.van, dur: ms(MS.helpDoor) }); adv(MS.helpDoor); }
+  // A runner nobody sent for (2026-12-25; mockup docs/mockups/2026-12-19-day-hub/35) comes in as the round ends: at their line, below.
+  const came = (cue.lines ?? []).find((l) => l.key === 'uncalledIn');
+  const cameId = came ? came.actor?.id ?? came.actor : null;
   // Carried aboard this round (Run and gun): on the way to the van at their carrier's side (theirs, if carried too), not making their own way.
   const boardAt = (id, depth = 0) => {
     const u = units[id]; const c = u.carried && u.stance === 'aboard' && units[u.carried] && depth < 4 ? boardAt(u.carried, depth + 1) : null;
@@ -135,6 +138,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   let moved = 0;
   for (const [id, u] of Object.entries(units)) {
     const before = prev[id];
+    if (id === cameId && !before && K > 0) continue; // they come in at their own line, as the round ends
     // Carried aboard this round (Run and gun): on the way to the van at their carrier's side, not making their own way there.
     const at = boardAt(id);
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
@@ -198,6 +202,10 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   const fallOut = (id, kind) => { push({ do: 'fallHold', id, kind, who: handle(id), dur: ms(FALL[kind].hold) }); adv(FALL[kind].hold); push({ do: 'fallEnd', id }); push({ do: 'camera', focus: null }); };
   lines.forEach((l, i) => {
     const rule = l.rule ?? l.kind;
+    if (l === came && K > 0 && units[cameId] && !prev[cameId]) { // the banner holds, then they run in
+      push({ do: 'uncalled', id: cameId, slots: l.slots ?? {}, hold: ms(MS.uncalled) }); adv(MS.uncalled);
+      push({ do: 'enter', id: cameId, fromAt: stage.door ?? stage.van, at: units[cameId].at, stance: 'up', dur: ms(MS.enter) }); adv(MS.enter);
+    }
     // Commentary: the director's beat, said as it starts (the strip and the log read it; a fight can be followed without watching).
     const opening = beatAt.get(i);
     if (opening) {
@@ -2254,6 +2262,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'specialEnd': cinema(false); unspot(); if (s.look === 'ricochet') ricoEnd(s.hold ?? 900); else ricoClear(); put(host(s.id), drawn[s.id]?.at, 260); break;
+      case 'uncalled': deps.onUnits?.(cue); marks(stage); deps.banner?.({ id: s.id, title: word('uncalled.title'), text: word(s.slots.partner ? 'uncalled.sayPartner' : 'uncalled.say', s.slots), hold: s.hold }); break;
       case 'caption': {
         // A clutch finish gets the showcase's weight: the big gold plate on whoever did it, and a bigger caption (tier 'clutch').
         const clutch = isClutch(s.key);
@@ -2299,13 +2308,16 @@ export function createStage(svg, deps) {
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
       const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock, small: !!deps.bodies });
-      deps.onUnits?.(cue);
+      // A runner nobody sent for isn't shown (cover mark, card) before their banner: the strip and the marks are drawn again as it comes up.
+      const late = script.steps.find((s) => s.do === 'uncalled')?.id;
+      const before = late ? { ...stage, units: Object.fromEntries(Object.entries(stage.units).filter(([id]) => id !== late)) } : stage;
+      deps.onUnits?.(late ? { ...cue, stage: before } : cue);
       const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;
       spentWatch = script.spentWatch;
       clock = script.clock;
       deps.frame(barred([...Object.values(drawn).filter((d) => !HIDDEN.has(d.stance)).map((d) => d.at), ...Object.values(script.final).filter((f) => !f.hidden).map((f) => f.at)]));
-      marks(stage);
+      marks(before);
       glassSet(stage, cue.lines ?? []);
       // A round starts with a switch; the fight's end with its sting (won or held: the win; anything else: the pull out).
       if (cue.phase === 'round') deps.sound?.('tick');

@@ -132,6 +132,12 @@ export const FIGHT = {
   deck: { blind: 0.25, takeOver: 2 },
 };
 
+// A runner nobody sent for (2026-12-25, owner; drafts/OPTIONS-core-loop.md G2): a free runner from the tong who is near the job may turn up, once
+// a job, at the end of a round (never the first) in which more enemies came in, or with someone down or at `hurt` of their HP or less. `chance` is for one runner nearby; each one more adds `each` (up to
+// `most` of them), and a partner of someone in the fight adds `partner`. Near: they live in the fight's district, or in the next one and are
+// passing through today (`passing`, their own draw each day). `fatigue`: what the fight takes out of them.
+export const UNCALLED = { chance: 0.25, each: 0.05, most: 2, partner: 0.2, passing: 0.4, hurt: 0.5, tired: 60, fatigue: 10 };
+
 // Enemies at their default toughness: HP, where they stand, and the deck their threats are drawn
 // from (shuffled per enemy, seeded by the fight). Fleeing is side-wide (see fleeBelow).
 export const ENEMIES = {

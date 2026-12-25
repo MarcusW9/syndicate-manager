@@ -16,6 +16,7 @@ export const QUIET_LINES = {
   overwatch: 'Watched the crew\'s back; never had to fire.',
   wheels: 'Kept the engine running and got them home.',
   standby: 'Waited on standby; not needed.',
+  uncalled: 'Came to help without being called.',
 };
 
 /** Pieces of a line, filled from the run's events. */

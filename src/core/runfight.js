@@ -16,7 +16,7 @@
 
 import { seriousGuard } from './gear.js';
 import { nextRng } from './random.js';
-import { hashRng } from './rng.js';
+import { hashRng, hash01 } from './rng.js';
 import { riskLabel } from './risk.js';
 import { direct } from './director.js';
 import { stageSpots, stageNeed, layoutFight, enemyUnit, paneSpots, paneBroken } from './fightmap.js';
@@ -29,11 +29,11 @@ import { NAMES } from '../config/names.js';
 import { HOME_HALL } from '../data/halls.js';
 import { templateById } from './jobs.js';
 import { XP } from './development.js';
-import { noteInjury } from './earned.js';
+import { noteInjury, earnedOf } from './earned.js';
 import { ALERT_MAX, ordersDecision } from './incidents.js';
 import { overwatchOf } from './battle.js';
 import { fightLeadOf } from './lead.js';
-import { FIGHT, FIGHT_JOBS, ENEMIES } from '../data/fights.js';
+import { FIGHT, FIGHT_JOBS, ENEMIES, UNCALLED } from '../data/fights.js';
 import { FIGHT_TEXT } from '../data/fightText.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
@@ -77,7 +77,7 @@ export function stageOf(b, actions = null) {
   const act = new Map((actions ?? []).map((a) => [a.opId, { kind: a.action, target: a.target ?? null }]));
   const trim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== false));
   const units = {};
-  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : r.shotgun ? 'shotgun' : null }); } // gun: which gun sound (ui/sound.js); picture only
+  for (const r of b.runners) { const u = lay.units[r.id]; units[r.id] = trim({ side: 'crew', guest: r.guest, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, from: u.from, carried: u.carried, act: act.get(r.id), look: r.look, blow: r.blow, arrow: r.arrow, beam: r.beam, gun: r.assault ? 'assault' : r.aim ? 'rifle' : r.shotgun ? 'shotgun' : null }); } // gun: which gun sound (ui/sound.js); picture only
   for (const e of b.enemies) { const u = lay.units[enemyUnit(e.n)]; units[enemyUnit(e.n)] = trim({ side: 'enemy', n: e.n, kind: e.kind, at: u.at, cover: u.cover, mark: u.mark, stance: u.stance, entrance: u.entrance }); }
   const p = lay.points;
   const panes = paneSpots(b.spots); // glass: the floor's panes, each whole or shot out (ui/fightstage.js)
@@ -255,6 +255,46 @@ function drawAhead(state, am) {
 }
 
 /**
+ * Who is near a fight in this district today without having been sent (2026-12-25, UNCALLED): free, unhurt and rested runners of the tong who
+ * live there, or who live in the next district and are passing through today. [{ op, how: 'home' | 'passing', partner }], partner: the handle
+ * of someone in the fight they are partners with, or null.
+ */
+export function nearby(state, am, district = templateById(am.templateId)?.district) {
+  const busy = new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]);
+  const inIt = (am.battle?.runners ?? []).filter((r) => !r.withdrawn && !r.dead && !r.guest);
+  return state.crew.filter((op) => !op.freelance && !busy.has(op.id) && availability(state, op).ok && op.condition.injury === 'healthy' && op.condition.fatigue <= UNCALLED.tired)
+    .map((op) => {
+      const rounds = helpArrival(op, district); // 2: the same district, 3: the next one
+      const how = rounds <= 2 ? 'home' : rounds === 3 && hash01(state.seed, state.day, op.id, 'passing') < UNCALLED.passing ? 'passing' : null;
+      return how && { op, how, partner: inIt.find((r) => earnedOf(op, 'crew_anchor', { partner: r.id }))?.handle ?? null };
+    }).filter(Boolean);
+}
+
+/**
+ * A runner nobody sent for (owner, 2026-12-25; drafts/OPTIONS-core-loop.md G2): at the end of a round in which more enemies came in, or with someone
+ * down or badly hurt, one runner who is near may turn up, a partner first, and fights from the next round. Never in round 1. Once a job, on main jobs only (no raid, post or journey), not in Run and gun or once the van
+ * is boarding. The draw is the fight's own (a hash, never the run's stream), so a fight without one plays as it always did, and no plan or
+ * call ever counts on it. They are not on the job: they fight as `guest` (never down, dead or left behind) and go home after.
+ */
+function turnUp(state, am, lines) {
+  const b = am.battle;
+  if (am.uncalled || am.raid || am.post || am.expedition || b.end || b.run || b.round < 2 || (b.type === 'holdExtract' && b.stage === 1) || !Fight.enemiesUp(b).length) return [];
+  if (!b.runners.some((r) => !r.dead && !r.withdrawn && (r.down || r.hp <= r.max * UNCALLED.hurt)) && !lines.some((l) => l.kind === 'arrive')) return [];
+  const near = nearby(state, am);
+  if (!near.length) return [];
+  const partners = near.filter((x) => x.partner);
+  const chance = UNCALLED.chance + UNCALLED.each * Math.min(UNCALLED.most, near.length - 1) + (partners.length ? UNCALLED.partner : 0);
+  const draw = hashRng(state.seed, 'uncalled', am.jobId, am.step);
+  if (draw() >= chance) return [];
+  const from = partners.length ? partners : near;
+  const { op, how, partner } = from[Math.floor(draw() * from.length)];
+  const seat = b.runners.length + (b.reinforce ?? []).filter((h) => !h.in).length;
+  const runner = { ...Fight.runnerOf(op, am.approach, seat, [...actors(state, am), op]), guest: true };
+  am.uncalled = [{ id: op.id, how, partner }];
+  return Fight.joinUncalled(b, runner, { how, partner });
+}
+
+/**
  * Play the fight's next round (the same call as engine 1's runBattle). change: Take Command at the round's
  * boundary, { risk, orders: { [opId]: ORDER } }; anyone without a new order keeps theirs (the crew's own, or
  * what the player set). Before the round resolves, an authored dilemma that holds pauses the fight as a call-in
@@ -314,6 +354,7 @@ function playOn(state, am, rng) {
   const r = Fight.playRound(b, rng);
   const lines = [...b.startLines, ...r.lines];
   b.startLines = [];
+  lines.push(...turnUp(state, am, lines));
   if (b.overwatch && am.overwatch) {
     am.overwatch.left = b.overwatch.left;
     if (r.neural) addNeural(opById(state, b.overwatch.id), r.neural);
@@ -531,7 +572,7 @@ function fightInjuries(state, am, b) {
     hurt.push({ id: op.id, handle: op.handle, severity: injury });
     if (injury === 'serious') out(op.id);
   }
-  for (const r of b.runners.filter((x) => x.withdrawn && !x.dead)) out(r.id);
+  for (const r of b.runners.filter((x) => x.withdrawn && !x.dead && !x.guest)) out(r.id);
   // The sniper on the perch (FIGHT.sniper): knocked off, a serious wound and off the job; hurt, the wound their HP left says (as a runner's).
   const ow = b.overwatch; const sop = ow && ow.max != null && ow.hp < ow.max ? opById(state, ow.id) : null;
   if (sop) {

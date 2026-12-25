@@ -317,6 +317,18 @@ The stat line's slice 3 (owner's calls: `drafts/PROPOSAL-stats.md` section 12; n
 - **The chair** (the runner on overwatch with a cyberdeck, named as leader on the board) re-orders one runner a round to cover the worst shot nobody answers, once a fight (twice at Leadership 16+): `chairDirects` in `startRound`, after the telegraph. The runner is the toughest of those attacking, closing in, taking cover or moving (never the protected tech, whoever pulls out, or the one shot at); the change lasts the round (`b.override`, as a call-in's). No roll. A radio call (backup or alarm) that gets through cuts the link the next round (`b.lead.cut`). The round screen's Leading block (`fightview.js leadView`) shows what the chair sees coming: arrivals already called, the next pressure arrival, the recipe's waves, and with Awareness 14+ the first enemy's next card when its deck has not run out.
 - **The cyberdeck on overwatch** (`GEAR.deck.overwatch`: Hacking, 3 uses, neural +10 a use, indoors, no damage) does one thing a round before the crew (`deckPlan`, shared with the preview): a drone up is disabled on a hit or taken over on a strong one (`e.hacked`, `FIGHT.deck.takeOver` rounds: not an enemy, it fires on the enemy at the round's end, then drops); else a radio call nobody is jamming is cancelled; else the worst open shot is blinded (`t.blind`, `FIGHT.deck.blind` off its chance). The stage draws it as the jam's signal from the perch.
 
+## A runner nobody sent for (2026-12-25, save v151)
+
+`core/runfight.js turnUp`, at the end of each round (from round 2) of a main job's fight; never on a raid, a post, a journey, Run and gun, or once the van is boarding. Numbers: `data/fights.js UNCALLED`.
+
+- **When:** more enemies came in this round, or someone is down or at half HP or less, and enemies are still up. Once a job (`am.uncalled`).
+- **Who** (`nearby`): free, unhurt, fatigue 60 or less, not on the job in any seat, and living in the job's district or, from the next one, passing through that day (40%, a hash of the day). A partner (`crew_anchor`) of someone in the fight goes first.
+- **Chance:** 25%, +5% for each more who is near (two at most), +20% with a partner near. A hash of the seed, the job and the step, never the run's rolls: a fight without one plays as it did before the rule, and a reload draws the same.
+- **In the fight** they are `guest` on the runner. They drag anyone down clear (stable) as they come in and fight from the next round. They pull out on their own at the crew's risk level, at steady's on Committed, and no call-in asks about them. At 0 HP they break off (`shotGuest`), never down. When none of the crew is left in it, they go too: never dead or left behind. `outcomeOf` caps the wound at light.
+- **While it lasts** they can't be sent elsewhere or let go (`core/crew.js guestsOf`).
+- **After:** they are not in `am.crewIds`, so no pay, days away or later fights. `finish()` keeps what they learned, adds 10 fatigue and a line in their history, and gives them a row on the report.
+- **On the map:** the stage step `uncalled` (the gold banner, `ui/watch.js showBanner`, two seconds at Watch), then `enter`, at their line. No banner at Resolve.
+
 ## Playing hurt (2026-12-25, save v150)
 
 Numbers in `core/crew.js HURT` and `INJURY_DAYS`. A serious wound takes 28 days; for the last ten (`condition.patched`, set by `core/time.js`) the runner is **patched up**: a light wound's rolls and HP, and only the player can put them on a job (`availability` says `ok: false, patched: true`, so no automatic picker takes them).
