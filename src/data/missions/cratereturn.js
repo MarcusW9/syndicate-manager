@@ -165,7 +165,7 @@ export const CRATE_RETURN = {
         },
         {
           id: 'abort',
-          label: 'Abort: shelter the load and cancel collection',
+          label: 'Abort: shelter the load and cancel the delivery',
           kind: 'abort',
           stat: 'cool',
           difficulty: 0,

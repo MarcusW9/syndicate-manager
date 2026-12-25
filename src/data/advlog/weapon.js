@@ -120,7 +120,7 @@ export default {
     ],
     combat: [
       'A discussion over the price got physical before anybody drew a weapon. {who} left bruised, with the lead intact.', // fixed: fewer {item}
-      'Two people decided {who} looked easier to push around than expected. Nobody reached for a gun, but the furniture suffered.',
+      'Two people tried to push {who} around and found it harder than expected. Nobody reached for a gun, but the furniture suffered.',
       'Two people decided {who} looked easy to push around. The furniture lost, {who} won, and the stall owner sent us the bill.',
       'Two people decided {who} looked easy to push around. {who}\'s report, in full: "They started it. The chair finished it."',
     ],
@@ -129,7 +129,7 @@ export default {
       '{who} slipped through the wrong door and met the person holding the keys. Getting back out cost the crew a little cash.',
     ],
     piloting: [
-      'A shortcut ended behind a delivery truck with nowhere to turn. {who} lost the tail getting back onto the road.',
+      'A shortcut ended behind a delivery truck with nowhere to turn. By the time {who} got back onto the road, the van they were following was gone.',
       'The crew\'s transport was clamped during a meeting. Paying for its release ate into the day\'s cash.', // v2
       'The van carrying {item} got boxed in at a loading lane, and so did {who}. By the time the lane cleared, the seller was gone.', // fixed: "the vehicle following {item}" was the wrong way round
     ],
@@ -143,9 +143,9 @@ export default {
       'A shop needed someone to return a hired trolley. The errand paid {cash} and took one street.', // v2
     ],
     gear: [
-      '{who} picked up a box of usable weapon parts nobody at the stall wanted to count.',
-      'An unwanted hard case came with its keys still taped inside. The crew kept it.', // v2
-      'A repairer let the crew keep a sealed cleaning kit after they carried a cabinet upstairs.', // v2
+      '{who} picked something usable out of a crate nobody at the stall wanted to count.',
+      'An unwanted hard case came with its key taped to the lid. The crew kept what was inside.', // v2
+      'The crew carried a cabinet upstairs for a repairer, who paid with something off the shelf.', // v2
     ],
     rumour: [
       'The hunt turned up a rumour about another sale in {district}. Nothing useful today, but Joss wrote it down.',
@@ -169,7 +169,7 @@ export default {
 
   callbackContact: {
     lead: [
-      '{contact} had another name by the time {who} came by again. This one sounded closer to {item}.',
+      '{contact} had another name to offer by the time {who} came by again. This one sounded closer to {item}.',
       '{contact} remembered one more detail about the person carrying {item}. It was enough to move the hunt on.',
       '{contact} admitted the first story had left something out. {item} hadn\'t been sold yet.',
       'An old receipt jogged {contact}\'s memory. There had been a second person at the handover.', // v2
@@ -180,20 +180,20 @@ export default {
     ],
     snag: [
       'Somebody had already asked {contact} about the crew. {who} kept the conversation short after that.',
-      'A message from {contact} asked the crew to stop asking so openly. Somebody else had noticed.', // v2
+      'A message from {contact} told the crew to stop asking so openly. Somebody else had noticed.', // v2
     ],
   },
 
   callbackPlace: {
     lead: [
       '{who} went back to {place} and watched it properly. The same case appeared again before dusk.',
-      '{place} looked different with the shutters down. {who} found a second entrance and a better lead.',
+      '{place} looked different after closing time. {who} found a door nobody had mentioned and a better lead.',
       'The crew\'s name had reached {place} before {who} did. Somebody there was suddenly willing to talk.',
       '{who} returned to {place} and found the person they\'d missed last time. They knew where {item} had gone.',
-      'Someone had cleared the noticeboard at {place}. The crew found the discarded listings in a box beside it.', // v2
+      'Someone had cleared away the old notices at {place}. The crew found the discarded listings in a box nearby.', // v2
     ],
     deadEnd: [
-      '{who} checked {place} after dark. The lights stayed on, but nobody answered.', // v2
+      '{who} checked {place} after dark. The lights stayed on, but nobody showed.', // v2
       // needs 1 more
     ],
     snag: [
@@ -215,7 +215,7 @@ export default {
       '{item} was there, but the deal had changed. More money, more risk, or a different way out.',
       'The crew reached {item} just as another buyer did. Nobody had drawn anything yet.',
       '{item} turned up in the right place with the wrong owner. Getting it home was going to take more than asking.',
-      'The person holding {item} wasn\'t the person who had agreed to sell it. Both expected paying.', // v2
+      'The person holding {item} wasn\'t the person who had agreed to sell it. Both expected to be paid.', // v2
       'Another buyer arrived during the viewing. The owner began enjoying the meeting considerably more.', // v2
     ],
   },
@@ -223,7 +223,7 @@ export default {
   call: [
     'The deal for {item} broke down when somebody locked the door behind the crew. {who} got clear enough to call it in.',
     'Another buyer reached for {item} before the price was settled. Chairs went over, hands moved, and the crew called it in.', // fixed: "towards waistbands" is a stock phrase
-    'The seller\'s friends decided the crew had brought too little cash and too much confidence. The way out filled with bodies, and they\'re calling it in.',
+    'The seller\'s friends decided the crew had brought too little cash and too much confidence. The way out filled with people, and they\'re calling it in.',
     '{who} had {item} in sight when somebody recognised the crew from earlier in the hunt. The room went quiet, hands started moving, and they\'re calling it in.',
     'The handover stopped when somebody recognised the broker and pulled a weapon. Tables went over, and the crew called it in.', // v2
   ],

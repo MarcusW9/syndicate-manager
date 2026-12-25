@@ -1,4 +1,5 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
+import { expeditionById } from '../core/expeditions.js';
 import { keyBtn } from './keybtn.js';
 import { heistEffects } from '../core/heists.js';
 import { heistById } from '../data/heists.js';
@@ -24,6 +25,7 @@ import { GRADUATION_LINES, GROWTH_LINES } from '../data/growthLines.js';
 import { esc, riskBadge, riskWord, face, pickLine, statName } from './shared.js';
 import { state, buzzLater, V } from './view.js';
 import { askBackup, wayOutView } from './backupread.js';
+import { committedClosed } from './hurt.js';
 
 /** When the crew calls you in, and how they decide when they don't (core/autorun.js ORDERS). */
 /** Call me to watch fights (2026-12-14, core/away.js fight call): a crew sent away calls when a fight starts. On by default. */
@@ -38,6 +40,7 @@ export const ordersLine = (callIn, orders) => callIn === 'every' ? 'They call yo
 
 export function renderCallIns(t, days = t.days) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
+  const closed = committedClosed(V.plan); // a patched-up runner is on it (ui/hurt.js)
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
   // The inside leader takes hard calls before calling you in (slice 3: by Leadership, core/lead.js callsFor; the fame rule is retired).
   const leadOp = state.crew.find((o) => o.id === planLeaders(V.plan, state.crew).inside);
@@ -49,7 +52,7 @@ export function renderCallIns(t, days = t.days) {
     live: byDay ? ['Watch each stop', `They go over ${days} days. They call you to each stop and to the job itself on its day, and you watch it on the map.`] : ['Watch live', 'You watch the whole job now, on the map.'] };
   // Folded to one line until tapped (2026-11-05): most players set these once and leave them.
   const fights = V.plan.watchFights === false ? 'off' : 'on';
-  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : `Call me in ${callIn === 'never' ? 'never' : CALL_IN[callIn].name.toLowerCase()}`, mode === 'away' ? (fights === 'on' ? 'Call me to watch fights' : 'Fights on their own') : '', callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
+  const summary = [canSend ? modes[mode][0] : 'Watch live (this one can\'t be sent off)', callIn === 'every' ? 'Call me in for every crisis' : callIn === 'never' ? 'Never call me in' : `Call me in ${CALL_IN[callIn].name.toLowerCase()}`, mode === 'away' ? (fights === 'on' ? 'Call me to watch fights' : 'Fights on their own') : '', callIn === 'every' ? '' : `${ORDERS[orders].name} orders`].filter(Boolean).join(' · ');
   const head = `<h2 class="foldh2"><button class="foldh2__btn" data-action="toggle-orders" aria-expanded="${V.ordersOpen}" aria-controls="plan-orders">
         <span>Orders</span><span class="foldh2__line" aria-hidden="true"></span><span class="foldh2__arrow" aria-hidden="true">▾</span></button></h2>`;
   if (!V.ordersOpen) {
@@ -80,10 +83,10 @@ export function renderCallIns(t, days = t.days) {
       <p class="muted small">Their orders decide each call they don't bring to you. They never push on with someone critically wounded. At worst, they abandon the job and come home.</p>
       <div class="segmented">
         ${Object.entries(ORDERS).map(([k, o]) => `
-          <button class="seg ${orders === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${orders === k}">
+          <button class="seg ${orders === k ? 'is-on' : ''}" data-action="orders" data-id="${k}" aria-pressed="${orders === k}" ${closed && k === 'committed' ? 'disabled' : ''}>
             <strong>${esc(o.name)}</strong><span>${esc(o.desc)}</span>
           </button>`).join('')}
-      </div>`}
+      </div>${closed}`}
       </div>`;
 }
 
@@ -152,7 +155,7 @@ export function renderMission() {
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
         <p class="muted small">The full report, step by step, is on Today.</p>
-        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
+        ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>` : `
       <div class="resultcard resultcard--${esc(r.outcome)}">
         <h2>${esc(title)}</h2>
@@ -163,7 +166,7 @@ export function renderMission() {
         ${levelUpCards(r)}
         ${(r.freelance ?? []).map((f) => `<p class="muted">Freelancer ${esc(f.handle)} took ${money(f.cut)}.</p>`).join('')}
         ${r.client && r.trustChange ? `<p>${esc(trustLine(r))}</p>` : ''}
-        ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
+        ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'btn--block', wide: true })}
       </div>`;
   }
   return `
@@ -173,6 +176,9 @@ export function renderMission() {
       ${renderWatch(watchUi, state, result)}
     </section>`;
 }
+
+/** The finished screen's button: home, unless a journey's fight was won and the crew goes on from here (core/expeditions.js). */
+const goOn = (am) => (am.expedition && expeditionById(state, am.expedition) ? 'Carry on' : 'Head home');
 
 /**
  * The report a finished job just wrote (core/mission.js finish puts it first in the inbox): today's newest report for this
@@ -204,11 +210,12 @@ function renderFinale(s) {
   const SEV = ['light', 'serious', 'critical'];
   const ids = [...new Set([...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.joined ? null : am.standby?.id])].filter(Boolean);
   const raid = !!am.raid || !!am.post || !!am.expedition; // a raid on a hall, or a hit post (2026-11-21), pays nothing now, so it is held or given up, not "done" (2026-11-20)
-  const place = am.post ? 'Post' : am.expedition ? 'Ground' : 'Hall'; // an expedition's fight: ground held
-  const title = { completed: raid ? `${place} held` : 'Job done', aborted: raid ? 'Pulled back' : 'Walked away', loss: "Someone didn't come home" }[r.outcome] ?? 'Job over';
+  const place = am.post ? 'Post' : 'Hall';
+  const road = !!am.expedition; // a fight on a journey (2026-12-24): won or driven off, and won, they carry on
+  const title = { completed: road ? 'Fight won' : raid ? `${place} held` : 'Job done', aborted: raid ? 'Pulled back' : 'Walked away', loss: "Someone didn't come home" }[r.outcome] ?? 'Job over';
   // The result stacked in block capitals like a chop, one word group a line (2026-11-10).
-  const zh = { completed: raid ? '守住' : '搞掂', aborted: raid ? '撤退' : '收手' }[r.outcome] ?? '搞掂'; // Cantonese: sorted, hands off; held, pulled back
-  const lines = { completed: raid ? [place, 'Held'] : ['Job', 'Done'], aborted: raid ? ['Pulled', 'Back'] : ['Walked', 'Away'] }[r.outcome] ?? ['Job', 'Over'];
+  const zh = { completed: raid && !road ? '守住' : '搞掂', aborted: raid ? '撤退' : '收手' }[r.outcome] ?? '搞掂'; // Cantonese: sorted, hands off; held, pulled back
+  const lines = { completed: road ? ['Fight', 'Won'] : raid ? [place, 'Held'] : ['Job', 'Done'], aborted: raid ? ['Pulled', 'Back'] : ['Walked', 'Away'] }[r.outcome] ?? ['Job', 'Over'];
   // A death is never stamped (2026-11-10): that outcome gets a plain, quiet title instead of a chop.
   const heading = r.outcome === 'loss'
     ? `<h2 class="finale__title">${esc(title)}</h2>`
@@ -245,7 +252,7 @@ function renderFinale(s) {
         ${(am.post || am.expedition) && r.post ? `<p class="finale__line">${esc(r.post)}</p>` : ''}
         <div class="finale__btns">
           <button class="btn btn--ghost" data-action="finale-close">Report</button>
-          ${keyBtn('Head home', 'data-action="close-mission"', { cls: 'finale__go', wide: true })}
+          ${keyBtn(goOn(am), 'data-action="close-mission"', { cls: 'finale__go', wide: true })}
         </div>
       </div>
     </div>`;
@@ -350,7 +357,7 @@ function renderCallIn(s) {
     const v = describePending(s);
     return `
       <div class="crisis">
-        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: the guards are still standing' : v.kind === 'wayout' ? 'The crew is calling in: the way out' : 'The crew is calling in: someone is down'}</p>
+        <p class="crisis__title">${v.kind === 'alert' ? 'The crew is calling in: you\'ve been spotted' : v.kind === 'door' ? 'The crew is calling in: someone is at death\'s door' : v.kind === 'standoff' ? 'The crew is calling in: enemies are still standing' : v.kind === 'wayout' ? 'The crew is calling in: the way out' : 'The crew is calling in: someone is down'}</p>
         <p>${esc(v.text)}</p>
         ${dyingLine(s) ? `<p class="warntext">${esc(dyingLine(s))}</p>` : ''}
         ${v.fight ? fightHealth(v.fight) : ''}

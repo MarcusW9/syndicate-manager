@@ -44,12 +44,12 @@ export const ORIGINS = [
   { id: 'door', line: 'a Night Market doorman who wants more than the door', home: 'nightMarket', age: [22, 42] },
   { id: 'nurse', line: 'a night-shift nurse who has seen enough', home: 'basin', age: [26, 46] },
   { id: 'mechanic', line: 'a tram-yard mechanic with quick hands', home: 'basin', age: [20, 44] },
-  { id: 'stable', line: 'a stable hand from the Lantern Course', home: 'basin', age: [18, 40] },
+  { id: 'stable', line: 'a stable hand from Lantern Course', home: 'basin', age: [18, 40] },
   // Who chose it (WORLD.md "A career worth wanting": some train towards tong work from the start, some leave corporate careers on purpose).
   { id: 'trained', line: 'trained for tong work since school', home: 'oldTown', age: [18, 23] },
-  { id: 'jacket', line: 'grew up wearing a famous runner\'s jacket', home: 'nightMarket', age: [18, 26] },
-  { id: 'gym', line: 'the best of a Basin fight gym, after a name', home: 'basin', age: [18, 30] },
-  { id: 'corporate', line: 'left a corporate career for this, on purpose', home: 'heights', age: [27, 48] },
+  { id: 'jacket', line: 'a fan who grew up wearing a famous runner\'s jacket', home: 'nightMarket', age: [18, 26] },
+  { id: 'gym', line: 'the best fighter in a Basin gym, out to make a name', home: 'basin', age: [18, 30] },
+  { id: 'corporate', line: 'a corporate worker who left that career for this, on purpose', home: 'heights', age: [27, 48] },
   { id: 'porter', line: 'a hall porter who watched the runners for years and wants in', home: 'docks', age: [30, 48] },
 ];
 

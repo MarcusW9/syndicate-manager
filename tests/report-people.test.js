@@ -117,7 +117,7 @@ test('hits taken for a crewmate count, and say whose shots they were', () => {
   const t = tallyFor(events, 'a');
   assert.deepEqual([t.took, t.cover, t.coverHits], [26, 21, 2]);
   const p = peopleOf(events, { crew: crew('a', 'b') });
-  assert.match(p.people.find((x) => x.id === 'a').line, /Took 21 meant for b\./);
+  assert.match(p.people.find((x) => x.id === 'a').line, /Took 21 damage meant for b\./);
 });
 
 test('a protector hurt taking hits for a crewmate is not a bad night, says the injury, and can stand out', () => {
@@ -125,7 +125,7 @@ test('a protector hurt taking hits for a crewmate is not a bad night, says the i
   const p = peopleOf(events, { crew: crew('a', 'b'), hurt: { a: { severity: 'light', days: 2 } } });
   const a = p.people.find((x) => x.id === 'a');
   assert.equal(a.word, 'standout');
-  assert.match(a.line, /Took 21 meant for b\. Hurt: light, 2 days\./);
+  assert.match(a.line, /Took 21 damage meant for b\. Hurt: light, 2 days\./);
   assert.match(a.short, /Hurt: light, 2 days\./);
 });
 
@@ -142,7 +142,7 @@ test('badges go to the leaders, are shared on a tie, and are left out when nobod
   const by = Object.fromEntries(p.badges.map((x) => [x.id, x]));
   assert.deepEqual(by.hitter.holders, ['a', 'b'], 'a tie shares Heavy hitter');
   assert.deepEqual(by.shield.holders, ['a']);
-  assert.match(by.shield.text, /Took 12 meant for b\./);
+  assert.match(by.shield.text, /Took 12 damage meant for b\./);
   assert.deepEqual(by.finisher.holders, ['b']);
   assert.deepEqual(by.clean.holders, ['c']);
   assert.equal(by.lost, undefined, 'no getaway, no Lost them');

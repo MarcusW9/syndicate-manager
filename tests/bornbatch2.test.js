@@ -76,15 +76,15 @@ test('Slow Starter: −1 on their first roll of a job, nothing on the second, +1
   assert.equal(gap(crewRoll([as(op, 'slow_starter')], 'cool', { opening: true }), crewRoll([as(op)], 'cool', { opening: true })), -1, 'the plan shows the first roll');
 });
 
-test('Prima Donna: +2 when strictly the best still able at the stat; a tie or rolling alone is no stage', () => {
+test('Prima Donna: +1 (+2 until 2026-12-24) when strictly the best still able at the stat; a tie or rolling alone is no stage', () => {
   const [a, b] = crew();
   const star = withStat(as(a, 'prima_donna'), 'stealth', 16);
   const plain = withStat(as(a), 'stealth', 16);
   const low = withStat(as(b), 'stealth', 4);
   const best = crewRoll([star, low], 'stealth');
   assert.equal(best.op.id, a.id);
-  assert.equal(gap(best, crewRoll([plain, low], 'stealth')), 2);
-  assert.ok(noted(best, 'Prima Donna, the best here +2'), best.notes.join(' | '));
+  assert.equal(gap(best, crewRoll([plain, low], 'stealth')), 1);
+  assert.ok(noted(best, 'Prima Donna, the best here +1'), best.notes.join(' | '));
   const twin = { ...plain, id: 'twin', handle: 'Twin' }; // the same person twice over: as good, so a tie
   assert.equal(gap(crewRoll([star, twin], 'stealth', { lead: { op: star, value: 16, notes: [] } }), crewRoll([plain, twin], 'stealth', { lead: { op: plain, value: 16, notes: [] } })), 0, 'a tie is not the best');
   assert.equal(gap(crewRoll([star], 'stealth'), crewRoll([plain], 'stealth')), 0, 'alone, nobody to outshine');
@@ -202,7 +202,7 @@ test('Clean Record in a run: a police crisis that costs heat costs 1 less, said 
     if (c.event.success || p.event.success) continue;
     assert.equal(c.event.die, p.event.die, 'the same roll either way');
     assert.equal(p.am.extraHeat - c.am.extraHeat, 1, `seed ${seed}`);
-    assert.ok(c.event.report.endsWith(`${c.a.handle} has never been booked, so it draws 1 less heat (Clean Record).`), c.event.report);
+    assert.ok(c.event.report.endsWith(`${c.a.handle} has never been booked, so the job draws 1 less heat (Clean Record).`), c.event.report);
     assert.equal(c.am.report.length, p.am.report.length);
     assert.ok(c.am.report.includes(c.event.report));
     assert.equal(c.event.records.clean, c.a.handle);
@@ -251,24 +251,25 @@ test('Crowd Fighter: +1 with four enemies up, +2 with five or more (no higher), 
   assert.deepEqual([6, 5, 4, 3, 2, 1].map(up), [2, 2, 1, 0, 0, -1]);
 });
 
-test('Plate Reader: a hit on a body that came in behind a plate is a damage point heavier (3 HP); a body with none is harder to hit', () => {
+test('Plate Reader: a hit on a body that came in behind a plate does 12 HP more (3 until 2026-12-24); a body with none is harder to hit', () => {
   const b = fixedFight([foe(1, 'police', { absorb: 1 }), foe(2)], { traits: ['plate_reader'] });
   const r = b.runners[0];
   const [cop, guard] = b.enemies;
   assert.ok(F.armoured(b, cop) && !F.armoured(b, guard));
-  assert.equal(F.bornDamage(b, r, cop), 3);
+  assert.equal(F.bornDamage(b, r, cop), 12);
+  assert.match(TRAITS.plate_reader.desc, /do 12 more damage \(24 on a strong hit\)/, 'the card states the numbers');
   assert.equal(F.bornDamage(b, r, guard), 0);
   assert.equal(F.bornHit(b, r, cop), 0);
   assert.equal(F.bornHit(b, r, guard), -1);
   cop.absorb = 0;
-  assert.equal(F.bornDamage(b, r, cop), 3, 'still armoured once its plate is cracked: it came in wearing one');
+  assert.equal(F.bornDamage(b, r, cop), 12, 'still armoured once its plate is cracked: it came in wearing one');
   b.toughness = 99; // the job's toughness puts a plate on everyone
   assert.ok(F.armoured(b, guard));
   // In play: a plain hit only cracks a fresh plate, but with the trait it gets through; a strong hit doubles the extra with the rest.
   const dealt = (traits, rng) => { const c = fixedFight([foe(1, 'police', { absorb: 1, hp: 60, max: 60 }), foe(2)], { traits }); F.playRound(c, rng); return 60 - c.enemies[0].hp; };
   assert.equal(dealt([], HIT), 0, 'a plain hit only cracks the plate');
   assert.ok(dealt(['plate_reader'], HIT) > 0, 'with the trait it gets through');
-  assert.ok(dealt(['plate_reader'], () => 0.99) - dealt([], () => 0.99) >= 6, 'a strong hit: twice the extra');
+  assert.ok(dealt(['plate_reader'], () => 0.99) - dealt([], () => 0.99) >= 24 - 3, 'a strong hit: twice the extra');
 });
 
 test('the Sapper: learned with Demolitions and loud jobs carrying charges; in round 1 a charge cracks a group\'s plates and shakes it, once', () => {

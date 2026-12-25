@@ -1,6 +1,7 @@
 // Battles (PLAN-CORE-LOOP.md, slice 6): fights only when a run escalates, HP and flat-soak armour,
 // death's door, pulling back, the orders, and the planning read. Run with: npm test
 
+import { HURT, INJURY_DAYS } from '../src/core/crew.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
@@ -188,7 +189,8 @@ test('death\'s door calls you in: pulling back is listed first, and brings every
     assert.equal(am.aborted, true);
     assert.deepEqual(am.result.deaths, []);
     assert.equal(am.result.pay, 0, 'no pay');
-    assert.equal(out.crew.find((o) => o.id === patient).condition.injury, 'serious', 'dragged out badly hurt, alive');
+    const hurt = out.crew.find((o) => o.id === patient).condition; // alive, and out a week or more: half of knockdowns are serious (2026-12-25)
+    assert.ok(hurt.injury === 'serious' ? hurt.injuryDays === INJURY_DAYS.serious : hurt.injury === 'light' && hurt.injuryDays === HURT.knockDays, 'dragged out hurt, alive');
     assert.ok(out.reputation <= Math.max(0, rep - M.ABORT_REP - BATTLE.retreat.rep) + 0.01, 'reputation takes the hit');
     assert.ok(am.result.heatGain >= BATTLE.retreat.heat);
   }

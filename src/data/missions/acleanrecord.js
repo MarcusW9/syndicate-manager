@@ -28,7 +28,7 @@ export const A_CLEAN_RECORD = {
       id: 'clean_record_lanyard', situations: ['entry', 'corp-tech'], after: 0, order: -2,
       text: 'The lanyard opens the lobby and nothing else. Past the lilies, every door wants a ward permission, and the permissions are reissued at midnight.',
       choices: [
-        { id: 'ride', label: '{op} rides the reissue onto the lanyard', kind: 'push', stat: 'tech', difficulty: 14, neural: 12,
+        { id: 'ride', label: '{op} slips the lanyard into the midnight reissue', kind: 'push', stat: 'tech', difficulty: 14, neural: 12,
           success: 'At midnight the ward hands out its new permissions, and one of them lands on a visitor\'s lanyard.',
           failure: 'The reissue takes, then flags the lanyard as a duplicate; a desk somewhere starts asking questions.',
           failureInjury: 'none', failureCost: { heat: 1 },
@@ -125,7 +125,7 @@ export const A_CLEAN_RECORD = {
     },
     {
       id: 'clean_record_file', situations: ['law'], after: 3, order: 2,
-      text: 'The copy has more than {szeto} asked for: his family\'s visits, what he said to them, the night he asked for his mother. Szeto said nothing else leaves the building.',
+      text: 'The copy has more than {szeto} asked for: the family\'s visits, what the patient said to them, the night he asked for his mother. Szeto said nothing else leaves the building.',
       choices: [
         { id: 'trim', label: '{op} trims it to the three March lines', kind: 'push', stat: 'cool', difficulty: 14,
           success: 'Three lines and a dosage. Enough for a vote. The rest goes back where it was.',
@@ -137,7 +137,7 @@ export const A_CLEAN_RECORD = {
           failure: '', failureInjury: 'none',
           report: { success: 'The crew gave {szeto} the whole file, family visits and all. Pay +10%.' } },
         { id: 'abort', label: 'Abort: wipe the copy', kind: 'abort', stat: 'cool', difficulty: 0,
-          cost: { payCut: 1, clientTrust: -10 }, success: 'The drive goes into the car park drain. {szeto} hears it from the crew\'s faces before anyone speaks.',
+          cost: { payCut: 1, clientTrust: -10 }, success: 'The drive goes into the car park drain. {szeto} reads it on the crew\'s faces before anyone speaks.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew wiped the record before handing it over. Pay -100%, trust -10.' } },
       ],

@@ -29,6 +29,9 @@ import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
+import { journeyCall } from './messages.js';
+import { renderJourney, mountJourney } from './journey.js';
+import { expeditionById } from '../core/expeditions.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
@@ -40,10 +43,11 @@ import { renderInbox, renderDesk, workWaiting } from './today.js';
 import { renderDispatch, mountFeed, fitReader } from './dispatch.js';
 import { renderMail } from './mail.js';
 import { root, setRoot, state, setGame, backLabel, V, WIDE_QUERY } from './view.js';
-import { armSound } from './sound.js';
+import { armSound, loadSounds } from './sound.js';
+import { musicScene, sceneOf } from './music.js';
 
 export function mountApp(el, initialState) {
-  armSound(); // the first tap makes fight sound ready (ui/sound.js)
+  armSound(); // the first tap makes fight sound ready and starts the music (ui/sound.js, ui/music.js)
   setRoot(el);
   setGame(initialState);
   // A district picture that wasn't baked loads its drawing later (ui/districtArt.js): draw the page again when it lands.
@@ -222,6 +226,8 @@ export function render() {
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
+  musicScene(sceneOf(state)); // the music follows the player: the tabs, a job, a fight (ui/music.js)
+  if (am) loadSounds(); // a crew is out: the fight sounds are fetched before the first shot
   fitTopbar(root); // the top bar's right end lines up with the page's, however wide the window
   fitReader(root); // the open message fits the window from where it starts
   fitPlan(root); // a job's setup fits the window, its columns scrolling inside (ui/plan.js); a no-op elsewhere
@@ -230,6 +236,7 @@ export function render() {
   mountSideView(root); // a building's side view: its people take their poses and walk about (ui/sideview.js); a no-op elsewhere
   fitCity(root); // City › Map is one screen on a desktop, its side column scrolling inside (ui/city.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
+  mountJourney(root); // a journey's street (ui/journey.js): the runners keep running across redraws; a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
@@ -457,7 +464,8 @@ function renderScreen() {
     if (V.plan.step === 'setup') return `<div class="jobsplit jobsplit--setup"><div class="jobsplit__plan">${body}</div></div>`;
     return `<div class="jobsplit"><div class="jobsplit__plan">${body}</div><div class="jobsplit__side"><div class="jobsplit__list">${renderJobs('board')}</div>${V.planBarHtml}</div></div>`;
   }
-  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
+  if (V.journey && !expeditionById(state, V.journey)) V.journey = null; // they are home
+  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : V.journey && expeditionById(state, V.journey) ? renderJourney(expeditionById(state, V.journey), journeyCall(V.journey)) : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
   if (V.screen === 'city') return renderCity();
   if (V.screen === 'lore') return renderLore();
   if (V.screen === 'settings') return renderSettings();

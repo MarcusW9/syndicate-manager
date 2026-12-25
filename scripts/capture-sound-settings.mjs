@@ -1,4 +1,4 @@
-// Save › Look's fight-sound setting and Save › Credits (2026-12-11, ui/sound.js, ui/settings.js), at phone width and in
+// Save › Look's fight-sound and music settings and Save › Credits (2026-12-11, music 2026-12-24; ui/sound.js, ui/music.js, ui/settings.js), at phone width and in
 // phone landscape. Starts a new game in a fresh browser, opens Save, taps Big moments, and pictures the two cards.
 //
 //   node scripts/capture-sound-settings.mjs <out-dir>
@@ -33,6 +33,9 @@ try {
     await card.scrollIntoViewIfNeeded();
     const tall = await page.locator('[data-action="sound-mode"]').first().evaluate((e) => e.getBoundingClientRect().height);
     await page.screenshot({ path: join(out, `70-save-sound-${name}.png`) });
+    await page.locator('[data-action="music-mode"][data-id="quiet"]').click();
+    await page.locator('.riskcard', { has: page.locator('[data-action="music-mode"]') }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(out, `72-save-music-${name}.png`) });
     await page.locator('.credits').scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(out, `71-save-credits-${name}.png`) });
     console.log(name, 'sound button height', Math.round(tall), 'picked:', await card.locator('strong').first().textContent());

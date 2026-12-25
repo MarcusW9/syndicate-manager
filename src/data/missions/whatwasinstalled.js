@@ -22,7 +22,7 @@ export const WHAT_WAS_INSTALLED = {
     'Through the staff door, {kwok} watches a repair team open a returned housing with salt still in the seams.',
     'Handwritten corrections sit among equipment tags in a tray labelled "awaiting inspection".',
     'One stamp on the pack says "superseded"; the page beneath it is {kwok}’s own handwriting.',
-    '{kwok} checks the last route against the installed system and signs the sheet. "{szeto:approve}"',
+    '{kwok} checks the last route against the installed system and signs the sheet. {szeto} reads it once. "{szeto:approve}"',
   ],
   crises: [
     {
@@ -38,11 +38,11 @@ export const WHAT_WAS_INSTALLED = {
           report: { success: '{op} found the installed configuration through the equipment’s revision history.', failure: '{op} read the sales unit’s log by mistake and lost an hour. Pay -15%.' } },
         { id: 'staff_collection', label: '{op} reaches the returned unit by the permitted staff collection route', kind: 'adapt', stat: 'stealth', difficulty: 13,
           success: '{op} follows the collection route past the demonstration belts and reaches the returned housing.',
-          failure: '{op} takes a wrong turn into the staff door and is stopped by a technician with a clipboard.',
+          failure: '{op} takes a wrong turn through the staff door and is stopped by a technician with a clipboard.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} reached the returned unit by the staff collection route.', failure: 'A technician stopped {op} at the staff door. Heat +1.' } },
         { id: 'abort', label: 'Abort: leave with the showroom drawing, clearly marked unverified', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
-          success: 'You write "showroom copy, not installed" across the top and leave it with {kwok}.',
+          success: 'You write "showroom copy, not installed" across the top and take the drawing with you.',
           failure: '', failureInjury: 'none',
           report: { success: 'The crew left with the showroom drawing marked as unverified. Pay -100%.' } },
       ],
@@ -51,7 +51,7 @@ export const WHAT_WAS_INSTALLED = {
       id: 'returned_housing',
       situations: ['street-tech', 'fight'],
       after: 1, order: 0,
-      text: 'The returned housing is too heavy to read where it stands; its identifiers are on the underside, pressed against the floor.',
+      text: 'The returned housing can’t be read where it stands. It is heavy, and its identifiers are on the underside, pressed against the floor.',
       choices: [
         { id: 'tip_the_housing', label: '{op} moves the housing so its identifiers can be read', kind: 'push', stat: 'combat', difficulty: 12,
           success: '{op} tilts the housing on a wedge and holds it while the crew reads the plate.',

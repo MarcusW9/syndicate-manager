@@ -112,7 +112,7 @@ test('heat cools by 2 every Sunday, with or without a job, and never leaves 0-10
   setHeat(s, 'oldTown', 5);
   for (let i = 0; i < 6; i++) s = advanceDay(s); // Mon -> Sun, no jobs
   assert.equal(s.heat, 3, 'week with no job');
-  assert.match(s.inbox.find((m) => m.id === `week-${s.day}`).body, /Heat cooled by 2 everywhere; hottest now Old Town 3\/10\./);
+  assert.match(s.inbox.find((m) => m.id === `week-${s.day}`).body, /Heat cooled by 2 everywhere; it's highest in Old Town, at 3\/10\./);
   s = advanceDay(s); // Monday: take a real job this week
   const job = s.jobs[0];
   s = M.startMission(s, job.id, s.crew.slice(0, templateById(job.templateId).crewSize).map((o) => o.id), 'stealth');

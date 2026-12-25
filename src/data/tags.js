@@ -43,8 +43,8 @@ export const TRAIT_TAGS = {
 };
 
 // Born traits that never come together on one recruit (2026-12-10; the second batch's three pairs 2026-12-11): each pair pulls the opposite
-// way, or one undoes the other (a Prima Donna never backs anyone up, which is all a Wingman does).
-export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist'], ['first_through', 'slow_starter'], ['prima_donna', 'wingman'], ['has_a_sheet', 'clean_record'], ['loudmouth', 'quiet_company']];
+// way, or one undoes the other (a Prima Donna never backs anyone up, which is all a Wingman does). Loyal and Greedy since 2026-12-24: one asks for less to stay, the other for more.
+export const TRAIT_CLASHES = [['lone_wolf', 'pack_animal'], ['redliner', 'perfectionist'], ['first_through', 'slow_starter'], ['prima_donna', 'wingman'], ['has_a_sheet', 'clean_record'], ['loudmouth', 'quiet_company'], ['loyal', 'greedy']];
 
 export const ROLE_TAGS = {
   medic: ['calm'],
@@ -57,6 +57,11 @@ export const ROLE_TAGS = {
 
 // Percent chance of each tier, most common first. Must add up to 100.
 export const TIER_ODDS = { common: 60, uncommon: 28, rare: 10, exotic: 2 };
+
+// Born traits have odds of their own (2026-12-24): only four are rare, so at 12% (rare, and exotic, which has no trait yet and falls to rare)
+// each came up more often than any uncommon one. At 5% each rare trait is about half as likely as an uncommon one. The common share is
+// TIER_ODDS's, so a pick changes only where a rare one becomes uncommon.
+export const TRAIT_ODDS = { common: 60, uncommon: 35, rare: 4, exotic: 1 };
 
 // A matching leaning multiplies an item's weight within its tier.
 export const STEER_WEIGHT = 3;

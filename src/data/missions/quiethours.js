@@ -12,7 +12,7 @@ export const QUIET_HOURS = {
   days: 1,
   crewSize: 3,
   keyStats: ['stealth', 'tech', 'social'],
-  brief: '{okonkwo} sends a photograph of a voice logger on an AHL training-room wall. "Yesterday it recorded a real shift briefing. Today someone has labelled the recording practice to bury it, and the morning reset will wipe it. Bring me the original cartridge, sealed, and make sure no worker takes the blame for it."',
+  brief: '{okonkwo} sends a photograph of a voice logger on an AHL training-room wall. "Yesterday it recorded a real shift briefing. Today someone has marked the recording as practice to bury it, and the morning reset will wipe it. Bring me the original cartridge, sealed, and make sure no worker takes the blame for it."',
   beats: [
     'The AHL training annex smells of floor cleaner and reheated rice; a poster tells tired workers that attention prevents accidents.',
     'Upstairs, a classroom screen loops a cheerful demonstration of safe implant use.',
@@ -223,7 +223,7 @@ export const QUIET_HOURS = {
         },
         {
           id: 'abort',
-          label: 'Abort: replace the cartridges and withdraw',
+          label: 'Abort: put the cartridges back and withdraw',
           kind: 'abort',
           stat: 'cool',
           difficulty: 0,

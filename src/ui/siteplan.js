@@ -543,8 +543,9 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     const step = (now) => { if (me !== tween) return; const k = Math.min(1, (now - t0) / ms); drawDark(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+  const roofs = tilt ? site.shapes.filter((q) => q.cls === 'sp-roof') : []; // two roofs have the street between them
   const bodies = tilt ? createBodies(svg, {
-    things: tilt.things, op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced,
+    things: tilt.things, pits: roofs.length > 1 ? [{ x: roofs[0].x + roofs[0].w, y: -200, w: roofs[1].x - roofs[0].x - roofs[0].w, h: 900 }] : [], op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced,
     walked: () => {
       if (street) { const way = zoneNow === 'out' ? [] : [...PATHS.in, ...PATHS.inside.slice(1), ...PATHS.target.slice(1)], i = way.findIndex((p) => Math.hypot(p[0] - here[0], p[1] - here[1]) < 1); return i < 0 ? [here] : way.slice(0, i + 1); }
       const seen = walkSeen(site, walkReach(site, here)); return seen.walked.length ? seen.walked : [here];

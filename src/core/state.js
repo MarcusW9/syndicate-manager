@@ -24,7 +24,7 @@ import { copyState } from './copy.js';
 import { newFeuds } from './feuds.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 147;
+export const SAVE_VERSION = 150;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -149,7 +149,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
   return state;
 }
 
-const pickWelcome = () => `Before anything else: who's in? I found six people who'd work for street wages, and the room above the noodle shop sleeps three. Pick them and we start. — ${NAMES.partner}`;
+const pickWelcome = () => `Before anything else: who's in? I found six people who'd work for street wages, and the room above the noodle shop sleeps three. Pick three and we start. — ${NAMES.partner}`;
 
 /**
  * The player's founders: FOUNDERS_TO_PICK ids from state.founding.candidates. Returns the new

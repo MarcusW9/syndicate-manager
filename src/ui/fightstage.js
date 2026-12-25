@@ -20,6 +20,7 @@ import { isClutch } from '../core/director.js';
 import { GLOW_COLOURS } from './art.js';
 import { foeFace, isHeavy } from './fightsides.js';
 import { SPECIAL_MOVES, SPECIAL_FAST_CUT, SPECIAL_LOOK_DEFAULT, ENEMY_LOOKS } from '../data/fightLooks.js';
+import { hotRound, streak, volley, missAt, GUNS, PELLET, SLUG } from './fightrounds.js';
 import { stepSounds } from './sound.js';
 
 /** A fight's end that plays the win sting (`how`, core/runfight.js b.end.result). */
@@ -32,7 +33,7 @@ export const PACES = ['fast', 'watch', 'resolve'];
 const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times slower (0.7 s becomes about 1.8 s)
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
-const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+const MS = { cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, leaves: 130, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // leaves: among the small people the gun comes up first, and the round leaves it this far into the shot (2026-12-25) // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -85,7 +86,7 @@ function during(u, before, van) {
  * already played this fight, for the director's budget). Returns { steps, end, final, spent }: steps in time order,
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
-export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0 } = {}) {
+export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0, small = false } = {}) { // small: the new fight look's people (ui/fightbodies.js)
   const stage = holdFallen(prev, cue.stage);
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
@@ -241,9 +242,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // legs show together; a bank is thinner. A Ricochet from a Liner is drawn as the beam too (its look 'beam').
       const beamed = !counter && !l.close && !arrow ? units[l.actor]?.beam ?? null : null;
       const banks = !!beamed && !sp && lines[i + 1]?.bank && lines[i + 1]?.actor === l.actor;
-      const fly = sp ? MS.fire * sp.mv.slow : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
+      const fly = sp ? MS.fire * ((small && sp.mv.near) || sp.mv.slow) : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
       const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Surge Rounds: the round that shocks flies blue
-      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(small && !sp && !counter && !l.close && !arrow && !beamed ? { leaves: ms(MS.leaves) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.cone != null ? { cone: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       if (l.slug) adv(MS.slug); // the slug's hit-stop (2026-12-17)
       if (banks) adv(MS.beamReach + 110); else if (l.cone != null && !sp) adv(MS.pellet); // the shotgun's spread lands as one blast, a beat apart
       else adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1); // a bank starts while this beam is still held
@@ -361,7 +362,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       const by = enemyId(l.guard);
       if (fall) fallIn(l.targetId, units[by] ? by : null, fall);
       const len = MS.fire * (fall ? FALL[fall].slow : 1);
-      push({ do: 'fire', from: by, to: l.targetId, hit: (l.damage ?? 0) > 0, absorbed: l.key === 'shotAbsorbed', ...(l.shieldedBy ? { shield: true } : {}), fell, dead: l.key === 'shotDead', damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, wide, foe: true, ...(fall ? { slowmo: fall } : {}), dur: ms(len) });
+      push({ do: 'fire', from: by, to: l.targetId, hit: (l.damage ?? 0) > 0, absorbed: l.key === 'shotAbsorbed', ...(l.shieldedBy ? { shield: true } : {}), fell, dead: l.key === 'shotDead', damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, wide, foe: true, ...(fall ? { slowmo: fall } : small ? { leaves: ms(MS.leaves) } : {}), dur: ms(len) });
       adv(len + MS.gap);
       if (fall) fallOut(l.targetId, fall);
     } else if (['stabilise', 'patch', 'aura'].includes(rule) && l.targetId) {
@@ -723,7 +724,8 @@ export function createStage(svg, deps) {
       if (typeof document !== 'undefined' && document.hidden) return;
       const { strafe, tracer: shot } = ambientTick(drawn, points.seed ?? 0, points.round ?? 0, tick++);
       for (const x of strafe) put(host(x.id), x.at, AMBIENT_MS * 1.2);
-      if (shot) {
+      if (shot && deps.bodies) idleNear(shot);
+      else if (shot) {
         const a = pos(shot.from);
         if (a) { const l = node('line', { class: `fs-ambient ${shot.foe ? 'is-foe' : ''}`, x1: a[0], y1: a[1], x2: shot.end[0], y2: shot.end[1] }); fx.append(l); setTimeout(() => l.remove(), 220); }
       }
@@ -1036,12 +1038,48 @@ export function createStage(svg, deps) {
   // each landing, a trail that stays and dims, a ring and sparks and a numbered badge at each landing, and at the end the
   // whole route glows for a hold and fades. `rico` holds the move's trail and badges until `ricoEnd`.
   let rico = { n: 0, trails: [], badges: [] };
+  let route = []; // the targets of the move being played, in the rules' order
   function ricoClear() { rico.trails.forEach((l) => l.remove()); rico.badges.forEach((g) => g.remove()); rico = { n: 0, trails: [], badges: [] }; }
   function ricoEnd(hold) {
     const { trails, badges } = rico; rico = { n: 0, trails: [], badges: [] };
     trails.forEach((l) => l.classList.add('is-route'));
     setTimeout(() => { trails.forEach((l) => l.classList.add('is-gone')); badges.forEach((g) => g.classList.add('is-gone')); }, Math.max(0, hold));
     setTimeout(() => { trails.forEach((l) => l.remove()); badges.forEach((g) => g.remove()); }, Math.max(0, hold) + 520);
+  }
+  /** The same move among the small people: "Hot round" (ui/fightrounds.js), from the gun itself and then from body to body. */
+  function ricochetNear(a, b, s) {
+    const i = rico.n++, next = route[i + 1] ? shown(route[i + 1]) : null;
+    hotRound(T, (i ? null : deps.bodies.muzzle(s.from, b)) ?? a, landing(b, s), { dur: s.dur, first: !i, next, still: deps.reduced() });
+  }
+  let rolls = 0;
+  const T = { fx, node, gone, rnd: () => hash01('round', rolls++) };
+  /** An ordinary shot among the small people, "Each gun its own" (ui/fightrounds.js GUNS): the round that counts lands on the step's own beat. False: not one of these. */
+  function shotNear(a, b, s) {
+    if (!deps.bodies || !(s.dur > 0) || deps.reduced()) return false;
+    const on = s.hit || s.fell || s.absorbed || s.cracked;
+    if (s.leaves == null) { // a round going on from the body it went through
+      if (s.look !== 'through') return false;
+      streak(T, a, on ? b : missAt(a, b, s.wide).p, s.dur, {}); return true;
+    }
+    const gun = s.cone ? PELLET : s.slug ? SLUG : GUNS[deps.bodies.gun(s.from)] ?? GUNS.smg, cover = on ? null : deps.bodies.shelter(s.to, a), r = (k) => (T.rnd() - 0.5) * k;
+    if (s.slug) float(a, word('stage.slug'), 'is-over');
+    volley(T, gun, {
+      n: gun.n[0], wait: s.leaves, fly: s.dur - s.leaves, strong: s.strong || s.fell, cls: s.shock ? 'is-shock' : s.foe ? 'is-foe' : '',
+      from: (p) => deps.bodies.muzzle(s.from, p) ?? a, kick: (k) => deps.bodies.recoil(s.from, k),
+      to: (i) => (on ? { p: i ? [b[0] + r(4), b[1] + r(6)] : b, on: 'body' } : missAt(a, b, i ? [s.wide[0] + r(0.4), s.wide[1] + r(0.2)] : s.wide, cover)),
+    });
+    return true;
+  }
+  /** The fire between moves (ambientTick): someone who can takes aim and fires wide, into the street or their cover, and whoever it was meant for ducks. It never hits: nothing was rolled. */
+  function idleNear(x) {
+    const B = deps.bodies, gun = GUNS[B.gun(x.from)], a = shown(x.from), b = shown(x.to);
+    if (!gun || !a || !b || !B.idle(x.from)) return;
+    const cover = B.shelter(x.to, a), w = [(x.end[0] - pos(x.to)[0]) / 36, (x.end[1] - pos(x.to)[1]) / 36], r = (k) => (T.rnd() - 0.5) * k, k = deps.pace() === 'fast' ? PACE_K.fast : 1, me = playing;
+    B.aim(x.from, b);
+    volley(T, gun, {
+      n: gun.n[1], wait: 260 * k, fly: 110, cls: x.foe ? 'is-foe' : '', kick: (q) => B.recoil(x.from, q), first: () => B.dodge(x.to, a),
+      from: (p) => (me === playing && B.idle(x.from) ? B.muzzle(x.from, p) ?? a : null), to: (i) => missAt(a, b, i ? [w[0] + r(0.4), w[1] + r(0.2)] : w, cover),
+    });
   }
   const sparks = (at, n = 8, len = 13) => { for (let k = 0; k < n; k++) { const a = (Math.PI * 2 * k) / n + hash01(at[0], at[1], k) * 0.5; gone(node('line', { class: 'fs-sparkle', x1: at[0] + Math.cos(a) * 3, y1: at[1] + Math.sin(a) * 3, x2: at[0] + Math.cos(a) * (3 + len), y2: at[1] + Math.sin(a) * (3 + len) }), 380); } };
   function ricochet(a, b, s) {
@@ -1823,10 +1861,12 @@ export function createStage(svg, deps) {
       }
       case 'fire': {
         const see = s.close || s.counter || s.look === 'slash' ? pos : shown; // a blow moves the token itself, so it goes by the rules' spots
-        const a = see(s.from); const b = see(s.to);
+        const b = see(s.to), on = s.thin || (s.star && s.from !== s.star); // on: it goes on from a body it hit, not from a gun
+        const a = (b && see === shown && !on && s.dur > 0 && deps.bodies?.muzzle(s.from, b)) || see(s.from);
         if (!a || !b) break;
+        let near = false; // drawn as the small people's: its own strike in place of the flash
         if (s.from === 'perch' && s.dur > 0 && !deps.reduced()) overwatch(a, b, s);
-        else if (s.look === 'ricochet') ricochet(a, b, s);
+        else if (s.look === 'ricochet') (deps.bodies ? ricochetNear : ricochet)(a, b, s);
         else if (s.look === 'slash') slash(a, b, s);
         else if (s.look === 'ping') bolt(a, b, s);
         else if (s.look === 'through' && s.arrow) throughShot(a, b, s); // the arrow's own picture; from any other weapon, its usual shot (2026-12-11)
@@ -1836,7 +1876,7 @@ export function createStage(svg, deps) {
         else if (s.close && s.blow?.look === 'rods') flurry(a, b, s);
         else if (s.close) lunge(a, b, s);
         else if (s.arrow) arrowShot(a, b, s);
-        else tracer(a, b, s);
+        else if (!(near = shotNear(a, b, s))) tracer(a, b, s);
         setTimeout(() => {
           const g = host(s.to);
           if (s.shield) { flash(b, 'sp-flash--shield'); const dm = domeOf.get(s.to); if (dm) { dm.classList.remove('is-flare'); void dm.getBoundingClientRect(); dm.classList.add('is-flare'); } } // the shield takes the shot: the dome flares
@@ -1844,9 +1884,9 @@ export function createStage(svg, deps) {
           if (s.cracked) {
             crack(g); flash(b, 'sp-flash--crack'); float(b, word('stage.cracked'), 'is-cracked');
             if (s.hit || s.fell) setTimeout(() => { struck(g); flash(b, 'sp-flash--hit'); }, deps.reduced() ? 0 : 280);
-          } else if (s.hit) { struck(g); if (!s.arrow) flash(b, 'sp-flash--hit'); if (s.pierced) blast(b); } // an arrow's hit is a quiet thunk, no flash
+          } else if (s.hit) { struck(g); if (!s.arrow && !near) flash(b, 'sp-flash--hit'); if (s.pierced) blast(b); } // an arrow's hit is a quiet thunk, no flash
           else if (s.absorbed) { flash(b, 'sp-flash--zap'); float(b, word('stage.absorbed'), 'is-absorbed'); }
-          else flash([b[0] + s.wide[0] * 22, b[1] + s.wide[1] * 22], 'sp-flash--miss');
+          else if (!near) flash([b[0] + s.wide[0] * 22, b[1] + s.wide[1] * 22], 'sp-flash--miss');
           // The bar drains as the hit lands (2026-11-19): to the HP the line says is left, or to nothing on a fall.
           const late = s.cracked && !deps.reduced() ? 280 : 0;
           if (s.fell) setTimeout(() => pips(s.to, 0, null), late); else if (s.hit && s.left != null) setTimeout(() => pips(s.to, s.left, null), late);
@@ -2201,7 +2241,7 @@ export function createStage(svg, deps) {
         const b = pos(s.id);
         if (b) gone(node('circle', { class: 'fs-special', cx: b[0], cy: b[1], r: 8 }), Math.max(600, s.dur));
         if (s.dur > 0 && !deps.reduced()) { cinema(true); spot([s.id, ...(s.targets ?? [])]); }
-        ricoClear();
+        ricoClear(); route = s.targets ?? [];
         deps.caption?.(word(s.key, s.slots), 'special');
         break;
       }
@@ -2258,7 +2298,7 @@ export function createStage(svg, deps) {
       if (cue.phase === 'round' && vanFx) vanTick(cue.round ?? stage.round);
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
-      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock });
+      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock, small: !!deps.bodies });
       deps.onUnits?.(cue);
       const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;

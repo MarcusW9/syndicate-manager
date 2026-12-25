@@ -73,7 +73,7 @@ test("an expedition's report carries its days marked, quiet days as filler", () 
   for (let seed = 1; seed < 40; seed++) {
     let s = fresh(seed);
     s = sendExpedition(s, { goal: 'weapon', district: 'nightMarket', crewIds: s.crew.slice(0, 2).map((o) => o.id) });
-    for (let i = 0; i < 8 && !s.inbox.some((m) => m.timeline?.expedition); i++) {
+    for (let i = 0; i < 13 && !s.inbox.some((m) => m.timeline?.expedition); i++) {
       s = advanceDay(s);
       for (const m of s.inbox) if (m.blocking && !m.resolved && m.kind !== 'expedition') m.blocking = false;
     }

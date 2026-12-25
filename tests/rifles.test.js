@@ -11,7 +11,7 @@ import { GEAR } from '../src/data/gear.js';
 import { ASSAULT_FRAMES } from '../src/data/gearLooks.js';
 import { PERKS } from '../src/data/gearPerks.js';
 import * as F from '../src/core/fight.js';
-import { itemEffect } from '../src/ui/gear.js';
+import { itemEffect, renderArmoury } from '../src/ui/gear.js';
 
 const crewOf = () => createNewGame({ seed: 1 }).crew;
 const holding = (op, ...types) => ({ ...op, gear: { armour: null, implants: [], bag: types.map((type, i) => ({ item: { uid: `w${i}`, type, tier: 'standard' }, x: 0, y: i })) } });
@@ -77,4 +77,16 @@ test('save v119: owned carbines and bullpups become assault rifles, except one o
   assert.equal(s.crew.find((o) => o.id === a.id).gear.bag[0].item.type, 'assault');
   assert.equal(s.crew.find((o) => o.id === b.id).gear.bag[0].item.type, 'rifle', 'on the perch: stays a long rifle');
   assert.equal(s.armoury.offers.find((o) => o.oid === 'x').type, 'assault');
+});
+
+test('the shop lists every gun on the weekly shelf, assault rifles too, in both looks', () => {
+  const s = createNewGame({ seed: 1 });
+  const offer = makeItem(s, 'assault', 'standard');
+  s.armoury = { ...s.armoury, offers: [{ ...offer, id: 'offer-assault', price: 1800 }] };
+  const ui = { esc: String, money: (n) => `¥${n}`, tab: 'shop' };
+  for (const embedded of [false, true]) {
+    const html = renderArmoury({ ...ui, embedded }, s);
+    const shelf = html.split("This week's rifles")[1].split("This week's sidearms")[0];
+    assert.doesNotMatch(shelf, /Sold out/, `the rifle shelf, ${embedded ? 'Tong tab' : 'plain'} look`);
+  }
 });

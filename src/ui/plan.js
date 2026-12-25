@@ -14,7 +14,7 @@ import { PARTNER } from '../data/partner.js';
 import { statGlyph } from './icons.js';
 import { LEGEND_TEXT } from '../data/legend.js';
 import { NAMED_TEXT } from '../data/fame.js';
-import { jobView } from '../core/jobs.js';
+import { jobView, greedyBonus } from '../core/jobs.js';
 import { trustLabel, clientById } from '../core/clients.js';
 import { ratedStat, traitMods, availability, effectiveStat, APPROACHES, maxCrew, crewSizeRead } from '../core/crew.js';
 import { rollTarget, riskLabel, successChance } from '../core/risk.js';
@@ -38,6 +38,7 @@ import { renderJobs, rivalRemark, definingHandle, namedHandle, fillNamed, knownP
 import { canWork, ask, hurry, NOW, SOON } from './boardwork.js';
 import { renderCallIns, ordersLine } from './jobscreen.js';
 import { gearUi, esc, statName, riskBadge, riskWord, districtName, daysLeft, hallLabel, face, statusChip } from './shared.js';
+import { asking, committedClosed, hurtAsk, hurtLine, hurtOdds, hurtOn, patchedTag } from './hurt.js';
 import { state, backLabel, V, WIDE_QUERY } from './view.js';
 import { fixerPrice } from '../core/seats.js';
 
@@ -260,6 +261,7 @@ export function renderPlan() {
   // A plan put back (Back) while it waited, with nothing out for it any more: ask again, or let the button be tapped again.
   if (V.plan.reading && !pending.has(V.plan)) { if (V.plan.reading === 'job') startPlan(job); else V.plan.reading = null; }
   warmLean(job);
+  if (V.plan.orders === 'committed' && hurtOn(V.plan).length) V.plan.orders = 'steady'; // a committed crew never takes a patched-up runner (2026-12-25)
   const v = jobView(state, job);
   const t = v.tpl;
   const freelancers = state.freelancers ?? [];
@@ -272,6 +274,9 @@ export function renderPlan() {
   // core/squad.js planRead is shared with the job board, so the card and this screen agree.
   const led = planLeaders(V.plan, state.crew); // the Command strip's leaders (slice 3): their effects are in the read
   const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null });
+  // A Greedy runner on the plan (2026-12-24): what the job will pay on top, by the rule the run pays by (core/jobs.js greedyBonus).
+  const greedyOp = greedyBonus([...picked, owOp, wheelsOp, state.crew.find((o) => o.id === V.plan.standby)].filter(Boolean));
+  const greedyHtml = greedyOp ? `<p class="named small">${esc(`${greedyOp.op.handle} is Greedy: finish this job with them and it pays ${Math.round(greedyOp.bonus * 100)}% more.`)}</p>` : '';
   // What moved since the last change to the plan (2026-11-05): each encounter's risk and the bar's.
   // The read before the change is kept until the plan changes again, so a fold or a tap elsewhere
   // doesn't lose it; the flash only plays on the first draw after a change.
@@ -361,6 +366,8 @@ export function renderPlan() {
   const sendGo = reading ? `<div class="planbar__go">${keyBtn(`${NAMES.partner} is calculating…`, '', { cls: 'is-reading', busy: true })}</div>` : (() => {
     // Send them, with Watch live beside it (playtest, 2026-11-07): the other way to run it is one tap away instead of inside the
     // Orders fold. Picking one also sets plan.mode, so the fold agrees.
+    const ask = asking(V.plan); // someone on it is patched up: Send asks once more (ui/hurt.js)
+    if (ask) return hurtAsk(V.plan, ask, keyBtn(ask === 'send-job' ? 'Send them anyway' : 'Go live anyway', `data-action="${ask}"`));
     const away = V.plan.mode !== 'live' && canSend;
     const main = keyBtn(V.plan.crew.length ? (away ? 'Send them' : watchWord === 'Watch live' ? 'Go live' : watchWord) : 'Pick a crew',
       `data-action="${away ? 'send-job' : 'start-job'}"`, { disabled: !V.plan.crew.length });
@@ -437,6 +444,7 @@ export function renderPlan() {
           <h2 class="psec__h">Squad <i>//</i> ${V.plan.crew.length} of ${t.crewSize}${sz.level === 'full' ? '' : `<span class="psec__note psec__note--${sz.level}">${esc(sz.text)}</span>`}</h2>
           ${renderBoard(boardUi, { plan: V.plan, tpl: t, people, crewSize: t.crewSize, approachName: APPROACHES[V.plan.approach].name, flash: riskMoved })}
           ${jossLine ? `<p class="jossline"><b>${esc(NAMES.partner)}:</b> ${esc(jossLine)}</p>` : ''}
+          ${greedyHtml}
           ${warnHtml}
           <p class="muted small">Tap a card to pick who goes. <button class="infobtn" data-action="board-rules" aria-expanded="${V.boardRulesOpen}" aria-label="How the squad works">${V.boardRulesOpen ? '×' : 'i'}</button></p>
           ${V.boardRulesOpen ? `<p class="muted small">The job wants ${t.crewSize}. Every roll gets −1 for each person short of that. If someone else on the team is nearly as good at the stat being rolled (within 3 points of whoever rolls), they back them up and the roll gets +1.${freelancers.length ? ` Freelancers (up to ${MAX_FREELANCERS_PER_JOB}) take a share of the pay instead of a wage.` : ''}</p>` : ''}
@@ -451,6 +459,7 @@ export function renderPlan() {
             <div class="planbar">
               <p class="pcall__ch" aria-hidden="true">CH.02 // The call</p>
               ${readHtml}
+              ${asking(V.plan) ? '' : hurtLine(V.plan)}
               ${sendGo}
               ${planOrdersQuick(t)}
               ${lossHtml}
@@ -477,13 +486,14 @@ export function renderPlan() {
     rivalRemark(v),
     definingHandle(v) ? `<p class="named">${esc(LEGEND_TEXT.plan.replace('{op}', definingHandle(v)))}</p>` : '',
     namedHandle(v) ? `<p class="named">${esc(fillNamed(NAMED_TEXT.chip, v))} by name: ${esc(fillNamed(NAMED_TEXT.bonus, v))} (inside or outside). Without them it pays as usual.</p>` : '',
+    greedyHtml,
     v.rumour ? `<p class="talk-tag">Street talk: ${esc(v.rumour.text)}</p>` : '',
     intel ? `<p class="talk-tag">Intel from ${esc(intel.source)}: +${intel.bonus} on every roll ${state.intel?.[t.district]?.until >= state.day ? `here until day ${state.intel[t.district].until}` : 'on this job'}.</p>` : '',
     (() => { // a job against a gang says what it costs before you take it (shown risk equals used risk)
       const g = jobGrudge(t, v.threat);
       if (!g) return '';
       const now = grudgeOf(state, g.gang);
-      return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it adds grudge +${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
+      return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it raises their grudge by ${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
     })(),
     (() => { // a contact's opening favour says what it opens (core/halls.js)
       const d = openingFor(state, job.id);
@@ -515,6 +525,7 @@ export function renderPlan() {
           ${calculating ? '<p class="pverdict__loss">Who goes, and the risk, in a moment</p>' : fp ? `<p class="pverdict__loss ${lost ? 'is-loss' : ''}">${lost ? `<b>${esc(lost)} chance</b> someone is killed or left behind.` : 'No one is forecast to be killed or left behind.'}</p>` : ''}
           ${!calculating && fp?.aim ? `<p class="pverdict__aim">${esc(fp.aim)}</p>` : ''}
           <p class="pverdict__orders">${esc(ordersLine(callNow, ordersNow))}</p>
+          ${asking(V.plan) ? '' : hurtLine(V.plan)}
           ${gaps.length && V.plan.gapsOpen ? `<ul class="pwarn">${gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
         </div>`;
   return `
@@ -542,7 +553,7 @@ export function renderPlan() {
               return better.length ? `<p class="papalt">With this crew: ${better.map((k) => `${esc(APPROACHES[k].name)} would be <b class="jx-risk--${levels[k]}">${esc(riskWord(levels[k]))}</b>`).join(' · ')}</p>` : '';
             })()}
             <small class="plbl">Who goes</small>
-            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span></span></li>`).join('')}</ul>` : V.plan.reading === 'job' ? `<p class="muted small preading" role="status">${esc(`${NAMES.partner} is calculating…`)}</p>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
+            ${goes.length ? `<ul class="pgoes">${goes.map(([op, what]) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b><span>${esc(what)}</span>${op.condition?.patched ? patchedTag() : ''}</span></li>`).join('')}</ul>` : V.plan.reading === 'job' ? `<p class="muted small preading" role="status">${esc(`${NAMES.partner} is calculating…`)}</p>` : `<p class="muted small">${esc(`Nobody free fits this one yet. Pick up to ${most} yourself.`)}</p>`}
             ${renderMentoring(picked)}
           </div>
           <div class="pplan__col pplan__col--meet">
@@ -599,7 +610,7 @@ function routePlan(job, v) {
     <ol class="routeplan__list">${stops.map((p, i) => `<li><span class="routeplan__day">Day ${i + 1}</span><span>${esc(p.place.charAt(0).toUpperCase() + p.place.slice(1))}</span></li>`).join('')}<li class="is-job"><span class="routeplan__day">Day ${days}</span><span>The job itself</span></li></ol></div>`;
 }
 
-const boardUi = { esc, face: (op, size) => face(op, size), riskBadge: (l) => riskBadge(l), riskWord, statusChip: (a) => statusChip(a), keyStats: (op, tpl, threat) => keyStatsFor(op, tpl, threat) };
+const boardUi = { esc, face: (op, size) => face(op, size), riskBadge: (l) => riskBadge(l), riskWord, statusChip: (a) => statusChip(a), hurtOdds, keyStats: (op, tpl, threat) => keyStatsFor(op, tpl, threat) };
 
 /**
  * The picker's read of the job (2026-11-06): each key stat with how it measures up to the job's
@@ -672,10 +683,10 @@ function planOrdersQuick(t) {
   const orders = ORDERS[V.plan.orders] ? V.plan.orders : 'steady';
   const callIn = CALL_IN[V.plan.callIn] ? V.plan.callIn : 'risky';
   const row = (label, list, on, action) => `<div class="qorders__row"><span>${esc(label)}</span><div class="qorders__chips">${Object.entries(list).map(([k, o]) =>
-    `<button class="qchip ${on === k ? 'is-on' : ''}" data-action="${action}" data-id="${k}" aria-pressed="${on === k}">${esc(o.name.replace("When it's risky", 'When risky'))}</button>`).join('')}</div></div>`;
+    `<button class="qchip ${on === k ? 'is-on' : ''}" data-action="${action}" data-id="${k}" aria-pressed="${on === k}" ${action === 'orders' && k === 'committed' && hurtOn(V.plan).length ? 'disabled' : ''}>${esc(o.name.replace("When it's risky", 'When risky'))}</button>`).join('')}</div></div>`;
   const fights = { on: { name: 'Call me' }, off: { name: 'Their own' } }; // the short words of jobscreen.js WATCH_FIGHTS
   const away = handsOffAllowed(t) && V.plan.mode !== 'live';
-  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${away ? row('Fights', fights, V.plan.watchFights === false ? 'off' : 'on', 'watchfights') : ''}${callIn === 'every' ? '' : row('On their own', ORDERS, orders, 'orders')}</div>`;
+  return `<div class="qorders">${row('Call me in', CALL_IN, callIn, 'callin')}${away ? row('Fights', fights, V.plan.watchFights === false ? 'off' : 'on', 'watchfights') : ''}${callIn === 'every' ? '' : `${row('On their own', ORDERS, orders, 'orders')}${committedClosed(V.plan)}`}</div>`;
 }
 
 /** On a heist job's plan: what this prep gives the finale, or what the finale has from its prep, and a link to the

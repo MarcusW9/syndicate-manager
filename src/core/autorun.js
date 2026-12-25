@@ -103,7 +103,7 @@ export function leadDecide(state) {
   const c = pick.choice;
   const how = `On ${judgementWord(j).toLowerCase()} judgement`;
   if (!pick.roller) return { id: c.id, why: `${how}: no roll needed.` };
-  const sure = Math.abs(pick.read - pick.chance) < 0.1 ? 'and read the odds right' : pick.read > pick.chance ? 'and liked the odds more than they were' : 'and liked the odds less than they were';
+  const sure = Math.abs(pick.read - pick.chance) < 0.1 ? 'the lead read the odds right' : pick.read > pick.chance ? 'the lead thought the odds were better than they were' : 'the lead thought the odds were worse than they were';
   return { id: c.id, why: `${how}, ${sure}: ${pick.roller.op.handle} on ${statLabel(c.stat).toLowerCase()} (${pick.roller.value}).` };
 }
 
@@ -256,7 +256,7 @@ function takeStep(s) {
 /** Play the active job to the end under standing orders. Returns the new state (job done). */
 export function autoRun(prev, ordersId) {
   let s = copyState(prev);
-  s.activeMission.orders = ORDERS[ordersId] ? ordersId : 'steady';
+  s.activeMission.orders = ORDERS[ordersId] && !(ordersId === 'committed' && s.activeMission.patched?.length) ? ordersId : 'steady'; // committed never takes a patched-up runner
   s.activeMission.callIn = 'never'; // nobody to call: the orders decide everything
   for (let guard = 0; guard < 160 && !s.activeMission.done; guard++) {
     const next = autoStep(s, { force: true });

@@ -87,7 +87,7 @@ export const LANDING_HANDS = {
           kind: 'push',
           stat: 'cool',
           difficulty: 8,
-          success: '{op} accounts for the empties and supplies without leaving the officer a missing line.',
+          success: '{op} accounts for all the empties and supplies, leaving the officer nothing to fine.',
           failure: 'The officer records the crew\'s details while disputing how the empties are listed.',
           failureInjury: 'none',
           failureCost: { heat: 1 },
@@ -188,7 +188,7 @@ export const LANDING_HANDS = {
       choices: [
         {
           id: 'challenge_boundary',
-          label: 'Ask him to show the fee boundary',
+          label: 'Ask him to show where the fee stops',
           kind: 'push',
           stat: 'social',
           difficulty: 7,
@@ -251,7 +251,7 @@ export const LANDING_HANDS = {
           failureCost: { cash: -140 },
           report: {
             success: '{op} repaired and tested the supply trolley brake.',
-            failure: '{op} could not recover the damaged brake cable. Cash -¥140.',
+            failure: '{op} could not repair the damaged brake cable. Cash -¥140.',
           },
         },
         {
@@ -333,7 +333,7 @@ export const LANDING_HANDS = {
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew abandoned settlement of the container tally. Pay -100%. Client trust -5.',
+            success: 'The crew left the container tally unsettled. Pay -100%. Client trust -5.',
           },
         },
       ],

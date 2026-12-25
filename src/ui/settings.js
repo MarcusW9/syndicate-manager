@@ -14,6 +14,7 @@ import { TONG_NAME_MAX } from '../core/tongname.js';
 import { state, V } from './view.js';
 import { STATS } from '../core/development.js';
 import { soundMode } from './sound.js';
+import { musicMode } from './music.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -85,7 +86,7 @@ function founderTraits(cands) {
 
 // --- save --------------------------------------------------------------
 const DIFFICULTIES = {
-  story: { name: 'Story', desc: 'Nobody dies. Critical operatives always pull through.' },
+  story: { name: 'Story', desc: 'Nobody dies. Critically wounded runners always pull through.' },
   standard: { name: 'Standard', desc: 'Death only if you choose "push on". Backups can be restored.' },
   ironman: { name: 'Ironman', desc: 'As Standard, but no going back: no backups to restore, and older save files are refused.' },
 };
@@ -115,7 +116,7 @@ export function renderSettings() {
   const picker = V.newGameSlot ? `
       <div class="riskcard">
         <h2 class="nomargin">New game in slot ${V.newGameSlot}</h2>
-        <p class="muted small">Five nobodies off the street, one of each role. Pick a difficulty to start.</p>
+        <p class="muted small">You start by picking three runners from six nobodies off the street. Pick a difficulty first.</p>
         <div class="segmented">
           ${Object.entries(DIFFICULTIES).map(([k, d]) => `
             <button class="seg" data-action="difficulty" data-id="${k}"><strong>${esc(d.name)}</strong><span>${esc(d.desc)}</span></button>`).join('')}
@@ -170,7 +171,7 @@ export function renderSettings() {
       <h2>Look</h2>
       <div class="riskcard">
         <p>Colours: <strong>${getPref('theme-red') ? 'red channel' : 'cyan'}</strong></p>
-        <p class="muted small">Cyan is the standard look. Red channel turns the frame red (headings, lines, tabs) and keeps cyan for what is picked and for money. Only changes how it looks, and is kept on this device, not in the save.</p>
+        <p class="muted small">Cyan is the standard look. Red channel turns the frame red (headings, lines, tabs) and keeps cyan for what is picked and for money. This only changes how the game looks, and is kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           <button class="seg ${getPref('theme-red') ? '' : 'is-on'}" data-action="theme" data-id="cyan" aria-pressed="${!getPref('theme-red')}"><strong>Cyan</strong><span>Standard</span></button>
           <button class="seg ${getPref('theme-red') ? 'is-on' : ''}" data-action="theme" data-id="red" aria-pressed="${getPref('theme-red')}"><strong>Red channel</strong><span>Red frame</span></button>
@@ -178,7 +179,7 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>Today: <strong>${getPref('today-classic') ? 'classic inbox' : getPref('today-desk') ? 'the desk' : 'the dispatcher'}</strong></p>
-        <p class="muted small">The dispatcher frames what needs an answer, keeps reports to read apart, shows the week as a row and the crews on the map, and names its main button for what it does. The desk shows the same as cards with a news log. The classic inbox lists every message as mail. Only changes how Today looks, and is kept on this device, not in the save.</p>
+        <p class="muted small">The dispatcher highlights what needs an answer and lists unread reports separately. It shows the week in a row and your crews on the map. The desk shows the same as cards with a news log. The classic inbox lists every message as mail. This only changes how Today looks, and is kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           <button class="seg ${!getPref('today-classic') && !getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="dispatch" aria-pressed="${!getPref('today-classic') && !getPref('today-desk')}"><strong>The dispatcher</strong><span>New</span></button>
           <button class="seg ${!getPref('today-classic') && getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic') && getPref('today-desk')}"><strong>The desk</strong><span>Cards and a log</span></button>
@@ -187,7 +188,7 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>New fight look: <strong>${getPref('fight-look') ? 'on' : 'off'}</strong></p>
-        <p class="muted small">Shows jobs in the Docks, in Old Town and inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Jobs everywhere else look the same as before. It is still being built. Only changes how fights look, and is kept on this device, not in the save.</p>
+        <p class="muted small">Shows jobs in the Docks, in Old Town and inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Jobs everywhere else look the same as before. It is still being built. This only changes how fights look, and is kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           <button class="seg ${getPref('fight-look') ? '' : 'is-on'}" data-action="fight-look" data-id="old" aria-pressed="${!getPref('fight-look')}"><strong>Off</strong><span>Portraits</span></button>
           <button class="seg ${getPref('fight-look') ? 'is-on' : ''}" data-action="fight-look" data-id="new" aria-pressed="${!!getPref('fight-look')}"><strong>On</strong><span>Small people</span></button>
@@ -195,15 +196,22 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>Fight sound: <strong>${{ on: 'on', big: 'big moments only', off: 'off' }[soundMode()]}</strong></p>
-        <p class="muted small">Shots, hits and falls as a fight plays on the map. Big moments only keeps the long rifle, critical hits, falls, the alarm and the fight's end. At Fast only the big moments play; at Resolve only the end. Kept on this device, not in the save.</p>
+        <p class="muted small">Shots, hits and falls as a fight plays on the map. Big moments are the long rifle, explosions, critical hits, falls, the alarm and the fight's end. At Fast speed you only hear those, and at Resolve only the end. Kept on this device, not in the save.</p>
         <div class="segmented segmented--grid">
           ${[['on', 'On', 'Everything'], ['big', 'Big moments', 'Only the big ones'], ['off', 'Off', 'Silent']].map(([id, name, sub]) => `<button class="seg ${soundMode() === id ? 'is-on' : ''}" data-action="sound-mode" data-id="${id}" aria-pressed="${soundMode() === id}"><strong>${name}</strong><span>${sub}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="riskcard">
+        <p>Music: <strong>${{ on: 'on', quiet: 'quiet', off: 'off' }[musicMode()]}</strong></p>
+        <p class="muted small">Slow, quiet music behind the tabs, with its own track while your runners are on a job. Drums join in when a fight starts. Kept on this device, not in the save.</p>
+        <div class="segmented segmented--grid">
+          ${[['on', 'On', 'Normal volume'], ['quiet', 'Quiet', 'In the background'], ['off', 'Off', 'Silent']].map(([id, name, sub]) => `<button class="seg ${musicMode() === id ? 'is-on' : ''}" data-action="music-mode" data-id="${id}" aria-pressed="${musicMode() === id}"><strong>${name}</strong><span>${sub}</span></button>`).join('')}
         </div>
       </div>
 
       <h2>Credits</h2>
       <div class="riskcard credits">
-        <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Trimmed and converted for this game. The guns' sounds are made in the game.</p>
+        <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mixed into this game's own sounds. The guns, the rest of the effects and the music were made for this game.</p>
       </div>
 
       <p class="muted small">Playing: ${esc(DIFFICULTIES[state.difficulty]?.name ?? state.difficulty)} · Save format v${state.version} · ${SLOT_COUNT} slots</p>

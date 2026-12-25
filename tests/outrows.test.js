@@ -63,8 +63,9 @@ test('a row opens in place, one at a time, and the trip shows its goal and back 
   let html = app.html();
   assert.equal((html.match(/<details open/g) ?? []).length, 1, 'one open');
   assert.match(html, /<li class="outrow[^"]*is-open/, 'the row is marked open');
-  assert.match(html, /(Leads|Money found) <b>\d of \d<\/b>/, 'the goal');
-  assert.match(html, /outrow__back">Back \w+</, 'the back day, on the row');
+  assert.match(html, /Fights behind them <b>\d of \d<\/b>/, 'the goal');
+  assert.match(html, /outrow__facts"><span>Back \w+/, 'the back day');
+  assert.match(html, /data-action="journey-open"/, 'and a journey can be watched on the road (2026-12-25)');
   assert.match(html, /data-action="op-link"/, 'the faces open the runner');
   const job = s.awayJobs[0].mission.jobId;
   app.click('out-open', `job-${job}`);
@@ -82,7 +83,7 @@ test('Jobs › Trips shows the same rows for expeditions only', async () => {
   app.click('jobs-tab', 'expeditions');
   const html = app.html();
   assert.equal(rows(html).length, 1);
-  assert.match(html, /aria-label="Out on an expedition"/);
+  assert.match(html, /aria-label="Out on a journey"/);
 });
 
 test("City › Map's frame: red with the reason in words while a crew calls, teal and quiet otherwise (owner's pick H3, 2026-12-04)", async () => {

@@ -17,7 +17,7 @@ import { marketWage, round50 } from './pricing.js';
 import { wageStep } from './stakes.js';
 import { ECONOMY } from '../data/economy.js';
 import { pickTiered } from './tiered.js';
-import { CLASHES, TRAIT_TAGS, TRAIT_CLASHES } from '../data/tags.js';
+import { CLASHES, TRAIT_TAGS, TRAIT_CLASHES, TRAIT_ODDS } from '../data/tags.js';
 import { rollPotential, rollCeiling, rollScoutError, scoutFor, potentialRead, prepareOperative, ROLL_STATS, MAX_STAT } from './development.js';
 import { moveCash, money } from './money.js';
 import { RECRUIT_GEAR } from '../data/gear.js';
@@ -55,9 +55,9 @@ const TRAIT_ITEMS = Object.entries(TRAITS).map(([id, t]) => ({ id, tier: t.tier,
 
 /** Two different trait ids, each tier first, then steered by the leanings (a backstory's tags). */
 export function pickTraits(rng, leanings = []) {
-  const first = pickTiered(rng, TRAIT_ITEMS, leanings);
+  const first = pickTiered(rng, TRAIT_ITEMS, leanings, TRAIT_ODDS);
   const apart = TRAIT_CLASHES.flatMap(([x, y]) => (first.id === x ? [y] : first.id === y ? [x] : [])); // never together (data/tags.js)
-  const second = pickTiered(rng, TRAIT_ITEMS.filter((t) => t.id !== first.id && !apart.includes(t.id)), leanings);
+  const second = pickTiered(rng, TRAIT_ITEMS.filter((t) => t.id !== first.id && !apart.includes(t.id)), leanings, TRAIT_ODDS);
   return [first.id, second.id];
 }
 
@@ -286,7 +286,7 @@ export function scoutWeek(state) {
   state.inbox.unshift({
     id: `scout-${state.day}`, type: 'scout', day: state.day,
     subject: found.length > 1 ? `${found.length} people want in` : `${/^[aeiou]/.test(found[0].role) ? 'An' : 'A'} ${found[0].role} wants in: "${found[0].handle}"`,
-    body: found.map((r) => `${r.name} "${r.handle}", ${r.age}, ${r.role}. ${r.origin}`).join(' ') + ` Leads go cold in ${LEAD_DAYS} days. See the Crew screen.`,
+    body: found.map((r) => `${r.name} "${r.handle}", ${r.age}, ${r.role}. ${r.origin}`).join(' ') + ` Leads go cold in ${LEAD_DAYS} days. See Roster › Leads.`,
     blocking: false, read: false,
   });
 }

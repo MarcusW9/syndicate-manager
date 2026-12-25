@@ -40,7 +40,7 @@ export const RECALL_NOTICE = {
     },
     {
       id: 'recall_badge', situations: ['law', 'corp-tech'], after: 0, order: 1,
-      text: 'A security droid returns an expired tenant badge. The owner asks if you will stand here while she tries it again.',
+      text: 'A security droid hands a tenant back her expired badge. She asks if you will stand with her while she tries it again.',
       choices: [
         { id: 'appeal', label: 'Ask the attendant to renew the badge', kind: 'push', stat: 'social', difficulty: 13,
           success: 'The attendant checks the rent record and renews the badge.',

@@ -152,7 +152,7 @@ export const BORROWED_GLORY = {
         },
         {
           id: 'check_discomfort',
-          label: 'Check her tack and signs of discomfort',
+          label: 'Check her tack and look for signs of discomfort',
           kind: 'adapt',
           stat: 'medical',
           difficulty: 11,
@@ -186,7 +186,7 @@ export const BORROWED_GLORY = {
       situations: ['escape', 'threat'],
       after: 2,
       order: 0,
-      text: 'The transporter\'s ramp shudders under the mare\'s first step. A hired vehicle sticker covers the date on its last service label.',
+      text: 'The transporter\'s ramp shudders under the mare\'s first step. A hire-company sticker covers the date on its last service label.',
       choices: [
         {
           id: 'reset_position',

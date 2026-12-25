@@ -8,10 +8,10 @@ import { NOTICE_COOLDOWN_DAYS } from './renewals.js';
 import { awayJobs } from './autorun.js';
 import { sideTasksOut } from './sidetasks.js';
 import { contractsOf } from './contracts.js';
-import { expeditionsOut } from './expeditions.js';
 
 /** Why someone can't work today, in a few words: "hurt", "exhausted", "unlucky day". */
 export function outReason(reason = '') {
+  if (/^patched up/.test(reason)) return 'patched up';
   if (/injury/.test(reason)) return reason.startsWith('critical') ? 'badly hurt' : 'hurt';
   if (/unlucky/.test(reason)) return 'unlucky day';
   return reason;
@@ -79,10 +79,10 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   // Whoever is on overwatch, driving or standing by comes back with them.
   const reporting = new Set();
   // Due home today but still out: they wait on a call, and are free the moment it's answered. `awayUntil` says tomorrow only to
-  // hold them until then, so it is no day to promise (#402).
+  // hold them until then, so it is no day to promise (#402). A journey is different: after a fight on its last day the crew does come home tomorrow (core/expeditions.js carryOn).
   const waiting = new Set();
   const posts = contractsOf(state).active.filter((c) => !c.ended).map((c) => ({ returnDay: c.endDay, crewIds: c.crewIds }));
-  for (const j of [...awayJobs(state), ...expeditionsOut(state), ...posts]) if (j.returnDay <= state.day) (j.allIds ?? j.crewIds).forEach((id) => waiting.add(id));
+  for (const j of [...awayJobs(state), ...posts]) if (j.returnDay <= state.day) (j.allIds ?? j.crewIds).forEach((id) => waiting.add(id));
   for (const j of [...awayJobs(state), ...sideTasksOut(state)]) {
     if (!within(j.returnDay)) continue;
     const ids = j.allIds ?? j.crewIds;
@@ -96,7 +96,7 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
     if (c.injury === 'dead') continue;
     if (isAway(state, op) && within(c.awayUntil) && !waiting.has(op.id) && !reporting.has(`${op.id}@${c.awayUntil}`)) items.push({ day: c.awayUntil, kind: 'back', name: op.handle });
     if (c.injury !== 'healthy' && c.injuryDays > 0 && within(state.day + c.injuryDays)) {
-      items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.injury });
+      items.push({ day: state.day + c.injuryDays, kind: 'healed', name: op.handle, injury: c.patched ? 'serious' : c.injury });
     }
     if (c.fatigue > EXHAUSTED_AT) {
       const day = state.day + Math.ceil((c.fatigue - EXHAUSTED_AT) / FATIGUE_RECOVERY);

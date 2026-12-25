@@ -39,7 +39,7 @@ import { buildOf, immuneTo, offTarget } from './builds.js';
 import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
-import { effectiveStat, loneWolf, bornFx, grenadier, canStabilise, steadyHands } from './crew.js';
+import { effectiveStat, loneWolf, bornFx, grenadier, canStabilise, steadyHands, isPatched, patchedRisk } from './crew.js';
 import { earnedOf } from './earned.js';
 import { weaponOf, armourOf, fightChance } from './battle.js';
 import { BATTLE } from '../data/battle.js';
@@ -210,6 +210,9 @@ export function runnerOf(op, approach, seat = 0, crew = []) {
     guard: seriousGuard(op), suture: sutureOf(op) * FIGHT.sutureHeal, // perks (2026-12-22): injuryFromHp, and healOf on a healer's patch and the medic's aura; a fight saved before has neither
     cover: FIGHT.startCover, down: false, withdrawn: false, dead: false, aboard: false, stable: false, fightOn: false, downRound: null, left: false,
     stats,
+    ...(canStabilise(op) ? { keeps: true } : {}), // can keep a patched-up runner alive if they go down (patchedLoss)
+    ...(isPatched(op) ? { patched: true } : {}), // playing hurt (2026-12-25): the odds count what going down can cost them (patchedLoss)
+    ...(op.condition?.injury === 'serious' ? { badlyHurt: true } : {}), // came in with a serious wound: going down never makes it a lighter one
   };
 }
 
@@ -407,7 +410,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false, foes = null }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -464,6 +467,17 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
       b.cap = null;
       raidWave(b, rng, false);
     } else for (const kind of raid.kinds ?? Array(raid.count).fill(raid.kind)) newEnemy(b, kind, rng); // kinds (2026-12-11, core/raids.js raidKinds); kind × count before
+    b.orders = defaultOrders(b);
+    b.showcaseSeed = Math.floor(rng() * 2 ** 32);
+    if (spots) b.spots = spots;
+    return b;
+  }
+  // A journey's fight (2026-12-24, core/expeditions.js): a yard fight against its own people, `foes` { left: [{ kinds }], every, capAfter, body },
+  // in waves as a big raid's (raidWave). Nobody else is called in, and it is won when the last wave is down or gone.
+  if (type === 'holdYard' && foes) {
+    b.waves = { left: foes.left.map((x) => ({ kinds: [...x.kinds] })), every: foes.every, capAfter: foes.capAfter, body: foes.body, next: 0, wave: 0 };
+    b.maxExtra = 0;
+    raidWave(b, rng, false);
     b.orders = defaultOrders(b);
     b.showcaseSeed = Math.floor(rng() * 2 ** 32);
     if (spots) b.spots = spots;
@@ -2463,9 +2477,9 @@ function checkEnd(b, rng, say) {
   // The way out: won by rout, every enemy out or fled and none on the way (as the yard is).
   if (b.type === 'holdHack' && b.stage === 1 && !enemiesUp(b).length && !b.arriving.length) { treatWayOut(); return finish(b, 'won', 'end.wayOutWon'); }
   // The yard: won by rout, every enemy out or fled and none on the way (the pressure clock may still bring more before then).
-  if (b.type === 'holdYard' && !enemiesUp(b).length && !b.arriving.length) return finish(b, 'won', 'end.routed');
+  if (b.type === 'holdYard' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.routed');
   // The hall: won by rout, or held when the raiders back off at the round cap with the door still ours.
-  if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.routed');
+  if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.hallRouted');
   if (b.type === 'holdHall' && b.cap && b.round >= b.cap && standing(b).length) return finish(b, 'held', 'end.held');
   if (boardingStage(b) && !standing(b).length && !outsideDown(b).length) {
     const lost = b.runners.filter((r) => r.dead || r.withdrawn);
@@ -2646,7 +2660,8 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
     (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.steady ?? 0, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
-    b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs]); // the shotgun's cone reads the map (2026-12-16)
+    b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs,
+    ...(b0.runners.some((r) => r.patched) || b0.overwatch?.patched ? [b0.runners.map((r) => [r.patched ?? false, r.keeps ?? false]), b0.overwatch?.patched ?? false, keptFromOutside(b0)] : [])]); // the shotgun's cone reads the map (2026-12-16)
 }
 
 const oddsCache = new Map();
@@ -2695,6 +2710,16 @@ export function fightTally(b0, runs = FIGHT.oddsRuns) {
   return t;
 }
 
+/** Someone outside the fight, on overwatch or in the van, who can keep a downed runner alive. */
+const keptFromOutside = (b) => !!(b.wheels?.keeps || (b.overwatch?.keeps && !b.overwatch.down));
+/** The chance, after this fight, that a patched-up runner who went down in it dies of the old wound (core/crew.js HURT; core/mission.js finish rolls it). */
+function patchedLoss(b) {
+  let safe = 1;
+  for (const r of b.runners) if (r.patched && r.down && !r.dead && !r.left) safe *= 1 - patchedRisk(keptFromOutside(b) || b.runners.some((x) => x.id !== r.id && x.keeps && !x.down && !x.dead));
+  if (b.overwatch?.patched && b.overwatch.down) safe *= 1 - patchedRisk(!!b.wheels?.keeps || b.runners.some((x) => x.keeps && !x.down && !x.dead));
+  return 1 - safe;
+}
+
 /** Play up to `k` more of a tally's fights; when the last is played, its answer goes into the cache. Returns the tally. */
 export function stepTally(t, k = Infinity) {
   if (t.out) return t;
@@ -2706,9 +2731,10 @@ export function stepTally(t, k = Infinity) {
     playFight(b, makeRng(0x5eed + i * 7919));
     if (objectiveDone(b)) n.win += 1;
     if (b.runners.some((r) => r.down || r.dead)) n.down += 1;
-    if (b.runners.some((r) => r.dead)) n.dead += 1;
+    const died = b.runners.some((r) => r.dead); const old = died && b.left.length ? 0 : patchedLoss(b);
+    n.dead += died ? 1 : old;
     if (b.left.length) n.left += 1;
-    if (b.runners.some((r) => r.dead) || b.left.length) n.lost += 1; // someone died or was left behind (the plan's "chance of losing someone")
+    n.lost += died || b.left.length ? 1 : old; // someone died or was left behind (the plan's "chance of losing someone")
     if (b.runners.some((r) => r.down || r.dead) || b.left.length) n.harm += 1; // someone went down, died or was left behind (the backup call's risk, 2026-12-22)
   }
   if (t.done < runs) return t;

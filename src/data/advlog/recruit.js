@@ -12,7 +12,7 @@ export default {
       'Someone had recommended {lead} over a noisy counter. The crew took the description to {place} before the details got any thinner.',
       'A note from {contact}, {contactWhat}, mentioned {lead}. Underneath was written: \'Ask properly. Don\'t just turn up.\'',
       'The crew followed word of {lead} to {place}. Somebody there had offered to make an introduction.',
-      'An enquiry about {lead} reached {contact}, {contactWhat}. {who} went along with a number to pass on and no expectation of an address.',
+      'An enquiry about {lead} reached {contact}, {contactWhat}. {who} brought a number to pass on and didn\'t expect an address in return.',
     ],
     social: [
       '{who} asked {contact}, {contactWhat}, about {lead} while helping clear the empty bowls. The answer came without the usual audience.',
@@ -37,7 +37,7 @@ export default {
       'The reply asked whether the tong expected people to work through neural load. {who} sent the question to the fixer.',
       'A counterkeeper remembered who had collected the last repair order. That gave the crew someone useful to ask.',
       'The enquiry moved from a public board to a direct message. Somebody wanted to know more without the whole street commenting.',
-      'An acquaintance offered to arrange a short conversation between shifts. The crew asked what time actually meant between shifts.',
+      'An acquaintance offered to arrange a short conversation between shifts. The crew asked what time \'between shifts\' actually meant.',
       'The person forwarding messages asked for the fixer\'s name. This time it was going on an invitation, not another list of questions.',
     ],
     combat: [
@@ -116,9 +116,9 @@ export default {
       'A courier offered {cash} for covering a short collection while a trolley wheel was repaired.',
     ],
     gear: [
-      'A repair stall clearing a shelf offered the crew a pouch of usable implant parts.',
-      '{who} found a serviceable pistol holster among a trader\'s unwanted fittings. The trader waved it away with the empty packaging.',
-      'A clinic technician gave the crew a spare trauma bag after replacing its worn strap.',
+      'A repair stall was clearing a shelf and let the crew take something useful.',
+      '{who} found something serviceable among a trader\'s unwanted stock. The trader said it could go with the empty packaging.',
+      'The crew helped a clinic technician empty a storeroom, and was given something from the back of it.',
     ],
     rumour: [
       'A stallholder mentioned surplus equipment due for sale after a shop move. The crew noted who to ask later.',
@@ -151,7 +151,7 @@ export default {
   },
   callbackPlace: {
     lead: [
-      '{who} returned to {place} and found a reply tucked behind the counter. It asked what the tong expected from a new runner.',
+      '{who} returned to {place} and found a reply waiting. It asked what the tong expected from a new runner.',
       'Someone at {place} recognised the description and offered to pass on the invitation after work.',
       'The next visit to {place} produced a mutual acquaintance willing to introduce the fixer.',
     ],
@@ -166,7 +166,7 @@ export default {
   },
   turn: {
     good: [
-      '{leadShort} replied directly and asked when the fixer could talk. No intermediary needed to improve the wording.',
+      '{leadShort} replied directly and asked when the fixer could talk. There was no intermediary to improve the wording.',
       'The invitation reached {leadShort}, who suggested somewhere quiet enough to hear the answers.',
       'A message from {leadShort} asked about pay, downtime and the people already in the tong. The conversation was within reach.',
       '{leadShort} wanted to hear the offer in person. The crew had a chance to arrange it without anyone charging for another introduction.',
@@ -199,7 +199,7 @@ export default {
     ],
     failed: [
       'The crew closed the search without a usable name or meeting. Only the finds along the way remained.',
-      'No introduction held up. The expedition produced whatever the crew had found between enquiries.',
+      'No introduction held up. The journey produced whatever the crew had found between enquiries.',
       '{who} brought the search notes home without a confirmed identity. The side finds were all there was to log.',
       'The approach went nowhere. Joss recorded the finds separately and left the recruitment entry empty.',
     ],

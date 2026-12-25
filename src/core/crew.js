@@ -12,12 +12,24 @@ import { TEAMWORK, byTable } from '../data/jobStats.js';
 
 export { APPROACHES };
 
-export const INJURY_DAYS = { light: 3, serious: 14, critical: 21 };
+export const INJURY_DAYS = { light: 3, serious: 28, critical: 28 };
+/**
+ * Playing hurt (2026-12-25, DESIGN.md): the last `window` days of a serious wound a runner is patched up (condition.patched): they carry a light
+ * wound's penalties and may be sent on a job, by the player only. Going down in a fight like that kills them `die` of the time, times `medic`
+ * with someone still standing who can keep them alive. Of the other knockdowns, `bad` are a serious wound and the rest heal in `knockDays`.
+ */
+export const HURT = { window: 10, die: 0.5, medic: 0.5, bad: 0.5, knockDays: 7 };
+export const isPatched = (op) => !!op?.condition?.patched;
+/** The chance a patched-up runner who went down dies of it, with or without someone standing who can keep them alive. */
+export const patchedRisk = (helped) => HURT.die * (helped ? HURT.medic : 1);
 const INJURY_ORDER = ['healthy', 'light', 'serious', 'critical', 'dead'];
 
 export const isAway = (state, op) => (op.condition.awayUntil ?? 0) > state.day;
 
-/** Can this operative take a job today? Returns { ok, reason }. */
+/**
+ * Can this operative take a job today? Returns { ok, reason }. A patched-up runner is not ok, so nothing picks one by itself, but the
+ * answer carries `patched: true`: only the plan of a main job offers them, with the warning (ui/hurt.js).
+ */
 export function availability(state, op) {
   const c = op.condition;
   if (c.injury === 'serious' || c.injury === 'critical') return { ok: false, reason: `${c.injury} injury, ${c.injuryDays}d` };
@@ -25,7 +37,8 @@ export function availability(state, op) {
   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)
   if (c.fatigue > 85) return { ok: false, reason: 'exhausted' };
-  if (op.traits.includes('superstitious') && state.day % 10 === 4) return { ok: false, reason: 'unlucky day (ends in 4)' };
+  if (state.day % 10 === bornFx(op, 'superstitious')?.unluckyDigit) return { ok: false, reason: 'unlucky day (ends in 4)' };
+  if (c.patched) return { ok: false, patched: true, reason: `patched up, ${c.injuryDays}d` }; // last: anything above keeps them home too
   return { ok: true, reason: c.fatigue > 60 ? 'fatigued' : c.injury === 'light' ? 'light injury' : 'ready' };
 }
 
@@ -110,6 +123,15 @@ export function primaRoll(op, { stat, approach, crew, able, top }) {
   const others = fx ? able.filter((o) => o.id !== op.id) : [];
   if (!others.length) return 0;
   return others.every((o) => effectiveStat(o, stat, { approach, crew }).value < top.value) ? fx.topRoll : 0;
+}
+
+/**
+ * Superstitious on a roll (2026-12-24): +luckyRoll on every roll of a job that started on a day ending in luckyDigit. `day` is the day the job
+ * started (core/mission.js startDay), or today on the plan (`startDay` on the template, core/squad.js readContext). Side work passes none.
+ */
+export function luckyRoll(op, day) {
+  const fx = bornFx(op, 'superstitious');
+  return fx && day != null && day % 10 === fx.luckyDigit ? fx.luckyRoll : 0;
 }
 
 /** A loud job, for Clean Record (2026-12-11): a loud approach, or a quiet one the crew has gone loud on (`job.loud`, the run's am.wentLoud). */
@@ -199,12 +221,12 @@ export function crewSizeRead(picked, recommended) {
  * Real rolls and the risk read both use this.
  * Returns { op, value, notes, backup, missing } or null if nobody can roll.
  */
-export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false } = {}) {
+export function crewRoll(crew, stat, { approach, recommended = 0, lead, watched = 0, intel = null, job = null, alert = 0, incident = false, wheel = false, opening = false, day = null } = {}) {
   const able = crew.filter((o) => o.condition.injury !== 'critical');
   const top = lead ?? bestFor(able, stat, { approach });
   if (!top) return null;
   const noHelp = job?.side || (incident && !TEAMWORK.incidents);
-  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
+  const ctx = { stat, approach, crew, able, top, recommended, watched, intel, job, alert, wheel, opening, day, backup: findBackup(able, top, stat, { approach, crew }), helper: noHelp ? null : findHelper(able, top, { approach, crew, stat }), missing: Math.max(0, recommended - able.length) };
   // A Prima Donna who would have backed the roller up or lent the most Teamwork, and won't (2026-12-11): said in the notes (`snub`).
   if (able.some((o) => o.id !== top.op.id && aloof(o))) ctx.snub = snubOf(able, top, stat, { approach, crew }, ctx, noHelp);
   const notes = [...top.notes];
@@ -298,6 +320,8 @@ export const CREW_RULES = [
   { id: 'by-the-book', applies: (op, { recommended, wheel }) => !wheel && recommended > 0 && !!bornFx(op, 'by_the_book'),
     value: (op, { able, recommended }) => (able.length === recommended ? bornFx(op, 'by_the_book').sizeRoll : bornFx(op, 'by_the_book').offSize),
     note: (op, { able, recommended }, v) => (v > 0 ? `By the Book, ${recommended} as planned +${v}` : `By the Book, ${able.length} where ${recommended} were planned −${-v}`) },
+  // Superstitious (2026-12-24): a job started on a lucky day (luckyRoll).
+  { id: 'superstitious', applies: (op, { day }) => luckyRoll(op, day) !== 0, value: (op, { day }) => luckyRoll(op, day), note: (op, ctx, v) => `Superstitious, a lucky day +${v}` },
   // Silver Tongue (2026-12-23): social when someone is threatening the crew (data/situations.js `threat`), beside the talking choice it opens.
   { id: 'silver-tongue', applies: (op, { stat, job }) => stat === 'social' && !!bornFx(op, 'silver_tongue') && (job?.situations ?? []).includes('threat'), value: (op) => bornFx(op, 'silver_tongue').threatSocial,
     note: (op, ctx, v) => `Silver Tongue, talking them down +${v}` },
@@ -348,11 +372,28 @@ export function worsenInjury(current, incoming) {
   const a = INJURY_ORDER.indexOf(current);
   const b = INJURY_ORDER.indexOf(incoming);
   if (a === 0) return incoming;
+  if (current === 'light' && incoming === 'light') return 'light'; // 2026-12-25: a fresh light wound on a light one stays light
   return INJURY_ORDER[Math.min(3, Math.max(a, b) + (a === b ? 1 : 0))];
+}
+
+/**
+ * A new wound on top of what they have: sets it and returns what it came to. A patched-up runner's old wound reopens, whatever hit them. The
+ * days left never get shorter. `cap: 'serious'` in a fight, where only going down is worse. `days`: a light wound that takes longer than usual.
+ */
+export function wound(op, incoming, { cap = null, days = 0 } = {}) {
+  const c = op.condition;
+  if (incoming === 'none') return c.injury;
+  const had = c.injuryDays;
+  let injury = c.patched ? (incoming === 'critical' ? 'critical' : 'serious') : worsenInjury(c.injury, incoming);
+  if (cap === 'serious' && injury === 'critical') injury = 'serious';
+  setInjury(op, injury);
+  c.injuryDays = Math.max(c.injuryDays, had, injury === 'light' ? days : 0);
+  return injury;
 }
 
 export function setInjury(op, injury) {
   op.condition.injury = injury;
+  delete op.condition.patched;
   // Scarred (an earned trait): wounds take a day longer to heal.
   const scarred = injury !== 'healthy' && (op.earned ?? []).some((e) => e.id === 'scarred');
   op.condition.injuryDays = (INJURY_DAYS[injury] ?? 0) + (scarred && INJURY_DAYS[injury] ? 1 : 0);

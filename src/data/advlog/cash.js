@@ -14,7 +14,7 @@ export default {
       'The crew approached {contact}, {contactWhat}, about a small cash job. The explanation required moving three bowls off the table.',
     ],
     social: [
-      '{who} asked {contact}, {contactWhat}, who needed something settled badly enough to pay promptly.',
+      '{who} asked {contact}, {contactWhat}, for the name of anyone who needed something settled badly enough to pay promptly.',
       'A conversation at {place} turned up an awkward collection. {who} asked whether the person promising payment was also the person holding it.',
     ],
     tech: [
@@ -37,7 +37,7 @@ export default {
       'The person holding the money agreed to a meeting. \'An actual place and time,\' {who} reported, \'not a philosophical position.\'',
       'A supplier confirmed which payment had gone astray. The crew stopped chasing the other three amounts being argued about.',
       'The trail reached a clerk who could release the funds. The remaining question was which documents the clerk would accept.',
-      'An argument over the total produced the missing page. Nobody had enjoyed being wrong enough to hide it again.',
+      'An argument over the total produced the missing page. Nobody had enjoyed the argument enough to hide it again.',
     ],
     combat: [
       '{who} recognised a guard contractor\'s stamp on the collection slip. Its dispatch counter supplied a forwarding address.',
@@ -96,11 +96,11 @@ export default {
     ],
     combat: [
       '{who} caught a slipping cash drawer before it hit the floor. The bruise arrived before the thank-you.',
-      'A former guard mistook the crew\'s questions for a challenge to the collection arrangement. Their name reached people who hadn\'t needed to hear it.',
+      'A former guard mistook the crew\'s questions for a challenge to the collection arrangement. The tong\'s name reached people who hadn\'t needed to hear it.',
     ],
     stealth: [
       'A watcher noticed the crew checking the handover point. Keeping the collection discreet became harder.',
-      '{who} caught a shin on a crate beneath an awning. The scrape was small; the opinion of the crate was not.',
+      '{who} caught a shin on a crate beneath an awning. The scrape was small; {who}\'s complaints about the crate were not.',
     ],
     piloting: [
       'The crew\'s transport was clamped while a meeting ran long. The release fee came out of their pocket.',
@@ -114,9 +114,9 @@ export default {
       'A courier offered {cash} for covering a short collection while a trolley wheel was repaired.',
     ],
     gear: [
-      'A repair stall clearing a shelf offered the crew a pouch of usable implant parts.',
-      '{who} found a serviceable pistol holster among a trader\'s unwanted fittings. The trader said it could go with the empty packaging.',
-      'A clinic technician gave the crew a spare trauma bag after replacing its worn strap.',
+      'A repair stall was clearing a shelf and let the crew take something useful.',
+      '{who} found something serviceable among a trader\'s unwanted stock. The trader said it could go with the empty packaging.',
+      'The crew helped a clinic technician empty a storeroom, and was given something from the back of it.',
     ],
     rumour: [
       'A stallholder mentioned surplus equipment due for sale after a shop move. The crew noted who to ask later.',

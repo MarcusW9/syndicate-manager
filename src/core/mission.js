@@ -25,7 +25,7 @@ import { jobGrudge, addGrudge, grudgeOf, GANGS } from './gangs.js';
 import { finishRaid, followHome } from './raids.js';
 import { leadersFor } from './lead.js';
 import { LEAD } from '../data/leadership.js';
-import { templateById, twistById, jobView, namedBonus, baseDays, finishSiltLead } from './jobs.js';
+import { templateById, twistById, jobView, namedBonus, greedyBonus, baseDays, finishSiltLead } from './jobs.js';
 import { legendResult } from './legend.js';
 import { rivalForJob, noteRivalEncounter } from './rivals.js';
 import { NAMED_OFFER, NAMED_TEXT } from '../data/fame.js';
@@ -33,7 +33,7 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, worsenInjury, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
@@ -218,6 +218,9 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   const placed = [...crewIds, ow?.id, ...new Set([wheels, standby])].filter(Boolean);
   if (new Set(placed).size !== placed.length) return prev;
   if ([wheels, standby].some((id) => id && !state.crew.some((o) => o.id === id))) return prev;
+  // Playing hurt (2026-12-25): who goes out patched up. A committed crew fights on with runners down, so it never takes one.
+  const patched = state.crew.filter((o) => placed.includes(o.id) && isPatched(o)).map((o) => o.id);
+  if (patched.length && opts.orders === 'committed') return prev;
   // Freelancers from the board join the crew for this job only.
   const hired = (state.freelancers ?? []).filter((f) => crewIds.includes(f.id));
   if (hired.length > MAX_FREELANCERS_PER_JOB) return prev;
@@ -299,7 +302,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     blasted: false, spotted: null, // breaching charges thrown, a twist seen coming (save v97; the stat line's slice 4)
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
-    critical: null, stabiliseFailed: false, untreated: [],
+    critical: null, stabiliseFailed: false, untreated: [], patched, patchedDown: [], // playing hurt: sent patched up, and which of them went down (core/runfight.js knockedDown)
     focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [],
     events: [], // the run as recorded facts, for the report's full log (save v16)
   };
@@ -403,7 +406,7 @@ export function advance(state) {
 function spotTwist(state, am, step) {
   const tpl = templateById(am.templateId);
   const crew = actors(state, am).filter((o) => o.condition.injury !== 'critical');
-  const r = crew.length ? crewRoll(crew, 'awareness', { approach: am.approach, recommended: tpl.crewSize, alert: am.alert ?? 0 }) : null;
+  const r = crew.length ? crewRoll(crew, 'awareness', { approach: am.approach, recommended: tpl.crewSize, alert: am.alert ?? 0, day: startDay(state, am) }) : null;
   if (!r) return {};
   const need = 10 + Math.round(rollTarget({ threat: am.threat ?? tpl.threat, rookie: tpl.rookie })) + AWARE.bar + (am.alert ?? 0);
   const die = d20(hashRng(state.seed, 'aware', am.jobId, am.step));
@@ -464,14 +467,18 @@ function incidentContext(state, am, inc, diff) {
  */
 const bornContext = (am) => ({ loud: !!am.wentLoud, street: clientById(am.clientId)?.prefers === 'street' });
 
+/** The day this job started, for Superstitious (core/crew.js luckyRoll): a crew away keeps it, a watched run is played on the day. Null off a job (a post, a raid, an expedition). */
+const startDay = (state, am) => (am.raid || am.post || am.expedition ? null : am.startedDay ?? state.day);
+
 /** The report's pay line. When the job's costs or bonuses moved the pay off the card's price, it says how,
  *  so the number on the job card, the report and the cash in the header can be matched (first-run walkthrough, 2026-11-26).
- *  offered: the card's price; bonus: the by-name bonus on it. No pay keeps the plain "Paid ¥0.": an abort or a pull-out already says why. */
-export function paidLine(pay, offered, bonus = 0) {
+ *  offered: the card's price; bonus: the by-name bonus on it; greedy: { extra, handle }, what a Greedy runner added. No pay keeps the plain "Paid ¥0.": an abort or a pull-out already says why. */
+export function paidLine(pay, offered, bonus = 0, greedy = null) {
   if (pay <= 0) return `Paid ${money(pay)}.`;
-  const moved = pay - offered - bonus; // what the job's own costs and bonuses did
+  const moved = pay - offered - bonus - (greedy?.extra ?? 0); // what the job's own costs and bonuses did
   const parts = [
-    bonus > 0 && `+${money(bonus)} by name`,
+    bonus > 0 && `+${money(bonus)} because the client asked for a runner by name`,
+    greedy?.extra > 0 && `+${money(greedy.extra)} because ${greedy.handle} is Greedy`,
     moved < 0 && `${money(-moved)} lost to what went wrong`,
     moved > 0 && `+${money(moved)} for what went right`,
   ].filter(Boolean);
@@ -524,7 +531,7 @@ export function runIncident(prev) {
   const inc = incidentIn(id, tpl.district); // the district's own lines where written (slice 4)
   const diff = incidentDifficulty(tpl, am, inc);
   // The heat penalty for letting it ride is on the first crisis roll (core/heat.js), so incidents leave it alone.
-  const rollCtx = { approach: am.approach, recommended: tpl.crewSize, intel: intelFor(state, tpl.district, am.inside), job: incidentContext(state, am, inc, diff), alert: am.alert ?? 0 };
+  const rollCtx = { approach: am.approach, recommended: tpl.crewSize, intel: intelFor(state, tpl.district, am.inside), job: incidentContext(state, am, inc, diff), alert: am.alert ?? 0, day: startDay(state, am) };
   const h = handlerFor(able, inc, diff, rollCtx);
   if (!h) {
     exitRun(state, am, { text: 'Nobody left who can carry on.', choice: 'The crew pull out', report: 'With nobody left standing to finish it, the crew pulled out.' });
@@ -632,6 +639,7 @@ export function runIncident(prev) {
   }
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
+  keepQuiet(state, am, op, inc.fail.heat, event);
   am.payCut += inc.fail.payCut ?? 0;
   if (inc.fail.neural) addNeural(op, inc.fail.neural);
   // Unsaved danger with guards in it: the run escalates into a fight (slice 6), which replaces the
@@ -684,8 +692,9 @@ export function describePending(state, { risks = true } = {}) {
     ? 'They know you\'re here. Lights are coming on and someone is shouting into a radio.'
     : am.pending.kind === 'door' ? (engine2 ? lineText('callin.deathsDoor', { who: patient?.handle ?? 'Someone' }) : `${patient?.handle ?? 'Someone'} is down and bleeding. They'll live if you get them out now.`)
       : am.pending.kind === 'standoff' ? `${am.battle.round} rounds in and ${guardCount(guardsUp(am.battle), am.battle)} still standing.`
-        : `${patient?.handle ?? 'Someone'} is badly hurt and out of the job.`;
-  const choices = decisionChoices(am.pending, { patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit ? 'safe' : null }));
+        : `${patient?.handle ?? 'Someone'} ${patient?.condition.injury === 'light' ? 'went down' : 'is badly hurt'} and out of the job.`.replace('went down and out', 'went down and is out');
+  const old = oldWoundRisk(state, am.pending.opId); // a patched-up runner who went down may die whatever is picked: every way out says so
+  const choices = decisionChoices(am.pending, { oldWound: old ? riskWords(old) : null, patient, standby: engine2 ? null : standbyReady(state, am), raid: !!am.raid, engine2, canClear: engine2 && canClear(am.battle, am.pending.opId) }).map((c) => ({ ...c, available: true, risk: c.exit && !old ? 'safe' : null }));
   // A fight's call-ins show everyone's health (the watch screen's call-in card).
   const b = am.battle;
   const fight = b && (am.pending.kind === 'door' || am.pending.kind === 'standoff')
@@ -797,9 +806,9 @@ function canTake(state, am, crew, choice) {
 
 function meetsRequirement(crew, req) {
   if (!req) return { ok: true };
-  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs a ${req.value} on the job` };
+  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs ${/^[aeiou]/.test(req.value) ? 'an' : 'a'} ${req.value} on the job` };
   if (req.kind === 'trait') return crew.some((o) => o.traits.includes(req.value)) ? { ok: true } : { ok: false, reason: 'Nobody on the crew can do this' };
-  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${req.value} ${req.min}+` };
+  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${statLabel(req.value)} ${req.min}+` };
   return { ok: true };
 }
 
@@ -815,20 +824,21 @@ function rollerFor(state, am, choice, crew) {
   const recommended = templateById(am.templateId).crewSize;
   const medic = choice.kind === 'stabilise' ? stabiliserIn(crew, { approach: am.approach }) : null;
   const stat = medic ? 'medical' : choice.stat;
+  const day = startDay(state, am);
   const intel = intelFor(state, templateById(am.templateId).district, am.inside);
   // Wheels takes a piloting roll alone at the wheel: no backup, no short-handed penalty (slice 3). Since 2026-12-04 (one seat in the
   // van) only when that beats the team's own roll, so a non-driver in the van never makes the driving worse.
   const wheels = stat === 'piloting' ? driver(state, am) : null;
   if (wheels) {
     const own = effectiveStat(wheels, 'piloting', { approach: am.approach, crew: [wheels] });
-    const atWheel = crewRoll([wheels], 'piloting', { wheel: true, approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
-    const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 }) : null;
+    const atWheel = crewRoll([wheels], 'piloting', { wheel: true, approach: am.approach, lead: { op: wheels, value: own.value, notes: ['Wheels', ...own.notes] }, watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0, day });
+    const team = crew.length ? crewRoll(crew, 'piloting', { approach: am.approach, recommended, lead: namedLead(state, am, crew, 'piloting'), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0, day }) : null;
     if (!team || atWheel.value >= team.value) return atWheel;
     return team;
   }
   // Breaching charges (slice 4): the best Demolitions among those carrying them throws (anyone else still backs up and lends a hand).
   const thrower = stat === 'demolitions' ? bestFor(chargeCarriers(crew), 'demolitions', { approach: am.approach }) : null;
-  return crewRoll(crew, stat, { approach: am.approach, recommended, lead: medic ? medicLead(medic, am, crew) : thrower ?? namedLead(state, am, crew, stat), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0 });
+  return crewRoll(crew, stat, { approach: am.approach, recommended, lead: medic ? medicLead(medic, am, crew) : thrower ?? namedLead(state, am, crew, stat), watched: am.watched ?? 0, intel, job: jobContext(am, choice, crew), alert: am.alert ?? 0, day });
 }
 
 /** What earned traits need to know about the job so far, and this choice (core/earned.js). */
@@ -877,7 +887,7 @@ function stabiliser(state, am, patient) {
   const medic = stabiliserIn(crew.filter((o) => o.id !== patient.id), { approach: am.approach });
   if (!medic) return null;
   // The job's alert too (2026-12-10): Redliner and Perfectionist read it, here as on every other roll of the job.
-  return crewRoll(crew, 'medical', { approach: am.approach, recommended: templateById(am.templateId).crewSize, lead: medicLead(medic, am, crew), alert: am.alert ?? 0 });
+  return crewRoll(crew, 'medical', { approach: am.approach, recommended: templateById(am.templateId).crewSize, lead: medicLead(medic, am, crew), alert: am.alert ?? 0, day: startDay(state, am) });
 }
 
 // Who gets hurt on a failure: the person the crisis is about (named in its text, or the focus
@@ -982,6 +992,13 @@ export function crisisOdds(state) {
   });
 }
 
+/** Say something more on this event's own report line (one line per choice taken: tests/handsoff.test.js), or as its line when it has none. */
+function joinReport(am, event, line) {
+  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
+  event.report = event.report ? `${event.report} ${line}` : line;
+  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+}
+
 /**
  * The police and a crew's records (born traits, 2026-12-11), at a crisis with the police in it (`police`), whatever the choice. Clean Record:
  * the crisis costs 1 less heat when it cost any (`spent`), however many of them are in it. Has a Sheet: the job's first police crisis adds
@@ -994,14 +1011,28 @@ function lawAndRecords(am, crisis, crew, spent, firstPolice, event) {
   const sheets = firstPolice ? crew.filter((o) => bornFx(o, 'has_a_sheet')?.sheetHeat) : [];
   if (!clean && !sheets.length) return;
   const said = [];
-  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so it draws 1 less heat (Clean Record).`); }
+  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so the job draws 1 less heat (Clean Record).`); }
   for (const o of sheets) { am.extraHeat += bornFx(o, 'has_a_sheet').sheetHeat; said.push(`The police know ${o.handle}'s face, so heat goes up by 1 more (Has a Sheet).`); }
   for (const text of said) am.log.push({ kind: clean && text.startsWith(clean.handle) ? 'good' : 'bad', text });
-  const line = said.join(' ');
-  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
-  event.report = event.report ? `${event.report} ${line}` : line;
-  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+  joinReport(am, event, said.join(' '));
   event.records = { clean: clean?.handle ?? null, sheets: sheets.map((o) => o.handle) };
+}
+
+/**
+ * Clean Professional (earned): once a job, the first failed roll by anyone on it that adds heat (a crisis or an incident) adds 1 less, however
+ * many Clean Professionals are along (2026-12-24; before, only their own crisis rolls). Not from someone at death's door. The roller's own
+ * trait is named first. Mutates the (cloned) state.
+ */
+function keepQuiet(state, am, roller, heat, event) {
+  if (!((heat ?? 0) > 0) || am.cleanUsed) return;
+  const pro = [roller, ...onJob(state, am)].find((o) => o.condition.injury !== 'critical' && earnedOf(o, 'clean_professional'));
+  if (!pro) return;
+  am.extraHeat -= 1;
+  am.cleanUsed = true;
+  const line = `${pro.handle} keeps it quiet, so it draws 1 less heat (Clean Professional).`;
+  am.log.push({ kind: 'good', text: line });
+  joinReport(am, event, line);
+  event.saved = `${pro.handle}, Clean Professional: one less heat`;
 }
 
 export function chooseOption(prev, choiceId) {
@@ -1109,13 +1140,7 @@ export function chooseOption(prev, choiceId) {
     const fc = choice.failureCost ?? {};
     am.payCut += fc.payCut ?? 0;
     am.extraHeat += fc.heat ?? 0;
-    // Clean Professional (earned): once a job, a failed roll of theirs draws one less heat.
-    if (fc.heat && !am.cleanUsed && earnedOf(roller.op, 'clean_professional')) {
-      am.extraHeat -= 1;
-      am.cleanUsed = true;
-      am.log.push({ kind: 'good', text: `${roller.op.handle} keeps it quieter than it could have been (Clean Professional): one less heat.` });
-      event.saved = 'Clean Professional: one less heat';
-    }
+    keepQuiet(state, am, roller.op, fc.heat, event);
     if (fc.cash) moveCash(state, fc.cash, `${tpl.name}: "${fill(choice.label, state, voice)}" went wrong`, { onJob: true });
     prepEffect(am, fc);
     // Judgement (slice 4): the roller's Judgement against a fixed bar (JUDGE.bar), once a job; if it holds, the injury lands a grade softer. A hash: no roll moves.
@@ -1127,13 +1152,12 @@ export function chooseOption(prev, choiceId) {
         am.judged = (am.judged ?? 0) + 1;
         hurts = softerInjury(hurts);
         event.judged = { from: choice.failureInjury, to: hurts, die: j.die, value: j.value, need: j.need };
-        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head: it lands softer (judgement).` });
+        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head, so ${hurts === 'none' ? 'nobody is hurt' : 'the injury is lighter'} (judgement).` });
       }
     }
     if (hurts !== 'none') {
       const target = failureTarget(state, am, roller.op, choice);
-      const injury = worsenInjury(target.condition.injury, hurts);
-      setInjury(target, injury);
+      const injury = wound(target, hurts);
       noteInjury(state, target, injury);
       am.log.push({ kind: 'injury', text: `${target.handle}: ${injury} injury.` });
       event.injury = { id: target.id, handle: target.handle, severity: injury };
@@ -1209,12 +1233,11 @@ export function resolveCritical(prev, option) {
     }
   } else if (option === 'extract') {
     setInjury(op, 'serious');
-    op.condition.injuryDays = 21;
     am.payCut += 0.5;
     am.aborted = true;
     am.critical = null;
     am.log.push({ kind: 'choice', text: `You drop the job and get ${op.handle} out.` });
-    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. Pay -50%.` });
+    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. It cost half the pay.` });
     am.log.push({ kind: 'good', text: `${op.handle} makes it to a clinic. Alive.` });
     am.step = am.queue.length;
     finish(state);
@@ -1247,6 +1270,19 @@ export function survivalChance(state) {
   return 0.35 + (medic ? 0.3 : 0);
 }
 
+/**
+ * Playing hurt: the chance a runner who went out patched up dies if they go down (or have gone down) in a fight on this job, else 0. Lower
+ * while someone else on the job who can keep them alive has not gone down. Never on story. The plan's warning says the same odds (ui/hurt.js).
+ */
+export function oldWoundRisk(state, id) {
+  const am = state.activeMission;
+  if (!id || !am?.patched?.includes(id) || state.difficulty === 'story') return 0;
+  const fell = (o) => (am.patchedDown ?? []).includes(o.id) || (am.downed ?? []).includes(o.id) || (am.untreated ?? []).includes(o.id) || (am.fightDead ?? []).includes(o.id)
+    || (am.missing ?? []).some((m) => m.id === o.id) || !!am.battle?.runners?.find((r) => r.id === o.id)?.down;
+  return patchedRisk(onJob(state, am).some((o) => o.id !== id && canStabilise(o) && !fell(o)));
+}
+const riskWords = (p) => `1 in ${Math.round(1 / p)}`;
+
 /** Who is dying on this run: pushed on for, not yet steadied, and not already dead in a fight (core/runfight.js am.fightDead). */
 export const dyingIds = (am) => (am?.untreated ?? []).filter((id) => !(am.fightDead ?? []).includes(id) && !am.battle?.runners?.find((r) => r.id === id)?.dead);
 
@@ -1258,6 +1294,7 @@ export function dyingLine(state) {
   const ops = dyingOps(state);
   if (!ops.length) return '';
   const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
+  if (ops.some((o) => oldWoundRisk(state, o.id))) return `${who} still bleeding out, and the old wound has opened. Pull out now for their best chance.`;
   return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
 }
 
@@ -1273,8 +1310,8 @@ export function fallenOf(am, deaths, how) {
     const way = how.get(op.id) ?? 'fight';
     return {
       id: op.id, handle: op.handle, name: op.name, role: op.role,
-      how: way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
-      call: push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
+      how: way === 'oldWound' ? `Sent to the ${templateById(am.templateId)?.name ?? 'job'} before they had healed. The old wound opened when they went down.` : way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
+      call: way === 'oldWound' ? { label: 'Sending them before they healed', crew: false } : push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
       // Pulling out later always brings the untreated home (finish: am.aborted), so a death on the way back could have been saved.
       saveable: way === 'wayBack',
       jobs: r.jobs, wins: r.wins, fightsWon: r.fightsWon ?? 0,
@@ -1303,12 +1340,23 @@ function finish(state) {
     record(am, { kind: 'aftermath', death: true, text: `${op.name} "${op.handle}" died in the fight.` });
   }
 
+  // Playing hurt (2026-12-25): a runner sent patched up who went down in a fight may die of it on any orders, and pulling out afterwards does
+  // not save them: the risk was shown and taken when they were sent. A hash, so no other roll moves.
+  for (const id of am.patchedDown ?? []) {
+    const op = opById(state, id);
+    if (!op || deaths.includes(op) || (am.missing ?? []).some((m) => m.id === id)) continue;
+    const died = hashRng(state.seed, 'oldwound', am.jobId, id)() < oldWoundRisk(state, id);
+    if (died) { deaths.push(op); how.set(op.id, 'oldWound'); }
+    const text = died ? `${op.name} "${op.handle}" died. The old wound opened and nobody could stop the bleeding.` : `${op.handle}'s old wound opened, but they pulled through.`;
+    am.log.push({ kind: died ? 'death' : 'good', text });
+    record(am, { kind: 'aftermath', ...(died ? { death: true } : {}), text });
+  }
+
   for (const id of am.untreated) {
     const op = opById(state, id);
-    if (deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
+    if (!op || deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
     if (nextRng(state)() < survivalChance(state)) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.log.push({ kind: 'good', text: `${op.handle} pulls through. Barely.` });
       record(am, { kind: 'aftermath', text: `${op.handle} pulled through. Barely.` });
     } else {
@@ -1323,7 +1371,11 @@ function finish(state) {
   const threat = am.threat ?? tpl.threat;
   // A client who asked for someone by name pays more if they were on the job (core/jobs.js namedBonus).
   const named = namedBonus(am, onJob(state, am).map((o) => o.id));
-  const pay = Math.round((basePay * (1 + named) * Math.max(0, 1 - am.payCut)) / 50) * 50;
+  // A Greedy runner who finishes it gets the job to pay more (2026-12-24, core/jobs.js greedyBonus): once, however many are along.
+  const greedyOp = am.aborted ? null : greedyBonus(onJob(state, am).filter((o) => !deaths.includes(o)));
+  const payAt = (bonus) => Math.round((basePay * (1 + bonus) * Math.max(0, 1 - am.payCut)) / 50) * 50;
+  const pay = payAt(named + (greedyOp?.bonus ?? 0));
+  const greedy = greedyOp ? { extra: pay - payAt(named), handle: greedyOp.op.handle } : null;
   // The card's price and the by-name bonus on it, before the job's costs and bonuses, for the report's Paid line (2026-11-26).
   const offered = Math.round(basePay / 50) * 50;
   const namedPay = Math.round((basePay * (1 + named)) / 50) * 50 - offered;
@@ -1348,7 +1400,7 @@ function finish(state) {
     g.hall = raid ? hall.district : null;
     const text = g.result === 'clean' ? `${g.pilot.handle} gets them out clean: heat −${g.shed}.`
       : g.result === 'good' ? `${g.pilot.handle} gets them out: heat −${g.shed}.`
-      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was on them lost them before our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
+      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was following lost them before they reached our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
     am.getaway = { handle: g.pilot.handle, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, die: g.die, value: g.value, need: g.need, text };
     am.log.push({ kind: g.tail ? 'bad' : 'good', text });
     record(am, { kind: 'getaway', stat: 'piloting', actor: { id: g.pilot.id, handle: g.pilot.handle }, die: g.die, value: g.value, need: g.need, success: g.margin >= 0, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, follow: g.followed, text, outcomeCost: {} });
@@ -1377,7 +1429,7 @@ function finish(state) {
   const fallen = fallenOf(am, deaths, how); // before they leave the crew: their record has this job in it now
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died of wounds after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `${how.get(op.id) === 'oldWound' ? 'Died of an old wound' : 'Died of wounds'} after the ${tpl.name}${isFreelancer(op) ? ' (freelancer)' : ''}`, record: recordSummary(op), page: pageCopy(op) });
   }
 
   // Growth: crisis lessons already landed during the job; finishing it also teaches its key stats.
@@ -1432,7 +1484,7 @@ function finish(state) {
     op.history.push(`Day ${state.day}: became a veteran`);
     state.inbox.unshift({ id: `veteran-${op.id}-${state.day}`, type: 'crew', day: state.day,
       subject: `${op.handle} is a veteran now`,
-      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. A veteran: from now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Same wage.`, blocking: false, read: false });
+      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
   }
 
   // Growth can mean a pay rise: graduation or main stat +2 since the last deal (core/renewals.js).
@@ -1519,7 +1571,7 @@ function finish(state) {
   // Each outcome line has a tone so the screen can colour it (good, bad, warn, plain).
   const steps = [...(am.report ?? [])];
   const results = [
-    { tone: pay > 0 ? 'good' : 'plain', text: paidLine(pay, offered, namedPay) },
+    { tone: pay > 0 ? 'good' : 'plain', text: paidLine(pay, offered, namedPay, greedy) },
     ...(named ? [{ tone: 'good', text: NAMED_TEXT.report.replace('{client}', clientById(am.clientId)?.name ?? 'The client').replace('{op}', opById(state, am.askedFor)?.handle ?? state.memorial.find((m) => m.id === am.askedFor)?.handle ?? 'them').replace('{pct}', Math.round(NAMED_OFFER.payBonus * 100)) }] : []),
     ...(cuts ? [{ tone: 'plain', text: `Freelancers took ${money(cuts)}.` }] : []),
     ...(am.bribe ? [{ tone: 'plain', text: `Props and bribes cost ${money(am.bribe)} up front.` }] : []),
