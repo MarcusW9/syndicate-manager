@@ -18,7 +18,7 @@ import { buyoutAmount, operativeToCard } from './dossier.js';
 import { carried } from './gear.js';
 import { moveCash, money } from './money.js';
 import { isSworn } from './oath.js';
-import { bornFx } from './crew.js';
+import { bornFx, busyIds } from './crew.js';
 import { bookRank } from './book.js';
 import { OATH } from '../data/oath.js';
 import { BOOK_TEXT } from '../data/rivals.js';
@@ -40,12 +40,6 @@ function poachBase(op) {
   const mult = op.legend || op.fame === 'legend' ? MOBILITY.legendMult : op.fame === 'elite' ? MOBILITY.eliteMult : 1;
   return base * mult * (op.founder ? MOBILITY.founderMult : 1) * (isSworn(op) ? OATH.approachMult : 1) * Math.pow(1 - loyaltyPoints(op) / 100, MOBILITY.loyaltyPower);
 }
-
-const busyIds = (state) => new Set([
-  ...(state.awayJobs ?? []).flatMap(({ mission: am }) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]),
-  ...(state.activeMission ? state.activeMission.crewIds : []),
-  ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
-].filter(Boolean));
 
 const open = (state, op) => state.inbox.some((m) => m.kind === 'poach' && !m.resolved && m.payload?.opId === op.id);
 const free = (state, op, busy) => !op.freelance && !busy.has(op.id) && (op.condition.injury === 'healthy' || op.condition.injury === 'light');
@@ -124,6 +118,7 @@ export function POACH_RESOLVER(state, msg, optionId) {
     return done(fill(POACH_TEXT.match, { op: op.handle, pay: money(op.wage) }));
   }
   if (optionId !== 'go') return;
+  if (busyIds(state).has(op.id)) return; // out on work: nobody leaves mid-job; the card says so and the offer stays open (2026-12-25)
   if (!tong || tong.status !== 'active') return done(`${op.handle} stayed; the offer fell through.`);
   done(execute(state, op, tong, POACH_TEXT.go));
 }
