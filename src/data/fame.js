@@ -78,7 +78,7 @@ export const NAMED_TEXT = {
 export const FAME_RAISE = { chance: 0.35, greedy: 1.5, loyal: 0.5, steps: [1.1, 1.15, 1.2, 1.25, 1.3] };
 export const FAME_RAISE_TEXT = {
   subject: '{op} knows what their name is worth',
-  body: 'The street talks about {name} now, and so do other crews. On {current} a week; asking for {ask}.',
+  body: 'The street talks about {name} now, and so do other crews. {op} is on {current} a week and is asking for {ask}.',
 };
 
 // Recruits: with an Elite on the crew, better people come looking (proposal 2.6). The usual

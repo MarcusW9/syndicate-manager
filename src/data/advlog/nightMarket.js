@@ -59,12 +59,12 @@ export default {
   ],
 
   snag: [
-    "A Silver Fan collector noticed the crew asking questions near the gambling rooms. Their interest became somebody else's conversation.",
+    "A Silver Fan collector noticed the crew asking questions near the gambling rooms. Soon other people were talking about what the crew wanted.",
     "{who} scraped a knuckle on a broken stool while making room at a counter. The stallholder supplied a dressing and removed the stool.",
     "The Wet Sleeve stopped the crew beside the noodle stalls for a neural-load check. A cash payment brought the inspection to an end.",
     "A handcart wheel caught a puddle and soaked the crew's paperwork. Paying for fresh copies added to the day's costs.",
     "The room booked for a private conversation had become somebody's stock cupboard. Finding another quiet table cost a booking fee.",
-    "An unsecured awning pole swung down as a stall closed. {who} caught a bruised shoulder and a very sincere apology.",
+    "An unsecured awning pole swung down as a stall closed. {who} got a bruised shoulder and a very sincere apology.",
     "A broker repeated the crew's enquiry loudly enough for the neighbouring collectors to hear. Discretion became harder to recover.",
     "The delivery lane closed before the crew could move their transport. The release charge came with a receipt and no sympathy.",
   ],

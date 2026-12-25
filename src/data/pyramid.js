@@ -115,13 +115,13 @@ export const STAKES = {
 export const STAKES_TEXT = {
   // The client's page (Claude's placeholders, drafts/writing-tasks.md B15).
   prefers: {
-    big: 'Would rather work with a big house: calls more the higher we stand.',
-    street: 'Loyal to small crews: calls a little less as we climb, but never stops.',
+    big: 'Would rather work with a big house, so calls more often the higher we stand.',
+    street: 'Loyal to small crews, so calls a little less often as we climb, but never stops.',
   },
-  up: 'In the {to} the work runs bigger and pays about {pay}% more than at the foot; our people know it, and asks run about {wage}% higher.',
+  up: 'In the {to}, jobs are bigger and pay about {pay}% more than in the bottom division. Runners know it, and ask for about {wage}% more in wages.',
   upAsks: '{names} will want a new deal.',
-  down: 'In the {to} the work runs smaller. {clients} cooled on us.',
-  downNoClients: 'In the {to} the work runs smaller.',
+  down: 'In the {to}, jobs are smaller. {clients} cooled on us.',
+  downNoClients: 'In the {to}, jobs are smaller.',
   downWages: 'Wages came down for {names}.',
-  renewalNote: ' We are in the {division} now; asks there run higher.',
+  renewalNote: ' We are in the {division} now, where runners ask for higher wages.',
 };

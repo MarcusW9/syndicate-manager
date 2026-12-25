@@ -87,7 +87,7 @@ test('Greedy: a job they finish pays 5% more, said on the pay line; two of them 
 });
 
 test('Greedy: the pay line adds up, and a job they walk out of gets nothing', () => {
-  assert.equal(M.paidLine(4600, 4000, 600), 'Paid ¥4,600 (¥4,000 offered, +¥600 by name).');
+  assert.equal(M.paidLine(4600, 4000, 600), 'Paid ¥4,600 (¥4,000 offered, +¥600 because the client asked for a runner by name).');
   assert.equal(M.paidLine(4200, 4000, 0, { extra: 200, handle: 'Cherry' }), 'Paid ¥4,200 (¥4,000 offered, +¥200 because Cherry is Greedy).');
   assert.equal(M.paidLine(3150, 4000, 0, { extra: 150, handle: 'Cherry' }), 'Paid ¥3,150 (¥4,000 offered, +¥150 because Cherry is Greedy, ¥1,000 lost to what went wrong).');
   const out = paid([['greedy']], { abort: true });

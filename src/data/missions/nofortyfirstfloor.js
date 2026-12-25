@@ -351,7 +351,7 @@ export const THERE_IS_NO_FORTY_FIRST_FLOOR = {
           stat: 'cool',
           difficulty: 0,
           cost: { payCut: 0.3, clientTrust: -5 },
-          success: `{szeto}'s office takes responsibility for a formal plan reconciliation downstairs; the auditors leave the lift, and his assistant asks why this reached their desk.`,
+          success: `{szeto}'s office agrees to sort out the two sets of plans downstairs; the auditors leave the lift, and his assistant asks why this reached their desk.`,
           failure: '',
           failureInjury: 'none',
           report: {

@@ -2465,7 +2465,7 @@ function checkEnd(b, rng, say) {
   // The yard: won by rout, every enemy out or fled and none on the way (the pressure clock may still bring more before then).
   if (b.type === 'holdYard' && !enemiesUp(b).length && !b.arriving.length) return finish(b, 'won', 'end.routed');
   // The hall: won by rout, or held when the raiders back off at the round cap with the door still ours.
-  if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.routed');
+  if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.hallRouted');
   if (b.type === 'holdHall' && b.cap && b.round >= b.cap && standing(b).length) return finish(b, 'held', 'end.held');
   if (boardingStage(b) && !standing(b).length && !outsideDown(b).length) {
     const lost = b.runners.filter((r) => r.dead || r.withdrawn);

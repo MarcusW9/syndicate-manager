@@ -10,24 +10,24 @@ export const TWISTS = [
     // Renamed from "The client lied" (2026-11-20): clients come back, and nothing here proves a lie.
     // `early`: found at the door, so the crew pulls out before they are deep in (core/mission.js).
     // `abortWord`: what the client says afterwards, in the report (core/mission.js finish).
-    name: 'More guards than briefed',
+    name: 'More security than briefed',
     early: true,
     abortWord: '{client} admits the headcount was theirs to get right, and sends half the fee for the wasted night.',
-    text: 'There are twice as many guards as the brief said. Somebody\'s information was out of date, or somebody kept it back.',
+    text: 'There are twice as much security as the brief said. Somebody\'s information was out of date, or somebody kept it back.',
     choices: [
       { id: 'adapt', label: 'Slow down and work around them', kind: 'adapt', stat: 'stealth', difficulty: 12, cost: { payCut: 0.1 },
-        success: 'It takes twice as long, but nobody sees you.', failure: 'A guard rounds the corner at the wrong moment.', failureInjury: 'light', failureCost: { heat: 1 },
-        report: { success: 'The crew slowed down and worked around the extra guards without being seen. The longer route cost part of the payment. Pay -10%.', failure: 'The crew tried to work around the extra guards, but one rounded a corner at the wrong moment. Someone was hurt. Pay -10%, heat +1.' } },
+        success: 'It takes twice as long, but nobody sees you.', failure: 'Someone from security rounds the corner at the wrong moment.', failureInjury: 'light', failureCost: { heat: 1 },
+        report: { success: 'The crew slowed down and worked around the extra security without being seen. The longer route cost part of the payment. Pay -10%.', failure: 'The crew tried to work around the extra security, but one of them rounded a corner at the wrong moment. Someone was hurt. Pay -10%, heat +1.' } },
       { id: 'push', label: 'Push on as planned', kind: 'push', stat: 'combat', difficulty: 14,
         success: 'Fast and violent, and it works.', failure: 'You walk straight into them.', failureInjury: 'serious',
-        report: { success: 'The crew hit the extra guards before they could organise. It was fast, violent and enough to keep the job moving.', failure: 'The crew pushed ahead as originally planned and walked directly into the extra guards. Someone was badly hurt.' } },
+        report: { success: 'The crew hit the extra security before they could organise. It was fast, violent and enough to keep the job moving.', failure: 'The crew pushed ahead as originally planned and walked directly into the extra security. Someone was badly hurt.' } },
       // Breaching charges (the stat line's slice 4): only a crew carrying them can take this (core/mission.js canTake).
       { id: 'blow', label: '{op} blows a side door and goes in another way', kind: 'push', stat: 'demolitions', difficulty: 10,
-        success: 'One flat crack and a new way in. The guards run to the old one.', failure: 'The door holds, and every guard now knows which wall you are behind.', failureInjury: 'none', failureCost: { heat: 1, payCut: 0.2 },
-        report: { success: 'The crew blew a side door and went in another way while the extra guards ran to the noise.', failure: 'The crew\'s charge failed to open a side door and showed the extra guards where they were. Pay -20%, heat +1.' } },
+        success: 'One flat crack and a new way in. Security runs to the old one.', failure: 'The door holds, and security now knows which wall you are behind.', failureInjury: 'none', failureCost: { heat: 1, payCut: 0.2 },
+        report: { success: 'The crew blew a side door and went in another way while the extra security ran to the noise.', failure: 'The crew\'s charge failed to open a side door and showed security where they were. Pay -20%, heat +1.' } },
       { id: 'abort', label: 'Abort: this isn\'t the job you were sold', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.5 },
         success: 'You walk away. The client can explain themselves, and pay for the night.', failure: '', failureInjury: 'none',
-        report: { success: 'The crew found twice as many guards as the brief had described and walked away at the door. The client owed them for the bad count, and paid half.' } },
+        report: { success: 'The crew found twice as much security as the brief had described and walked away at the door. The client owed them for the bad count, and paid half.' } },
     ],
   },
   {

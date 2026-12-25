@@ -57,7 +57,7 @@ export const HOUSE_ADVANTAGE = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} secured entry as a prospective player.',
-            failure: '{op} incurred a viewing deposit to enter the parlour. Pay -10%.',
+            failure: '{op} had to pay a viewing deposit to get into the parlour. Pay -10%.',
           },
         },
         {
@@ -105,7 +105,7 @@ export const HOUSE_ADVANTAGE = {
           stat: 'stealth',
           difficulty: 9,
           cost: { payCut: 0.1 },
-          success: '{op} watches the table empty when a runner arrives with four covered bowls.',
+          success: '{op} watches the table empty when a waiter arrives with four covered bowls.',
           failure: 'A floor attendant notices the crew watching and records their faces before the players leave.',
           failureInjury: 'none',
           failureCost: { heat: 1 },
@@ -199,7 +199,7 @@ export const HOUSE_ADVANTAGE = {
           stat: 'tech',
           difficulty: 12,
           success: '{op} loosens the brace and slides the housing into a padded bag.',
-          failure: 'The driver slips across {op}\'s knuckles; the housing comes free with a loud scrape.',
+          failure: 'The screwdriver slips across {op}\'s knuckles; the housing comes free with a loud scrape.',
           failureInjury: 'light',
           failureCost: { heat: 1 },
           report: {
@@ -305,7 +305,7 @@ export const HOUSE_ADVANTAGE = {
           stat: 'cool',
           difficulty: 12,
           success: '{op} keeps moving towards the food stalls; the manager stops where the witnesses begin.',
-          failure: 'He grabs {op} at the stair rail before a kitchen worker opens the street door between you.',
+          failure: 'He slams {op} against the stair rail and only lets go when a kitchen worker opens the street door.',
           failureInjury: 'light',
           failureCost: { heat: 1 },
           report: {

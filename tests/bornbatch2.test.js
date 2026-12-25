@@ -202,7 +202,7 @@ test('Clean Record in a run: a police crisis that costs heat costs 1 less, said 
     if (c.event.success || p.event.success) continue;
     assert.equal(c.event.die, p.event.die, 'the same roll either way');
     assert.equal(p.am.extraHeat - c.am.extraHeat, 1, `seed ${seed}`);
-    assert.ok(c.event.report.endsWith(`${c.a.handle} has never been booked, so it draws 1 less heat (Clean Record).`), c.event.report);
+    assert.ok(c.event.report.endsWith(`${c.a.handle} has never been booked, so the job draws 1 less heat (Clean Record).`), c.event.report);
     assert.equal(c.am.report.length, p.am.report.length);
     assert.ok(c.am.report.includes(c.event.report));
     assert.equal(c.event.records.clean, c.a.handle);

@@ -18,7 +18,7 @@ export const THE_LAST_COLLECTION = {
     'The disputed receipts lead through the Night Market; two men stop browsing whenever the crew stops walking.',
     '{tang} points out the covered pickup lane and leaves by a separate back passage while the crew draws the followers towards the book.',
     'The crew reaches the pickup with the book; another collection team works a nearby street, close enough to answer a call.',
-    'Back at the shop, {rao} sets the book beside the receipts and counts the names before the money; "{rao:approve}"',
+    'Back at the shop, {rao} sets the book beside the receipts and counts the names before the money. "{rao:approve}"',
   ],
   crises: [
     {
@@ -50,7 +50,7 @@ export const THE_LAST_COLLECTION = {
           stat: 'tech',
           difficulty: 12,
           success: '{op} finds the same damaged seal mark on both sets of demands.',
-          failure: 'The reader sends a verification request before {op} disconnects it, exposing which receipts are being checked.',
+          failure: 'The seal reader sends a verification request before {op} disconnects it, exposing which receipts are being checked.',
           failureInjury: 'none',
           failureCost: { heat: 1 },
           report: {
@@ -214,7 +214,7 @@ export const THE_LAST_COLLECTION = {
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew paid for separate hand-delivered warnings. Cash -600.',
+            success: 'The crew paid for separate hand-delivered warnings. Cash -¥600.',
           },
         },
         {
@@ -242,11 +242,11 @@ export const THE_LAST_COLLECTION = {
       choices: [
         {
           id: 'make_case',
-          label: 'Convince Tang the book can answer them',
+          label: 'Convince Tang the book helps them more',
           kind: 'push',
           stat: 'social',
           difficulty: 14,
-          success: '{tang} agrees that getting the records to Madam Rao gives the suppliers more than staying to be caught.',
+          success: '{tang} agrees that getting the records to Madam Rao does more for the suppliers than staying and getting caught.',
           failure: '{tang} calls a supplier himself and the argument carries into the lane.',
           failureInjury: 'none',
           failureCost: { heat: 1 },

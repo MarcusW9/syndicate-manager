@@ -33,7 +33,7 @@ export const STILL_AFLOAT = {
       stall: {
         district: 'nightMarket', time: '13:40', place: 'a Night Market clearance stall',
         crisis: 'still_afloat_stall', wrong: true,
-        arrive: 'It is the same make and colour. The stallholder has the invoices in a biscuit tin, right back to the first delivery.',
+        arrive: 'The goods are the same make and colour. The stallholder has the invoices in a biscuit tin, right back to the first delivery.',
       },
     },
     finale: {
@@ -79,7 +79,7 @@ export const STILL_AFLOAT = {
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: 'The worker let the crew photograph the yard code.', failure: 'The worker gave the yard code but kept the label. Pay -15%.' } },
         { id: 'swatch', label: 'Leave the camera and take a rubbing', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0,
-          cost: { payCut: 0.15 }, success: 'She lets {op} copy only the yard mark. Lau will have to establish whose label it was elsewhere.',
+          cost: { payCut: 0.15 }, success: 'She lets {op} copy only the yard mark. Lau will have to find out elsewhere whose label it was.',
           failure: '', failureInjury: 'none',
           report: { success: '{op} copied the yard mark without the worker\'s number. Pay -15%.' } },
         { id: 'abort', label: 'Abort: leave her and the label', kind: 'abort', stat: 'cool', difficulty: 0,
@@ -113,7 +113,7 @@ export const STILL_AFLOAT = {
       text: 'The invoices say the stallholder bought the goods outright before the ship sailed. She wants her name off whatever list brought you here.',
       choices: [
         { id: 'check', label: 'Check the lot against the invoices', kind: 'push', stat: 'tech', difficulty: 11,
-          success: '{op} matches the stock to the invoices and crosses out the stall.',
+          success: '{op} matches the stock to the invoices and crosses the stall off the list.',
           failure: 'The stallholder has to ring her supplier before {op} can rule the stock out.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} ruled out the stallholder\'s legally bought stock.', failure: 'The stallholder had to call her supplier to clear the stock. Heat +1.' } },
@@ -169,7 +169,7 @@ export const STILL_AFLOAT = {
     },
     {
       id: 'still_afloat_cut', situations: ['threat', 'law'], after: 3, order: 1,
-      text: 'The photographs are in and the plate is free. Lui admits she took a cut. She will clear the gate if the crew leaves both behind.',
+      text: 'The photographs are taken and the plate is free. Lui admits she took a cut. She will clear the gate if the crew leaves both behind.',
       choices: [
         { id: 'refuse', label: 'Tell Lui the proof goes to Lau', kind: 'push', stat: 'cool', difficulty: 15,
           success: 'Lui puts her chair aside. "Leave the night hands out of it."',

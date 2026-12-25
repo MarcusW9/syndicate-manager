@@ -41,7 +41,7 @@ export const LAND_UNDER_WATER = {
     },
     {
       id: 'water_deed_family', after: 1, order: -1, situations: ['law', 'threat'],
-      text: '{edith} says the last person to ask about the drawer was settling a death in the family. She wants to know whether anyone plans to publish that name.',
+      text: '{edith} says the last person to ask about the drawer was settling a death in the family. She wants to know whether anyone plans to publish the family\'s name.',
       choices: [
         { id: 'limit_request', label: 'Ask for the pier deed alone', kind: 'push', stat: 'social', difficulty: 13,
           success: 'Edith separates the deed from the family papers and closes the rest of the file.',
@@ -72,7 +72,7 @@ export const LAND_UNDER_WATER = {
           failure: 'He requests a written reason to look it up. Now the enquiry is in the office log.',
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: 'The clerk used the old caption to find the right plan.', failure: 'The clerk logged the request for the missing plan. Heat +1.' } },
-        { id: 'abort', label: 'Leave without an unmatched deed', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+        { id: 'abort', label: 'Leave without the matching plan', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'You shut the folio. Without the plan, Fung can\'t show where the route was.', failure: '', failureInjury: 'none',
           report: { success: 'The crew abandoned the search without a matched plan. Pay -100%.' } },
       ],
@@ -97,7 +97,7 @@ export const LAND_UNDER_WATER = {
     },
     {
       id: 'water_deed_bridge', after: 2, situations: ['law'],
-      text: 'The old plan marks a passage, but not what the modern bridge looks like. On the phone, one of the pump people says your first mark is too far east.',
+      text: 'The old plan marks a passage but does not show the modern bridge. On the phone, one of the pump people says your first mark for it is too far east.',
       choices: [
         { id: 'check_marker', label: 'Compare the mark with the Tide Steps', kind: 'push', stat: 'awareness', difficulty: 13,
           success: '{op} moves the mark to the old steps. The passage crosses the current fence line.',
@@ -106,7 +106,7 @@ export const LAND_UNDER_WATER = {
           report: { success: '{op} lined up the old passage with the Tide Steps.', failure: 'The crew\'s scale was wrong and the pump people redrew the overlay. Trust -5.' } },
         { id: 'leave_notes', label: 'Let the pump people mark their route', kind: 'adapt', stat: 'social', difficulty: 11,
           success: 'They name the turns and the crew writes them down without guessing.',
-          failure: 'They can describe today\'s route, but not through the fence. Fung asks you to leave the claim narrower.',
+          failure: 'They can describe today\'s route, but not through the fence. Fung asks you to narrow the claim.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: 'The crew recorded the route as the pump people described it.', failure: 'The crew left the disputed stretch off its notes. Pay -15%.' } },
         { id: 'abort', label: 'Stop before making a claim', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
@@ -126,7 +126,7 @@ export const LAND_UNDER_WATER = {
         { id: 'private_packet', label: 'Leave the papers for a private review', kind: 'adapt', stat: 'cool', difficulty: 0, sure: true,
           cost: { payCut: 0.15 }, success: 'Fung pays to have the passage clause read back before anyone signs.',
           failure: '', failureInjury: 'none',
-          report: { success: 'Fung put the passage clause up for private review first. Pay -15%.' } },
+          report: { success: 'Fung had the passage clause privately reviewed first. Pay -15%.' } },
         { id: 'abort', label: 'Call off the handover', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'You take the packet back to Fung unfiled.', failure: '', failureInjury: 'none',
           report: { success: 'The crew left the old papers unfiled. Pay -100%.' } },

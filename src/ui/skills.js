@@ -115,7 +115,7 @@ export function renderSkills(op) {
               <span class="skillrow__gates">${gateChips(op, i)}</span></span>
             <span class="skillpill skillpill--${cls}">${word}</span>
           </button>
-          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it rides every hit by itself.</p>' : i.slot === 'passive' ? '<p class="muted small">No button: it works by itself in a fight.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
+          ${on ? `<div class="skillrow__more">${termText(i.desc)}${i.slot === 'move' ? '<p class="muted small">No button: it goes off by itself the first time its moment comes in a fight.</p>' : i.slot === 'payload' ? '<p class="muted small">No button: it works on every hit by itself.</p>' : i.slot === 'passive' ? '<p class="muted small">No button: it works by itself in a fight.</p>' : ''}${i.state === 'held' && i.slot === 'spec' && op.spec?.day ? `<p class="muted small">Theirs since day ${op.spec.day}.</p>` : ''}${i.state === 'locked' ? `<p class="muted small">${esc(lockedWhy(i))}</p>` : i.state === 'ready' ? readyMore(op, i) : ''}</div>` : ''}
         </li>`;
   };
   const cols = KINDS.map(([kind, label]) => {

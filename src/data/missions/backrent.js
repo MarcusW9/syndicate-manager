@@ -60,7 +60,7 @@ export const BACK_RENT = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} verified the contribution through the association\'s rent book.',
-            failure: '{op} incurred a transaction-history charge to verify the contribution. Pay -10%.',
+            failure: '{op} had to pay for a search of old transactions to verify the contribution. Pay -10%.',
           },
         },
         {
@@ -146,12 +146,12 @@ export const BACK_RENT = {
           stat: 'tech',
           difficulty: 13,
           success: '{op} matches the property references and reassigns the payment with its original date intact.',
-          failure: 'The correction requires a manual reconciliation charge paid by the crew.',
+          failure: 'The payment has to be corrected by hand, and the crew pays for the work.',
           failureInjury: 'none',
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} reassigned the rent payment while preserving its original date.',
-            failure: '{op} incurred a manual reconciliation charge to correct the payment. Pay -15%.',
+            failure: '{op} had to pay to have the payment corrected by hand. Pay -15%.',
           },
         },
         {
@@ -272,7 +272,7 @@ export const BACK_RENT = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} linked the corrected account to the contractor\'s dispatch record.',
-            failure: '{op} incurred a manual-update charge to suspend the work order. Pay -10%.',
+            failure: '{op} had to pay dispatch to put the work order on hold. Pay -10%.',
           },
         },
         {

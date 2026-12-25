@@ -92,7 +92,7 @@ export const EARNED_TRAITS = {
     desc: '{client} likes working with this runner. Finishing a job for {client} with this runner on the inside team earns 1 extra trust.',
     tip: 'Keep them on {client}\'s work. It ends if a job for {client} with them on it is abandoned or someone is lost, or after five finished jobs for other clients.',
     note: '{client} considers {op} a favourite now.',
-    history: 'Became a preferred operative of {client}.',
+    history: 'Became a preferred runner of {client}.',
   },
 
   // Group 2: these read what kind of situation a crisis is (crisis.situations).

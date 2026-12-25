@@ -16,7 +16,7 @@ export const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k]
 export const OATH_TEXT = {
   ready: {
     subject: '{op} could be sworn in',
-    body: `{op} has logged {weeks} weeks on the books for us. They're now eligible to be "sworn" into our Tong as a permanent member. Drop {cost} to execute the covenant at the shrine, locking their loyalty and permanently etching their name into the ledger.`,
+    body: `{op} has logged {weeks} weeks on the books for us, and can now be sworn into our tong as a permanent member. The ceremony at the altar costs {cost}. It puts their name in the ledger for good, and other tongs will hardly ever come for them after that. Open their page in Roster to hold the ceremony.`,
   },
   sworn: {
     subject: '{op} is sworn in',
@@ -26,6 +26,6 @@ export const OATH_TEXT = {
   // Day one, once (core/state.js): the founders can be sworn at once (owner, 2026-12-09: offers come from the start).
   founders: {
     subject: 'The founders could write their names in the ledger',
-    body: `{names} were here before the sign went up, so they don't have to wait half a year like everyone after them. Any of them can be sworn in today for a week's wage ({costs}): a cup of tea, their name in the ledger, an offering at the altar. Other tongs hardly ever come for a founder, and almost never for a sworn one. Open them on the Roster to hold the ceremony.`,
+    body: `{names} were here before the sign went up, so they don't have to wait half a year like everyone after them. Any of them can be sworn in today for a week's wage ({costs}): a cup of tea, their name in the ledger, an offering at the altar. Other tongs hardly ever come for a founder, and almost never for a sworn one. Open any founder's page in Roster to hold the ceremony.`,
   },
 };

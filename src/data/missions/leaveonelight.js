@@ -123,8 +123,8 @@ export const LEAVE_ONE_LIGHT = {
       text: 'The low passage to the node is filling, and the flood door on the higher service landing has jammed shut. There is a dry ledge to the release on the far side, or the crew can breach the door and set off the alarm.',
       choices: [
         { id: 'breach_the_door', label: 'Breach the flood door', kind: 'push', stat: 'demolitions', difficulty: 15,
-          success: 'The leaf drops clear and the alarm sounds over the rain.',
-          failure: 'The alarm sounds, but the twisted leaf catches {op} against the frame.',
+          success: 'The door drops clear and the alarm sounds over the rain.',
+          failure: 'The alarm sounds, but the twisted door catches {op} against the frame.',
           failureInjury: 'serious',
           report: { success: '{op} opened the flood door and set off the alarm.', failure: 'The flood door caught and injured {op} as the alarm sounded.' } },
         { id: 'take_the_ledge', label: 'Cross the ledge to the release', kind: 'adapt', stat: 'agility', difficulty: 12,
@@ -145,7 +145,7 @@ export const LEAVE_ONE_LIGHT = {
       text: 'The Hoi-Sing lead thinks the crew came to check their work. They know which call is still open, but they are closing the shutters.',
       choices: [
         { id: 'admit_the_mistake', label: 'Show the sheet and admit the mistake', kind: 'push', stat: 'social', difficulty: 13,
-          success: 'The lead sees the wet ink, writes down the open call, and asks the crew not to put their name on it.',
+          success: 'The lead sees the wet ink, writes down the open call, and asks to be kept out of it.',
           failure: 'The lead shuts the door and tells dispatch the hall is sending people to closed calls.',
           failureInjury: 'none', failureCost: { payCut: 0.2 },
           report: { success: 'The Hoi-Sing lead gave {op} the open call.', failure: 'The Hoi-Sing lead reported the hall for turning up at a closed call. Pay -20%.' } },
@@ -165,7 +165,7 @@ export const LEAVE_ONE_LIGHT = {
       id: 'separate_loads',
       situations: ['corp-tech', 'threat'],
       after: 0, order: -1,
-      text: '{ho} sees the clinic and lift listed as one load on the old sheet. They will not approve a hold unless they know what happens to the clinic when the lift starts.',
+      text: '{ho} sees the clinic and lift listed as one load on the old sheet. He will not approve a hold unless he knows what happens to the clinic when the lift starts.',
       choices: [
         { id: 'read_both_loads', label: 'Check both loads on the live readout', kind: 'push', stat: 'tech', difficulty: 14,
           success: '{op} gets two separate readings and leaves them on screen for {ho}.',
@@ -257,7 +257,7 @@ export const LEAVE_ONE_LIGHT = {
       id: 'ho_signs',
       situations: ['corp-tech', 'threat'],
       after: 3, order: 1,
-      text: '{ho} has to say yes before either service goes on the storm hold. They ask whether the lift can stay on without risking the clinic; nobody else gets to sign for that.',
+      text: '{ho} has to say yes before either service goes on the storm hold. He asks whether the lift can stay on without risking the clinic; nobody else gets to sign for that.',
       choices: [
         { id: 'show_the_full_test', label: 'Show Ho what the full test proved', kind: 'push', stat: 'tech', difficulty: 14,
           success: '{op} shows both loads holding steady, and {ho} signs for the clinic and lift until the signal comes down.',

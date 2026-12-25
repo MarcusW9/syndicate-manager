@@ -18,7 +18,7 @@ export const GOALS = {
   },
   recruit: {
     name: 'A recruit', days: 5, need: 2, stats: ['social', 'cool', 'medical'],
-    pitch: 'Someone good is said to be looking for a crew. Find them and get a conversation.',
+    pitch: 'Someone good is said to be looking for a crew. Find them and get them talking.',
     met: 'a seasoned runner willing to meet you (in Roster › Leads)', partial: 'a rookie\'s name instead', failed: 'only what turns up on the way',
   },
 };

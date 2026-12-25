@@ -272,7 +272,7 @@ export const ELDER_LINE = 'The Brass Anchor Society is older than all of them, a
 // The Word: talk, never results (WORLD.md). Keys are `kind`; {tong} {home} {name} {division} fill in. A hall gained or
 // lost is talked about as a hall (2026-12-09: the rank is the division, which only the settle moves).
 export const WORD_TEXT = {
-  took_work: ['{tong} took work in {home} off somebody else.', 'Word is {tong} has the contracts in {home} this month.', 'Somebody in {home} is paying {tong} now, and not the somebody who used to.', 'They say {tong} is the name to call in {home} this month.'],
+  took_work: ['{tong} took work in {home} off somebody else.', 'Word is {tong} has the contracts in {home} this month.', 'Somebody in {home} is paying {tong} now, and not the tong they used to pay.', 'They say {tong} is the name to call in {home} this month.'],
   name_travelling: ['{name} is a name people are passing round, and {tong} is not shy about it.', "They're saying {name}'s worth hiring. {tong} would agree.", '{name} was seen at the door of {tong}. Not for the first time.', '{tong} has found a seat for {name}, or the other way round.'],
   free_name: ['{name} is looking for a table to sit at.', '{name} is between tongs, for now.', 'Nobody has quite signed {name} yet.'],
   gone_quiet: ['{tong} has gone quiet lately.', 'Nobody has seen {tong} on a job in a while.', 'The lights at {tong} stay low these days.', "{tong} isn't taking calls, they say."],
@@ -297,12 +297,12 @@ export const WORD_TEXT = {
   rise_begin: ['{tong} has another hall now, and is acting like it.', "The street is talking about {tong}'s new hall. Not all of it kindly.", '{tong} has grown a hall and people have noticed.'],
   rise_end: ['With {tong} climbing, people say it is picking up names. {name} is the latest.', "{tong} is making offers to other tongs' people. {name} took one.", 'The talk is that {tong} has money to spend on runners. {name} said yes.'],
   // Names you let go (C4.3): the street still remembers whose they were.
-  former_signed: ['{name}, one of yours once, has signed with {tong}.', 'You will remember {name}. {tong} has them now.', '{name} is at {tong} these days. One of yours, once.'],
-  former_tier: ['{name}, one of yours once, has stepped up a level.', 'Bigger work is coming to {name} now. You may remember them.', 'Someone you let go is moving up: {name}.'],
-  former_fame: ["People are saying {name}'s name more than they did. One of yours, once.", '{name}, who used to work for you, is a bigger name than they were.', '{name} is getting known. Not for your sake, but you were there first.'],
-  former_free: ['{name}, one of yours once, is out of work.', '{name} is between tongs again. You know the name.', 'Nobody holds {name} now. They used to be yours.'],
+  former_signed: ['{name}, once a runner in your tong, has signed with {tong}.', 'You will remember {name}. {tong} has them now.', '{name} is at {tong} these days. They ran for you, once.'],
+  former_tier: ['{name}, once a runner in your tong, has stepped up a level.', 'Bigger work is coming to {name} now. You may remember them.', 'Someone you let go is moving up: {name}.'],
+  former_fame: ["People are saying {name}'s name more than they did. A runner in your tong, once.", '{name}, who used to work for you, is a bigger name than they were.', '{name} is getting known. Not thanks to you, but you were there first.'],
+  former_free: ['{name}, once a runner in your tong, is out of work.', '{name} is between tongs again. You know the name.', 'Nobody holds {name} now. They used to run for you.'],
   // E1: names move for reasons. {from} is the house they left.
-  let_go: ['{tong} has let {name} go. They do that.', '{name} is no longer one of the few at {tong}.', '{name} has been shown the door at {tong}, politely.'],
+  let_go: ['{tong} has let {name} go. It does that.', '{name} is no longer one of the few at {tong}.', '{name} has been shown the door at {tong}, politely.'],
   landed: ['{name}, lately of {from}, has a seat at {tong}.', '{tong} has found room for {name}, who was at {from} not long ago.', '{name} walked out of {from} and into {tong}.'],
   kept_on: ['{tong} still has {name}, long after most would have moved them on.', 'Nobody at {tong} has ever told {name} to go.'],
   // E2: overreach. A house that bought more than it could keep; talk, never figures.
@@ -382,7 +382,7 @@ export const SCOUT_TEXT = {
   gone: { subject: '{op} is back: {name} has moved on', body: '{op} got there too late. Somebody else had already signed {name}.' },
 };
 export const POTENTIAL_TEXT = {
-  peaked: "They've hit their wall. More comes slow from here.",
+  peaked: "They've hit their wall. Any more will come slowly from here.",
   close: "They're nearly at their wall.",
   legend: 'Could be one of the best Lantern Bay has ever had.',
   special: 'Could be top-tier, the kind a crew builds its biggest jobs around.',

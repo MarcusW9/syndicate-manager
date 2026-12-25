@@ -581,7 +581,7 @@ export const DISTRICT_INCIDENTS = {
       text: 'An Association guard rounds the stable block directly in front of {op}.',
       hOk: '{op} drops the Association guard',
       ok: '{op} puts the guard down quietly and zip-ties his wrists beside the stable block.',
-      hBad: '{op} is cornered by stables',
+      hBad: '{op} is cornered at the stables',
       bad: 'The guard forces {op} against the stable block\'s concrete outer wall.',
       comp: '{op} is trapped between the guard and a locked stable-block service door.',
     },

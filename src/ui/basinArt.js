@@ -338,6 +338,6 @@ export function basinScene() {
   s += rect(VX, VY, VW, VH, LIGHT, 'opacity="0.08" style="mix-blend-mode:soft-light"');
   s += rect(VX, VY, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(VX, VY, VW, VH, `url(#${p}-vig)`);
   s = s.replace('</defs>', `${extraDefs}</defs>`);
-  cache.svg = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of yours on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  cache.svg = `<svg viewBox="${VX} ${VY} ${VW} ${VH}" class="scene" role="img" aria-label="The Basin on race night: Lantern Course under amber floodlights in the rain, the field on the wet near straight heading for the post, the Old Stand and the odds board across the course, Glass Heights on the ridge above, the bowl's blocks lit all round, one of your runners on the Old Stand's stair landing" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;
 }

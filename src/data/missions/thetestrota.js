@@ -18,8 +18,8 @@ export const THE_TEST_ROTA = {
     'Off an Old Town alley, the Hoi-Sing depot is a roller door, a thermos on a sill and a screen glowing in the window.',
     '{ho} checks the stairwell lights before he opens his work order, then opens it anyway.',
     'The ridge-feed test rota lives on one terminal: rows of streets, nights and a lock time in red.',
-    'Outside, the alley has noticed an unfamiliar jacket, and a meter cupboard that has started to smell of hot dust.',
-    'At dawn the rota shows the test against a quieter night. {ho} reads it twice and says nothing. "{ho:approve}"',
+    'Outside, the alley has noticed an unfamiliar jacket. Inside, the meter cupboard has started to smell of hot dust.',
+    'At dawn the rota shows the test against a quieter night. {ho} reads it twice before he says anything. "{ho:approve}"',
   ],
   crises: [
     {
@@ -118,7 +118,7 @@ export const THE_TEST_ROTA = {
       id: 'every_edit',
       situations: ['corp-tech'],
       after: 2, order: 1,
-      text: 'The rota terminal records every edit: who, when, which row. Only {ho}\'s session is open, and the log line for a moved test is a visible thing.',
+      text: 'The rota terminal records every edit: who, when, which row. Only {ho}\'s session is open, and moving a test leaves a log line anyone can see.',
       choices: [
         { id: 'mask_the_log', label: 'Move the test on his session and mask the log line', kind: 'push', stat: 'tech', difficulty: 14, neural: 13,
           success: '{op} moves the test as a routine correction and rewrites the log line to match. The terminal accepts it with a faint chime.',
@@ -147,7 +147,7 @@ export const THE_TEST_ROTA = {
           success: '{op} types the new date, checks it once, confirms the whole column and watches the red lock time go green.',
           failure: 'The date goes in a week out. {op} spots it only after the confirmation, and the correction costs a favour at the depot.',
           failureInjury: 'none', failureCost: { payCut: 0.2 },
-          report: { success: '{op} moved the test and confirmed the rota before the lock.', failure: 'The new date went in wrong after confirmation. Pay -20%.' } },
+          report: { success: '{op} moved the test and confirmed the rota before the lock.', failure: '{op} confirmed the wrong date and had to get it corrected. Pay -20%.' } },
         { id: 'hold_the_lock', label: 'Promise {ho} a favour if he holds the lock for ten minutes', kind: 'adapt', sure: true, stat: 'social', difficulty: 0,
           cost: { clientTrust: -5 },
           success: '{ho} rings the day coordinator and asks, in his flat voice, for ten minutes. The crew owe him now, and they know it.',

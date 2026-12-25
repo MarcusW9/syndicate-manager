@@ -421,7 +421,7 @@ test('engine 2\'s pull-back cost says what it does: no parting shots', async () 
   const { decisionChoices } = await import('../src/core/incidents.js');
   const text = (engine2) => decisionChoices({ kind: 'door' }, { patient: { handle: 'Vex' }, engine2 }).find((c) => c.exit).cost;
   assert.match(text(true), /No parting shots/);
-  assert.doesNotMatch(text(true), /guards get a parting shot/);
+  assert.doesNotMatch(text(true), /gets? a parting shot/);
   assert.match(text(false), /parting shot/);
 });
 

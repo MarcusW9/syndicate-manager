@@ -15,13 +15,13 @@ export const EXPECTED_UPSTAIRS = {
   days: 1,
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
-  brief: '{szeto} lays a service diary on the desk. "The lift expects a service visit. Arrange for it to expect us. {poon} can find you a loading slot. Do not ask him for the rest of the building."',
+  brief: '{szeto} lays a service diary on the desk. "The lift expects a service visit. Arrange for it to expect us. The contractor\'s case has gone into the returns cage, so get that back first. {poon} can find you a loading slot. Do not ask him for the rest of the building."',
   beats: [
     'The loading entrance smells of cardboard and floor cleaner; {poon}’s handset is already ringing.',
     'A returned-equipment cage stands strapped by the dock, with a contractor’s diagnostic case somewhere inside.',
     'At the dispatch desk, the booking sits on a screen and the doubts sit on a clipboard.',
     'On the Service Steps, someone has lit fresh incense at the shrine on the lowest landing.',
-    'At the registration desk, a lift booking prints with the right date and a party that can be counted. "{szeto:approve}"',
+    'At the registration desk, a lift booking prints with the right date and the right number of people. "{szeto:approve}"',
   ],
   crises: [
     {
@@ -76,7 +76,7 @@ export const EXPECTED_UPSTAIRS = {
       choices: [
         { id: 'swap_slot', label: '{op} offers {poon} a swapped slot', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} moves the crew’s window half an hour and {poon} nearly sits down.',
-          failure: '{poon} agrees, then has to explain the swap to a driver who had waited since six.',
+          failure: '{poon} agrees, then has to explain the swap to a driver who has been waiting since six.',
           failureInjury: 'none', failureCost: { payCut: 0.1 },
           report: { success: '{op} swapped the loading slot so the night shift kept its window.', failure: '{op} swapped the slot, and {poon} took the complaint from the driver who lost it. Pay -10%.' } },
         { id: 'clear_early', label: 'Clear the bay yourselves before the night shift needs it', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.15 },
@@ -115,7 +115,7 @@ export const EXPECTED_UPSTAIRS = {
       id: 'visit_must_match',
       situations: ['law', 'corp-tech'],
       after: 2, order: 1,
-      text: 'The contractor will confirm the service party only if the case, the attending worker and the booking agree. They disagree on the name of the visit.',
+      text: 'The contractor will confirm the service party only if the case, the attending worker and the booking agree. They disagree on what the visit is called.',
       choices: [
         { id: 'fix_booking', label: '{op} settles the booking discrepancy at the desk', kind: 'push', stat: 'social', difficulty: 13,
           success: '{op} gets the dispatcher to accept the corrected booking and initial the change.',
@@ -123,7 +123,7 @@ export const EXPECTED_UPSTAIRS = {
           failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} resolved the booking discrepancy at the desk.', failure: 'The dispatcher corrected the booking and asked who the crew worked for. Heat +1.' } },
         { id: 'correct_record', label: '{op} corrects the equipment record from the verified case', kind: 'adapt', stat: 'tech', difficulty: 12, neural: 10,
-          success: '{op} enters the case contents and the booking and the equipment record finally agree.',
+          success: '{op} enters the case contents, and the booking and the equipment record finally agree.',
           failure: 'The record locks on a mismatch and needs a supervisor to release it.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{op} corrected the equipment record from the verified case.', failure: '{op} locked the record on a mismatch that needed a supervisor. Pay -15%.' } },
