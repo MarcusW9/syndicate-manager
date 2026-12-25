@@ -109,3 +109,15 @@ test('Both Barrels: at a group of three or more, the spread twice in one round; 
   const two = fixture(['bothBarrels'], { guards: guards.slice(0, 2), foes: [foe(1), foe(2)] });
   assert.equal(round(two, 1).lines.filter((l) => l.kind === 'cone').length, 1, 'two of the group: one blast');
 });
+
+test('a blast at someone just dropped, with nobody else in the spread, says so and names no empty list (2026-12-25)', () => {
+  const b = fixture([], { guards: [{ at: [170, 120], cover: 'open' }], foes: [foe(1, { hp: 14, max: 14 })] });
+  // A sidearm fires first: a plain hit would not drop them, so the shotgun is on them too, and a strong one does.
+  const first = structuredClone(R(fixture([], { weapon: 'pistol', guards: [], foes: [] }), 'jax'));
+  Object.assign(first, { id: 'first', handle: 'First', combat: 2, strong: 1 });
+  b.runners.unshift(first);
+  b.orders.first = structuredClone(b.orders.jax);
+  b.round = 1; b.threats = []; b.drawn = true;
+  const { lines } = F.playRound(b, always(0.97));
+  assert.deepEqual(lines.filter((l) => ['cone', 'attack'].includes(l.kind)).map((l) => [l.actor, l.key]), [['first', 'attackOut'], ['jax', 'attackGone']]);
+});

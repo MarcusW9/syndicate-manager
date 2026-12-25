@@ -70,7 +70,7 @@ function fightCallMessage(s, am) {
   const b = am.battle;
   const n = b.enemies?.length ?? 0;
   return {
-    id: `callin-${am.jobId}-${s.day}-${am.step}`, type: 'job', kind: 'callin', day: s.day,
+    id: `callin-${am.jobId}-${s.day}-${am.step}-fight`, type: 'job', kind: 'callin', day: s.day,
     subject: `It's a fight: ${am.variant?.title ?? tpl.name}`,
     body: `${names(crewOf(s, am))} ${am.crewIds.length > 1 ? 'are' : 'is'} about to fight ${n === 1 ? 'one enemy' : `${n} enemies`}. Watch it and give the orders yourself, or let them fight it on their orders. If you carry on without answering, they fight it anyway.`,
     blocking: false, resolved: false, read: false, payload: { jobId: am.jobId, fight: true },
@@ -168,8 +168,9 @@ function playShare(prev, j, keep, logLine = null, earlier = null) {
   j.today = { day: s.day, ...today, ...(earlier?.day === s.day && today.quiet ? { lines: earlier.lines, quiet: earlier.quiet } : {}) };
   if (!dayDone(now)) { // it stopped for the player, not for the night
     j.waiting = true;
-    // A fight call doesn't stop the clock: its crew stays out until it's answered or fought (it may be their last day).
-    if (fightCallDue(now)) for (const op of crewOf(s, now)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, s.day + 1);
+    // They're out until the call is answered, and it may be their last day: without this the roster read them as home, and a crew holding
+    // on the line could be sent on a second job (2026-12-25). The job's end sets the day they're really back (mission.js finish).
+    for (const op of crewOf(s, now)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, s.day + 1);
     s.inbox.unshift(callMessage(s, now));
   }
   keep.push(j);
