@@ -618,7 +618,7 @@ export const FIGHT_TEXT_VARIANTS = {
   // What a runner nobody sent for says as they come in (2026-12-25).
   'uncalled.say': [
     'Thought you could use a hand.',
-    'You started without me.',
+    "Nobody called me, but I'm here.",
     'I was on my way home. Home can wait.',
   ],
   'uncalled.sayPartner': [
