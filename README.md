@@ -46,7 +46,7 @@ Playable and endless. What shipped is listed, newest first, in `docs/changelog/`
 **The tong and the city**
 - Halls in five districts, built up room by room. Police, gangs and corporate security raid them, in waves when the raid is big. The Silt opens with your third hall.
 - 72 tongs in six divisions, settled twice a season. Scout and sign their runners, turn down offers for your own, and read the Anchor's Book, the city's top fifty. Runners who fall out settle it one against one on a roof.
-- Fight sounds and lofi music. An optional New fight look (Save › Look) draws small people on tilted maps in some districts.
+- Fight sounds and lofi music. An optional New fight look (Save › Look) draws small people on tilted maps in some districts, acting out every shot and move.
 - Saves: three slots, export and import, weekly backups, Ironman, offline play.
 
 Not yet: contested jobs against other tongs, the tutorial, the Amber Reach and Iron Peak, and the phone app (`PLAN-IOS.md`).

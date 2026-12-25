@@ -202,6 +202,13 @@ test('a forced special move, in each of its three looks: the rules\' targets in 
         assert.ok(at(fires[0]) > at(specials[0]), 'the move is announced before its first attack');
         assert.deepEqual(fires.map((s) => s.to), burst.map((l) => `e:${l.guard}`), `${look}: the rules' targets, in the rules' order`);
         assert.ok(fires.every((s) => s.look === look));
+        // The small people stand close (the new fight look): the same steps in the same order, the round only flies quicker (2026-12-25).
+        const near = stageScript(drawn, cue, { pace, reduced, small: true });
+        assert.deepEqual(near.steps.map((s) => [s.do, s.from, s.to, s.hit]), sc.steps.map((s) => [s.do, s.from, s.to, s.hit]));
+        assert.ok(look === 'ricochet' && pace !== 'resolve' ? near.end < sc.end : near.end === sc.end, `${look}: ${near.end} against ${sc.end}`);
+        // An ordinary shot there raises the gun first, and the round has left it before it lands; never in the portraits' script.
+        assert.ok(near.steps.every((s) => s.leaves == null || (s.leaves < s.dur || !s.dur) && !s.close && !s.look));
+        assert.ok(sc.steps.every((s) => s.leaves == null));
         if (look === 'ping') assert.ok(fires.every((s) => s.from === star), 'ping: every bolt from the star');
         else {
           assert.equal(fires[0].from, star, 'the first attack starts from the star');
