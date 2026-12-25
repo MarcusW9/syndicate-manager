@@ -24,7 +24,7 @@ export const APEX_GEAR = {
     type: 'pistol', name: 'Last Word',
     history: 'Kept in a drawer under the slate at the Brass Anchor Society\'s teahouse in Old Town, for arguments tea cannot settle. It is lent, never given, and always comes back.',
     look: { frame: 'heritage', finish: 'rosewood', mod: 'clouds', charm: 'coin' },
-    perk: { name: 'Heard out', desc: 'A room goes quiet when this is on the table. +1 Social. Finishing a fight on 15% HP or more is never a serious wound (usually 25%).', effect: { bonus: { social: 1 }, serious: 0.1 } },
+    perk: { name: 'Heard out', desc: 'A room goes quiet when this is on the table. +1 Social. A runner who ends a fight below 25% HP needs 7 days to heal instead of 3. With this, it only happens below 15%.', effect: { bonus: { social: 1 }, serious: 0.1 } },
   },
   winningpost: {
     type: 'rifle', name: 'Winning Post',

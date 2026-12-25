@@ -256,7 +256,7 @@ function takeStep(s) {
 /** Play the active job to the end under standing orders. Returns the new state (job done). */
 export function autoRun(prev, ordersId) {
   let s = copyState(prev);
-  s.activeMission.orders = ORDERS[ordersId] ? ordersId : 'steady';
+  s.activeMission.orders = ORDERS[ordersId] && !(ordersId === 'committed' && s.activeMission.patched?.length) ? ordersId : 'steady'; // committed never takes a patched-up runner
   s.activeMission.callIn = 'never'; // nobody to call: the orders decide everything
   for (let guard = 0; guard < 160 && !s.activeMission.done; guard++) {
     const next = autoStep(s, { force: true });

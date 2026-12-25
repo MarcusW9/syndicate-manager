@@ -304,7 +304,8 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const rest = rows.filter(({ op }) => !where(op.id));
   const crew = rest.filter((p) => !p.freelance && p.status.ok);
   const hired = rest.filter((p) => p.freelance);
-  const off = rest.filter((p) => !p.freelance && !p.status.ok);
+  const hurt = rest.filter((p) => !p.freelance && p.status.patched); // playing hurt (2026-12-25): they can go, and only the player can pick them
+  const off = rest.filter((p) => !p.freelance && !p.status.ok && !p.status.patched);
   // What this job does for each candidate (core/worth.js), with the others already inside.
   const insideOps = people.filter((p) => plan.crew.includes(p.op.id)).map((p) => p.op);
   // Overwatch: what this person on it does to the job's read (owner, 2026-11-12: "which guy is the best here?").
@@ -317,12 +318,12 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const parts = ({ op, status, freelance }) => {
     const w = where(op.id);
     const here = current === op.id;
-    const blocked = !status.ok || (freelance && freelancersFull && !plan.crew.includes(op.id)) || (FIT.needs && !FIT.needs(op));
-    const g = status.ok ? gain(op) : null;
+    const blocked = !(status.ok || status.patched) || (freelance && freelancersFull && !plan.crew.includes(op.id)) || (FIT.needs && !FIT.needs(op));
+    const g = status.ok ? gain(op) : status.patched && ui.hurtOdds ? { tone: 'hurt', text: ui.hurtOdds(plan, op) } : null;
     const side = here ? '<span class="cand__where cand__where--here">In this slot</span>' : w ? `<span class="cand__where">${esc(w)}</span>`
       : freelance ? `<span class="cand__hire">Freelance</span><strong>${Math.round(freelance.share * 100)}%</strong> of pay` : statusChip(status);
     const joss = jossId === op.id && !w ? ' <span class="cand__joss">Joss picks</span>' : '';
-    const cls = `${freelance ? 'cand--freelance' : ''} ${here ? 'is-on' : w ? 'is-placed' : ''}`;
+    const cls = `${freelance ? 'cand--freelance' : ''} ${status.patched ? 'cand--hurt' : ''} ${here ? 'is-on' : w ? 'is-placed' : ''}`;
     return { op, freelance, here, blocked, g, side, joss, cls };
   };
   const statTxt = (x) => `<span class="fit fit--${x.fit}">${esc(x.name)} ${x.value}${x.mark}</span>`;
@@ -353,6 +354,7 @@ export function renderPicker(ui, { plan, tpl, threat, slot, people, freelancersF
   const groups = [
     { key: 'crew', name: 'Your crew', note: `${crew.length} free`, list: crew },
     { key: 'free', name: 'Freelancers', note: freelancersFull ? 'the freelance places are full' : 'they take a cut of the pay', list: hired },
+    { key: 'hurt', name: 'Not healed', note: 'they can go, at a risk', list: hurt },
     { key: 'placed', name: 'Already on the squad', note: `tap to move them here${current ? ' (they swap places)' : ''}`, list: placed },
   ].filter((g) => g.list.length);
   const sortNames = stats ? [['fit', 'Best fit'], ...tpl.keyStats.map((k) => [k, stats(rows[0]?.op ?? people[0].op).find((x) => x.key === k).name])] : [];

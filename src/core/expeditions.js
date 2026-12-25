@@ -27,7 +27,7 @@ import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, ROAD, expeditionTemplate } from '../data/expeditions.js';
 import ROAD_LINES from '../data/advlog/road.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, worsenInjury, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
+import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
 import { riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -62,7 +62,7 @@ export const expeditionsOf = (state) => state.expeditions ?? { active: [], seq: 
 export const expeditionById = (state, id) => expeditionsOf(state).active.find((e) => e.id === id) ?? null;
 const crewOf = (state, e) => e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter((o) => o && o.condition.injury !== 'dead' && !o.condition.missing);
 /** Who can still fight: a serious wound or worse sits out the rest of the journey. */
-const ableOf = (crew) => crew.filter((o) => ['healthy', 'light'].includes(o.condition.injury));
+const ableOf = (crew) => crew.filter((o) => ['healthy', 'light'].includes(o.condition.injury) && !o.condition.patched); // nor anyone patched up: nobody asked the player (core/crew.js HURT)
 /** Fights behind them, won or got through. */
 const fightsBehind = (e) => e.fights.filter((f) => f.done).length;
 const fightsWon = (e) => e.fights.filter((f) => f.done && !f.through).length;
@@ -311,7 +311,7 @@ function snag(state, e, d, crew, l, rng) {
   const who = crew.find((o) => o.id === l?.whoId) ?? crew[0];
   let cost;
   if (l && HURT.test(l.text)) {
-    setInjury(who, worsenInjury(who.condition.injury, 'light'));
+    wound(who, 'light');
     noteInjury(state, who, who.condition.injury);
     cost = `${who.handle}: ${who.condition.injury} injury.`;
   } else {
@@ -494,7 +494,6 @@ export function finishExpeditionFight(state) {
     const chance = am.street || state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
       setInjury(op, 'serious');
-      op.condition.injuryDays = 21;
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }

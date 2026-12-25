@@ -5,7 +5,7 @@
 // A cycle with core/mission.js (advance, exitRun) on purpose: both are only called at run time.
 
 import { nextRng } from './random.js';
-import { setInjury, worsenInjury } from './crew.js';
+import { setInjury } from './crew.js';
 import { XP } from './development.js';
 import { noteInjury } from './earned.js';
 import { ALERT_MAX } from './incidents.js';
@@ -13,7 +13,7 @@ import { buildBattle, playRound, planIntents, partingShots, injuryFromHp, runner
 import { spotsForRun } from './fightspots.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
-import { startFight, fightTypeOf, runFight, pullBackFight, resolveFightDecision } from './runfight.js';
+import { startFight, fightTypeOf, runFight, pullBackFight, resolveFightDecision, knockedDown, standingHurt } from './runfight.js';
 import { copyState, copyStepState } from './copy.js';
 
 // --- battles (slice 6; core/battle.js) ----------------------------------------------------------
@@ -134,17 +134,15 @@ function battleInjuries(state, am, b) {
     const op = opById(state, x.id);
     if (!op) continue;
     if (x.down) {
-      if (x.fightOn && !x.stable) continue; // still dying: the push-on rule decides (am.untreated)
-      if (!x.stable) { setInjury(op, 'serious'); op.condition.injuryDays = Math.max(op.condition.injuryDays, 21); }
-      noteInjury(state, op, 'serious');
-      hurt.push({ id: op.id, handle: op.handle, severity: 'serious', down: true });
+      const severity = knockedDown(state, am, op, x);
+      if (!severity) continue; // still dying: the push-on rule decides (am.untreated)
+      hurt.push({ id: op.id, handle: op.handle, severity, down: true });
       if (!(am.out ?? []).includes(op.id)) am.out = [...(am.out ?? []), op.id];
       continue;
     }
     const sev = injuryFromHp(x);
     if (sev === 'none') continue;
-    const injury = worsenInjury(op.condition.injury, sev) === 'critical' ? 'serious' : worsenInjury(op.condition.injury, sev);
-    setInjury(op, injury);
+    const injury = standingHurt(op, sev);
     noteInjury(state, op, injury);
     hurt.push({ id: op.id, handle: op.handle, severity: injury });
     if (injury === 'serious' && !(am.out ?? []).includes(op.id)) am.out = [...(am.out ?? []), op.id];
@@ -169,7 +167,7 @@ function endBattle(state, am, how) {
   am.log.push({ kind: hurt.length ? 'bad' : 'good', text: report });
   am.report = [...(am.report ?? []), report];
   am.battle = null;
-  const serious = hurt.find((h) => h.severity === 'serious');
+  const serious = hurt.find((h) => h.severity === 'serious' || h.down);
   if (serious && !am.raid) am.pending = { kind: 'injury', opId: serious.id }; // a raid is over when its fight is
   if (am.alertDue || (am.alert >= ALERT_MAX && !am.wentLoud)) {
     if (am.pending) am.alertDue = true;
@@ -233,9 +231,7 @@ export function resolveBattleDecision(state, am, choice, view) {
     am.standby.used = true;
     am.standby.joined = true;
     am.crewIds = [...am.crewIds, sb.id];
-    setInjury(patient, 'serious');
-    patient.condition.injuryDays = Math.max(patient.condition.injuryDays, 21);
-    noteInjury(state, patient, 'serious');
+    knockedDown(state, am, patient);
     am.out = [...(am.out ?? []), patient.id];
     const was = b.runners.find((x) => x.id === patient.id);
     b.runners = [...b.runners.filter((x) => x.id !== patient.id), { ...runnerOf(sb, am.approach, [...b.runners.filter((x) => x.id !== patient.id).map((x) => opById(state, x.id)), sb]), spot: was?.spot ?? null, cover: was?.cover ?? BATTLE.startCover }];

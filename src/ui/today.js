@@ -459,6 +459,7 @@ function rosterState(op) {
   const c = op.condition ?? {};
   if (isAway(state, op)) return { tone: 'out', word: 'Out' };
   if (c.injury === 'serious' || c.injury === 'critical') return { tone: 'warn', word: `Hurt ${c.injuryDays}d` };
+  if (a.patched) return { tone: 'warn', word: `Patched up ${c.injuryDays}d` };
   if (!a.ok) return { tone: 'warn', word: a.reason === 'exhausted' ? 'Exhausted' : outReason(a.reason).replace(/ \(.*\)$/, '') };
   if (a.reason === 'fatigued') return { tone: 'warn', word: 'Tired' };
   if (a.reason === 'light injury') return { tone: 'warn', word: 'Hurt' };

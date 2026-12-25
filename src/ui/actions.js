@@ -30,6 +30,7 @@ import { withBackupRead } from './backupread.js';
 import { sendOff, autoStep, watchOff, watchByDay } from '../core/autorun.js';
 import { takeCall, letThemRun, takeCommand, letThemFight } from '../core/away.js';
 import { assignSlot, planKit, planLeaders } from './board.js';
+import { askFirst, hurtOn, slotOf } from './hurt.js';
 import { startPlan, jossPicks } from './plan.js';
 import { gearPlace } from './gear.js';
 import { buyGear, buyOffer, itemName, sellPrice, sellGear, sellMany, equip, unequip, markSeen } from '../core/gear.js';
@@ -488,7 +489,10 @@ export function onClick(e) {
       V.whyOpen = false; // back to one line: the new reason, and what moved on the rows
       break;
     }
-    case 'orders': V.plan.orders = id; break;
+    case 'orders': if (!(id === 'committed' && hurtOn(V.plan).length)) V.plan.orders = id; break;
+    // Someone on the plan is patched up (ui/hurt.js): Go back closes the question; Replace opens their slot's picker.
+    case 'hurt-back': V.plan.hurtAsk = null; V.focusNext = { action: V.plan.mode === 'live' ? 'start-job' : 'send-job' }; break;
+    case 'hurt-replace': V.plan.hurtAsk = null; V.plan.meetPop = null; V.pickSlot = slotOf(V.plan, id); break;
     case 'callin': V.plan.callIn = id; break;
     case 'watchfights': V.plan.watchFights = id === 'on'; break;
     case 'mode': V.plan.mode = id; break; // send them away, or watch live (DESIGN.md 2026-11-04)
@@ -545,6 +549,7 @@ export function onClick(e) {
     }
     case 'send-job': {
       if (V.plan?.reading) break; // nothing goes out without Joss's read (owner, 2026-12-09; the button is locked too)
+      if (askFirst(V.plan, 'send-job')) { V.focusNext = { action: 'hurt-back' }; break; }
       // Hands-off: the crew leaves now; their report comes back when they do (core/autorun.js).
       const next = sendOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
       const out = (next.awayJobs ?? []).find((j) => j.mission.jobId === V.plan.jobId);
@@ -559,6 +564,7 @@ export function onClick(e) {
     case 'skip-report': break; // tapping a report as it plays shows the end at once
     case 'start-job': {
       if (V.plan?.reading) break; // as above
+      if (askFirst(V.plan, 'start-job')) { V.focusNext = { action: 'hurt-back' }; break; }
       // A long job with stops is watched day by day (2026-11-24): the crew goes out and calls you to each stop.
       if (watchByDay(state, state.jobs.find((j) => j.id === V.plan.jobId))) {
         const next = watchOff(state, V.plan.jobId, V.plan.crew, V.plan.approach, V.plan.orders ?? 'steady', planOpts());
