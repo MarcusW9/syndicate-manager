@@ -9,6 +9,7 @@ import { RETIREMENT, RETIRE_TEXT, RETIRE_REPLY, HALL_EPITAPH, fill } from '../da
 import { hashRng } from './rng.js';
 import { recordOf, recordSummary, pageCopy } from './record.js';
 import { isFreelancer } from './freelance.js';
+import { busyIds } from './crew.js';
 import { round50 } from './pricing.js';
 import { carried } from './gear.js';
 import { pathOf } from './fame.js';
@@ -28,13 +29,6 @@ export function retireChance(op) {
   const star = op.fame === 'elite' || op.fame === 'legend' || op.legend;
   return clamp01(p, star && age < 40 ? RETIREMENT.eliteCap : RETIREMENT.cap);
 }
-
-/** Everyone out on a job, away on a hands-off job, or on side work today. */
-export const busyIds = (state) => new Set([
-  ...(state.awayJobs ?? []).flatMap(({ mission: am }) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]),
-  ...(state.activeMission ? [...state.activeMission.crewIds, state.activeMission.overwatch?.id, state.activeMission.wheels, state.activeMission.standby?.id] : []),
-  ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
-].filter(Boolean));
 
 const pending = (state, op) => state.inbox.some((m) => m.kind === 'retirement' && !m.resolved && m.payload?.opId === op.id);
 
@@ -102,6 +96,7 @@ export function RETIREMENT_RESOLVER(state, msg, optionId) {
     op.history.push(`Day ${state.day}: stayed one more season at ${money(op.wage)} a week`);
     return done(fill(RETIRE_REPLY.stay, { op: op.handle, wage: money(op.wage) }));
   }
+  if (busyIds(state).has(op.id)) return; // out on work: nobody leaves mid-job; the card says so and the ask stays open (2026-12-25)
   if (optionId?.startsWith('seat:')) {
     const seat = optionId.slice(5);
     if (!openSeats(state).includes(seat)) return done(`${op.handle} stayed on; that seat had been filled.`);
