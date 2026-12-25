@@ -51,5 +51,6 @@
       { id: 'bow', name: 'Folding bow', w: 'bow', now: 'A second, bigger bow floats in front of the archer.', next: 'The bow in their hands does the work: drawn back, held, and the arm follows through after the loose.', lines: () => [hit(1)] },
     ]],
   ];
+  for (const [, list] of window.MOVES) for (const m of list) m.built ??= m.next; // 2026-12-25, the owner: "Take all proposed for now"
   window.MoveKit = { L, R, A };
 }

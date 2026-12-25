@@ -19,15 +19,7 @@ nav h3{font-size:19px;color:var(--mut);margin:12px 0 4px}nav h3:first-child{marg
 .sum{margin-top:28px;display:grid;gap:8px;justify-items:start}.sum h2{font-size:23px}.sum p{color:var(--mut)}
 @media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.map{margin-inline:-16px}.map .siteplan{height:min(46svh,380px)}h1{font-size:28px}.ctl{grid-template-columns:repeat(3,1fr)}nav div{grid-template-columns:1fr 1fr}}
 @media(max-height:480px){.map .siteplan{height:74svh}}
-/* the proposal: rings on the body give way to what is on the person */
-.acted .sp-token>:is(.fs-st--burning,.fs-st--frozen){display:none}.acted .sp-token>.fs-st--chilled :is(.fs-frost__rim,.fs-frost__spike){display:none}
-.mv-flame{fill:#ff7a2e;transform-origin:0 0;animation:mv-lick .5s ease-in-out infinite alternate}.mv-flame.is-core{fill:#ffe08a}.mv-fire{filter:drop-shadow(0 0 2.5px #ff6a2a)}@keyframes mv-lick{from{transform:scale(.8,.7) skewX(-8deg)}to{transform:scale(1.08,1.22) skewX(9deg)}}
-.mv-ice{animation:mv-close .22s ease-out}.mv-ice path{fill:#8fdcff;fill-opacity:.42;stroke:#e6f8ff;stroke-width:.7;stroke-linejoin:round}.mv-ice .is-side{fill:#3f9fd0;fill-opacity:.4;stroke:none}.mv-ice .is-line{fill:none;stroke-opacity:.8;stroke-width:.6}@keyframes mv-close{from{transform:scale(1.5,.2);opacity:0}}
-.mv-rime{fill:#d9f4ff;opacity:.85}.mv-breath{fill:#e6f8ff;opacity:0;animation:mv-puff 1.4s ease-out infinite}@keyframes mv-puff{0%{opacity:0;transform:none}25%{opacity:.75}100%{opacity:0;transform:translate(6px,-4px)}}
-.mv-piece{fill:#8fdcff;fill-opacity:.5;stroke:#eafaff;stroke-width:.6}.mv-gone{opacity:.7}.mv-chunk{fill:#c4cad3;stroke:#39424f;stroke-width:.5}.mv-chunk.is-acid{fill:#a6d94a;filter:drop-shadow(0 0 1.5px #b8ff3a)}.mv-dark{filter:brightness(.45) saturate(.4)}
-@media(prefers-reduced-motion:reduce){.mv-flame,.mv-ice,.mv-breath{animation:none}}
 .map .tm-labels{display:none}
-.acted .fs-bow{display:none} /* the bow in their hands is the bow */
 .two.is-many{grid-template-columns:repeat(4,auto);width:100%}.two.is-many button{min-width:0;padding-inline:8px;font-size:17px;line-height:1.1}
 @media(max-width:760px){.two.is-many{grid-template-columns:1fr 1fr}}
 [hidden]{display:none!important}

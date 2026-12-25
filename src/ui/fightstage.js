@@ -1861,7 +1861,8 @@ export function createStage(svg, deps) {
       }
       case 'fire': {
         const see = s.close || s.counter || s.look === 'slash' ? pos : shown; // a blow moves the token itself, so it goes by the rules' spots
-        const a = see(s.from); const b = see(s.to);
+        const b = see(s.to), on = s.thin || (s.star && s.from !== s.star); // on: it goes on from a body it hit, not from a gun
+        const a = (b && see === shown && !on && s.dur > 0 && deps.bodies?.muzzle(s.from, b)) || see(s.from);
         if (!a || !b) break;
         let near = false; // drawn as the small people's: its own strike in place of the flash
         if (s.from === 'perch' && s.dur > 0 && !deps.reduced()) overwatch(a, b, s);

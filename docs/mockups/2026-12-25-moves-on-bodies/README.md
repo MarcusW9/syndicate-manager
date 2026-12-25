@@ -1,8 +1,8 @@
 # Every move, on the small people (2026-12-25)
 
-Owner: "do you want to do all the moves, abilities and how they appear", after the new fight look and the new sounds. **Pictures only, but for what "Decided" lists below.** Waiting for the owner's picks.
+Owner: "do you want to do all the moves, abilities and how they appear", after the new fight look and the new sounds. **All built (2026-12-25).** The owner picked Ricochet A, then ordinary fire C, then "Take all proposed for now" for the other 32.
 
-`index.html` plays 33 moves and ordinary fire on a small Old Town fight, each as it is **Now** (the game's own stage with New fight look on) and **Proposed** (the same stage, with the people acting the move). The owner takes one, keeps the other or says what to change, then Copy choices.
+`index.html` plays each move on a small Old Town fight with the game's own stage. The comparison it was made for (Now against Proposed) is in git history.
 
 ## What was found
 
@@ -18,9 +18,7 @@ Owner: "do you want to do all the moves, abilities and how they appear", after t
 
 ## Files
 
-- `moves.js`: the 33 moves, their notes, and the made-up round each one plays.
-- `acts.js`: the proposal, all of it (`muzzle`, `step`, `hold`, `frame`). What gets picked is built from here.
-- **Decided:** Ricochet, A Hot round (2026-12-25), built in `src/ui/fightrounds.js`; the page plays the game's own (`built` in `moves.js`). Its other two looks are in git history (`ricochet.js`).
-- **Decided:** Ordinary fire, C Each gun its own (2026-12-25), built in the same file. Its three looks are in git history (`shots.js`).
+- `moves.js`: the moves, their notes, and the made-up round each one plays.
 - `page.js`, `page.css`, `index.html`: the page.
-- `scene.js`, `stage.js`, `stage.css`: made by `node docs/mockups/2026-12-25-moves-on-bodies/build.mjs` (from the repo root) out of the game's own stage, with the hooks `acts.js` needs added at build time. Don't edit them; run it again if the stage changes.
+- `scene.js`, `stage.js`, `stage.css`: made by `node docs/mockups/2026-12-25-moves-on-bodies/build.mjs` (from the repo root) out of the game's own stage. Don't edit them; run it again if the stage changes.
+- In the game: `src/ui/fightacts.js` (was `acts.js` here), `src/ui/fightrounds.js` (was `ricochet.js` and `shots.js`).

@@ -816,6 +816,17 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .fb.is-carried > .fb__body { filter: brightness(0.8); }
 .fb.is-foe.is-down { opacity: 0.5; }
 .fb.is-litter { opacity: 0.45; } .fb.is-litter .fb__ring { display: none; } .fb.is-litter > .fb__body { filter: saturate(0.3) brightness(0.5); }
+.siteplan--tilt .sp-token > :is(.fs-st--burning, .fs-st--frozen), .siteplan--tilt .sp-token > .fs-st--chilled :is(.fs-frost__rim, .fs-frost__spike), .siteplan--tilt .fs-bow { display: none; }
+.fb-flame { fill: #ff7a2e; transform-origin: 0 0; animation: fb-lick 0.5s ease-in-out infinite alternate; } .fb-flame.is-core { fill: #ffe08a; }
+@keyframes fb-lick { from { transform: scale(0.8, 0.7) skewX(-8deg); } to { transform: scale(1.08, 1.22) skewX(9deg); } }
+.fb-ice { animation: fb-close 0.22s ease-out; } .fb-ice path { fill: #8fdcff; fill-opacity: 0.42; stroke: #e6f8ff; stroke-width: 0.7; stroke-linejoin: round; }
+.fb-ice .is-side { fill: #3f9fd0; fill-opacity: 0.4; stroke: none; } .fb-ice .is-line { fill: none; stroke-opacity: 0.8; stroke-width: 0.6; }
+@keyframes fb-close { from { transform: scale(1.5, 0.2); opacity: 0; } }
+.fb-rime { fill: #d9f4ff; opacity: 0.85; } .fb-breath { fill: #e6f8ff; opacity: 0; animation: fb-breath 1.4s ease-out infinite; }
+@keyframes fb-breath { 0% { opacity: 0; transform: none; } 25% { opacity: 0.75; } 100% { opacity: 0; transform: translate(6px, -4px); } }
+.fb-piece { fill: #8fdcff; fill-opacity: 0.5; stroke: #eafaff; stroke-width: 0.6; } .fb-chunk { fill: #c4cad3; stroke: #39424f; stroke-width: 0.5; } .fb-chunk.is-acid { fill: #a6d94a; }
+.fb__body.is-dark { filter: brightness(0.45) saturate(0.4); }
+@media (prefers-reduced-motion: reduce) { .fb-flame, .fb-ice, .fb-breath { animation: none; } }
 .fb.is-iced > .fb__body { filter: brightness(1.25) saturate(0.5) hue-rotate(-12deg); }
 .fb.is-hot > .fb__body { filter: brightness(2.4) saturate(0.4); }
 .fs-spotlit .fb:not(.is-lit) > .fb__body { filter: brightness(0.45) saturate(0.6); }
@@ -840,3 +851,4 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 @keyframes tm-beacon { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .tm-fly, .tm-beacon rect { animation: none; } .tm-fly--shade { display: none; } .tm-fly:nth-of-type(odd) { transform: translateX(80px); } .tm-fly { transform: translateX(250px); } }
 .rd-fig .pf-blanket, .rd-fig .pf-shadow, .rd-fig:not(.is-shut) .pf-face-shut, .rd-fig.is-shut .pf-face { display: none; }
+.fs-segbtn:disabled { opacity: 0.45; border-style: dashed; cursor: default; }

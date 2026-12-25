@@ -1,4 +1,4 @@
-// Plays one move at a time on the game's own live map (stage.js), as it is now or with the acting (acts.js) on.
+// Plays one move at a time on the game's own live map (stage.js), as the game plays it.
 {
   const $ = (id) => document.getElementById(id), { bindSitePlan, forceEffect, forceSpecial, armSound } = GameMap, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const all = MOVES.flatMap(([, list]) => list), SAVE = 'moves-on-bodies';
@@ -24,9 +24,9 @@
   }
   function round(m) { let c = base(m); c.guards.forEach((g) => { g.st = undefined; }); if (m.lines) { c.lines = m.lines(c); return c; } return forceEffect(c, m.effect); }
   async function play() {
-    const id = ++run, m = cur, acted = ver > 0; globalThis.Moves = acted ? Acting : null;
+    const id = ++run, m = cur; 
     plan?.syncFight(null);
-    $('map').innerHTML = `${SCENE.svg}<span class="watch__caption" hidden></span>`; const svg = $('map').querySelector('.siteplan'), cap = $('map').querySelector('.watch__caption'); svg.classList.toggle('acted', acted); $('map').classList.toggle('is-close', close); let ct = 0;
+    $('map').innerHTML = `${SCENE.svg}<span class="watch__caption" hidden></span>`; const svg = $('map').querySelector('.siteplan'), cap = $('map').querySelector('.watch__caption'); $('map').classList.toggle('is-close', close); let ct = 0;
     const crew = SCENE.crew.map((o, i) => ({ ...o, gear: { weapon: SCENE.items[i === 0 ? m.w : ['assault', 'pistol', 'rifle'][i - 1]] } }));
     const me = plan = bindSitePlan(svg, { team: crew, zone: 'in', site: SCENE.site, speed: () => slow, pace: () => 'watch', crew: (q) => crew.find((o) => o.id === q) ?? null, caption: (t, tier) => { if (!t || id !== run) return; cap.textContent = t; cap.dataset.tier = tier ?? ''; cap.hidden = false; clearTimeout(ct); ct = setTimeout(() => { cap.hidden = true; }, 2400 * slow); } });
     me.syncFight(base(m)); await wait(900); if (id !== run) return;
@@ -57,5 +57,6 @@
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Copied'; } catch { $('out').select(); $('copy').textContent = 'Select the text below'; } setTimeout(() => { $('copy').textContent = 'Copy choices'; }, 1800); };
   window.LAB = { go, flip, all, loop: true, forceSpecial, get cur() { return cur; } };
   if (cur.built) ver = 0;
+  document.querySelector('.sum').hidden = all.every((m) => m.built);
   armSound(); draw(); play();
 }

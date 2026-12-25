@@ -1,5 +1,5 @@
 // Builds the moves-on-bodies mockup's made parts (2026-12-25): scene.js (one Old Town street from the game, with a crew and three enemies on it),
-// stage.js (the game's own live map: ui/siteplan.js, ui/fightstage.js, ui/fightbodies.js, with the hooks below) and stage.css (its styles).
+// stage.js (the game's own live map: ui/siteplan.js, ui/fightstage.js, ui/fightbodies.js) and stage.css (its styles).
 // Run from the repo root: node docs/mockups/2026-12-25-moves-on-bodies/build.mjs (needs npm ci). Nothing in src/ changes.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,23 +18,11 @@ const s = createNewGame({ seed: 3, startCrew: 'fresh' }), items = Object.fromEnt
 const people = crew.map((c) => ({ id: c.id, name: c.name, handle: c.handle, role: c.role, background: c.background, traits: c.traits, stats: c.stats, age: c.age, color: c.color, gear: { weapon: c.gear.weapon }, condition: { injury: 'healthy', fatigue: 0, morale: 70, neuralLoad: 0, burnout: 0 } }));
 fs.writeFileSync(`${here}scene.js`, `// Made by build.mjs from the game's own rules; don't edit.\nwindow.SCENE = ${JSON.stringify({ site, svg: sitePlanSvg({ kit: null, site, mood: 'plain', district: p.district, tilt: true, city: 'low' }), cue: cues[1], crew: people, items })};\n`);
 
-// The hooks. Every one does nothing while window.Moves is off, which is the game as it is today ("Now").
+// The page is the game's own stage, with only the sound switched from the page and nothing saved.
 const patch = { name: 'moves-patch', enforce: 'pre', resolveId: (id) => (/save\/save\.js$/.test(id) ? '\0nosave' : null), load: (id) => (id === '\0nosave' ? 'export const getPref = () => null, setPref = () => {};' : null), transform(code, id) {
   const swap = (a, b) => { if (code.split(a).length !== 2) throw new Error(`patch missed (${code.split(a).length - 1}): ${a}`); code = code.replace(a, () => b); };
-  if (id.endsWith('/ui/fightstage.js')) {
-    swap('const a = see(s.from); const b = see(s.to);\n        if (!a || !b) break;\n        let near', 'const b = see(s.to); const a = globalThis.Moves?.muzzle?.(s, b) ?? see(s.from);\n        if (!a || !b) break;\n        let near');
-  } else if (id.endsWith('/ui/siteplan.js')) swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,');
-  else if (id.endsWith('/ui/fightbodies.js')) {
-    swap("if (!(s.dur > 0)) return;\n    switch (s.do) {", "if (!(s.dur > 0)) return;\n    globalThis.BodyKit = kit; if (globalThis.Moves?.step?.(s, kit, A, B)) return;\n    switch (s.do) {");
-    swap('  /** One step of the stage', '  const kit = { all, after, aim, kick, flinch, duck, swing, toss, kneel, turn, look, out, el, middle, KNEE, DUCK, LYING, S, FEET, now: () => time };\n  /** One step of the stage');
-    swap('if (u.down || ready(u, o, t)) return;', 'if (u.down) return; const held = ready(u, o, t); if (globalThis.Moves?.hold?.(u, o, t, kit) || held) return;');
-    swap("u.iced = !!u.g.querySelector(':scope > .fs-st--chilled, :scope > .fs-st--frozen');", "u.iced = !!u.g.querySelector(globalThis.Moves ? ':scope > .fs-st--frozen' : ':scope > .fs-st--chilled, :scope > .fs-st--frozen'); globalThis.Moves?.frame?.(u, dt, time, kit);");
-    swap('`translate(${(u.at[0] + u.sx).toFixed(2)} ${(u.at[1] + u.sy).toFixed(2)})`', '`translate(${(u.at[0] + u.sx + (u.kx ?? 0)).toFixed(2)} ${(u.at[1] + u.sy - (u.kz ?? 0) + (u.ky ?? 0)).toFixed(2)})`');
-    swap('!(u.hop > 0) &&', '!(u.hop > 0) && !u.busy &&');
-  } else if (id.endsWith('/ui/fightrig.js')) { // an arm can leave the gun: `fn`, `ff` (near, far) 0 on the gun, 1 free; `hung` 1 hides the gun (dropped)
-    swap("'gate', 'tuck']", "'gate', 'tuck', 'fn', 'ff']");
-    swap("    T('armN', -aN[0]);", "    if (a.fn > 0.01) aN = aN.map((v, i) => v + ([a.armN, a.armNe][i] - v) * Math.min(1, a.fn)); if (a.ff > 0.01) aF = aF.map((v, i) => v + ([a.armF, a.armFe][i] - v) * Math.min(1, a.ff));\n    T('armN', -aN[0]);");
-  } else if (id.endsWith('/ui/music.js')) return 'export const armMusic = () => {}, dip = () => {}, musicMode = () => "off", music = () => {};'; // no music in the mockup
+  if (id.endsWith('/ui/siteplan.js')) swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,');
+  else if (id.endsWith('/ui/music.js')) return 'export const armMusic = () => {}, dip = () => {}, musicMode = () => "off", music = () => {};'; // no music in the mockup
   else return null;
   return code;
 } };
