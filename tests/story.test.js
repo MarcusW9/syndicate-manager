@@ -11,6 +11,11 @@ import { runFight } from '../src/core/runfight.js';
 import { planRead, readKey } from '../src/core/squad.js';
 import { makeRng } from '../src/core/rng.js';
 import { FIGHT, FIGHT_JOBS } from '../src/data/fights.js';
+import { decisionChoices } from '../src/core/incidents.js';
+import { planView, riskWords } from '../src/core/fightview.js';
+import { setInjury } from '../src/core/crew.js';
+import { setGame } from '../src/ui/view.js';
+import { hurtLine, hurtAsk, hurtOdds } from '../src/ui/hurt.js';
 
 const JOBS = Object.keys(FIGHT_JOBS).slice(0, 12);
 const SEEDS = 12;
@@ -84,4 +89,30 @@ test('Story: a fight saved before the rule was fixed picks it up on its next rou
   const next = runFight(s);
   assert.notEqual(next, s);
   if (next.activeMission.battle) assert.equal(next.activeMission.battle.nobodyDies, true);
+});
+
+// Every warning has two wordings: Standard names the death it risks, Story the days or the runner left behind.
+const DEATH = /\bdie\b|\bdies\b|killed|cost (a|their) life|home alive|bleeding out/;
+const NOT_DEATH = /nobody dies/gi; // the promise itself may be said
+const warns = (text) => DEATH.test(text.replace(NOT_DEATH, ''));
+
+test('Story: no warning says a runner could die, and Standard still says it', () => {
+  for (const difficulty of ['story', 'standard']) {
+    const story = difficulty === 'story'; const say = (what, text) => assert.equal(warns(text), !story, `${difficulty}, ${what}: ${text}`);
+    const s = game(3, 'data_pull', difficulty);
+    const op = s.crew[0]; setInjury(op, 'light'); op.condition.patched = true; op.condition.injuryDays = 6;
+    setGame(s);
+    const plan = { crew: s.crew.slice(0, 2).map((o) => o.id), approach: 'loud' };
+    say('the plan line', hurtLine(plan)); say('the send question', hurtAsk(plan, 'send-job', '')); say('the picker', hurtOdds(plan, op));
+    say('committed', riskWords('committed', story).description);
+    const view = planView({ type: 'holdExtract', diff: 16, threat: 5, crew: s.crew.slice(0, 2), approach: 'loud', nobodyDies: story }, 'committed');
+    say('the plan odds', view.loss.committed);
+    const door = decisionChoices({ kind: 'door' }, { patient: op, engine2: true, canClear: true, story }).find((c) => c.id === 'fight');
+    assert.equal(/could die/.test(door.cost), !story, door.cost);
+    const m = M.startMission(s, s.jobs[0].id, s.crew.slice(1, 3).map((o) => o.id), 'loud'); const am = m.activeMission; am.critical = am.crewIds[0];
+    const push = M.describeCritical(m).choices.find((c) => c.id === 'push');
+    say('pushing on', push.riskReason); assert.equal(push.risk === 'safe', story);
+    am.critical = null; am.untreated = [am.crewIds[0]];
+    assert.equal(/bleeding out/.test(M.dyingLine(m)), !story, M.dyingLine(m));
+  }
 });

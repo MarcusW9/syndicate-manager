@@ -11,7 +11,7 @@ import { FIGHT } from '../data/fights.js';
 import { ENEMIES } from '../data/fights.js';
 import { MOVES, PAYLOADS, buildMoves } from '../data/builds.js';
 import { immuneTo, offTarget } from './builds.js';
-import { lineText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
+import { lineText, storyText, kindWord, kindPlural, enemyName, chanceWord, hpWord, nameList } from './fighttext.js';
 import { FIGHT_TEXT } from '../data/fightText.js';
 
 const handleOf = (b, id) => b.runners.find((r) => r.id === id)?.handle ?? id;
@@ -256,7 +256,7 @@ export function leadView(b) {
 
 /** The risk levels, in order, with their labels and what each does (the owner's wording, read from fightText). */
 export const RISK_ORDER = ['cautious', 'steady', 'committed'];
-export const riskWords = (level) => ({ label: lineText(`risk.${level}.label`), description: lineText(`risk.${level}.description`) });
+export const riskWords = (level, story) => ({ label: lineText(`risk.${level}.label`), description: storyText(`risk.${level}.description`, story === true) });
 
 /** What a duty can target, for the order editor: the duties that make sense now, and for each the targets it takes. */
 export function orderChoices(b, r) {
@@ -308,7 +308,7 @@ export function planView(args, risk = 'steady') {
     })),
     risk,
     odds,
-    loss: Object.fromEntries(RISK_ORDER.map((level) => [level, lossLine(odds[level])])),
+    loss: Object.fromEntries(RISK_ORDER.map((level) => [level, lossLine(odds[level], !!b.nobodyDies)])),
     aim: aimLine(b),
     build: buildRead(b),
   };
@@ -391,7 +391,7 @@ export function buildRead(b) {
 }
 
 /** The chance of losing someone (dead or left behind) as a line; zero says so, as a forecast and not a promise. */
-export function lossLine(o) {
+export function lossLine(o, story = false) {
   const lost = o?.lost ?? 0;
-  return lost > 0 ? lineText('plan.lossChance', { chance: chanceWord(lost) }) : lineText('plan.lossChanceZero');
+  return lost > 0 ? storyText('plan.lossChance', story, { chance: chanceWord(lost) }) : storyText('plan.lossChanceZero', story);
 }

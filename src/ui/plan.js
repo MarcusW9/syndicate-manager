@@ -517,12 +517,13 @@ export function renderPlan() {
   // shot at (always in view: a death never comes from a trait the plan doesn't show, 2026-12-22), the orders, and
   // the team's gaps behind a tap (in full on the setup).
   const lost = fp ? /:\s*(.+)$/.exec(fp.loss[ordersNow])?.[1] : null;
+  const lossWord = state.difficulty === 'story' ? 'left' : 'killed or left'; // nobody dies on Story
   const gaps = fp?.gaps ?? [];
   const calculating = V.plan.reading === 'job';
   const verdict = `<div class="pverdict">
           ${riskNow}
           ${gaps.length ? `<button class="pverdict__gaps" data-action="team-gaps" aria-expanded="${!!V.plan.gapsOpen}">${gaps.length} ${gaps.length === 1 ? 'gap' : 'gaps'} in the team <span aria-hidden="true">${V.plan.gapsOpen ? '▴' : '▾'}</span></button>` : ''}
-          ${calculating ? '<p class="pverdict__loss">Who goes, and the risk, in a moment</p>' : fp ? `<p class="pverdict__loss ${lost ? 'is-loss' : ''}">${lost ? `<b>${esc(lost)} chance</b> someone is killed or left behind.` : 'No one is forecast to be killed or left behind.'}</p>` : ''}
+          ${calculating ? '<p class="pverdict__loss">Who goes, and the risk, in a moment</p>' : fp ? `<p class="pverdict__loss ${lost ? 'is-loss' : ''}">${lost ? `<b>${esc(lost)} chance</b> someone is ${lossWord} behind.` : `No one is forecast to be ${lossWord} behind.`}</p>` : ''}
           ${!calculating && fp?.aim ? `<p class="pverdict__aim">${esc(fp.aim)}</p>` : ''}
           <p class="pverdict__orders">${esc(ordersLine(callNow, ordersNow))}</p>
           ${asking(V.plan) ? '' : hurtLine(V.plan)}

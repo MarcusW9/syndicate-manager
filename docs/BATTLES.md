@@ -331,7 +331,7 @@ Numbers in `core/crew.js HURT` and `INJURY_DAYS`. A serious wound takes 28 days;
 
 A downed runner who is not stabilised, carried or out of the fight bleeds only on committed (or when pushed on by hand), and never while a medic stands in the fight (the aura). From `FIGHT.bleedGrace` (2) rounds after going down they die with `FIGHT.bleedChance` (10%) each round (`playRound`). On a hack's way out (`holdHack`, stage 1), which has no deadline, the numbers are `FIGHT.wayOutBleed` instead: from the third round, at 5% (owner, "tune the committed death rates on the hack jobs"; `docs/sims/hack-deaths-2026-12-01.md`). Nearly every committed hack death came there before.
 
-On Story nobody dies in a fight, on any orders (2026-12-25, `nobodyDies`, `mayDie`; `tests/story.test.js`): they go down or are left behind instead.
+On Story nobody dies in a fight, on any orders (2026-12-25, `nobodyDies`, `mayDie`; `tests/story.test.js`): they go down or are left behind instead. A line that warns of a death needs a `.story` wording (`core/fighttext.js storyText`).
 
 ## Death's door: get them clear and fight on (2026-12-15)
 

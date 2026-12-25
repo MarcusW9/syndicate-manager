@@ -50,3 +50,6 @@ export const chanceWord = (c) => `${Math.round(c * 100)}%`;
 
 /** HP with its unit: 10 -> "10 HP" (engine 2 counts in HP since 2026-11-18). */
 export const hpWord = (n) => `${n} HP`;
+
+/** A line that warns of a death, in its `.story` wording on Story, where nobody dies (2026-12-25). */
+export const storyText = (key, story, slots = {}) => lineText(story ? `${key}.story` : key, slots);

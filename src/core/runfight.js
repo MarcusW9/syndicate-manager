@@ -39,7 +39,7 @@ import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { noteBowJob } from './specialisations.js';
 import { ZONES } from '../data/incidents.js';
-import { lineText, nameList, chanceWord, enemyLabel } from './fighttext.js';
+import { lineText, storyText, nameList, chanceWord, enemyLabel } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
@@ -394,7 +394,7 @@ function clearDowned(state, am, x, { text = null, choice = null, why = null } = 
   x.stable = true;
   setInjury(op, 'serious'); // how bad it is comes out at the fight's end (knockedDown)
   const report = `The crew dragged ${op.handle} into cover and kept fighting one short.`;
-  record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
+  record(am, { kind: 'decision', text: text ?? storyText('callin.deathsDoor', onStory(state), { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
   am.log.push({ kind: 'bad', text: report });
   am.report = [...(am.report ?? []), report];
 }
@@ -573,7 +573,7 @@ function endFight(state, am) {
   const told = hurtLine(hurt, b.end.result === 'leftBehind'); // "The crew left X behind." already says who
   // Someone the crew kept fighting for is still dying: say so, every time (owner playtest, 2026-11-28: Plug's death came as a surprise).
   const bleeding = b.runners.filter((x) => x.fightOn && x.down && !x.stable && !x.dead).map((x) => x.handle);
-  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: ${b.runners.some((x) => bleeding.includes(x.handle) && am.patched?.includes(x.id)) ? 'pulling out gives them the best chance' : 'pulling out gets them home alive'}.` : '';
+  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: ${onStory(state) ? 'they will live, but they will be out for weeks' : b.runners.some((x) => bleeding.includes(x.handle) && am.patched?.includes(x.id)) ? 'pulling out gives them the best chance' : 'pulling out gets them home alive'}.` : '';
   // Ghost kills (the Stringer, 2026-12-07; owner's pick 3): no gun went off on the crew's side, a bow put someone down, and a Stringer was in it:
   // the fight leaves less heat on the job. Only heat the job has already earned comes off (a fight adds none of its own: the shots, the van).
   const ghost = ghostOf(am, b);
