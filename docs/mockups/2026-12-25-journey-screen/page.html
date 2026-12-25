@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey screen mockup</title>
+<meta name="claude:search" content="An animated game screen mockup: three small runners jog across a scrolling side-on city street while a day-by-day log fills in below. Pick one of five districts to change the background, tap a day to jump to it, and answer the call when enemies appear. Dark neon street look, like an exploration view in a shelter management game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rajdhani:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0c0f;--panel:#12151b;--line:#2a303b;--text:#e9ecf1;--muted:#9aa3b5;--red:#ff3d5f;--cyan:#3de8d8;--warn:#f2d541;--d:Rajdhani,'Barlow Condensed','Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#050608;color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:920px;margin:auto;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:32px;padding:24px 16px;align-items:start;justify-content:center}
+button{font:700 16px/1.1 var(--d);letter-spacing:.04em;color:var(--text);background:var(--panel);border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer;border-radius:0}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan)}
+.app{background:var(--bg);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px 8px}
+h1{font:700 24px/1 var(--d);margin:0}.top span{color:var(--muted);font-size:14px}
+.stage{position:relative;height:292px;overflow:hidden;background:#07070c;contain:strict}
+.lay{position:absolute;left:0;will-change:transform;background-repeat:repeat-x;width:3400px}
+.far{top:0;height:236px;background-size:auto 236px}.mid{bottom:78px;height:150px;background-size:auto 150px;filter:none}.floor{bottom:0;height:80px;background-size:auto 80px}.front{bottom:-14px;height:120px;background-size:auto 120px;z-index:5}
+.haze{position:absolute;inset:0;background:linear-gradient(#07070c99,#0000 26%,#0000 60%,#07070c55)}
+.figs{position:absolute;left:0;top:0;transform-origin:0 0}
+.fig{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.fig svg{position:absolute;left:-60px;top:-200px;width:120px;height:210px;overflow:visible}
+.fig .dr{left:-40px;top:-130px;width:80px;height:50px}
+.fig:not(.is-left) :is(.rb,.sf),.fig.is-left :is(.rf,.sb),.fig .pf-blanket,.fig .pf-shadow,.fig:not(.is-shut) .pf-face-shut,.fig.is-shut .pf-face{display:none}
+.rd-rim *{stroke:#aebbdc;stroke-width:2.4;stroke-linejoin:round}
+.sh{position:absolute;width:76px;height:14px;margin:-7px 0 0 -38px;border-radius:50%;background:#0009;left:0;top:0}
+.fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.hud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;font:700 17px/1.1 var(--d);z-index:6;text-shadow:0 1px 4px #000}
+.say{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:6;font:700 26px/1 var(--d);white-space:nowrap;text-shadow:0 2px 8px #000;opacity:0}
+.say.on{animation:say 1.8s both}@keyframes say{0%{opacity:0;translate:0 10px}15%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
+.days{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;padding:10px 16px 0}
+.days button{min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.days i{display:grid;place-items:center;width:100%;height:26px;background:#232a35;font:700 15px/1 var(--d);font-style:normal;color:var(--muted)}
+.days .f i{background:var(--panel);box-shadow:inset 0 0 0 1px var(--red);color:var(--text)}.days .b i{box-shadow:inset 0 0 0 2px var(--red)}
+.days .past i{opacity:.55}.days [aria-current] i{background:var(--cyan);color:#06211e;box-shadow:none;opacity:1}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 16px 10px}
+.crew div{display:flex;gap:8px;align-items:center;font:700 15px/1.1 var(--d)}.crew .face{width:36px;height:36px;flex:none;overflow:hidden}.crew .face svg{width:36px;height:36px}
+.crew small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--muted)}.crew .hurt small{color:var(--warn)}
+.low{height:268px;overflow-y:auto;border-top:1px solid var(--line);padding:4px 16px 14px}
+.low p{margin:0;padding:9px 0;border-bottom:1px solid #1c212b;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.low b{font:700 14px/1 var(--d);color:var(--muted);margin-right:8px}.low .won b,.low .lead b{color:var(--cyan)}.low .call b{color:var(--red)}
+.low p.new{animation:in .5s both}@keyframes in{from{opacity:0;translate:0 -8px}}
+.ask{border-top:2px solid var(--red);background:#170d12;padding:12px 16px 16px;height:268px;overflow-y:auto}.ask[hidden],.low[hidden]{display:none}
+.ask h2{font:700 21px/1.1 var(--d);margin:0 0 4px}.ask p{margin:0 0 10px;font-size:15px;line-height:1.4}.ask .go{display:grid;gap:8px}.ask .go button:first-child{background:var(--red);color:#1b0409;border-color:var(--red)}
+aside h2{font:700 30px/1.05 var(--d);margin:4px 0 10px;text-wrap:balance}aside p{margin:0 0 18px;max-width:44ch;color:#c3cad8}aside h3{font:700 17px/1.1 var(--d);margin:0 0 8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}aside .note{font-size:14px;color:var(--muted)}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr);padding:0 0 24px;gap:18px}.app{border-width:0 0 1px;clip-path:none}aside{padding:0 16px}}
+@media(max-height:480px) and (orientation:landscape){main{grid-template-columns:minmax(0,1fr);max-width:none;padding:0 0 24px}.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);clip-path:none}.top,.stage,.days,.crew{grid-column:1}.stage{height:226px}.far{height:190px;background-size:auto 190px}.mid{bottom:66px;height:126px;background-size:auto 126px}.floor{height:68px;background-size:auto 68px}.low,.ask{grid-column:2;grid-row:1/5;height:auto;max-height:388px;border-top:0;border-left:1px solid var(--line)}aside{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){.say.on,.low p.new{animation:none;opacity:1}}
+</style></head><body>
+<main>
+<section class="app" aria-label="The journey screen">
+  <div class="top"><h1>Journey: a weapon</h1><span id="where"></span></div>
+  <div class="stage" id="stage" role="img" aria-label="Three runners crossing the district, side on">
+    <div class="lay far"></div><div class="lay mid"></div><div class="haze"></div><div class="lay floor"></div>
+    <div class="figs" id="figs"></div><svg class="fx" id="fx" aria-hidden="true"></svg><div class="lay front"></div>
+    <div class="hud"><span id="hday"></span><span id="hhaul"></span></div><div class="say" id="say"></div>
+  </div>
+  <div class="days" id="days"></div>
+  <div class="crew" id="crew"></div>
+  <div class="low" id="low" aria-live="polite"></div>
+  <div class="ask" id="ask" hidden></div>
+</section>
+<aside>
+  <h3>Where they are</h3><div class="pick" id="pick"></div>
+  <h3>Playback</h3><div class="pick"><button id="play" aria-pressed="false">Pause</button><button id="fast" aria-pressed="false">Faster</button><button id="again">Start again</button></div>
+  <h2>Mockup: watching them on the road</h2>
+  <p>The street changes with the district. Runners stop when something happens, and on a fight's day people step into their way.</p>
+  <p class="note">The logs, wounds and loot come from journeys the game played; the days here pass by themselves so you can see a whole trip. The shots on the street are for show.</p>
+</aside>
+</main>
+<script>{
+/*DATA*/
+/*RIG*/
+/*SCENE*/
+}</script></body></html>
