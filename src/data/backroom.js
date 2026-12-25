@@ -15,7 +15,7 @@ export const SEAT_IDS = Object.keys(SEATS);
 export const BACKROOM = {
   wageShare: 0.25, // a seated runner draws this share of their wage (owner, 2026-12-02: a quarter; at half no seat but the Broker paid for itself, docs/sims/blind-stats-2026-12-02.md)
   // When a seat can be offered by hand (any one): this age, this many active weeks, or worn down by injury (this many serious injuries on
-  // record, or Scarred: survived a critical). There is no career-ending injury in the game; "too hurt for jobs" is read from the record.
+  // record, or Scarred: survived a critical, or three bad wounds). There is no career-ending injury in the game; "too hurt for jobs" is read from the record.
   offer: { age: 38, weeks: 52, serious: 3 },
   // A seat's strength (the average of the stats it reads) gives its steps, [[min, steps]], first row reached: any seated runner does
   // something (1), a good one more (2), a great one most (3).
