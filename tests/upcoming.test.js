@@ -73,3 +73,11 @@ test('Joss says why each person is out, never a reason they don\'t have', async 
   const { PARTNER } = await import('../src/data/partner.js');
   for (const line of PARTNER.alerts['crew-out']) assert.ok(!/doctor/i.test(line), 'no reason in the line itself');
 });
+
+test('a journey crew held past its last day by a fight is still said to come home tomorrow, since it does (#402)', () => {
+  const s = fresh(46);
+  const op = s.crew[0];
+  s.expeditions = { active: [{ id: 'e1', goal: 'cash', district: 'docks', crewIds: [op.id], startDay: s.day - 4, days: 4, endDay: s.day, fights: [], log: [], waiting: true }], seq: 1 };
+  op.condition.awayUntil = s.day + 1;
+  assert.deepEqual(upcoming(s).filter((i) => i.kind === 'back'), [{ day: s.day + 1, kind: 'back', name: op.handle }]);
+});
