@@ -37,7 +37,7 @@ import { nextRng } from './random.js';
 import { FIGHT } from '../data/fights.js';
 import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
-import { pickSite } from '../data/sites.js';
+import { MAPS, pickSite } from '../data/sites.js';
 import { stageSpots, stageNeed } from './fightmap.js';
 import { attackStat, buildFight, fightDiff, fightOdds, runnerOf, startRound } from './fight.js';
 import { raidLevel } from './raids.js';
@@ -111,7 +111,7 @@ export function planFights(state, { id, goal, district, size = EXPEDITION.maxCre
     });
     let key = '';
     for (let n = 0; n < 12; n++) {
-      key = `${id}-${i + 1}${n ? `-${n}` : ''}`;
+      key = `${id}${MAPS}-${i + 1}${n ? `-${n}` : ''}`;
       const map = JSON.stringify(pickSite(district, key, tpl).shapes);
       if (!seen.has(map)) { seen.add(map); break; }
     }

@@ -15,7 +15,7 @@ const { makeItem } = await import('../src/core/gear.js');
 const M = await import('../src/core/mission.js');
 const { autoStep } = await import('../src/core/autorun.js');
 const { runSite, runPlace } = await import('../src/core/multimap.js');
-const { allSites } = await import('../src/data/sites.js');
+const { allSites, MAPS } = await import('../src/data/sites.js');
 const { moodFor } = await import('../src/ui/sitemood.js');
 const { cityFor } = await import('../src/ui/tiltCity.js');
 const { STREETS } = await import('../src/ui/tiltStreet.js');
@@ -26,7 +26,7 @@ const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i
 const only = flag('only'), mood = flag('mood'), city = flag('city'), kit = flag('sniper'), rate = Number(flag('rate') ?? 0), scale = Number(flag('scale') ?? 2), wait = Number(flag('wait') ?? 2600), zone = flag('zone') ?? 'inside', special = flag('special'), effect = flag('effect'), calm = has('calm'), film = Number(flag('film') ?? 0), looks = (flag('looks') ?? 'old,new').split(','), walk = has('walk'), mapOnly = has('map');
 const dir = args[0] ?? 'streets';
 if (!rate) mkdirSync(dir, { recursive: true });
-const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', flat: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault' };
+const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', 'cold-store': 'warehouse', 'customs-shed': 'warehouse', flat: 'courier', 'print-shop': 'courier', bathhouse: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault' };
 const layouts = allSites().filter((a) => (STREETS.has(a.site.look) || a.site.look === 'rooftop') && a.site.parts).map((a) => ({ ...a, name: `${a.key}:${a.variant}`, job: JOB[a.site.parts.target] })).filter((a) => !only || a.name.includes(only));
 
 /** The job under way in this layout: a fight just started (in the zone asked for if the job ever has one there), or the crew on the walk. */
@@ -34,7 +34,7 @@ function saveIn({ job, variant }) {
   let other = null, met = 0;
   for (let seed = 1; seed < 900; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
-    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `street-${seed}`;
+    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `job-${seed}${MAPS}`;
     const place = { jobId: s.jobs[0].id, templateId: job }, p = Object.values(runSite(place, templateById(job)).parts ?? {}).join('+');
     if (p !== variant || (mood && moodFor(runPlace(place, templateById(job)).key) !== mood) || (city && cityFor(runPlace(place, templateById(job)).key, templateById(job).district) !== city)) continue;
     if (++met > 40 && other) return other;
@@ -48,7 +48,7 @@ function saveIn({ job, variant }) {
     other ??= s;
   }
   if (other) return other;
-  return null; // never comes up: the pick (data/sites.js pickSite) puts the gate only with the stacks and the quay only with the open yard
+  return null; // never came up in the seeds tried
 }
 
 const port = 5300 + Math.floor(Math.random() * 600), repo = resolve(new URL('..', import.meta.url).pathname);
