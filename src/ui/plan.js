@@ -493,7 +493,7 @@ export function renderPlan() {
       const g = jobGrudge(t, v.threat);
       if (!g) return '';
       const now = grudgeOf(state, g.gang);
-      return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it adds grudge +${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
+      return `<p class="grudgeline small"><strong>Against ${esc(GANGS[g.gang].name)}:</strong> finishing it raises their grudge by ${g.n} (now ${now}/10, then ${Math.min(GRUDGE.max, now + g.n)}). From ${GRUDGE.raidAt} they may raid a hall of ours on their turf.</p>`;
     })(),
     (() => { // a contact's opening favour says what it opens (core/halls.js)
       const d = openingFor(state, job.id);

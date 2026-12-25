@@ -65,7 +65,7 @@ function climbLine() {
     <span class="climb__next">Bigger jobs open at ${next.rep} rep</span>
   </div>
   ${infoHtml('reputation', `<p class="infotext small">${esc(`Bigger work opens up once people know your name. Finished jobs build it; aborts cost it. Rookie jobs are open from the start; the rest open at ${ladder}.`)}</p>
-  <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier), then the runners Joss would send and the job's key stats: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
+  <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier). The faces are the runners Joss would send. Side work, posts and trips show the stats they test: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
 }
 
 /** Joss's read of one job for the board (core/squad.js jobRead), worked out once per state. */
@@ -413,7 +413,7 @@ function renderPostPlan() {
       <p class="body">${esc(o.post)}</p>
       <div class="riskcard">
         <p><strong>Pay:</strong> ${money(slotTotal(o))} a runner for the post, ${money(slotTotal(o) * Math.max(1, picked.length))} with ${Math.max(1, picked.length)} on it, paid on Sunday as it builds.</p>
-        <p><strong>If it is hit:</strong> they call you. Hold it (a runner can be badly hurt, the post lost) or give it up (everyone home).</p>
+        <p><strong>If it is hit:</strong> they call you. Hold it (a runner can be badly hurt, and the post can be lost) or give it up (everyone comes home).</p>
         <p class="muted small">${esc(k.blurb)} Kept on ${k.stats.map(statName).join(' and ')}. A little experience; no fame.</p>
       </div>
       <h2>On the post</h2>
@@ -438,7 +438,7 @@ function renderPostPlan() {
     <div class="planbar">
       <div class="planbar__read">
         ${odds ? riskBadge(odds.risk) : '<span class="risk risk--none">nobody yet</span>'}
-        <span class="planbar__why">${esc(odds ? `Each day ${Math.round(odds.chance * 100)}% to go quietly · ${odds.reads.map((r) => `${statName(r.stat)} ${r.value}`).join(', ')}` : `Pick up to ${o.slots}`)}</span>
+        <span class="planbar__why">${esc(odds ? `${Math.round(odds.chance * 100)}% chance of a quiet day · ${odds.reads.map((r) => `${statName(r.stat)} ${r.value}`).join(', ')}` : `Pick up to ${o.slots}`)}</span>
       </div>
       ${keyBtn(picked.length ? `Put ${picked.length} on it` : 'Pick someone', 'data-action="take-post"', { disabled: !picked.length })}
     </div>`;
@@ -460,7 +460,7 @@ export function renderSidePlan() {
       <div class="riskcard">
         <p><strong>If it goes well:</strong> ${esc(sideReward(t, Math.max(1, V.sidePlan.crew.length)))}.</p>
         <p><strong>If it goes badly:</strong> ${esc(sideCost(t))}.</p>
-        <p class="muted small">One roll on ${esc(t.stat)}. Everyone sent learns a little ${esc(t.stat)}${t.purpose === 'training' ? ', more if it goes well' : ''}.</p>
+        <p class="muted small">One roll on ${esc(statName(t.stat))}. Everyone sent learns a little ${esc(statName(t.stat))}${t.purpose === 'training' ? ', more if it goes well' : ''}.</p>
       </div>
       <h2>Who goes (up to ${t.crew})</h2>
       <ul class="list">
@@ -482,7 +482,7 @@ export function renderSidePlan() {
     <div class="planbar">
       <div class="planbar__read">
         ${odds ? riskBadge(odds.risk) : '<span class="risk risk--none">nobody yet</span>'}
-        <span class="planbar__why">${esc(odds ? `${odds.op.handle} on ${t.stat} (${odds.value}${odds.notes.length ? ', ' + odds.notes.join(', ') : ''})` : `Pick up to ${t.crew}`)}</span>
+        <span class="planbar__why">${esc(odds ? `${odds.op.handle} on ${statName(t.stat)} (${odds.value}${odds.notes.length ? ', ' + odds.notes.join(', ') : ''})` : `Pick up to ${t.crew}`)}</span>
       </div>
       ${keyBtn(V.sidePlan.crew.length ? `Send ${V.sidePlan.crew.length}` : 'Pick someone', 'data-action="send-side"', { disabled: !V.sidePlan.crew.length })}
     </div>`;

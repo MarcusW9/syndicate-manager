@@ -1657,10 +1657,34 @@ function migrate(state) {
     state.version = 147;
   }
   if (state.version === 147) {
-    // v148 (2026-12-25; DESIGN.md "Playing hurt"): a runner near the end of a serious wound is patched up (`condition.patched`, set by the next
+    // v148 (2026-12-24; DESIGN.md "Journeys"): an expedition holds its fights, the next one's terms and what the crew carries. A crew already
+    // out was sent on the old terms (no fights on the way), so it plays its days out and brings the goal home; a call it had waiting is closed.
+    for (const e of state.expeditions?.active ?? []) {
+      if (!e || e.fights) continue;
+      Object.assign(e, { fights: [], edge: 0, haul: { cash: 0, items: [] }, waiting: false });
+      for (const m of state.inbox ?? []) if (m?.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === e.id) Object.assign(m, { resolved: true, blocking: false, read: true });
+    }
+    state.version = 148;
+  }
+  if (state.version === 148) {
+    // v149 (2026-12-25; DESIGN.md "Small fights on the street"): a journey's fights before the last happen on the day with nothing to answer,
+    // and keep `replay` (and `through` when they were got past, not won). A call waiting on one is closed; they fight it the next day. A
+    // small fight already on screen is played out on the terms it started on.
+    for (const e of state.expeditions?.active ?? []) {
+      const fight = Array.isArray(e?.fights) ? e.fights.find((f) => !f.done) : null;
+      if (!e?.waiting || !fight || fight.last || state.activeMission?.expedition === e.id) continue;
+      e.waiting = false;
+      for (const m of state.inbox ?? []) if (m?.kind === 'expedition' && !m.resolved && m.payload?.expeditionId === e.id) Object.assign(m, { resolved: true, blocking: false, read: true });
+      // Their day is already in the log as a call: it is told again when they fight it.
+      e.log = (e.log ?? []).filter((l) => !(l.day === fight.day && l.tone === 'bad'));
+    }
+    state.version = 149;
+  }
+  if (state.version === 149) {
+    // v150 (2026-12-25; DESIGN.md "Playing hurt"): a runner near the end of a serious wound is patched up (`condition.patched`, set by the next
     // day's tick), and a job keeps who went out like that (`patched`) and which of them went down (`patchedDown`). Nobody out now was sent hurt.
     for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) { m.patched ??= []; m.patchedDown ??= []; }
-    state.version = 148;
+    state.version = 150;
   }
   repairCrewsOut(state);
   return state;
@@ -1710,6 +1734,9 @@ function repairCrewsOut(state) {
     e.log = Array.isArray(e.log) ? e.log : [];
     e.finds = Array.isArray(e.finds) ? e.finds : [];
     e.waiting ??= false;
+    if (!Array.isArray(e.fights)) e.fights = [];
+    e.edge ??= 0;
+    e.haul = { cash: e.haul?.cash ?? 0, items: Array.isArray(e.haul?.items) ? e.haul.items : [] };
   }
   const highest = Math.max(0, ...ex.active.map((e) => Number(String(e.id).replace(/\D/g, '')) || 0));
   ex.seq = Math.max(Number.isFinite(ex.seq) ? ex.seq : 0, highest);

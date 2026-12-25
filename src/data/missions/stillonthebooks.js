@@ -113,7 +113,7 @@ export const STILL_ON_THE_BOOKS = {
           failureCost: { payCut: 0.1 },
           report: {
             success: '{op} obtained the archive location through the contractor handover records.',
-            failure: '{op} incurred a manual-retrieval charge to locate the agreement. Pay -10%.',
+            failure: '{op} had to pay the clerk to search for the agreement by hand. Pay -10%.',
           },
         },
         {
@@ -218,7 +218,7 @@ export const STILL_ON_THE_BOOKS = {
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} obtained witnessed confirmation of the agreement\'s site boundaries.',
-            failure: '{op} incurred a survey-witness charge to confirm the site boundaries. Pay -15%.',
+            failure: '{op} had to pay for a survey witness to confirm the site boundaries. Pay -15%.',
           },
         },
         {
@@ -256,7 +256,7 @@ export const STILL_ON_THE_BOOKS = {
           failureCost: { payCut: 0.2 },
           report: {
             success: '{op} secured correction of the vacancy entry and recognition of continuing occupancy.',
-            failure: '{op} incurred an expedited-review charge to correct the occupancy register. Pay -20%.',
+            failure: '{op} got the occupancy register corrected, but the officer charged for a rushed review. Pay -20%.',
           },
         },
         {

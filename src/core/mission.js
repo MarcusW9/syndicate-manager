@@ -477,7 +477,7 @@ export function paidLine(pay, offered, bonus = 0, greedy = null) {
   if (pay <= 0) return `Paid ${money(pay)}.`;
   const moved = pay - offered - bonus - (greedy?.extra ?? 0); // what the job's own costs and bonuses did
   const parts = [
-    bonus > 0 && `+${money(bonus)} by name`,
+    bonus > 0 && `+${money(bonus)} because the client asked for a runner by name`,
     greedy?.extra > 0 && `+${money(greedy.extra)} because ${greedy.handle} is Greedy`,
     moved < 0 && `${money(-moved)} lost to what went wrong`,
     moved > 0 && `+${money(moved)} for what went right`,
@@ -639,6 +639,7 @@ export function runIncident(prev) {
   }
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
+  keepQuiet(state, am, op, inc.fail.heat, event);
   am.payCut += inc.fail.payCut ?? 0;
   if (inc.fail.neural) addNeural(op, inc.fail.neural);
   // Unsaved danger with guards in it: the run escalates into a fight (slice 6), which replaces the
@@ -805,9 +806,9 @@ function canTake(state, am, crew, choice) {
 
 function meetsRequirement(crew, req) {
   if (!req) return { ok: true };
-  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs a ${req.value} on the job` };
+  if (req.kind === 'role') return findRole(crew, req.value) ? { ok: true } : { ok: false, reason: `Needs ${/^[aeiou]/.test(req.value) ? 'an' : 'a'} ${req.value} on the job` };
   if (req.kind === 'trait') return crew.some((o) => o.traits.includes(req.value)) ? { ok: true } : { ok: false, reason: 'Nobody on the crew can do this' };
-  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${req.value} ${req.min}+` };
+  if (req.kind === 'stat') return crew.some((o) => (o.stats[req.value] ?? 0) >= req.min) ? { ok: true } : { ok: false, reason: `Needs ${statLabel(req.value)} ${req.min}+` };
   return { ok: true };
 }
 
@@ -991,6 +992,13 @@ export function crisisOdds(state) {
   });
 }
 
+/** Say something more on this event's own report line (one line per choice taken: tests/handsoff.test.js), or as its line when it has none. */
+function joinReport(am, event, line) {
+  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
+  event.report = event.report ? `${event.report} ${line}` : line;
+  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+}
+
 /**
  * The police and a crew's records (born traits, 2026-12-11), at a crisis with the police in it (`police`), whatever the choice. Clean Record:
  * the crisis costs 1 less heat when it cost any (`spent`), however many of them are in it. Has a Sheet: the job's first police crisis adds
@@ -1003,14 +1011,28 @@ function lawAndRecords(am, crisis, crew, spent, firstPolice, event) {
   const sheets = firstPolice ? crew.filter((o) => bornFx(o, 'has_a_sheet')?.sheetHeat) : [];
   if (!clean && !sheets.length) return;
   const said = [];
-  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so it draws 1 less heat (Clean Record).`); }
+  if (clean) { am.extraHeat += bornFx(clean, 'clean_record').policeHeat; said.push(`${clean.handle} has never been booked, so the job draws 1 less heat (Clean Record).`); }
   for (const o of sheets) { am.extraHeat += bornFx(o, 'has_a_sheet').sheetHeat; said.push(`The police know ${o.handle}'s face, so heat goes up by 1 more (Has a Sheet).`); }
   for (const text of said) am.log.push({ kind: clean && text.startsWith(clean.handle) ? 'good' : 'bad', text });
-  const line = said.join(' ');
-  const at = event.report ? (am.report ?? []).lastIndexOf(event.report) : -1;
-  event.report = event.report ? `${event.report} ${line}` : line;
-  am.report = at >= 0 ? am.report.map((r, i) => (i === at ? event.report : r)) : [...(am.report ?? []), event.report];
+  joinReport(am, event, said.join(' '));
   event.records = { clean: clean?.handle ?? null, sheets: sheets.map((o) => o.handle) };
+}
+
+/**
+ * Clean Professional (earned): once a job, the first failed roll by anyone on it that adds heat (a crisis or an incident) adds 1 less, however
+ * many Clean Professionals are along (2026-12-24; before, only their own crisis rolls). Not from someone at death's door. The roller's own
+ * trait is named first. Mutates the (cloned) state.
+ */
+function keepQuiet(state, am, roller, heat, event) {
+  if (!((heat ?? 0) > 0) || am.cleanUsed) return;
+  const pro = [roller, ...onJob(state, am)].find((o) => o.condition.injury !== 'critical' && earnedOf(o, 'clean_professional'));
+  if (!pro) return;
+  am.extraHeat -= 1;
+  am.cleanUsed = true;
+  const line = `${pro.handle} keeps it quiet, so it draws 1 less heat (Clean Professional).`;
+  am.log.push({ kind: 'good', text: line });
+  joinReport(am, event, line);
+  event.saved = `${pro.handle}, Clean Professional: one less heat`;
 }
 
 export function chooseOption(prev, choiceId) {
@@ -1118,13 +1140,7 @@ export function chooseOption(prev, choiceId) {
     const fc = choice.failureCost ?? {};
     am.payCut += fc.payCut ?? 0;
     am.extraHeat += fc.heat ?? 0;
-    // Clean Professional (earned): once a job, a failed roll of theirs draws one less heat.
-    if (fc.heat && !am.cleanUsed && earnedOf(roller.op, 'clean_professional')) {
-      am.extraHeat -= 1;
-      am.cleanUsed = true;
-      am.log.push({ kind: 'good', text: `${roller.op.handle} keeps it quieter than it could have been (Clean Professional): one less heat.` });
-      event.saved = 'Clean Professional: one less heat';
-    }
+    keepQuiet(state, am, roller.op, fc.heat, event);
     if (fc.cash) moveCash(state, fc.cash, `${tpl.name}: "${fill(choice.label, state, voice)}" went wrong`, { onJob: true });
     prepEffect(am, fc);
     // Judgement (slice 4): the roller's Judgement against a fixed bar (JUDGE.bar), once a job; if it holds, the injury lands a grade softer. A hash: no roll moves.
@@ -1136,7 +1152,7 @@ export function chooseOption(prev, choiceId) {
         am.judged = (am.judged ?? 0) + 1;
         hurts = softerInjury(hurts);
         event.judged = { from: choice.failureInjury, to: hurts, die: j.die, value: j.value, need: j.need };
-        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head: it lands softer (judgement).` });
+        am.log.push({ kind: 'note', text: `${roller.op.handle} keeps their head, so ${hurts === 'none' ? 'nobody is hurt' : 'the injury is lighter'} (judgement).` });
       }
     }
     if (hurts !== 'none') {
@@ -1221,7 +1237,7 @@ export function resolveCritical(prev, option) {
     am.aborted = true;
     am.critical = null;
     am.log.push({ kind: 'choice', text: `You drop the job and get ${op.handle} out.` });
-    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. Pay -50%.` });
+    record(am, { kind: 'critical', action: 'extract', patient: op.handle, why: takeWhy(am), report: `The crew dropped the job to get ${op.handle} to a clinic. It cost half the pay.` });
     am.log.push({ kind: 'good', text: `${op.handle} makes it to a clinic. Alive.` });
     am.step = am.queue.length;
     finish(state);
@@ -1384,7 +1400,7 @@ function finish(state) {
     g.hall = raid ? hall.district : null;
     const text = g.result === 'clean' ? `${g.pilot.handle} gets them out clean: heat −${g.shed}.`
       : g.result === 'good' ? `${g.pilot.handle} gets them out: heat −${g.shed}.`
-      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was on them lost them before our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
+      : g.tail ? `${g.pilot.handle} can't shake the tail. The next job here will be watched${g.hall ? ', and someone followed them home: a raid is coming' : g.lost ? '. Whoever was following lost them before they reached our door, this time' : ''}.` : g.hall ? `${g.pilot.handle} gets them out, but someone follows them home: a raid is coming.` : `${g.pilot.handle} gets them out, but the heat stays.`;
     am.getaway = { handle: g.pilot.handle, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, die: g.die, value: g.value, need: g.need, text };
     am.log.push({ kind: g.tail ? 'bad' : 'good', text });
     record(am, { kind: 'getaway', stat: 'piloting', actor: { id: g.pilot.id, handle: g.pilot.handle }, die: g.die, value: g.value, need: g.need, success: g.margin >= 0, result: g.result, shed: g.shed, tail: g.tail, followed: g.hall, follow: g.followed, text, outcomeCost: {} });
@@ -1468,7 +1484,7 @@ function finish(state) {
     op.history.push(`Day ${state.day}: became a veteran`);
     state.inbox.unshift({ id: `veteran-${op.id}-${state.day}`, type: 'crew', day: state.day,
       subject: `${op.handle} is a veteran now`,
-      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. A veteran: from now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Same wage.`, blocking: false, read: false });
+      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
   }
 
   // Growth can mean a pay rise: graduation or main stat +2 since the last deal (core/renewals.js).

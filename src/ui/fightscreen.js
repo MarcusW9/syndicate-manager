@@ -245,7 +245,7 @@ function renderRun(esc, face, am, b, d, v) {
   const leg = Math.min(b.goal.vanRound, Math.max(1, b.round + 1));
   const goal = b.stage === 0
     ? `<p class="fs-goal"><b>Round ${leg} of ${b.goal.vanRound}</b> <span>${ride === 'lift' ? `the lift reaches the floor at the end of round ${b.goal.vanRound}` /* on a tower floor (2026-12-20) */ : `the ${esc(ride)} pulls in at the end of round ${b.goal.vanRound}`}</span></p>`
-    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, the downed carried</span></p>`;
+    : `<p class="fs-goal"><b>${esc(ride.charAt(0).toUpperCase() + ride.slice(1))} here</b> <span>everyone piles in, and the downed are carried</span></p>`;
   const carried = b.runners.filter((r) => r.carriedBy && !r.dead).map((r) => `${b.runners.find((x) => x.id === r.carriedBy)?.handle ?? 'Someone'} is carrying ${r.handle}.`);
   return `
     <div class="fs fs--run" data-callin="fs:${esc(d.key)}">

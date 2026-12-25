@@ -27,7 +27,7 @@ export const WRONG_HORSE = {
       id: 'stall_nine',
       situations: ['entry', 'threat'],
       after: 0, order: -1, // getting to the stall
-      text: 'Private security in Glass Galleries colours is standing on stall nine. The Association doesn\'t hire them.',
+      text: 'Private security in Glass Galleries colours is standing guard over stall nine. The Association doesn\'t hire them.',
       choices: [
         { id: 'sneak', label: '{op} goes in over the hayloft', kind: 'push', stat: 'stealth', difficulty: 13,
           success: 'Along a beam, down a rope, and into the stall behind their backs.', failure: 'A rotten board gives way and {op} drops into the next stall with a very large horse.', failureInjury: 'serious',
@@ -62,7 +62,7 @@ export const WRONG_HORSE = {
       id: 'scar',
       situations: ['corp-tech'],
       after: 2,
-      text: 'Under the mane there\'s a neat surgical scar, three days old. Racing\'s one line: nothing tells a horse how to run.',
+      text: 'Under the mane there\'s a neat surgical scar, three days old. Racing has one line nobody may cross: nothing tells a horse how to run.',
       focusRole: 'medic',
       choices: [
         { id: 'examine', label: '{medic} feels for hardware under the scar', kind: 'push', stat: 'medical', difficulty: 14, requires: { kind: 'role', value: 'medic' },

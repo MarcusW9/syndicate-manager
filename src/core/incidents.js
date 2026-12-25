@@ -121,9 +121,9 @@ export function bestSave({ victim, able, overwatch, overwatchOp, zone, diff }) {
 export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, backup = null, crewNames = null, ride = 'van', oldWound = null } = {}) {
   // A fight's call-ins (slice 6; core/battle.js). At death's door the safe way is listed first.
   // In a raid on a hall (core/raids.js) pulling back is walking out the back: the hall's costs.
-  const pullBack = raid ? 'Everyone gets out the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
+  const pullBack = raid ? 'Everyone gets out by the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
     : engine2 ? `Everyone comes home. No pay, heat +${FIGHT.retreat.heat}, reputation −${FIGHT.retreat.rep}. No parting shots: the whole crew pulls back together.`
-      : `Everyone comes home. No pay, heat +${BATTLE.retreat.heat}, reputation −${BATTLE.retreat.rep}, and the guards get a parting shot as you run (it can hurt, never kill).`;
+      : `Everyone comes home. No pay, heat +${BATTLE.retreat.heat}, reputation −${BATTLE.retreat.rep}, and the enemy gets a parting shot as the crew runs (it can hurt, never kill).`;
   // Playing hurt (2026-12-25): a patched-up runner who has gone down may die whatever is picked (`oldWound`, "1 in 4"), so no choice says they are safe.
   const old = oldWound ? ` ${patient?.handle ?? 'They'} wasn't healed, so there is still a ${oldWound} chance they die.` : '';
   const withOld = (list) => (old ? list.map((c) => ({ ...c, cost: `${c.cost.replace('Everyone comes home', 'The crew goes home').replace(', out of danger,', '')}${old}` })) : list);
@@ -140,7 +140,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   if (pending.kind === 'standoff') {
     return [
       raid ? { id: 'press', label: 'Hold the door', cost: 'They back off down the stairs for now. The hall is held, and they\'ll remember (heat +1).' }
-        : { id: 'press', label: 'Push past them', cost: `Alert goes up by ${BATTLE.press.alert} and heat by ${BATTLE.press.heat}. The guards are still out there.` },
+        : { id: 'press', label: 'Push past them', cost: `Alert goes up by ${BATTLE.press.alert} and heat by ${BATTLE.press.heat}. The enemies left standing are still out there.` },
       { id: 'out', label: raid ? 'Walk out the back' : 'Pull back', cost: pullBack, exit: true },
     ];
   }
@@ -163,7 +163,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
   if (pending.kind === 'alert') {
     return [
       ...(standby ? [{ id: 'standby', label: `Call ${standby.handle} in from standby`, cost: 'They join the team: one more to back up rolls and pull someone out of trouble. The alert stays up.' }] : []),
-      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job is a fight: every guard in the way, the target, and a running fight out to the van.' },
+      { id: 'loud', label: 'Go loud and finish it fast', cost: 'Heat goes up by 2, and the rest of the job is a fight: everyone in the way, the target, and a running fight out to the van.' },
       { id: 'out', label: 'Pull out', cost: 'Everyone comes home, but there is no pay.', exit: true },
     ];
   }
@@ -192,7 +192,7 @@ export function ordersDecision(kind, ordersId, { standby = false, canClear = fal
     if (canClear && !cautious) return { id: 'out', why: 'A second runner went down, and steady orders don\'t fight on two short.' };
     return { id: 'out', why: 'Someone went down, and nobody\'s orders leave a friend on the floor.' };
   }
-  if (kind === 'standoff') return BATTLE.orders[ordersId]?.press ? { id: 'press', why: 'Committed orders: they pushed past the guards still standing.' } : { id: 'out', why: 'The guards were still standing, and the orders said not to force it.' };
+  if (kind === 'standoff') return BATTLE.orders[ordersId]?.press ? { id: 'press', why: 'Committed orders: they pushed past the enemies still standing.' } : { id: 'out', why: 'There were enemies still standing, and the orders said not to force it.' };
   // The way out (2026-12-19; the backup call, 2026-12-22): Committed crews run for it. The others hold alone when the read says the fight
   // alone is Low or Moderate (Joss's line, core/squad.js JOSS_ACCEPTS), else send the runner who makes it safest, else run for it.
   if (kind === 'wayout') {
@@ -203,8 +203,8 @@ export function ordersDecision(kind, ordersId, { standby = false, canClear = fal
     return { id: 'run', why: backup?.helpers?.length ? 'Holding alone looked too risky, and nobody they could call made it safer.' : 'Holding alone looked too risky, and nobody from the tong was free to come.' };
   }
   if (kind === 'alert') {
-    if (standby && !cautious) return { id: 'standby', why: 'They were blown, so they called standby in from the van.' };
-    return ordersId === 'committed' ? { id: 'loud', why: 'Committed orders: they went loud to finish it.' } : { id: 'out', why: 'They were blown, and the orders said not to force it.' };
+    if (standby && !cautious) return { id: 'standby', why: 'Their cover was blown, so they called standby in from the van.' };
+    return ordersId === 'committed' ? { id: 'loud', why: 'Committed orders: they went loud to finish it.' } : { id: 'out', why: 'Their cover was blown, and the orders said not to force it.' };
   }
   if (cautious) return { id: 'out', why: 'Cautious orders: someone badly hurt means everyone goes home.' };
   return standby ? { id: 'rescue', why: 'They sent standby in to get their wounded out.' } : { id: 'keep', why: 'They got their wounded somewhere safe and carried on.' };

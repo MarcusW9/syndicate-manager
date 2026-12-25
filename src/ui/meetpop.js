@@ -67,7 +67,7 @@ function sumList(h, stat) {
  * going (owner, 2026-12-15: the roll's own level beside the row's, which counts the fight after a failure, read as a contradiction).
  */
 function rowBody(r) {
-  if (!r.handler) return '<p>Nobody going has a stat this one takes. Bring someone who does.</p>';
+  if (!r.handler) return '<p>Nobody going has the right stat for this. Bring someone who does.</p>';
   const h = r.handler;
   const stat = statLabel(h.stat);
   const needs = lowNeeds(r.diff);

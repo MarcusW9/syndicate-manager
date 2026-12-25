@@ -74,7 +74,7 @@ export const CABLE = {
           success: '{op} matches the drone\'s slow sweep and crosses behind its sonar trail.', failure: 'The drone catches a blurred return and circles once before moving on.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} crossed unseen in the survey drone\'s wake. Pay +10%.', failure: 'The drone caught a blurred return of {op} and circled back. Heat +1.' } },
         { id: 'abort', label: 'Abort: up into the girders and leave the job', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.6 },
-          success: 'You haul yourselves into the dark iron above the waterline and wait until it\'s gone, and so is the tide.', failure: '', failureInjury: 'none',
+          success: 'You haul yourselves into the dark iron above the waterline and wait for the drone to go. By then the tide is in.', failure: '', failureInjury: 'none',
           report: { success: 'A survey drone came; the crew hid and the tide beat them.' } },
       ],
     },

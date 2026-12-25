@@ -26,10 +26,10 @@ export const EARNED_TRAITS = {
   },
   clean_professional: {
     name: 'Clean Professional', kind: 'lasting', icon: 'flame',
-    desc: 'Keeps mistakes quiet. Once a job, a failed roll by this runner that would add heat adds 1 less.',
-    tip: 'Heat is how closely the police are watching a district. They are a safe pair of hands on quiet jobs, where one slip would bring trouble.',
-    note: 'Ten jobs and nobody has put their face on a board. That is harder than it sounds.',
-    history: 'Completed ten jobs without drawing attention to the crew.',
+    desc: 'Keeps the crew\'s mistakes quiet. Once a job, takes 1 heat off the first failed roll that adds any, whoever made the roll.',
+    tip: 'Heat is how closely the police are watching a district. Bring them along to cover for runners who are more likely to slip. A second Clean Professional on the same job adds nothing.',
+    note: 'Twenty-five jobs in a row where {op} gave nobody a reason to look twice. That is harder than it sounds.',
+    history: 'Finished twenty-five jobs in a row without drawing attention to the crew.',
   },
   ghost_driver: {
     name: 'Ghost Driver', kind: 'lasting', icon: 'piloting',
@@ -43,7 +43,7 @@ export const EARNED_TRAITS = {
     desc: 'A bad wound left its mark. +1 Nerve on job rolls when someone is badly hurt or the crew is being threatened. No effect in fights. Injuries take a day longer to heal.',
     tip: 'Expect them to be out a little longer every time they are hurt. Their scars also mean they can be offered a seat among the tong\'s elders when one is free.',
     note: '{op} made it through. We should remember that surviving something and escaping it are not the same.',
-    history: 'Survived a critical wound and carried the scars forward.',
+    history: 'Survived being badly hurt and carried the scars forward.',
   },
   crew_anchor: {
     name: 'Synergy', kind: 'lasting', icon: 'person',
@@ -54,7 +54,7 @@ export const EARNED_TRAITS = {
   },
   shaky: {
     name: 'Shaky', kind: 'temporary', icon: 'wave', setback: true,
-    desc: 'Still shaken from getting hurt. −1 Nerve. −1 more on every roll when sent alone on side work, a post or an expedition.',
+    desc: 'Still shaken from getting hurt. −1 Nerve. −1 more on every roll when sent alone on side work, a post or a journey.',
     tip: 'It passes after three finished jobs where they don\'t get hurt or fail a roll, so easy, low-risk jobs help. Avoid sending them out alone until then.',
     note: '{op}\'s hands are still shaking when nobody is watching. We are watching.',
     history: 'Came too close and struggled to settle afterwards.',
@@ -92,7 +92,7 @@ export const EARNED_TRAITS = {
     desc: '{client} likes working with this runner. Finishing a job for {client} with this runner on the inside team earns 1 extra trust.',
     tip: 'Keep them on {client}\'s work. It ends if a job for {client} with them on it is abandoned or someone is lost, or after five finished jobs for other clients.',
     note: '{client} considers {op} a favourite now.',
-    history: 'Became a preferred operative of {client}.',
+    history: 'Became a preferred runner of {client}.',
   },
 
   // Group 2: these read what kind of situation a crisis is (crisis.situations).
@@ -141,7 +141,7 @@ export const EARNED_TRAITS = {
   burned_out: {
     name: 'Burned Out', kind: 'temporary', icon: 'battery', setback: true,
     desc: 'Worn down by too much tech work. −1 Hacking and −1 Nerve. −1 more on any roll involving implants or neural load.',
-    tip: 'Rest is the cure: it passes after three days with no jobs, side work, posts or expeditions. Keep them off hacking work until then.',
+    tip: 'Rest is the cure: it passes after three days with no jobs, side work, posts or journeys. Keep them off hacking work until then.',
     note: 'Memory stutter, flat voice, headache behind the eyes. We are calling this downtime before {op} calls it normal.',
     history: 'Pushed failing hardware until their own nerves pushed back.',
   },

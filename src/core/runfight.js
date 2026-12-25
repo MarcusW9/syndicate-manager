@@ -364,7 +364,7 @@ function afterRound(state, am) {
     if (downed && am.callIn !== 'never') { b.end = null; am.pending = { kind: 'door', opId: downed.id, day: state.day }; return state; }
     if (downed && ordersDecision('door', am.orders ?? 'steady', { canClear: canClear(b, downed.id), cleared: clearedIn(b) }).id === 'clear') {
       b.end = null;
-      clearDowned(state, am, downed, { why: 'Someone went down, so they dragged them into cover and fought on one short.' });
+      clearDowned(state, am, downed, { why: 'Someone went down, so the crew dragged them into cover and fought on one short.' });
       return afterRound(state, am); // anyone else down is the orders' call too
     }
   }
@@ -557,7 +557,7 @@ export function ghostOf(am, b) {
   const who = b.runners.find((r) => r.stringer && !r.dead);
   const off = Math.min(am.extraHeat ?? 0, SPECIALISATIONS.stringer.effect.ghost);
   if (!who || off <= 0) return null;
-  return { off, by: who.id, text: `No gun went off, because ${who.handle} kept it a ghost fight (Ghost kills). The job draws one less heat.` };
+  return { off, by: who.id, text: `Ghost kills: ${who.handle} kept it to the bow and no gun went off, so the job draws one less heat.` };
 }
 
 /** The fight is over and the run goes on. */
@@ -678,7 +678,7 @@ export function fightAnswer(am) {
       ? { id: 'hold', why: 'Someone was down at the van, and cautious and steady crews hold it for them.' }
       : { id: 'goNow', why: level === 'committed' ? 'Committed orders: the van went on time.' : 'Nobody was down outside, so the van went on time.' };
   }
-  if (am.pending.id === 'pullOutPoint') return { id: 'pullOut', why: 'The risk level stood: they pulled out at their point.' };
+  if (am.pending.id === 'pullOutPoint') return { id: 'pullOut', why: 'They kept to their risk level, and pulled out once they were as hurt as it allows.' };
   return { id: 'carryOn', why: 'The orders stood: they carried on.' };
 }
 

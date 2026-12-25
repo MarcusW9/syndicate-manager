@@ -132,7 +132,7 @@ export const CLOSING_STACK = {
       situations: ['weather'],
       after: 1,
       order: 0,
-      text: 'Rain has collected in the stall awning above the stacked equipment. The fabric sags lower with every passing tram vibration.',
+      text: 'Rain has collected in the stall awning above the stacked equipment. The fabric sags lower with every passing tram.',
       choices: [
         {
           id: 'drain_awning',

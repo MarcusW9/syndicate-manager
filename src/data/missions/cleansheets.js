@@ -54,7 +54,7 @@ export const CLEAN_SHEETS = {
           failureInjury: 'none',
           failureCost: { cash: -60 },
           report: {
-            success: '{op} persuaded the players to clear a delivery gap.',
+            success: '{op} persuaded the players to clear a gap for the linen.',
             failure: '{op} paid the players to move their table. Cash -¥60.',
           },
         },

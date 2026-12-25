@@ -30,7 +30,7 @@ export const DISTRICT_CARDS = {
     pitch: 'Corporate towers, labs and clinics in filtered air. Officially renamed Apex Ridge in 2035; nobody on the street calls it that.',
     landmarks: ['Veridian-Apex Central Tower', 'The Glass-Bridge Promenade', 'Executive Spa & Neural Clinic 1'],
     control: 'Veridian-Apex BioTech.',
-    police: 'None to speak of. Security drones and private guards treat anyone without a pass as a biohazard.',
+    police: 'None to speak of. Drones and corporate security treat anyone without a pass as a biohazard.',
     night: 'Humming air filters and glass towers in cold blue light.',
     custom: 'Never press a lift button with a bare index finger, or the lower districts\' bad karma rubs off.',
   },
@@ -38,7 +38,7 @@ export const DISTRICT_CARDS = {
     chinese: '鑊底',
     side: 'Island side, in the bowl below Glass Heights',
     pitch: 'Towers packed round Lantern Course, a floodlit racecourse from 1891 that still races real horses. Everything around the horses has gone 2057.',
-    landmarks: ['Lantern Course and its paddock', 'The Old Stand, boxes held by the same families for generations', 'The Undercroft, where the bets the Association won\'t take get taken'],
+    landmarks: ['Lantern Course and its paddock', 'The Old Stand, boxes held by the same families for generations', 'The Undercroft, which takes the bets the Association won\'t'],
     control: 'The Lantern Bay Racing Association, officially. The Silver Fan Circle owns the shadow economy underneath.',
     police: 'Association security inside the gates, the Harbour Police outside. Both very interested in race nights.',
     night: 'Cleaning drones in drifts of paper slips, stable hands hosing down the horses, bookmakers settling up under amber lights.',
@@ -101,7 +101,7 @@ export const FACTIONS = [
   { group: 'Gangs', name: 'The Brass Anchor Society', where: 'Old Town', line: 'Old Town\'s elders, keeping the developers out. Prove yourself over beef chow fun.', rumour: 'They hold debt ledgers from the blackout that could ruin any developer.' },
   { group: 'Police', name: 'Harbour Police, 4th Precinct', where: 'The Docks, the Night Market', line: 'The "Wet Sleeve" unit. Neural-load checks that end in a fine or a bribe.', rumour: 'The commander\'s office has a back door into a Red Lantern warehouse.' },
   { group: 'Institutions', name: 'Lantern Bay Racing Association', where: 'The Basin', line: 'Racing, licensed betting and the big pools. Says it belongs to the whole city, which is roughly true.', rumour: 'A horse has already won a big race running on software.' },
-  { group: 'Wildcard', name: 'The Ghost Circuit', where: 'Under Old Town', line: 'Data liberators in the drainage tunnels, handing out free neural scrubbers.', rumour: 'Led by a single mind, five dockworkers whose implants fused in the blackout.' },
+  { group: 'Wildcard', name: 'The Ghost Circuit', where: 'Under Old Town', line: 'Data liberators in the drainage tunnels, handing out free neural scrubbers.', rumour: 'Led by a single mind: five dockworkers whose implants fused in the blackout.' },
 ];
 
 export const STREET_FACTS = [

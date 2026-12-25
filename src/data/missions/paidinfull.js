@@ -39,8 +39,8 @@ export const PAID_IN_FULL = {
           failureInjury: 'none',
           failureCost: { payCut: 0.1 },
           report: {
-            success: '{op} established collection authority using the signed pawn ticket.',
-            failure: '{op} incurred an identity-verification charge to open the account. Pay -10%.',
+            success: '{op} used the signed pawn ticket to prove the crew could collect.',
+            failure: '{op} had to pay for an identity check to open the account. Pay -10%.',
           },
         },
         {
@@ -108,7 +108,7 @@ export const PAID_IN_FULL = {
           failureCost: { payCut: 0.15 },
           report: {
             success: '{op} persuaded the clerk to isolate the wiping cradle.',
-            failure: '{op} incurred a charge for delaying the wiping batch. Pay -15%.',
+            failure: '{op} got the wiping stopped, but the clerk charged the crew for the delayed batch. Pay -15%.',
           },
         },
         {
@@ -146,7 +146,7 @@ export const PAID_IN_FULL = {
           failureCost: { payCut: 0.2 },
           report: {
             success: '{op} had the additional storage charge removed.',
-            failure: '{op} incurred storage and dispute-processing charges. Pay -20%.',
+            failure: '{op} disputed the storage charge, and the crew paid it with a dispute fee on top. Pay -20%.',
           },
         },
         {
@@ -200,7 +200,7 @@ export const PAID_IN_FULL = {
           failureInjury: 'light',
           report: {
             success: '{tech} verified the receipt index through an implant connection.',
-            failure: '{tech} suffered a migraine during the connection and required a bench check.',
+            failure: '{tech} got a migraine from the connection, and the clerk finished the check on the bench.',
           },
         },
         {
@@ -282,7 +282,7 @@ export const PAID_IN_FULL = {
           failure: '',
           failureInjury: 'none',
           report: {
-            success: 'The crew returned the recorder to secure collection and withdrew. Pay -70%; client trust -5.',
+            success: 'The crew left the recorder sealed at the counter for collection and withdrew. Pay -70%; client trust -5.',
           },
         },
       ],
@@ -315,7 +315,7 @@ export const PAID_IN_FULL = {
           stat: 'social',
           difficulty: 10,
           success: '{op} asks loudly whose repayment records he wants to buy; he leaves without answering.',
-          failure: 'He leaves, but not before filming the crew and sending the clip.',
+          failure: 'He leaves, but not before filming the crew and sending the clip on.',
           failureInjury: 'none',
           failureCost: { heat: 1 },
           report: {

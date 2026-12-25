@@ -135,7 +135,7 @@ export function hallRaid(r, { threat = 0, cut = 0, posts = '' } = {}) {
   const who = isGangRaid(r) ? raidWho(r) : 'Police';
   const plans = [
     ['hold', 'Hold the hall', home.length ? 'A fight at the door. Someone could get hurt.' : back.length ? `Nobody home yet; ${back.map((b) => b.op.handle).join(', ')} due back ${calendar(Math.max(...back.map((b) => b.day))).weekday.slice(0, 3)}.` : 'Nobody is home to hold it.', !home.length && !back.length],
-    ['clear', 'Clear out', `Shut a week. We lose ${money(cost.kept + cost.repairs)}.`, false],
+    ['clear', 'Clear out', `Shut for a week. We lose ${money(cost.kept + cost.repairs)}.`, false],
   ];
   const note = `${r.plan ? 'Plan set. You can change it until the raid.' : 'No plan: whoever is home holds it.'} ${isGangRaid(r) ? `${raidWho(r)} would take a settlement.` : canBuyOff(state, r) ? `${raidWho(r)} are on the take.` : `${raidWho(r)} cannot be bought.`}`;
   return `<section class="jx-panel hx-raid ${paid ? 'is-paid' : ''}" id="threat-${esc(r.district)}" aria-label="Raid on this hall">
@@ -160,8 +160,8 @@ export function threatItem(r, { onHall = false, note = '' } = {}) {
         const cost = withdrawCost(state, r.district);
         const paid = r.answer === 'paid';
         const plans = [
-          ['hold', 'Hold the hall', home.length ? 'A fight at the door. Someone could get hurt.' : back.length ? `${back.map((b) => b.op.handle).join(', ')} due back ${calendar(Math.max(...back.map((b) => b.day))).weekday.slice(0, 3)}. If they are home, a fight at the door.` : 'Nobody is home to hold it.', !home.length && !back.length],
-          ['clear', 'Clear out', `Hall empty and shut a week. We lose what is kept there (${money(cost.kept)}) and ${money(cost.repairs)} in repairs.`, false],
+          ['hold', 'Hold the hall', home.length ? 'A fight at the door. Someone could get hurt.' : back.length ? `${back.map((b) => b.op.handle).join(', ')} due back ${calendar(Math.max(...back.map((b) => b.day))).weekday.slice(0, 3)}. If they are home, it's a fight at the door.` : 'Nobody is home to hold it.', !home.length && !back.length],
+          ['clear', 'Clear out', `The hall is empty and shut for a week. We lose what is kept there (${money(cost.kept)}) and ${money(cost.repairs)} in repairs.`, false],
         ];
         return `
         <li class="crewsout__job is-raid threat" id="threat-${esc(r.district)}">

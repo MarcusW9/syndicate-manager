@@ -268,8 +268,8 @@ function warn(state, district, by = 'police', followed = null) {
     : `${who} have been asking about our hall there, and they mean to come through the door on ${weekday(day)}. Heat there is ${heatIn(state, district)}/10.`;
   state.inbox.unshift({
     id: `raid-warn-${id}`, type: 'warning', kind: 'raid-warning', day: state.day,
-    subject: `Raid warned: ${hallName(district)}, ${weekday(day)}${gang ? ` (${gang.short})` : ''}`,
-    body: `Word from ${inText(district)}: ${why} Whoever is home that day can hold it, or walk out the back.${buy}`,
+    subject: `Raid warning: ${hallName(district)}, ${weekday(day)}${gang ? ` (${gang.short})` : ''}`,
+    body: `Word from ${inText(district)}: ${why} Whoever is home that day can hold the hall, or walk out the back.${buy}`,
     payload: { raidId: id, district }, blocking: false, read: false,
   });
   return raid;
@@ -307,7 +307,7 @@ export function raidChoices(state, raid) {
   const price = raidPrice(state, raid, { late: true });
   return [
     ...(home.length ? [{ id: 'hold', label: `Hold the hall (${andNames(home)})`, cost: `A fight at the door, on your orders.${defenceCut(state, raid.district) ? ` Our defences make it easier (threat −${defenceCut(state, raid.district)}).` : ''} Someone could get hurt. Nobody dies unless you choose to keep fighting with them down.`, disabled: !!state.activeMission, reason: state.activeMission ? 'Finish the job on screen first' : '' }] : []),
-    { id: 'withdraw', label: 'Walk out the back', cost: `Everyone gets out, nobody hurt. We lose what was kept there (${money(cost.kept)}) and ${money(cost.repairs)} in repairs; the hall is shut for a week (its people lie low, no work). ${isGangRaid(raid) ? 'Their grudge stays.' : `Heat there −${RAID.withdrawCools}.`}`, exit: true, disabled: false, reason: '' },
+    { id: 'withdraw', label: 'Walk out the back', cost: `Everyone gets out, nobody hurt. We lose what was kept there (${money(cost.kept)}) and ${money(cost.repairs)} in repairs; the hall is shut for a week (its people lie low and take no work). ${isGangRaid(raid) ? 'Their grudge stays.' : `Heat there goes down by ${RAID.withdrawCools}.`}`, exit: true, disabled: false, reason: '' },
     ...(canBuyOff(state, raid) ? [{ id: 'pay', label: isGangRaid(raid) ? `Settle at the door (${money(price)})` : `Pay them at the door (${money(price)})`, cost: isGangRaid(raid) ? 'They take the money and go; their grudge eases by half.' : 'It ends here. They\'ll remember we pay.', disabled: state.cash < price, reason: state.cash < price ? 'Not enough cash' : '' }] : []),
   ];
 }
@@ -334,7 +334,7 @@ function callMessage(state, raid) {
   return {
     id: `raid-call-${raid.id}`, type: 'warning', kind: 'raid', day: state.day,
     subject: `${raidWho(raid)} at the door: ${hallName(raid.district)}`,
-    body: `${raidWho(raid)} are on the stairs of ${hallName(raid.district)}. ${raidersLine(state, raid)} ${home.length ? `${andNames(home)} ${home.length > 1 ? 'are' : 'is'} home.` : 'Nobody of ours is home to hold it.'} They need your call now.`,
+    body: `${raidWho(raid)} are on the stairs of ${hallName(raid.district)}. ${raidersLine(state, raid)} ${home.length ? `${andNames(home)} ${home.length > 1 ? 'are' : 'is'} home.` : 'None of our runners are home to hold it.'} They need your call now.`,
     options: raidChoices(state, raid).map(({ id, label }) => ({ id, label })),
     payload: { raidId: raid.id, district: raid.district }, blocking: true, resolved: false, read: false,
   };
@@ -420,7 +420,7 @@ function withdraw(state, raid, how = 'We walked out the back before they reached
   raid.answer = raid.answer ?? 'withdraw';
   closeRaid(state, raid, 'withdrew', {
     subject: `We walked out of ${hallName(d)}`,
-    body: `${how} They took ${money(cost.kept)} in cash and kit and broke what they could; repairs ${money(cost.repairs)}. The hall is shut for a week, until ${weekday(state.day + RAID.shutDays)} (day ${state.day + RAID.shutDays}): its people lie low and take no work. ${isGangRaid(raid) ? `${cap(GANGS[raid.by].name)} still have their grudge (${grudgeOf(state, raid.by)}/10).` : `Heat in ${inText(d)} ${before} → ${heatIn(state, d)}/10.`}`,
+    body: `${how} They took ${money(cost.kept)} in cash and kit and broke what they could; repairs cost ${money(cost.repairs)}. The hall is shut for a week, until ${weekday(state.day + RAID.shutDays)} (day ${state.day + RAID.shutDays}): its people lie low and take no work. ${isGangRaid(raid) ? `${cap(GANGS[raid.by].name)} still have their grudge (${grudgeOf(state, raid.by)}/10).` : `Heat in ${inText(d)} ${before} → ${heatIn(state, d)}/10.`}`,
   });
 }
 
@@ -542,7 +542,7 @@ export function finishRaid(state) {
   }
   const injuries = survivors.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury}, ${o.condition.injuryDays}d)`);
   if (raid && !raid.done) {
-    if (am.aborted) withdraw(state, raid, 'We pulled back out the back stairs.');
+    if (am.aborted) withdraw(state, raid, 'We pulled back and left by the back stairs.');
     else {
       const d = raid.district;
       const before = heatIn(state, d);

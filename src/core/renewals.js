@@ -52,7 +52,7 @@ export function renewalDue(state, op, graduated = false) {
 export function checkRenewal(state, op, graduated = false) {
   if (!renewalDue(state, op, graduated)) return false;
   const ask = renewalAsk(op, state);
-  postPayAsk(state, op, { ask, subject: `${op.handle} wants a new deal`, body: `${op.name} knows what they're worth now. On ${op.wage} a week; asking for ${ask}.${divisionNote(state)}` });
+  postPayAsk(state, op, { ask, subject: `${op.handle} wants a new deal`, body: `${op.name} knows what they're worth now. They're on ${money(op.wage)} a week and asking for ${money(ask)}.${divisionNote(state)}` });
   return true;
 }
 
@@ -100,8 +100,8 @@ export function RENEWAL_RESOLVER(state, msg, optionId) {
     op.wage = p.ask;
     op.contractMainStat = op.stats[primaryStat(op)];
     op.renewalAgain = false;
-    op.history.push(`Day ${state.day}: new deal at ${p.ask} a week`);
-    p.outcome = `Signed at ${p.ask} a week.`;
+    op.history.push(`Day ${state.day}: new deal at ${money(p.ask)} a week`);
+    p.outcome = `Signed at ${money(p.ask)} a week.`;
   } else if (optionId === 'refuse') {
     addStatus(op, 'unhappy', state.day + UNHAPPY_DAYS);
     op.renewalAgain = true; // asks again once the unhappy spell and the cooldown are over

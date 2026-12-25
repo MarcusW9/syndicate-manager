@@ -223,7 +223,7 @@ export function renderFightOrders(state, esc, face = () => '') {
   const yours = standing(b).filter((r) => draft.orders[r.id]).length;
   const theirs = standing(b).length - yours;
   const go = !yours ? "all the crew's call" : !theirs ? 'all yours' : `${yours} yours, ${theirs} crew's call`;
-  const cost = `no pay, heat +${BATTLE.retreat.heat}, reputation −${BATTLE.retreat.rep}${b.van ? '' : ', and the guards get a parting shot (nobody goes down from it)'}`;
+  const cost = `no pay, heat +${BATTLE.retreat.heat}, reputation −${BATTLE.retreat.rep}${b.van ? '' : `, and the ${foeWord(b)}s get a parting shot (nobody goes down from it)`}`;
   // A phone's log (the feed steps aside while orders wait): the latest line, tap for this fight's play-by-play.
   const fightEvents = (() => { const ev = (am.events ?? []).filter((e) => e.kind === 'battle'); const i = ev.findLastIndex((e) => e.phase === 'start'); return i < 0 ? [] : ev.slice(i); })();
   const logLines = fightEvents.flatMap((e) => (e.phase === 'round' ? [{ head: `Round ${e.round}` }, ...e.lines.map((l) => ({ text: l.text, bad: l.kind === 'guard' ? !!l.damage : l.success === false }))] : e.text ? [{ text: e.text, bad: false }] : []));
@@ -252,16 +252,16 @@ export function renderFightOrders(state, esc, face = () => '') {
       </div>`;
   return `
     <div class="ffo" data-callin="fight:${esc(draft.key)}">
-      <p class="ffo-title">Fight · round ${b.round + 1} <span>${up(b).length} ${up(b).length === 1 ? 'guard' : 'guards'} up</span>
+      <p class="ffo-title">Fight · round ${b.round + 1} <span>${up(b).length} ${up(b).length === 1 ? foeWord(b) : `${foeWord(b)}s`} up</span>
         <button class="ffo-help ${rulesOpen ? 'is-on' : ''}" data-action="fight-rules" aria-expanded="${rulesOpen}" aria-label="How fights work">?</button></p>
       ${rulesOpen ? `<div class="ffo-rules" role="note">
-        <p>Tap someone (here or on the map), then what they do; if it needs a guard, tap the guard. Tap an order you gave to hand it back to the crew.</p>
+        <p>Tap someone (here or on the map), then what they do; if it needs a target, tap the target. Tap an order you gave to hand it back to the crew.</p>
         <p>Anyone without an order does what the crew would: their call shows faded on their row and on the map. Go plays the round. Auto round plays one on the crew's calls; Auto fight leaves the rest of this fight to them.</p>
         <p>Pull back ends the job and everyone comes home: ${esc(cost)}.</p>
       </div>` : ''}
       ${log}
       ${last ? `<details class="ffo-last"><summary>Round ${last.round}: ${last.lines.filter((l) => l.damage || l.dropped).length ? esc(last.lines.filter((l) => l.damage || l.dropped).map((l) => l.text).slice(0, 2).join(' ')) : 'nobody hit'}</summary>${last.lines.map((l) => `<p class="${l.kind === 'guard' ? (l.damage ? 'tone--bad' : 'tone--good') : l.success === false ? 'tone--bad' : 'tone--good'}">${esc(l.text)}</p>`).join('')}</details>` : ''}
-      ${intents.length ? '' : '<p class="ffo-intents--none">The guards are caught off balance: no shots from them this round.</p>'}
+      ${intents.length ? '' : `<p class="ffo-intents--none">The ${foeWord(b)}s are caught off balance: no shots from them this round.</p>`}
       <div class="ffo-crew">${b.runners.map(row).join('')}</div>
       ${tray}
       ${bar}

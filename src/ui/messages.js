@@ -2,7 +2,7 @@
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
 import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
-import { expeditionById } from '../core/expeditions.js';
+import { expeditionById, fightRead, nextFight } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
@@ -42,6 +42,8 @@ import { rollDetailText } from './duel.js';
 
 /** A fight call (2026-12-14, core/away.js): a crew about to fight, asking whether you want to watch. Never blocking. */
 export const isFightCall = (m) => m.kind === 'callin' && !!m.payload?.fight;
+/** A journey's fight about to start (core/expeditions.js), still waiting. */
+export const isJourneyCall = (m) => m.kind === 'expedition' && !m.resolved;
 
 /**
  * A crew's call as buttons: a fight call offers Watch the fight and Let them fight it (watching is optional: core/away.js
@@ -101,6 +103,7 @@ export function renderMessage(m) {
       ${m.kind === 'retirement' ? renderRetirement(m) : ''}
       ${m.kind === 'contract' ? renderContractCall(m) : ''}
       ${m.kind === 'expedition' ? renderExpeditionCall(m) : ''}
+      ${m.kind === 'journey-fight' && expeditionById(state, m.payload?.expeditionId) ? keyBtn('See them on the road', `data-action="journey-open" data-id="${esc(m.payload.expeditionId)}"`) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
       ${m.kind === 'rooftop' ? renderRooftop(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
@@ -244,7 +247,7 @@ function reportCrew(m) {
     const lost = mine.length - won;
     const hurt = events.filter((e) => e.injury?.id === id).map((e) => e.injury.severity).sort((a, b) => SEV.indexOf(b) - SEV.indexOf(a))[0];
     const gone = !state.crew.some((o) => o.id === id);
-    const line = gone ? 'Lost' : mine.length ? `${won} ✓${lost ? ` · ${lost} ✗` : ''}` : m.timeline?.expedition ? 'On the trip' : 'Backed them up';
+    const line = gone ? 'Lost' : mine.length ? `${won} ✓${lost ? ` · ${lost} ✗` : ''}` : m.timeline?.expedition ? 'On the journey' : 'Backed them up';
     return `<button class="rcrew__op ${gone ? 'is-lost' : hurt ? 'is-hurt' : ''}" data-action="op-link" data-id="${esc(id)}" ${gone ? 'disabled' : ''}>
         ${face(op, 'sm')}<strong>${esc(op.handle)}</strong><span>${esc(line)}</span>${hurt && !gone ? `<span class="rcrew__hurt">${esc(hurt)} wound</span>` : ''}</button>`;
   }).join('');
@@ -296,7 +299,7 @@ function crewPage(people) {
 function numbersPage(people) {
   const handle = (id) => people.people?.find((x) => x.id === id)?.handle ?? opFor(id).handle ?? id;
   const sp = people.people?.find((x) => x.id === people.standout);
-  const star = sp ? `<section class="rtile"><span>${badgeGlyph('standout', 52)}</span><div><span class="rstar__label">Standout</span><span class="rstar__handle" style="--len:${longestWord(sp.handle)}">${esc(sp.handle)}</span><p class="rtile__why">The job turned on ${esc(sp.handle)} most.</p></div></section>` : '';
+  const star = sp ? `<section class="rtile"><span>${badgeGlyph('standout', 52)}</span><div><span class="rstar__label">Standout</span><span class="rstar__handle" style="--len:${longestWord(sp.handle)}">${esc(sp.handle)}</span><p class="rtile__why">The job turned on ${esc(sp.handle)} more than on anyone else.</p></div></section>` : '';
   const badges = people.badges ?? [];
   const awards = badges.map((b) => `<div class="raward" style="--bc:${badgeColour(b.id)}">
       ${badgeGlyph(b.id, 34)}<span class="raward__txt"><span class="raward__name">${esc(badgeName(b.id))}</span><span class="raward__who">${b.holders.map((id) => esc(handle(id))).join(' · ')}</span><span class="raward__why">${esc(b.text)}</span></span>
@@ -364,7 +367,7 @@ export function renderDebrief(m) {
 /** The report's alert, said in plain words (first-run walkthrough, 2026-11-26): what it is and what it did. */
 function alertLine(n) {
   if (!n) return `0 of ${ALERT_MAX}. Nobody noticed them.`;
-  return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_FIGHT ? `, and from ${ALERT_FIGHT} any guard they met meant a fight` : ''}${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
+  return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_FIGHT ? `, and from ${ALERT_FIGHT} any enemy they met meant a fight` : ''}${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
 }
 
 function renderReportSummary(t) {
@@ -479,7 +482,7 @@ function renderRenewal(m) {
     line: line[o.id] ?? '', go: go(o.id), disabled: !!o.disabled, reason: o.id === 'haggle' ? 'Already haggled.' : '' }));
   return `${outcome}${choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(p.current)} a week` : '',
     when: 'Before the day moves on', rows,
-    foot: p.reason === 'fame' ? 'They became Renowned: the street knows the name. Loyal runners ask less often; greedy ones more.'
+    foot: p.reason === 'fame' ? 'They became Renowned: the street knows the name. Loyal runners ask for raises less often, greedy ones more often.'
       : `Loyalty ${Math.round(p.loyalty * 100)}/100 (${p.jobs} job${p.jobs === 1 ? '' : 's'} with the crew), ${pct}% off the raise${pct >= 25 ? ' (the most loyalty buys)' : ''}.` })}`;
 }
 
@@ -534,18 +537,18 @@ function renderHallOffer(m) {
   const site = HALL_SITES[d];
   const can = canOpenHall(state, d);
   return choiceCard({ key: m.id, art: districtArt(d) ?? '', cap: site.place ?? districtName(d), sub: `${districtName(d)} · ${site.beds} beds`, when: 'No deadline',
-    rows: [{ id: 'open', title: 'Open the hall', line: `People of ours living in ${districtName(d)}.`, cost: `${money(site.deposit)} down · ${money(site.rent)} a week`, tone: 'out',
+    rows: [{ id: 'open', title: 'Open the hall', line: `Our runners can live in ${districtName(d)}.`, cost: `${money(site.deposit)} down · ${money(site.rent)} a week`, tone: 'out',
       go: `data-action="open-hall" data-id="${esc(d)}"`, goLabel: `Open the hall · ${money(site.deposit)}`, disabled: !can.ok, reason: can.ok ? '' : `${can.reason}.` }],
     foot: 'The offer stays open on Tong › Halls.' });
 }
 
-/** A fight call's three ways (a post that is hit, an expedition's deal gone wrong): watch it, let them fight it, or come home. */
-function fightRows(m, give) {
+/** A fight call's three ways (a post that is hit, a journey's fight): watch it, let them fight it, or come home. */
+function fightRows(m, give, watch = { title: 'Watch the fight', line: 'You see it live and call the moves.' }) {
   const busy = !!state.activeMission;
   const go = (opt) => `data-action="decide" data-id="${esc(m.id)}" data-option="${opt}"`;
   return [
-    { id: 'fight', title: 'Watch the fight', line: 'You see it live and call the moves.', go: go('fight'), disabled: busy, reason: 'A job is on: finish it first.' },
-    { id: 'auto', title: 'Let them fight it', line: 'Steady orders, a report back.', go: go('auto'), disabled: busy, reason: 'A job is on: finish it first.' },
+    { id: 'fight', ...watch, go: go('fight'), disabled: busy, reason: 'A job is on: finish it first.' },
+    { id: 'auto', title: 'Let them fight it', line: 'They fight on steady orders, and you get a report.', go: go('auto'), disabled: busy, reason: 'A job is on: finish it first.' },
     { id: 'give', title: give.title, line: give.line, cost: give.cost ?? '', tone: 'risk', go: go('give'), goLabel: give.label },
   ];
 }
@@ -560,7 +563,7 @@ function renderCallIn(m) {
   const id = esc(m.payload.jobId);
   const rows = isFightCall(m)
     ? [{ id: 'watch', title: 'Watch the fight', line: 'You see it live and give the orders.', go: `data-action="take-call" data-id="${id}"` },
-      { id: 'let', title: 'Let them fight it', line: 'On their orders, a report back.', go: `data-action="let-fight" data-id="${id}"` }]
+      { id: 'let', title: 'Let them fight it', line: 'They fight on their orders, and you get a report.', go: `data-action="let-fight" data-id="${id}"` }]
     : [{ id: 'take', title: 'Take the call', line: 'You hear what came up and make the call.', go: `data-action="take-call" data-id="${id}"` }];
   return choiceCard({ key: m.id, art: faceArt(ops), faces: true, cap: out?.name ?? '', sub: out?.crew ?? '',
     when: isFightCall(m) ? 'Until you carry on' : 'They hold until we answer', rows });
@@ -588,28 +591,35 @@ function renderContractCall(m) {
           const on = help.includes(op.id);
           const full = !on && help.length >= HELP.max;
           return `<li><button class="row pick ${on ? 'is-on' : ''}" data-action="post-help" data-id="${esc(m.id)}|${esc(op.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
-            ${face(op, 'sm')}<span class="row__main"><strong>${esc(op.handle)}</strong> <span class="muted small">${esc(op.role)} · combat ${op.stats.combat}</span></span>
+            ${face(op, 'sm')}<span class="row__main"><strong>${esc(op.handle)}</strong> <span class="muted small">${esc(op.role)} · ${statLabel('combat')} ${op.stats.combat}</span></span>
             <span class="row__meta small">${on ? 'Sending · ' : ''}round ${round}</span></button></li>`;
         }).join('')}</ul><p class="muted small">Whoever goes is out today: no job for them. They go home after the fight.</p>` : '<p class="muted small">Nobody free to send.</p>'}
       </div>
       ${choiceCard({ key: m.id, art: faceArt([...ours, ...help.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean)]), faces: true,
         cap: andList(ours.map((o) => o.handle)), sub: `${ours.length + help.length} of ours against ${them} · ${risk} risk`, when: 'They wait for you',
-        rows: fightRows(m, { title: 'Give it up', line: 'Everyone home unhurt, the pay so far kept.', cost: `Trust ${CONTRACT.trust.gaveUp}`, label: 'Give it up and come home' }),
-        foot: 'In the fight, cautious and steady never lose anyone without asking you.' })}`;
+        rows: fightRows(m, { title: 'Give it up', line: 'Everyone comes home unhurt, and we keep the pay so far.', cost: `Trust ${CONTRACT.trust.gaveUp}`, label: 'Give it up and come home' }),
+        foot: 'In the fight, a crew on cautious or steady orders never loses anyone without asking you.' })}`;
 }
 
-/** An expedition's deal gone wrong (core/expeditions.js): ours against theirs, then watch it, let them fight it, or pull out. */
+/** The big fight's card for a journey's own screen (ui/journey.js), or '' when they are not waiting on one. */
+export const journeyCall = (tripId) => { const m = state.inbox.find((x) => isJourneyCall(x) && x.payload?.expeditionId === tripId); return m ? renderExpeditionCall(m) : ''; };
+/** A journey's big fight (core/expeditions.js): who can still fight against how many, the risk played ahead, what they carry; then watch, let them, or come home. */
 function renderExpeditionCall(m) {
   if (m.resolved) return m.payload?.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';
   const e = expeditionById(state, m.payload?.expeditionId);
-  if (!e) return '';
-  const ours = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  const them = m.payload.enemies ?? 3;
-  const risk = ours.length > them ? 'low' : ours.length === them ? 'moderate' : ours.length === them - 1 ? 'high' : 'extreme';
-  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} of ours against ${them} · ${risk} risk`,
-    when: 'They wait for you',
-    rows: fightRows(m, { title: 'Pull out', line: 'Everyone home unhurt with what they found.', cost: 'The goal partly met at best', label: 'Pull out and come home' }),
-    foot: 'Win the fight and the deal goes through. Cautious and steady never lose anyone without asking you.' });
+  const fight = e && nextFight(e);
+  if (!fight) return '';
+  const all = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
+  const ours = all.filter((o) => ['healthy', 'light'].includes(o.condition.injury));
+  const out = all.filter((o) => !ours.includes(o));
+  const hurt = ours.filter((o) => o.condition.injury === 'light');
+  const carry = [e.haul.cash ? money(e.haul.cash) : '', e.haul.items.length ? `${e.haul.items.length} ${e.haul.items.length > 1 ? 'pieces' : 'piece'} of gear` : ''].filter(Boolean).join(' and ');
+  const { risk } = fightRead(state, e, fight, e.edge, e.crewIds);
+  const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
+  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} against ${m.payload.enemies} · ${risk} risk`,
+    when: 'Until you carry on',
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }),
+    foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they lose half of the ${carry}, and go home without it.` : ' If they are driven off, they go home without it.'}` });
 }
 
 function renderRetirement(m) {
@@ -619,7 +629,7 @@ function renderRetirement(m) {
   const LINE = { stay: 'One more season in the field.', go: 'They leave the crew for good.' };
   const rows = m.options.map((o) => {
     const [title, cost] = splitLabel(o.label);
-    return { id: o.id, title, cost, tone: o.id === 'stay' ? 'out' : '', line: LINE[o.id] ?? 'Out of the field, kept on in the back room.',
+    return { id: o.id, title, cost, tone: o.id === 'stay' ? 'out' : '', line: LINE[o.id] ?? `Out of the field, with a seat at the ${NAMES.backOffice}.`,
       go: `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(o.id)}"` };
   });
   return choiceCard({ key: m.id, art: op ? portrait(op, { size: 150 }) : '', cap: op?.handle ?? '', sub: op ? `${op.role} · on ${money(op.wage)} a week` : '',
@@ -698,6 +708,6 @@ function renderHeatNotice(m) {
     sub: `${p.district ? heatIn(state, p.district) : state.heat}/10 · cash ${money(state.cash)}`, when: 'Before the day moves on',
     rows: [
       { id: 'pay', title: 'Pay the fixer', cost: money(p.cost), tone: 'out', line: `The questions stop. Heat there −${p.cools}.`, go: go('pay'), disabled: pay.disabled, reason: 'Not enough cash.' },
-      { id: 'ride', title: 'Let it ride', cost: `−${WATCHED_PENALTY} on the next job's first crisis roll`, tone: 'risk', line: 'Costs nothing now. The next job you start is watched, then it\'s gone.', go: go('ride') },
+      { id: 'ride', title: 'Let it ride', cost: `−${WATCHED_PENALTY} on the next job's first crisis roll`, tone: 'risk', line: `Costs nothing now. Your next job${p.district ? ` in ${districtName(p.district)}` : ''} is watched, but only that one.`, go: go('ride') },
     ], foot: 'Jobs stay open either way.' });
 }
