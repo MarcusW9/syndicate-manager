@@ -66,6 +66,7 @@
       const pa = A && [...A.at], pb = B && [...B.at], { after } = k;
       switch (s.do) {
         case 'special': {
+          if (s.look === 'ricochet') window.Acting.ricoRoute?.(s.targets);
           if (!A?.f || k.out(A)) return true;
           const t = k.all.get(s.targets?.[0]); if (t) k.look(A, t.at);
           if (s.look === 'ping') act(A, k, [[0, WRIST, 500]], s.dur / 1000 + 0.5);

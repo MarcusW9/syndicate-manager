@@ -20,5 +20,6 @@ Owner: "do you want to do all the moves, abilities and how they appear", after t
 
 - `moves.js`: the 33 moves, their notes, and the made-up round each one plays.
 - `acts.js`: the proposal, all of it (`muzzle`, `step`, `hold`, `frame`). What gets picked is built from here.
+- `ricochet.js`: Ricochet's three looks (2026-12-26, the owner: "it looked ok on portraits just look like a drawn line now"): A Hot round, B Off the street, C Follow the round. A move with `looks` in `moves.js` shows each as its own version.
 - `page.js`, `page.css`, `index.html`: the page.
 - `scene.js`, `stage.js`, `stage.css`: made by `node docs/mockups/2026-12-25-moves-on-bodies/build.mjs` (from the repo root) out of the game's own stage, with the hooks `acts.js` needs added at build time. Don't edit them; run it again if the stage changes.

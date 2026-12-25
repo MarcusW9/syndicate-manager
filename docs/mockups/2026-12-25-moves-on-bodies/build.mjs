@@ -23,6 +23,9 @@ const patch = { name: 'moves-patch', enforce: 'pre', resolveId: (id) => (/save\/
   const swap = (a, b) => { if (code.split(a).length !== 2) throw new Error(`patch missed (${code.split(a).length - 1}): ${a}`); code = code.replace(a, () => b); };
   if (id.endsWith('/ui/fightstage.js')) {
     swap('const a = see(s.from); const b = see(s.to);\n        if (!a || !b) break;\n        if (s.from === \'perch\'', 'const b = see(s.to); const a = globalThis.Moves?.muzzle?.(s, b) ?? see(s.from);\n        if (!a || !b) break;\n        if (s.from === \'perch\'');
+    swap("else if (s.look === 'ricochet') ricochet(a, b, s);", "else if (s.look === 'ricochet' && globalThis.Moves?.ricochet?.(a, b, s, { fx, node, gone, landing, reduced: deps.reduced() })) { /* drawn by the mockup */ }\n        else if (s.look === 'ricochet') ricochet(a, b, s);");
+    swap('const fly = sp ? MS.fire * sp.mv.slow :', "const fly = sp ? MS.fire * sp.mv.slow * (sp.look === 'ricochet' ? globalThis.Moves?.ricoPace?.() ?? 1 : 1) :");
+    swap('look(s.focus, { close: !!s.close,', 'look(s.focus, { close: !!s.close || (s.focus?.length === 2 && !!globalThis.Moves?.ricoClose?.()),');
   } else if (id.endsWith('/ui/siteplan.js')) swap('sound: (id, o) => playSound(id,', 'sound: (id, o) => !globalThis.MapMute && playSound(id,');
   else if (id.endsWith('/ui/fightbodies.js')) {
     swap("if (!(s.dur > 0)) return;\n    switch (s.do) {", "if (!(s.dur > 0)) return;\n    globalThis.BodyKit = kit; if (globalThis.Moves?.step?.(s, kit, A, B)) return;\n    switch (s.do) {");

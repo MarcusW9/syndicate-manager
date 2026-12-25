@@ -13,7 +13,7 @@ button,.pick label{min-height:46px;padding:8px 14px;border:1px solid var(--line)
 button:hover,.pick label:hover{border-color:var(--cy)}button[aria-pressed=true]{background:#123a3b;border-color:var(--cy)}
 .key{background:var(--red);border-color:var(--red);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding-inline:22px}:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .ctl{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.ctl button{padding-inline:6px}
-.pick{border:0;padding:0;margin:14px 0 8px;display:grid;grid-template-columns:repeat(3,1fr)}legend{color:var(--mut);padding:0;margin-bottom:4px}.pick label{position:relative;display:grid;place-items:center;text-align:center;line-height:1.1;padding-inline:4px}.pick label:has(:checked){background:#123a3b;border-color:var(--cy)}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.pick label:has(:focus-visible){outline:2px solid var(--cy)}
+.pick{border:0;padding:0;margin:14px 0 8px}#opts{display:grid;grid-template-columns:repeat(3,1fr)}legend{color:var(--mut);padding:0;margin-bottom:4px}.pick label{position:relative;display:grid;place-items:center;text-align:center;line-height:1.1;padding-inline:4px}.pick label:has(:checked){background:#123a3b;border-color:var(--cy)}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.pick label:has(:focus-visible){outline:2px solid var(--cy)}
 .say{display:block;color:var(--mut)}.say input,textarea{display:block;width:100%;min-height:46px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:16px/1.4 Inter,sans-serif;padding:8px 12px}
 nav h3{font-size:19px;color:var(--mut);margin:12px 0 4px}nav h3:first-child{margin-top:0}nav div{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}nav button{border:0;text-align:left;font:600 15px/1.25 Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;background:var(--panel)}nav button[aria-current=true]{background:#123a3b;color:#fff}nav small{font-weight:400;font-size:13px;color:var(--cy)}
 .sum{margin-top:28px;display:grid;gap:8px;justify-items:start}.sum h2{font-size:23px}.sum p{color:var(--mut)}
@@ -28,3 +28,11 @@ nav h3{font-size:19px;color:var(--mut);margin:12px 0 4px}nav h3:first-child{marg
 @media(prefers-reduced-motion:reduce){.mv-flame,.mv-ice,.mv-breath{animation:none}}
 .map .tm-labels{display:none}
 .acted .fs-bow{display:none} /* the bow in their hands is the bow */
+.two.is-many{grid-template-columns:repeat(4,auto);width:100%}.two.is-many button{min-width:0;padding-inline:8px;font-size:17px;line-height:1.1}
+@media(max-width:760px){.two.is-many{grid-template-columns:1fr 1fr}}
+/* Ricochet, three ways (ricochet.js) */
+.rc-glow{fill:#ffa62e;opacity:.85;filter:drop-shadow(0 0 2.5px #ff8a1e)}.rc-core{fill:#fffbe6}.rc-star{fill:#fffbe6;filter:drop-shadow(0 0 3px #ffb040);transform-box:fill-box;transform-origin:center;animation:rc-pop .2s ease-out forwards}@keyframes rc-pop{0%{transform:scale(.4)}35%{transform:scale(1.15)}100%{transform:scale(.5);opacity:0}}
+.rc-spark{stroke:#ffd27a;stroke-width:.8;stroke-linecap:round}.rc-spark.is-stone{stroke:#a9afba;stroke-width:1.1}.rc-mark{fill:#7b8290}.rc-dust{fill:#aab0bb;transform-box:fill-box;transform-origin:center;animation:rc-dust .6s ease-out forwards}@keyframes rc-dust{from{opacity:.55;transform:scale(.6)}to{opacity:0;transform:translateY(-4px) scale(2.4)}}
+.rc-case{fill:#d98a4a;stroke:#5a3316;stroke-width:.35}.rc-band{fill:#8a4f22}.rc-shine{fill:none;stroke:#ffe9c4;stroke-width:.5;stroke-linecap:round}.rc-heat{fill:#ffb35a;opacity:.45}
+.rc-air{fill:none;stroke:#e8f1ff;stroke-width:.45;transform-box:fill-box;transform-origin:center;animation:rc-air .5s ease-out forwards}@keyframes rc-air{from{opacity:.75;transform:scale(.5)}to{opacity:0;transform:scale(2.1)}}
+@media(prefers-reduced-motion:reduce){.rc-star,.rc-dust,.rc-air{animation:none}}
