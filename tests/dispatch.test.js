@@ -347,3 +347,32 @@ test('with nothing waiting the card is calm and says so; a raid with no plan bri
   V.openMessageId = null; app.click('nav', 'inbox');
   assert.match(app.html(), /class="dsp-needs " aria-label="Needs you"/);
 });
+
+test('the week counts the runners coming home, not crews, on the day they are back (#402)', async () => {
+  const week = async (n, opts = {}) => {
+    let s = quiet();
+    s.jobs = [];
+    addOffer(s, 'clinic');
+    s = sendOff(s, s.jobs[0].id, s.crew.slice(0, n).map((o) => o.id), 'stealth', 'steady', { callIn: 'never', ...opts });
+    const app = await boot({ state: s });
+    app.click('nav', 'inbox');
+    const html = app.html();
+    const from = html.indexOf('<ol class="dsp-days"');
+    const days = html.slice(from, html.indexOf('</ol>', from)).split('<li ').slice(1).map((d) => d.replace(/^[^>]*>/, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    const home = days.map((d, i) => [s.day + i, d]).filter(([, d]) => /return/.test(d));
+    return { s, home, due: s.awayJobs[0].returnDay };
+  };
+  const two = await week(2);
+  assert.equal(two.home.length, 1, 'one day, once');
+  assert.equal(two.home[0][0], two.due);
+  assert.match(two.home[0][1], /2 runners return$/);
+  const one = await week(1);
+  assert.ok(one.home[0][1].endsWith(`${one.s.crew[0].handle} returns`), one.home[0][1]);
+  // Whoever drives comes home with them, on the same line.
+  const driver = quiet().crew[2].id;
+  const van = await week(2, { van: driver });
+  assert.equal(van.s.awayJobs[0].mission.wheels, driver);
+  assert.match(van.home[0][1], /3 runners return$/);
+  const { upcoming } = await import('../src/core/upcoming.js');
+  assert.ok(!upcoming(van.s).some((i) => i.kind === 'back'), 'nobody on the job gets a line of their own');
+});
