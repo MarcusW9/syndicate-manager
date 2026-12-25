@@ -2010,7 +2010,7 @@ export function playRound(b, rng) {
   // hit by distance (core/fightmap.js coneShare), at least 1. With no map the shot is a plain attack.
   const cone = (r, n, named) => {
     const c = shotgunCone(b, lay, r, n);
-    if (!c) { strike(r, n, named); return; }
+    if (!c?.bodies.length) { strike(r, n, named); return; } // no map, or dropped before the blast with nobody else in the spread: strike says so (2026-12-25, "fires the shotgun at .")
     say('cone', c.out ? 'coneBlastOut' : 'coneBlast', { who: r.handle, enemies: nameList(c.bodies.map((x) => E(x.n))) }, { ...named, enemy: n, targets: c.bodies.map((x) => x.n), origin: c.from, aim: c.aim, half: c.half, reach: c.reach, out: c.out });
     for (const x of c.bodies) strike(r, x.n, { ...named, share: x.share, coneOf: n, ...(c.out ? { coneOut: true } : {}) }, x.aimed ? null : 'cone');
   };

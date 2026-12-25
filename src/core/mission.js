@@ -1595,7 +1595,7 @@ function finish(state) {
     ...(loot2 ? [loot2] : []),
     ...(found ? [found] : []),
   ];
-  const id = `report-${state.day}-${state.rngCounter}`;
+  const id = `report-${state.day}-${state.rngCounter}-${am.jobId}`; // the job too: two crews home on one day may share a counter (2026-12-25)
   const events = am.events ?? [];
   // The people block (owner's pick B, 2026-11-28; core/report.js peopleOf): a line and a word for everyone who came home.
   const placeOf = (op) => (op.id === am.overwatch?.id ? 'overwatch' : op.id === am.wheels ? 'wheels' : op.id === am.standby?.id ? 'standby' : 'inside');
