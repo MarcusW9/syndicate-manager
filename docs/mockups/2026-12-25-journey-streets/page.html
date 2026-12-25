@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Journey streets mockup</title>
+<meta name="claude:search" content="A game art mockup with three side-scrolling streets running at once, each a different order of shops, piers and yards behind three running characters. Switch between Old Town and the Docks, shuffle the trips, change the light, and compare with the single street in the game today.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0a0c0f;--line:#2a303b;--text:#e9ecf1;--muted:#9aa3b5;--red:#ff3d5f;--teal:#3de8d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:20px 16px 48px}
+h1,h2,h3,button{font-family:Rajdhani,"Arial Narrow",sans-serif;font-weight:700}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px}h2{font-size:25px;line-height:1.1;margin:36px 0 4px}h3{font-size:19px;margin:0}
+p{margin:0;max-width:68ch;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button{min-height:44px;padding:0 16px;font-size:17px;color:var(--text);background:#161a21;border:1px solid var(--line);border-radius:2px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}button.go{background:var(--red);border-color:var(--red);color:#14060a}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.trip{margin:0 0 22px}.cap{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin:0 0 6px}.cap span{font-size:14px;color:var(--muted)}
+.stage{position:relative;height:292px;overflow:hidden;background:#07070c;border:1px solid var(--line);contain:strict}
+.lay{position:absolute;left:0;will-change:transform;background-repeat:repeat-x}
+.far{top:0;height:236px;width:calc(100% + 472px);background-size:auto 236px}
+.mid{bottom:78px;height:150px;display:flex}.mid img{height:150px;width:300px;flex:none;display:block}
+.floor{bottom:0;height:80px;width:calc(100% + 400px);background-size:auto 80px}
+.front{bottom:-14px;height:120px;display:flex;z-index:5}.front img{height:120px;width:330px;flex:none}
+.wash{position:absolute;inset:0;pointer-events:none}.wash.air{bottom:78px}
+.figs{position:absolute;left:0;top:0;transform-origin:0 0}.figs>*{position:absolute;left:0;top:0}
+.fig{width:0;height:0;transform-origin:0 0}.sh{width:84px;height:16px;margin:-8px 0 0 -42px;border-radius:50%;background:#000;opacity:.38}
+.fig svg{position:absolute;left:-60px;top:-200px;width:120px;height:210px;overflow:visible}.fig .rd-rim{stroke:#cfe6ff;stroke-width:2;opacity:.45}
+.fig:not(.is-left) :is(.rb,.sf),.fig.is-left :is(.rf,.sb),.fig .pf-blanket,.fig .pf-shadow,.fig:not(.is-shut) .pf-face-shut,.fig.is-shut .pf-face{display:none}
+.night .air{background:rgba(8,14,40,.34)}.night .all{background:rgba(8,14,44,.2)}
+.rain .air{background:rgba(28,58,72,.38)}.rain .all{background:rgba(10,26,36,.26)}
+.morning .air{background:linear-gradient(rgba(108,120,150,.62),rgba(236,170,140,.55))}.morning .all{background:rgba(255,214,186,.1)}
+.drops{position:absolute;inset:-60px 0 0 -60px;display:none;z-index:6;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120'%3E%3Cpath d='M20 0l-6 26M62 34l-6 24M38 74l-6 26M84 92l-5 20' stroke='%23bfe6f2' stroke-width='1.3'/%3E%3C/svg%3E");animation:fall .55s linear infinite}
+.rain .drops{display:block}@keyframes fall{to{transform:translate(-26px,120px)}}.rain .drops{top:-120px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-top:14px}
+figure{margin:0}figure div{background-position:20% 30%;background-size:auto 150%;border:1px solid var(--line)}figure img{display:block;width:100%}figcaption{font-size:15px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.drops{animation:none}}
+@media(max-height:520px) and (min-width:640px){.stage{height:214px}.far{height:180px;background-size:auto 180px}.mid{bottom:66px;height:122px}.mid img{height:122px;width:244px}.floor{height:68px;background-size:auto 68px}.wash.air{bottom:66px}}
+</style></head><body><main>
+<h1>Three trips, three streets</h1>
+<p>Each trip takes six of the district's eight sections in its own order, with its own light. The skyline behind is the one in the game now, and the runners and weapons are examples.</p>
+<div class="bar" id="pick"><button id="b-oldTown" data-to="oldTown">Old Town</button><button id="b-docks" data-to="docks">The Docks</button><button id="b-new" class="go">Three new trips</button><button id="b-stop" aria-pressed="false">Pause</button></div>
+<div id="trips"></div>
+<h2>The street in the game now</h2><p>One picture for the district, the same on every trip.</p><div id="now" style="margin-top:12px"></div>
+<h2 id="count"></h2><p>Each one can stand beside any other.</p><div class="sheet" id="sheet"></div>
+</main><script>{
+/*DATA*/
+/*RIG*/
+/*SCENE*/
+}</script></body></html>
