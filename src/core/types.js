@@ -10,7 +10,18 @@
  * @property {number} social
  * @property {number} piloting
  * @property {number} medical
- * @property {number} cool      Composure under pressure
+ * @property {number} cool      Composure under pressure (shown as Nerve)
+ * @property {number} endurance
+ * @property {number} closeCombat
+ * @property {number} marksmanship
+ * @property {number} demolitions
+ * @property {number} strength
+ * @property {number} agility
+ * @property {number} speed
+ * @property {number} awareness
+ * @property {number} judgement
+ * @property {number} teamwork
+ * @property {number} leadership
  */
 
 /**
@@ -25,6 +36,7 @@
  * @property {number} burnout     0-100. Builds slowly over seasons
  * @property {InjuryState} injury
  * @property {number} injuryDays  Days until recovered (0 when healthy)
+ * @property {boolean} [patched]  The last ten days of a serious wound: they can be sent, at a risk (core/crew.js isPatched)
  */
 
 /**

@@ -39,11 +39,14 @@ import { DILEMMAS } from '../data/dilemmas.js';
 import { SPECIALISATIONS } from '../data/specialisations.js';
 import { noteBowJob } from './specialisations.js';
 import { ZONES } from '../data/incidents.js';
-import { lineText, nameList, chanceWord, enemyLabel } from './fighttext.js';
+import { lineText, storyText, nameList, chanceWord, enemyLabel } from './fighttext.js';
 import * as Fight from './fight.js';
 import { actors, overwatchOp, driver, standbyReady, opById, grow, record, takeWhy, addNeural } from './run.js';
 import { currentStep, advance, exitRun } from './mission.js';
 import { copyState, copyStepState } from './copy.js';
+
+/** Story difficulty: a fight never kills a runner (core/fight.js nobodyDies). */
+const onStory = (state) => state.difficulty === 'story';
 
 /** The fight type a job plays on engine 2, or null (every other job stays on engine 1; a raid builds its own holdHall fight, core/raids.js startRaidFight). */
 export const fightTypeOf = (templateId) => FIGHT_JOBS[templateId] ?? null;
@@ -179,7 +182,7 @@ export function buildBreakout(state, am, tpl, id, zone, diff, able, { ambush = f
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value, ...(canStabilise(wheels) ? { keeps: true } : {}) } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),
     watched: am.callIn !== 'never' && !(am.away && !am.away.command),
-    run: mode === 'run', helpShot: mode === 'hold', help,
+    run: mode === 'run', helpShot: mode === 'hold', help, nobodyDies: onStory(state),
   }, rng);
   // A passed roll on a loud run's guard (mission.js): that guard is put down quietly, and the rest get no shot in round 1.
   if (ambush) { b.ambush = true; Fight.startClose(b); if (b.enemies.length > 1 && Fight.breaks(b.enemies.at(-1).kind)) b.hiredTotal[0] -= 1; if (b.enemies.length > 1) b.enemies.pop(); }
@@ -311,6 +314,7 @@ export function sendHelp(prev) {
 /** The round itself, once nothing is waiting on a call: play it, record it, and see whether the fight is over. */
 function playOn(state, am, rng) {
   const b = am.battle;
+  if (onStory(state)) b.nobodyDies = true; // a fight saved before 2026-12-25 doesn't carry it
   const r = Fight.playRound(b, rng);
   const lines = [...b.startLines, ...r.lines];
   b.startLines = [];
@@ -390,7 +394,7 @@ function clearDowned(state, am, x, { text = null, choice = null, why = null } = 
   x.stable = true;
   setInjury(op, 'serious'); // how bad it is comes out at the fight's end (knockedDown)
   const report = `The crew dragged ${op.handle} into cover and kept fighting one short.`;
-  record(am, { kind: 'decision', text: text ?? lineText('callin.deathsDoor', { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
+  record(am, { kind: 'decision', text: text ?? storyText('callin.deathsDoor', onStory(state), { who: op.handle }), choice: choice ?? `Get ${op.handle} clear and fight on`, why, report, choiceCost: {} });
   am.log.push({ kind: 'bad', text: report });
   am.report = [...(am.report ?? []), report];
 }
@@ -440,7 +444,7 @@ export function foesWord(b) {
 /** What the read depends on, as the cache's key: the save, the step, and everyone who could be in the fight. */
 function backupKey(state, am, able, helpers) {
   const who = (o) => [o.id, o.condition?.injury ?? null, Object.values(o.stats ?? {}), o.gear ?? null, o.build ?? null];
-  return JSON.stringify([state.seed, am.jobId, am.step, state.day, am.orders ?? null, am.insideFloor?.floor ?? null, able.map(who), helpers.map((h) => [...who(h.op), h.delay])]);
+  return JSON.stringify([state.seed, onStory(state), am.jobId, am.step, state.day, am.orders ?? null, am.insideFloor?.floor ?? null, able.map(who), helpers.map((h) => [...who(h.op), h.delay])]);
 }
 const keepBackup = (key, read) => {
   if (backupCache.size > 50) backupCache.clear();
@@ -569,7 +573,7 @@ function endFight(state, am) {
   const told = hurtLine(hurt, b.end.result === 'leftBehind'); // "The crew left X behind." already says who
   // Someone the crew kept fighting for is still dying: say so, every time (owner playtest, 2026-11-28: Plug's death came as a surprise).
   const bleeding = b.runners.filter((x) => x.fightOn && x.down && !x.stable && !x.dead).map((x) => x.handle);
-  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: ${b.runners.some((x) => bleeding.includes(x.handle) && am.patched?.includes(x.id)) ? 'pulling out gives them the best chance' : 'pulling out gets them home alive'}.` : '';
+  const still = bleeding.length ? ` ${bleeding.join(' and ')} ${bleeding.length > 1 ? 'are' : 'is'} still down and bleeding: ${onStory(state) ? 'they will live, but they will be out for weeks' : b.runners.some((x) => bleeding.includes(x.handle) && am.patched?.includes(x.id)) ? 'pulling out gives them the best chance' : 'pulling out gets them home alive'}.` : '';
   // Ghost kills (the Stringer, 2026-12-07; owner's pick 3): no gun went off on the crew's side, a bow put someone down, and a Stringer was in it:
   // the fight leaves less heat on the job. Only heat the job has already earned comes off (a fight adds none of its own: the shots, the van).
   const ghost = ghostOf(am, b);

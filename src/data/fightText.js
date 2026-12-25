@@ -553,6 +553,8 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.hold': 'Hold the {ride}',
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
   'callin.deathsDoor': "{who} is at death's door. Fighting on with them still on the floor could cost their life.",
+  // Story (nobody dies, 2026-12-25): the same lines with what going down costs there instead. core/fighttext.js storyText picks them.
+  'callin.deathsDoor.story': '{who} is badly hurt and still on the floor. They will live, but fighting on over them means 28 days out.',
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',
@@ -597,6 +599,8 @@ export const FIGHT_TEXT = {
   'build.answer.payload.blocked': '{piece} cannot affect the {kinds}.',
   'plan.lossChance': 'Chance someone is killed or left behind: {chance}',
   'plan.lossChanceZero': 'No one is forecast to be killed or left behind under these orders.',
+  'plan.lossChance.story': 'Chance someone is left behind: {chance}',
+  'plan.lossChanceZero.story': 'No one is forecast to be left behind under these orders.',
   // The risk picker. Cautious rounds half up; steady a third, at least 10 HP; a death on cautious or steady only follows a call the player makes.
   'risk.cautious.label': 'Cautious',
   'risk.cautious.description': 'Each runner leaves the fight once they are down to half their HP (rounded up to the nearest 10). If you are watching, the crew asks you first. Someone can still go down, but a death only ever follows a call you make.',
@@ -604,6 +608,9 @@ export const FIGHT_TEXT = {
   'risk.steady.description': 'Each runner leaves the fight once they are down to a third of their HP (rounded up to the nearest 10, and never below 10). If you are watching, the crew asks you first. Someone can still go down, but a death only ever follows a call you make.',
   'risk.committed.label': 'Committed',
   'risk.committed.description': 'They never leave the fight on their own, even with someone down. Fighting on like that can cost a life.',
+  'risk.cautious.description.story': 'Each runner leaves the fight once they are down to half their HP (rounded up to the nearest 10). If you are watching, the crew asks you first. Someone can still go down, but nobody dies on Story.',
+  'risk.steady.description.story': 'Each runner leaves the fight once they are down to a third of their HP (rounded up to the nearest 10, and never below 10). If you are watching, the crew asks you first. Someone can still go down, but nobody dies on Story.',
+  'risk.committed.description.story': 'They never leave the fight on their own, even with someone down. Nobody dies on Story, but anyone who goes down can be out for weeks or left behind.',
   // Buttons
   'button.nextRound': 'Next round',
   'button.changeOrders': 'Change orders',

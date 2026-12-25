@@ -49,7 +49,7 @@ export function likelyIncidents(approach) {
  * would change (`missed`, the share that reaches the fight) and plays the fight only when asked (`fightOf`, once), so a
  * reader can bound the row's level first and play the fight only when the bound leaves the level open.
  */
-function coverRows(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null, leaders = null } = {}) {
+function coverRows(template, crew, approach, { threat = template.threat, overwatch = null, intel = null, wheels = null, jobId = null, leaders = null, nobodyDies = false } = {}) {
   const am = { threat, alert: 0 };
   const kit = overwatch?.op ? overwatchKit(overwatch.op, overwatch.kit) : null;
   const ow = kit ? { kit: overwatch.kit, left: kit.uses } : null;
@@ -57,7 +57,7 @@ function coverRows(template, crew, approach, { threat = template.threat, overwat
   const fightArgs = (diff, zone, finale = false) => ({
     type: template.finaleFight && !finale ? 'holdYard' : FIGHT_JOBS[template.id],
     diff: fightDiff(diff), closed: ZONES[zone]?.open === false, threat, site: template.district, opposition: template.opposition ?? null,
-    job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}),
+    job: template.finaleFight && !finale ? null : template.id, waveKey: jobId, crew, approach, ...(template.pickup ? { ride: template.pickup } : {}), ...(nobodyDies ? { nobodyDies } : {}),
     lead: leaders ? fightLeadOf(leaders.inside ?? null, leaders.chair ?? null, crew) : null, overwatch: ow ? overwatchOf(overwatch.op, ow, zone) : null,
     wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach }).value, ...(canStabilise(wheels) ? { keeps: true } : {}) } : null,
     // The shotgun's cone reads the map (2026-12-16): with one in the crew the read plays on the job's site, as the run will (core/runfight.js fightStage).
@@ -337,7 +337,7 @@ function planParts(ctx, { crew, approach, overwatch = null, kit = null, wheels =
   const owKit = overwatch && (kitsFor(overwatch).includes(kit) ? kit : kitsFor(overwatch)[0]);
   // The leaders (slice 3): the inside leader must be inside; the chair is the overwatch runner on a cyberdeck.
   const leaders = { inside: leader && crew.includes(leader) ? leader : null, chair: chair && chair === overwatch && owKit === 'deck' ? chair : null };
-  const cov = coverRows(ctx.tpl, crew, approach, { threat: ctx.tpl.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel: ctx.intel, wheels, jobId: ctx.job.id, leaders: leaders.inside || leaders.chair ? leaders : null });
+  const cov = coverRows(ctx.tpl, crew, approach, { threat: ctx.tpl.threat, overwatch: owKit ? { op: overwatch, kit: owKit } : null, intel: ctx.intel, wheels, jobId: ctx.job.id, leaders: leaders.inside || leaders.chair ? leaders : null, nobodyDies: ctx.state.difficulty === 'story' });
   return { read, rows: cov.rows, cov, crew, approach };
 }
 
@@ -524,7 +524,7 @@ export function jobRead(state, job, { shortlist = JOSS_SHORTLIST } = {}) {
 export function readKey(state, job, { shortlist = JOSS_SHORTLIST } = {}) {
   const ctx = readContext(state, job);
   const free = state.crew.filter((op) => availability(state, op).ok);
-  return JSON.stringify([job.id, job.templateId, ctx.tpl.threat, ctx.v.inside, ctx.intel, ctx.watched, String(shortlist), free.some((op) => luckyRoll(op, state.day)), free.map(({ history, ...op }) => ({ ...op, condition: { ...op.condition, fatigue: op.condition.fatigue > 60, injuryDays: null } }))]);
+  return JSON.stringify([...(state.difficulty === 'story' ? ['story'] : []), job.id, job.templateId, ctx.tpl.threat, ctx.v.inside, ctx.intel, ctx.watched, String(shortlist), free.some((op) => luckyRoll(op, state.day)), free.map(({ history, ...op }) => ({ ...op, condition: { ...op.condition, fatigue: op.condition.fatigue > 60, injuryDays: null } }))]);
 }
 
 /** A kept read (jobRead's answer under the same readKey) with its crew as this state's people, so nothing stale is shown. */

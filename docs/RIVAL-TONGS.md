@@ -6,9 +6,9 @@ Spec and history live elsewhere: `drafts/PROPOSAL-phase-3.md` part C (C.0 to C.1
 
 ## The idea in six lines
 
-- There is **no league**. Lantern Bay has about six other tongs, peers not gangs, made fresh for each game.
+- Since 2026-12-05 there **is a league**: the city pyramid, 72 tongs with ours in six divisions, made fresh for each game and settled twice a season. They are peers, not gangs. (Before that: about six other tongs and no league.)
 - They work, recruit, rise, fade, fold and form in the background, and people talk about them.
-- The player **never sees a table, position or rating**. You feel where you stand through tier words, the Monday Word, client remarks, and who comes knocking.
+- The player sees a **tong's** division, place and standing, and the Anchor's Book ranks the city's fifty best runners. A runner's **rating is never shown** as a number, only as a place in the Book or a letter from our scout.
 - Rivals **never raid** and never touch heat, halls or opening favours. The Red Lanterns and the Silver Fan stay the turf powers (`core/gangs.js`).
 - Rivals **hold no grudge**. They have a hidden *regard* for you that moves only on explicit acts (poaching, splitting a job).
 - No rival is based in the Silt (owner, 2026-11-08).

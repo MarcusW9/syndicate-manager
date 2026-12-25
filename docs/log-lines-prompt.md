@@ -113,7 +113,7 @@ DISTRICTS (always use these English names):
   2057 telemetry, live odds and illegal betting; hired viewing pods hover over the course
   on race nights; Racing Association officially, Silver Fan in the Undercroft; jobs from
   Fung, Okonkwo and the Ferryman).
-- Opens at District tong rank: the Silt (sinking shanty shelf on the 1994 wreckage,
+- Opens with the tong's third hall: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not
   yet worth taking; AHL surveys it every week).

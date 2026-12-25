@@ -410,7 +410,7 @@ export const wavesVary = (waves = []) => waves.some((w) => Array.isArray(w.count
  * the van. waveKey: the offer's id, which draws the job's wave ranges (resolveWaves). rng: the run's stream (the enemies' decks are shuffled from it). Orders start as the crew's
  * defaults, visible and editable.
  */
-export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false, foes = null }, rng) {
+export function buildFight({ type, diff, threat = 3, site = 'docks', opposition: forces = null, job = null, waveKey = null, crew, approach, overwatch = null, wheels = null, standbyOp = null, risk = 'steady', watched = false, raid = null, reinforce = null, help = null, lead = null, closed = false, ride = null, spots = null, run = false, helpShot = false, foes = null, nobodyDies = false }, rng) {
   const def = FIGHTS[type];
   const opposition = resolveOpposition(forces, job, waveKey); // a job may list several forces; this offer meets one
   const b = {
@@ -428,6 +428,7 @@ export function buildFight({ type, diff, threat = 3, site = 'docks', opposition:
     // overwatch, a hall's turret); `bowDrops` counts enemies a bow put down. core/runfight.js endFight reads both. A fight saved before
     // v109 has neither, and is never quiet.
     quiet: true, bowDrops: 0,
+    ...(nobodyDies ? { nobodyDies: true } : {}), // Story difficulty (2026-12-25): a runner can go down or be left behind, never die (mayDie)
     panes: [], // glass (2026-12-21): the panes shot out, by their spot [x, y] (core/fightmap.js paneSpots)
     // The leaders (slice 3 of the stat line, save v96; core/lead.js, numbers in data/leadership.js): `inside` (a runner's id) lends the rest of
     // the crew `nerve` while they stand (dodgeOf); `chair` { id, handle, left, peek } re-orders a runner to cover an open shot, `left` times a
@@ -2338,7 +2339,7 @@ export function playRound(b, rng) {
       const dmg = Math.min(v.hp, lands); v.hp -= dmg; b.hpLost += dmg;
       if (v.hp <= 0) {
         // A runner pulling out alone dies only when the player ordered that withdrawal by hand; otherwise death's door like anyone else.
-        if (v.leaving && v.ordered) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
+        if (v.leaving && v.ordered && mayDie(b)) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
         else { v.down = true; v.downRound = b.round; v.downBy = e.n; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
       } else { say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp }); coverShot(t, v, e); }
       if (dmg > 0) payback(v, e); // hurt or dropped
@@ -2436,7 +2437,7 @@ export function playRound(b, rng) {
       const bleed = b.type === 'holdHack' && b.stage === 1 && FIGHT.wayOutBleed ? FIGHT.wayOutBleed : { grace: FIGHT.bleedGrace, chance: FIGHT.bleedChance };
       if (!r.down || r.stable || r.aboard || r.dead || r.withdrawn || b.round - r.downRound < bleed.grace) continue;
       if (!(committed(b) || r.fightOn)) continue;
-      if (rng() < bleed.chance) { r.dead = true; say('death', 'bleedOut', { who: r.handle }, { target: r.id, dead: true }); }
+      if (rng() < bleed.chance && mayDie(b)) { r.dead = true; say('death', 'bleedOut', { who: r.handle }, { target: r.id, dead: true }); }
     }
   }
 
@@ -2524,7 +2525,7 @@ function checkEnd(b, rng, say) {
     if (b.run) { for (const r of who) r.aboard = true; return finish(b, 'won', 'end.runOut', {}, liftKey(b, 'end.runOut')); }
     // Left behind: standing or down, they are missing (spec 8). On committed a runner left down may not make it.
     for (const r of who) { r.left = true; b.left.push(r.id); }
-    if (committed(b)) for (const r of who) if (r.down && !r.dead && rng() < FIGHT.leftDownDeath) { r.dead = true; say('death', 'leftDead', { who: r.handle }, { target: r.id, dead: true }); }
+    if (committed(b)) for (const r of who) if (r.down && !r.dead && rng() < FIGHT.leftDownDeath && mayDie(b)) { r.dead = true; say('death', 'leftDead', { who: r.handle }, { target: r.id, dead: true }); }
     return finish(b, 'leftBehind', 'end.leftBehind', { who: nameList(who.map((r) => r.handle)) });
   };
   // Nobody standing outside with someone down, and nobody in the van able to climb back out: they are left.
@@ -2686,7 +2687,8 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
     (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.steady ?? 0, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
     b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs,
-    ...(b0.runners.some((r) => r.patched) || b0.overwatch?.patched ? [b0.runners.map((r) => [r.patched ?? false, r.keeps ?? false]), b0.overwatch?.patched ?? false, keptFromOutside(b0)] : [])]); // the shotgun's cone reads the map (2026-12-16)
+    ...(b0.runners.some((r) => r.patched) || b0.overwatch?.patched ? [b0.runners.map((r) => [r.patched ?? false, r.keeps ?? false]), b0.overwatch?.patched ?? false, keptFromOutside(b0)] : []),
+    ...(b0.nobodyDies ? ['nobodyDies'] : [])]); // the shotgun's cone reads the map (2026-12-16)
 }
 
 const oddsCache = new Map();
@@ -2735,10 +2737,14 @@ export function fightTally(b0, runs = FIGHT.oddsRuns) {
   return t;
 }
 
+/** Whether this fight can kill a runner: never on Story (b.nobodyDies). The dice are still rolled, so nothing else in the fight moves. */
+const mayDie = (b) => !b.nobodyDies;
+
 /** Someone outside the fight, on overwatch or in the van, who can keep a downed runner alive. */
 const keptFromOutside = (b) => !!(b.wheels?.keeps || (b.overwatch?.keeps && !b.overwatch.down));
 /** The chance, after this fight, that a patched-up runner who went down in it dies of the old wound (core/crew.js HURT; core/mission.js finish rolls it). */
 function patchedLoss(b) {
+  if (!mayDie(b)) return 0;
   let safe = 1;
   for (const r of b.runners) if (r.patched && r.down && !r.dead && !r.left) safe *= 1 - patchedRisk(keptFromOutside(b) || b.runners.some((x) => x.id !== r.id && x.keeps && !x.down && !x.dead));
   if (b.overwatch?.patched && b.overwatch.down) safe *= 1 - patchedRisk(!!b.wheels?.keeps || b.runners.some((x) => x.keeps && !x.down && !x.dead));

@@ -8,7 +8,7 @@
 
 import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX, ALERT_FIGHT } from '../data/incidents.js';
 import { DISTRICT_INCIDENTS } from '../data/districtIncidents.js';
-import { crewRoll, effectiveStat } from './crew.js';
+import { crewRoll, effectiveStat, INJURY_DAYS } from './crew.js';
 import { successChance, rollTarget } from './risk.js';
 import { overwatchKit, baseKit } from './gear.js';
 import { BATTLE } from '../data/battle.js';
@@ -118,7 +118,7 @@ export function bestSave({ victim, able, overwatch, overwatchOp, zone, diff }) {
  * (slice 3): at max alert they can join the inside team (the alert stays up); for someone badly
  * hurt they can go in, get them out and take their place.
  */
-export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, backup = null, crewNames = null, ride = 'van', oldWound = null } = {}) {
+export function decisionChoices(pending, { patient = null, standby = null, raid = false, engine2 = false, canClear = false, backup = null, crewNames = null, ride = 'van', oldWound = null, story = false } = {}) {
   // A fight's call-ins (slice 6; core/battle.js). At death's door the safe way is listed first.
   // In a raid on a hall (core/raids.js) pulling back is walking out the back: the hall's costs.
   const pullBack = raid ? 'Everyone gets out by the back stairs (a parting shot can hurt, never kill). We lose what was kept there, pay for repairs, and the hall is shut for a week.'
@@ -134,7 +134,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
       ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${who} out`, cost: `${standby.handle} drags ${who} clear and takes their place in the fight.` }] : []),
       // The middle way (2026-12-15, owner: "not guaranteed to pull back"): a fight-2 crew with someone still standing drags them into cover and fights on one short.
       ...(engine2 && canClear ? [{ id: 'clear', label: `Get ${who} clear and fight on`, cost: `${who} is dragged into cover, out of danger, and sits out the rest of the job. The rest fight on one short.` }] : []),
-      { id: 'fight', label: `Keep fighting with ${who} down`, cost: `${who} could die unless someone stabilises them in time.`, push: true },
+      { id: 'fight', label: `Keep fighting with ${who} down`, cost: story ? `${who} will live, but needs ${INJURY_DAYS.serious} days to heal.` : `${who} could die unless someone stabilises them in time.`, push: true },
     ]);
   }
   if (pending.kind === 'standoff') {

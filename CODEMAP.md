@@ -42,6 +42,8 @@ How battles work (both engines, every number, the death rule): `docs/BATTLES.md`
 - The layer rules (core pure, `src/ui/` the only DOM, `save.js` the only storage, content as data) are in `CLAUDE.md` "Architecture"; `tests/layers.test.js` holds them (core and data import no ui or save file; core uses no page, storage or `Math.random`).
 - Every roll is `d20 + stat >= 10 + difficulty` (`core/risk.js` `successChance`). Randomness: `nextRng(state)` (`core/random.js`, moves the state's counter) or `makeRng(seed)` (`core/rng.js`, doesn't). Never `Math.random()` in core.
 
+- Data files with no line of their own below, all in `src/data/`: `approaches.js` (the four approaches), `districts.js`, `districtCrises.js`, `districtIncidents.js`, `twists.js`, `rookieCrises.js`, `situations.js` (crisis tags), `sideTasks.js`, `earnedTraits.js` (traits earned on jobs; `traits.js` holds the born ones), `growthLines.js`, `economy.js` (wages and rent), `partner.js` (Joss's lines), `operatives.js` (the authored five, now only a test crew). Also `src/config/names.js` (every placeholder name) and `src/offline/serviceWorker.js` (offline play).
+
 ## The run, in order
 `startMission` builds `am` (the active mission, `state.activeMission`): a **queue** of steps, `beat | zone | incident | crisis | battle`, and `am.step` points at the next one. One function per step type, all returning a new state:
 

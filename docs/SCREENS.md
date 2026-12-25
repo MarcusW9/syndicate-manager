@@ -1,10 +1,10 @@
 # Screens: what lives where
 
-A sitemap of the app as of 2026-11-09, for rethinking the layout. Source: `renderScreen()` and `render()` in `src/ui/app.js`. Keep it current when content moves between tabs (one line per move). Why something moved goes in the `DESIGN.md` log; how it looked goes in `docs/screenshots/`.
+A sitemap of the app, first written 2026-11-09 and kept current since (checked 2026-12-25). Source: `renderScreen()` and `render()` in `src/ui/app.js`. Keep it current when content moves between tabs (one line per move). Why something moved goes in the `DESIGN.md` log; how it looked goes in `docs/screenshots/`.
 
 ## Layout rules (2026-11-09, the navigation rework)
 
-The target the rework is moving the app towards, one commit at a time (the plan is in `HANDOFF.md`). The sitemap below is the app **as it is now**; "Moves" says what each commit changed.
+The rules the navigation rework set, finished 2026-11-09 and still followed. The sitemap below is the app **as it is now**; "Moves" says what each commit changed.
 
 1. **Tabs are nouns.** Today: what needs me. City: what's happening out there. Tong: what we've built. Crew: who we have and who we could get. Jobs: what work there is.
 2. **One home per page.** A page always opens on its home tab, whichever tab the link was on; links elsewhere are shortcuts to that home. This does not limit actions: take-the-call can still work from several places. The lookup is `HOMES` in `src/ui/nav.js`; a move updates it in the same commit.
@@ -131,7 +131,7 @@ Every page now has one home (`HOMES` in `ui/nav.js`). What remains is on purpose
 | --- | --- | --- | --- |
 | Crews out (away jobs) | City › Map (the full cards, mini maps, Take the call) | Today: one line with the count of calls waiting, linking to City › Map | The attention feed points at the page. The call can be taken from either (and from the call-in message on Today). |
 | Raids on halls | City › Map (Out now, rings on the map) | Today: alerts, and the call or warning message | A raid at the door is something waiting on the player (Today's count); it is fought on the watch screen. |
-| Heists | Jobs › Heists (the card and steps; prep and finale jobs on the Board) | City › Map: a marker; Today: Monday's and Sunday's lines | Both link to Jobs › Heists. |
+| Heists | Their contact's client page, Jobs › Clients (the card; prep and finale jobs on the Board; no sub-tab or map marker since 2026-12-04) | Today: Monday's and Sunday's lines | A line in the attention feed points at the page. |
 
 (Halls, the tongs, free names and recruiting, the Armoury, districts and clients each have one home and only links elsewhere: see Moves above.)
 

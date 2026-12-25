@@ -1,5 +1,7 @@
 # Plan: the climb (rookie start) and getting attached to your crew
 
+> **Finished (status, 2026-12-25):** steps 0 to 2 are built. Step 3 (relationships) was never built as written; partners, the bond two runners form over 12 jobs, came instead. Kept for the reasoning; numbers below are from when it was written.
+
 Agreed 2026-10-25, from the owner's first playtest: "I don't feel invested in
 character development. The starting crew already seems strong. We should start
 on rookie jobs with a novice squad, to give the sense of a long way to climb.

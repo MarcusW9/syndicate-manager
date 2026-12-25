@@ -22,8 +22,10 @@ export const asking = (plan) => (hurtOn(plan).length ? ['send-job', 'start-job']
 const names = (list, last = 'and') => (list.length > 1 ? `${list.slice(0, -1).join(', ')} ${last} ${list.at(-1)}` : list[0]);
 const oneIn = (helped) => `1 in ${Math.round(1 / patchedRisk(helped))}`;
 const keepersOf = (plan, id) => onPlan(plan).filter((o) => o.id !== id && canStabilise(o));
+/** Nobody dies on Story: there, what going down hurt costs is the days (2026-12-25). */
+const onStory = () => state.difficulty === 'story';
 /** The chance on a candidate's card in the picker, with the plan's others along. */
-export const hurtOdds = (plan, op) => `${oneIn(keepersOf(plan, op.id).length > 0)} chance they die if they go down`;
+export const hurtOdds = (plan, op) => onStory() ? `${INJURY_DAYS.serious} days to heal if they go down` : `${oneIn(keepersOf(plan, op.id).length > 0)} chance they die if they go down`;
 
 export const patchedTag = (text = 'Patched up') => `<span class="hurttag">${esc(text)}</span>`;
 export const healDays = (op) => `${op.condition.injuryDays} ${op.condition.injuryDays === 1 ? 'day' : 'days'} to heal`;
@@ -32,7 +34,7 @@ export const healDays = (op) => `${op.condition.injuryDays} ${op.condition.injur
 export function hurtLine(plan) {
   const hurt = hurtOn(plan);
   if (!hurt.length) return '';
-  return `<p class="hurtline"><b>${esc(names(hurt.map((o) => o.handle)))} ${hurt.length > 1 ? "aren't" : "isn't"} healed</b> and could die on this job.</p>`;
+  return `<p class="hurtline"><b>${esc(names(hurt.map((o) => o.handle)))} ${hurt.length > 1 ? "aren't" : "isn't"} healed</b> and ${onStory() ? `will need ${INJURY_DAYS.serious} days to heal if they go down` : 'could die on this job'}.</p>`;
 }
 
 /** What going down means, a sentence for each set of odds: runners who share who can keep them alive share the sentence. */
@@ -58,7 +60,7 @@ export function hurtAsk(plan, action, sendKey) {
   return `<div class="hurtask" role="group" aria-label="Send them hurt?">
       <div class="hurtask__box">
         <h3>${esc(names(hurt.map((o) => o.handle)))} ${hurt.length > 1 ? "aren't" : "isn't"} healed</h3>
-        ${oddsLines(plan, hurt)}
+        ${onStory() ? '' : oddsLines(plan, hurt)}
         <p class="hurtask__more">If ${esc(they)} is hurt again, the wound takes ${INJURY_DAYS.serious} days to heal.${plan.approach === 'loud' ? ' On a loud job, that happens more often than not.' : ''}</p>
         <ul>${hurt.map((op) => `<li>${face(op, 'sm')}<span><b>${esc(op.handle)}</b>${patchedTag(healDays(op))}</span><button data-action="hurt-replace" data-id="${esc(op.id)}" aria-label="Replace ${esc(op.handle)}">Replace</button></li>`).join('')}</ul>
       </div>
