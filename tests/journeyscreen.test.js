@@ -17,7 +17,7 @@ function out(seed, days) {
 }
 const open = async (state) => { const app = await boot({ state }); app.click('nav', 'jobs').click('jobs-tab', 'expeditions'); const id = expeditionsOut(state)[0].id; app.click('journey-open', id); return { app, id }; };
 
-test('opened from Trips: the day, each runner, the haul, and a small fight to see again', async () => {
+test('opened from Jobs › Journeys: the day, each runner, the haul, and a small fight to see again', async () => {
   const s = out(3, 5);
   const { app, id } = await open(s);
   assert.match(app.html(), /Journey: a weapon/);

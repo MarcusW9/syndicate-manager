@@ -31,7 +31,7 @@ Playable and endless. What shipped is listed, newest first, in `docs/changelog/`
 - 116 jobs at five threat levels, from 14 clients whose trust in you moves. Harder work opens as your reputation grows. Some jobs run for days, over several maps.
 - Plan a job on the squad board: an approach (stealth, tech, loud or con), who goes inside, overwatch, wheels, standby and their orders. The plan shows the risk before you send anyone.
 - Watch the job on its own map, or let the crew run it and call you in for the big decisions. Several crews can be out at once.
-- Side work, security posts, and journeys (Jobs › Trips): 7 to 11 days with three to five fights, the small ones watched on the street and the last, big one on the map.
+- Side work, security posts, and journeys (Jobs › Journeys): 7 to 11 days with three to five fights, the small ones watched on the street and the last, big one on the map.
 
 **Fights**
 - Played in rounds on the job's map, with cover, gear and orders. Enemies are gangs, police, corporate security and drones. Seven Glass Heights jobs are fought on a tower floor, and two Old Town jobs on the roofs.

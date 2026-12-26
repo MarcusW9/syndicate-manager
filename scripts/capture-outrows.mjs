@@ -1,6 +1,6 @@
 // Capture (2026-11-26, crews out as rows that open, ui/outrows.js): City › Map's Out now with a job calling in, an
 // expedition and side work out, all closed; then the expedition opened; then two across at tablet width; and Jobs ›
-// Trips. Builds the state with the game's own core and loads it into the page.
+// Journeys. Builds the state with the game's own core and loads it into the page.
 // Run: node scripts/capture-outrows.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { addOffer, templateById } from '../src/core/jobs.js';

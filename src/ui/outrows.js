@@ -13,7 +13,7 @@ import { logDetails, whereButton } from './today.js';
 import { esc, face } from './shared.js';
 import { state, V } from './view.js';
 
-const KIND = { job: 'Job', trip: 'Trip', side: 'Side' };
+const KIND = { job: 'Job', trip: 'Journey', side: 'Side' };
 const opsOf = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 const backDay = (day) => calendar(day).weekday;
 
@@ -23,7 +23,8 @@ export function jobRow(c) {
     key: `job-${c.jobId}`, kind: 'job', name: c.name, crewIds: c.crewIds, day: c.day, days: c.days, returnDay: c.returnDay,
     district: c.district, waiting: c.waiting, log: c.log, lines: c.lines,
     status: `${c.phase} · ${{ call: c.fight ? 'a fight: watch it?' : 'calling you', hurt: 'someone hurt', low: 'lying low', on: 'on track' }[c.status]}`,
-    action: c.waiting ? { label: c.fight ? 'Watch fight' : 'Take call', action: 'take-call', id: c.jobId } : null,
+    action: c.waiting ? { label: c.fight ? 'Watch fight' : 'Take call', action: 'take-call', id: c.jobId } : c.road ? { label: 'Watch them', action: 'road-open', id: c.jobId } : null,
+    road: c.road && c.waiting ? c.jobId : null, // calling: the row's link is the call, so the street is one tap further in
     map: crewOutMap({ site: c.site ?? siteFor(c.district, c.jobId, c.templateId), zone: c.zone, crew: c.inside, overwatch: c.overwatch, wheels: c.wheels, calling: c.waiting, esc }),
   };
 }
@@ -93,6 +94,7 @@ function row(r) {
             ${logDetails(r.log)}
             <div class="outrow__foot">
               ${r.district ? whereButton(r.district) : ''}
+              ${r.road ? `<button class="linkbtn" data-action="road-open" data-id="${esc(r.road)}">Watch them</button>` : ''}
               ${r.pull && !r.waiting ? `<button class="linkbtn" data-action="exp-pull" data-id="${esc(r.pull)}">Bring them home</button>` : ''}
             </div>
           </div>

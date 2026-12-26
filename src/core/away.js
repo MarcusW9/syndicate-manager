@@ -280,6 +280,7 @@ export function crewsOut(s) {
       log: am.advlog?.log ?? [], // the days out so far (core/advlog.js), for the card's full log on tap
       // Where they are on the job's site, for the card's mini map (ui/minimap.js).
       site: runSite(am, tpl), // the map they are on now: a multi-map job's stop has its own (multimap.js runSite)
+      road: !!mapsOf(tpl, am), // it makes stops on the way: it has a screen of its own to watch (core/jobroad.js, 2026-12-26)
       templateId: am.templateId, zone: am.zone ?? 'start', inside: am.crewIds.length, overwatch: !!am.overwatch, wheels: !!am.wheels,
     };
   });

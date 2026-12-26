@@ -1,6 +1,6 @@
 // Journeys (owner, 2026-12-24, drafts/PROPOSAL-journeys.md; expeditions until save v148, and still that in the code and the save). Pure logic.
 //
-// Our own tong's errands: a crew goes out for a week or more to get something specific (a weapon, cash, a recruit), sent from Jobs › Trips,
+// Our own tong's errands: a crew goes out for a week or more to get something specific (a weapon, cash, a recruit), sent from Jobs › Journeys,
 // not the board. No client, no pay, no fame: the goal is the reward, and it is behind the last fight, the big one.
 //
 // The fights are the journey: `e.fights`, three to five, one every other day, settled when the crew sets out (planFights: who, how many, on
@@ -204,7 +204,7 @@ export function sendExpedition(prev, { goal, district, crewIds }) {
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} They will be in ${districtText(district)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Trips.`,
+    body: `${g.pitch} They will be in ${districtText(district)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Journeys.`,
     blocking: false, read: true,
   });
   return state;
@@ -275,7 +275,7 @@ function playDay(state, e, d, crew) {
   const roll = crewRoll(crew, stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district: e.district } });
   const die = d20(rng);
   const success = die + roll.value >= 10 + EXPEDITION.difficulty;
-  for (const op of crew) growAway(state, op, crew, stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a trip to ${districtText(e.district)}`);
+  for (const op of crew) growAway(state, op, crew, stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${districtText(e.district)}`);
   // A callback brings back what day 1 named (a third of the time, once there is something to call back).
   const back = rng() < 0.35 ? (e.facts.met ? 'callbackContact' : e.facts.placed ? 'callbackPlace' : null) : null;
   if (success) {
@@ -658,7 +658,7 @@ export function pullOutExpedition(prev, id) {
   return state;
 }
 
-/** Crews on a journey, for Jobs › Trips, City and Today: [{ id, goal, name, district, crewIds, day, days, endDay, log, waiting }]. */
+/** Crews on a journey, for Jobs › Journeys, City and Today: [{ id, goal, name, district, crewIds, day, days, endDay, log, waiting }]. */
 export function expeditionsOut(state) {
   return expeditionsOf(state).active.map((e) => ({
     id: e.id, goal: e.goal, name: GOALS[e.goal].name, district: e.district, crewIds: e.crewIds,

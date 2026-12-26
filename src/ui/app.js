@@ -29,8 +29,9 @@ import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
 import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
-import { journeyCall } from './messages.js';
+import { journeyCall, jobCall } from './messages.js';
 import { renderJourney, mountJourney } from './journey.js';
+import { renderJobRoad, mountJobRoad, roadOf } from './jobroad.js';
 import { expeditionById } from '../core/expeditions.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
@@ -237,6 +238,7 @@ export function render() {
   fitCity(root); // City › Map is one screen on a desktop, its side column scrolling inside (ui/city.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountJourney(root); // a journey's street (ui/journey.js): the runners keep running across redraws; a no-op elsewhere
+  mountJobRoad(root, render); // a long job's days on the same street (ui/jobroad.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast
   fitGearArt(root); // the squad board's gear drawings fill their cells
@@ -465,7 +467,8 @@ function renderScreen() {
     return `<div class="jobsplit"><div class="jobsplit__plan">${body}</div><div class="jobsplit__side"><div class="jobsplit__list">${renderJobs('board')}</div>${V.planBarHtml}</div></div>`;
   }
   if (V.journey && !expeditionById(state, V.journey)) V.journey = null; // they are home
-  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : V.journey && expeditionById(state, V.journey) ? renderJourney(expeditionById(state, V.journey), journeyCall(V.journey)) : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
+  const road = V.screen === 'jobs' && !V.sidePlan ? roadOf(V.road) : null; if (!road) V.road = null; // home, or a page of its own again
+  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : road ? renderJobRoad(road, jobCall(V.road)) : V.journey && expeditionById(state, V.journey) ? renderJourney(expeditionById(state, V.journey), journeyCall(V.journey)) : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
   if (V.screen === 'city') return renderCity();
   if (V.screen === 'lore') return renderLore();
   if (V.screen === 'settings') return renderSettings();

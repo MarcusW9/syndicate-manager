@@ -1,4 +1,4 @@
-// Capture (journeys, 2026-12-24; their own screen, 2026-12-25): Jobs › Trips with the three goals; the plan for a weapon with three picked;
+// Capture (journeys, 2026-12-24; their own screen, 2026-12-25): Jobs › Journeys with the three goals; the plan for a weapon with three picked;
 // two crews out (one on day 5 with its log opened); Today and the call before the big fight, with a haul; the fight on screen; the finished
 // fight; the report when a weapon journey comes home; the journey's own screen: a small fight on the street in each district, on the road,
 // the big fight waiting, on the way home, and the report opening when they are brought home from it. Builds the states with the game's own core and loads them into the page.

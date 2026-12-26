@@ -2,7 +2,7 @@
 // revised). The promises: City › Map shows one row per crew out, whatever the kind (a hands-off job, an expedition,
 // side work), a crew calling you first; each row has the faces, the kind and the day, and a track one segment a day;
 // a crew's action is a small link (take the call), never a filled button; a row opens in place, one at a time, with
-// the faces at full size, the back day and the goal; Jobs › Trips shows the same rows for expeditions. Run with: npm test
+// the faces at full size, the back day and the goal; Jobs › Journeys shows the same rows for expeditions. Run with: npm test
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,7 +48,7 @@ test('City › Map: one row per crew out, a call first, its action a link', asyn
   const list = html.slice(html.indexOf('class="crewsout outrows"'), html.indexOf('</ul>', html.indexOf('class="crewsout outrows"')));
   assert.doesNotMatch(list, /class="btn/, 'no filled button in Out now');
   assert.match(html, /Job · day \d+ of \d+/, 'a job row says its kind and day');
-  assert.match(html, /Trip · day \d+ of \d+/, 'so does a trip');
+  assert.match(html, /Journey · day \d+ of \d+/, 'so does a trip');
   assert.match(html, /class="outrow__track"[^>]*style="--days:\d+"/, 'a track one segment a day');
   assert.doesNotMatch(html, /<details open/, 'every row starts closed');
 });
@@ -76,7 +76,7 @@ test('a row opens in place, one at a time, and the trip shows its goal and back 
   assert.doesNotMatch(app.html(), /<details open/, 'tapped again, it closes');
 });
 
-test('Jobs › Trips shows the same rows for expeditions only', async () => {
+test('Jobs › Journeys shows the same rows for expeditions only', async () => {
   const s = busy();
   const app = await boot({ state: s });
   app.click('nav', 'jobs');
