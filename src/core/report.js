@@ -223,6 +223,7 @@ export function peopleOf(events, { crew = [], standby = null, hurt = {}, grew = 
       if (!pieces.length && t.miss.length) pieces = [t.miss[0].report ?? t.miss[0].text].filter(Boolean);
       if (!pieces.length) pieces = [c.place === 'standby' ? L.calledIn : QUIET_LINES[c.place] ?? QUIET_LINES.inside];
     }
+    if (c.place === 'uncalled' && pieces[0] !== QUIET_LINES.uncalled) pieces.unshift(QUIET_LINES.uncalled); // nobody sent for them (2026-12-25)
     if (!badnight && hurtText) pieces.push(hurtText); // a hurt protector: the injury, said plainly
     const short = !badnight && hurtText ? `${firstSentence(pieces[0])} ${hurtText}` : badnight ? [firstSentence(pieces[0]), hurtText && pieces[0] !== hurtText ? hurtText : null].filter(Boolean).join(' ') : firstSentence(pieces[0]);
     return { id: c.id, handle: c.handle, role: c.role ?? null, place: c.place, word, wordText: W[word], line: pieces.join(' '), short, grew: grew[c.id] ?? [],

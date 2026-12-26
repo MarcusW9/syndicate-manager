@@ -1686,6 +1686,11 @@ function migrate(state) {
     for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) { m.patched ??= []; m.patchedDown ??= []; }
     state.version = 150;
   }
+  if (state.version === 150) {
+    // v151 (2026-12-25; DESIGN.md "A runner nobody sent for"): a job may keep who turned up uncalled in one of its fights (`uncalled`), and a
+    // fight's runner may be one of them (`guest`). Nothing to fill: a job or a fight saved before this has had nobody turn up.
+    state.version = 151;
+  }
   repairCrewsOut(state);
   return state;
 }

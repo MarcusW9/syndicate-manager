@@ -173,6 +173,8 @@ New and needed:
 
 #### G2. Runners nobody sent for (2026-12-19, later)
 
+**First slice built 2026-12-25** (`docs/BATTLES.md` "A runner nobody sent for"): one runner, main jobs. Changed from the text below: a light wound is the worst they take. Not built: pairs and whole crews, the tong's standing, the hint on the hub's map, "Put word out".
+
 The owner: "a degree of luck… a Shadow of Mordor moment where one of your guys might randomly show up… or a squad even", even when nobody was sent, or on top of who was. "More for the feeling of having an awesome squad", and no waiting time after.
 
 - **Luck only adds.** The risk shown never counts on it: a runner left at "Risk alone: High" faced High. That keeps the death rule whole and stops players gambling on it.

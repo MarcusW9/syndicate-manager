@@ -22,6 +22,7 @@ import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
 import { getPref } from '../save/save.js'; // the new fight look (Save › Look, 2026-12-22)
+import { face } from './shared.js';
 import { FLOOR_WORDS } from '../data/towers.js';
 import { templateById } from '../core/jobs.js';
 import { guardPosts } from '../core/battle.js';
@@ -63,6 +64,7 @@ export function renderWatch(ui, state, end = '') {
         <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), tilt: getPref('fight-look'), ...placeMood(am) })}
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
+          <div class="watch__uncalled" aria-live="polite" hidden></div>
           <span class="watch__alert" role="img"></span>
           ${(() => { const tag = floorTag(placeSite(am)); return tag ? `<span class="watch__floortag">${ui.esc(tag)}</span>` : ''; })()}
         </div>
@@ -231,6 +233,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     out: opsOf(state, out),
     pace: () => fightPace(live?.state?.activeMission ?? state.activeMission),
     caption: (text, tier) => showCaption(el, text, tier),
+    banner: (x) => showBanner(el, x, opsOf(live?.state ?? state, [x.id])[0]),
     say: (entry) => commentary(el, entry),
     crew: (id) => opsOf(live?.state ?? state, [id])[0] ?? null,
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
@@ -492,6 +495,19 @@ function showCaption(el, text, tier) {
   c.hidden = false;
   clearTimeout(c._t);
   c._t = setTimeout(() => { c.hidden = true; }, 2600);
+}
+
+/** A runner nobody sent for (2026-12-25): a gold banner with their face and what they say, over the map for as long as the stage holds. */
+function showBanner(el, { title, text, hold }, op) {
+  const c = el.querySelector('.watch__uncalled');
+  if (!c || !op) return;
+  const part = (tag, words, cls = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = words; return n; };
+  const pic = part('span', '', 'watch__uncalled-face');
+  pic.innerHTML = face(op, 'lg');
+  c.replaceChildren(part('small', title), pic, part('strong', op.handle), part('q', text));
+  c.hidden = false;
+  clearTimeout(c._t);
+  c._t = setTimeout(() => { c.hidden = true; }, Math.max(1200, hold * speed));
 }
 
 /**
