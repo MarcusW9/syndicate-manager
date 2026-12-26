@@ -7,7 +7,11 @@
 // café, the corner store, two stalls, the joss fire, hover bikes, a crowd under umbrellas; our own roof along the
 // bottom, one of yours at the parapet. One scale for people (36 px on the lane, smaller inside the shops). Seeded,
 // pure strings, no DOM. Replaces the flat oldTownScene in ui/districtArt.js, which re-exports this one.
-import { mix } from './art.js';
+// 2026-12-25: neighbours on the lane and the bridges (ui/districtCrowds.js), bigger signs, neon on six blocks, a doorway
+// wherever a footbridge meets a wall.
+
+import { folk, mix, strollers } from './sceneCrowd.js';
+import { oldTownCrowd } from './districtCrowds.js';
 
 const W = 720; const H = 360;
 const SHADOW = '#1b2340';
@@ -35,7 +39,7 @@ export function oldTownScene() {
   const pick = (a) => a[Math.floor(r() * a.length)];
   const lt = (c, t = 0.45) => mix(c, LIGHT, t);
   const dk = (c, t = 0.45) => mix(c, SHADOW, t);
-  const p = 'ota';
+  const p = 'ota'; const rp = seeded(57);
   let s = `<defs>
     <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060a" /><stop offset="0.6" stop-color="#100f12" /><stop offset="1" stop-color="#18150f" /></linearGradient>
     <radialGradient id="${p}-light" cx="1.05" cy="0.5" r="0.8"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.22" /><stop offset="0.55" stop-color="${LIGHT}" stop-opacity="0.05" /><stop offset="1" stop-color="${LIGHT}" stop-opacity="0" /></radialGradient>
@@ -144,6 +148,9 @@ export function oldTownScene() {
     if (i === 0 || i === 4 || i === 2) { const sx0 = i === 2 ? x + 54 : x + 8; const sw = i === 2 ? 28 : w - 16; s += rect(sx0, STREET - 30, sw, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${sx0} ${y}h${sw}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(sx0, STREET - 30, sw, 1, lt('#2a2d33', 0.4)); }
     if (false) { s += rect(x + 8, STREET - 30, w - 16, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${x + 8} ${y}h${w - 16}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(x + 8, STREET - 30, w - 16, 1, lt('#2a2d33', 0.4)); }
   }
+  { const tc = [CYAN, PINK, FIRE, VIOLET]; const d = ['', '', '', '']; [0, 1, 3, 4, 7, 9].forEach((i, n) => { const [bx, bw] = blocks[i]; const t = Math.max(tops[i], Y0 - 4); d[n % 4] += `M${bx + bw - 0.6} ${STREET - 60}V${t + 1}H${bx + 0.6}`; });
+    s += `<ellipse cx="330" cy="150" rx="470" ry="120" fill="${spill(PINK)}" opacity="0.7" /><ellipse cx="60" cy="200" rx="260" ry="90" fill="${spill(FIRE)}" opacity="0.8" />`;
+    d.forEach((q, n) => { s += `<path d="${q}" stroke="${tc[n]}" stroke-width="3.2" fill="none" opacity="0.2" /><path d="${q}" stroke="${mix(tc[n], '#fff', 0.45)}" stroke-width="0.7" fill="none" />`; }); }
   // cables strung across the alley between the blocks, sagging, a bare bulb on one
   { let cab = ''; for (const [a, b, y, sag] of [[-90, 118, 160, 12], [0, 230, 150, 14], [96, 336, 176, 10], [230, 478, 140, 16], [336, 586, 168, 12], [478, 720, 150, 14], [0, 720, 120, 22], [704, 810, 140, 10]]) cab += `M${a} ${y}Q${(a + b) / 2} ${y + sag * 2} ${b} ${y - 4}`;
     s += `<path d="${cab}" stroke="#16171b" stroke-width="0.8" fill="none" opacity="0.9" />`;
@@ -154,10 +161,10 @@ export function oldTownScene() {
   { let strips = { [PINK]: '', [CYAN]: '', [VIOLET]: '' };
     for (let i = 0; i < blocks.length; i++) { const [x, w] = blocks[i]; for (let y = Math.max(tops[i], 0) + 30; y < STREET - 50; y += 20) if (r() < 0.16) { const c = pick([PINK, CYAN, VIOLET]); const a = x + 6 + Math.floor(r() * 3) * 20; strips[c] += `M${a - 1} ${y + 11.4}h${f(Math.min(w - 12, 20 + r() * 40))}`; } }
     for (const [c, d] of Object.entries(strips)) s += `<path d="${d}" stroke="${c}" stroke-width="3" opacity="0.18" /><path d="${d}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.6" />`; }
-  { const x = 350; const y = 36; const w = 96; const h = 44; // a hologram projected off the mahjong block's wall
+  { const x = 310; const y = 48; const w = 96; const h = 44; // a hologram projected off the mahjong block's wall
     s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="70" ry="40" fill="${spill(CYAN)}" />` + rect(x, y, w, h, CYAN, 'opacity="0.08"') + rect(x, y, w, h, `url(#${p}-scan)`) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${CYAN}" stroke-width="0.5" opacity="0.6" />`;
     s += `<path d="M${x + 14} ${y + 26}Q${x + 22} ${y + 12} ${x + 34} ${y + 20}Q${x + 40} ${y + 14} ${x + 42} ${y + 22}Q${x + 40} ${y + 30} ${x + 34} ${y + 26}Q${x + 22} ${y + 36} ${x + 14} ${y + 26}Z" fill="none" stroke="${PINK}" stroke-width="0.9" ${glow} />`; // a koi
-    s += `<text x="${x + 70}" y="${y + 22}" class="da-neon" fill="${mix(PINK, '#fff', 0.3)}" font-size="10" text-anchor="middle" ${glow}>雲吞麵</text>` + `<text x="${x + 70}" y="${y + 34}" fill="${mix(CYAN, '#fff', 0.4)}" font-size="6" text-anchor="middle" letter-spacing="1" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700" ${glow}>24H · 夜宵</text>`;
+    s += `<text x="${x + 70}" y="${y + 22}" class="da-neon" fill="${mix(PINK, '#fff', 0.3)}" font-size="13" text-anchor="middle">雲吞麵</text>` + `<text x="${x + 70}" y="${y + 34}" fill="${mix(CYAN, '#fff', 0.4)}" font-size="6" text-anchor="middle" letter-spacing="1" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700">24H · 夜宵</text>`;
     s += `<path d="M${x + w / 2} ${y + h}L${x + w / 2 + 6} ${y + h + 40}" stroke="${CYAN}" stroke-width="4" opacity="0.08" /><circle cx="${x + w / 2 + 6}" cy="${y + h + 40}" r="1.2" fill="${CYAN}" ${bloom} />`; }
 
   // --- Block 9's rusted iron stairwell zigzagging up its right-hand side, a bulb on every other landing -----------
@@ -176,7 +183,7 @@ export function oldTownScene() {
   const sign = (x, y, text, c, w = 9, h = null) => {
     const chars = [...text]; const hh = h ?? chars.length * w * 1.05 + 2; const step = (hh - 2) / chars.length;
     let o = `<ellipse cx="${x}" cy="${f(y + hh / 2)}" rx="${f(w + 12)}" ry="${f(hh * 0.85 + 6)}" fill="${spill(c)}" />` + rect(x - w / 2, y, w, hh, '#0c0b10') + `<rect x="${f(x - w / 2 + 0.6)}" y="${f(y + 0.6)}" width="${f(w - 1.2)}" height="${f(hh - 1.2)}" fill="none" stroke="${c}" stroke-width="0.7" ${bloom} />`;
-    chars.forEach((ch, i) => { o += `<text x="${f(x)}" y="${f(y + 1 + step * (i + 0.8))}" class="da-neon" fill="${mix(c, '#ffffff', 0.35)}" font-size="${f(Math.min(step * 0.86, w * 0.86))}" text-anchor="middle" ${glow}>${ch}</text>`; });
+    chars.forEach((ch, i) => { o += `<text x="${f(x)}" y="${f(y + 1 + step * (i + 0.8))}" class="da-neon" fill="${mix(c, '#ffffff', 0.6)}" font-size="${f(Math.min(step * 0.86, w * 0.86))}" text-anchor="middle">${ch}</text>`; });
     o += rect(x + w / 2, y + 2, 5, 0.8, '#2b2f36') + rect(x + w / 2, y + hh - 3, 5, 0.8, '#2b2f36');
     street.push([x, c, w, 0.55]);
     return o;
@@ -185,18 +192,18 @@ export function oldTownScene() {
     const w = [...text].length * size + 6;
     street.push([x + w / 2, c, w * 0.6, 0.35]);
     return `<ellipse cx="${f(x + w / 2)}" cy="${f(y + size / 2 + 1)}" rx="${f(w * 0.75)}" ry="${f(size + 6)}" fill="${spill(c)}" />` + rect(x, y, w, size + 3, '#0c0b10') + `<rect x="${f(x + 0.6)}" y="${f(y + 0.6)}" width="${f(w - 1.2)}" height="${f(size + 1.8)}" fill="none" stroke="${c}" stroke-width="0.6" ${bloom} />`
-      + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#ffffff', 0.35)}" font-size="${size}" text-anchor="middle" ${glow}>${text}</text>`;
+      + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#ffffff', 0.6)}" font-size="${size}" text-anchor="middle">${text}</text>`;
   };
-  s += hsign(612, 84, '九座', LIGHT, 7);
-  s += sign(110, 104, '涼茶', LIGHT) + sign(226, 92, '跌打', PINK) + sign(330, 110, '押', RED, 11) + sign(470, 98, '冰室', CYAN) + sign(580, 116, '麻雀', GREEN);
+  s += hsign(604, 56, '九座', LIGHT, 13);
+  s += sign(110, 146, '涼茶', LIGHT, 13) + sign(226, 56, '跌打', PINK, 17) + sign(330, 104, '押', RED, 18) + sign(470, 110, '冰室', CYAN, 13) + sign(580, 112, '麻雀', GREEN, 17) + sign(-136, 30, '同鄉會', LIGHT, 20);
 
 
   // --- the reference's crowding (owner's picture, 2026-12-02; the feeling, not the angle): signs sticking out from the
   // walls at every height, outline neon shaped like the thing sold, red lanterns strung across the lane ----------------
   { const box = (x, y, text, c, size = 6) => { const w = [...text].length * size + 6; street.push([x + w / 2, c, w * 0.5, 0.25]);
-      return `<ellipse cx="${f(x + w / 2)}" cy="${f(y + size / 2 + 1)}" rx="${f(w * 0.8)}" ry="${f(size + 5)}" fill="${spill(c)}" />` + rect(x - 6, y + size / 2, 6, 0.8, '#2b2f36') + rect(x, y, w, size + 3, '#0c0b10') + rect(x, y, w, size + 3, c, 'opacity="0.18"') + `<rect x="${f(x + 0.5)}" y="${f(y + 0.5)}" width="${f(w - 1)}" height="${f(size + 2)}" fill="none" stroke="${c}" stroke-width="0.5" ${glow} />` + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#fff', 0.4)}" font-size="${size}" text-anchor="middle">${text}</text>`; };
+      return `<ellipse cx="${f(x + w / 2)}" cy="${f(y + size / 2 + 1)}" rx="${f(w * 0.8)}" ry="${f(size + 5)}" fill="${spill(c)}" />` + rect(x - 6, y + size / 2, 6, 0.8, '#2b2f36') + rect(x, y, w, size + 3, '#0c0b10') + rect(x, y, w, size + 3, c, 'opacity="0.18"') + `<rect x="${f(x + 0.5)}" y="${f(y + 0.5)}" width="${f(w - 1)}" height="${f(size + 2)}" fill="none" stroke="${c}" stroke-width="0.5" ${glow} />` + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#fff', 0.6)}" font-size="${size}" text-anchor="middle">${text}</text>`; };
     let o = '';
-    for (const [x, y, t, c] of [[-60, 150, '當舖', RED], [30, 196, '花店', PINK], [60, 120, '理髮', CYAN], [200, 150, '金舖', LIGHT], [250, 206, '藥房', GREEN], [300, 132, '酒吧', VIOLET], [476, 180, '電器', CYAN], [520, 226, '涼粉', PINK], [640, 116, '針灸', GREEN], [740, 170, '按摩', PINK], [760, 210, '夜宵', LIGHT]]) o += box(x, y, t, c, 9);
+    for (const [x, y, t, c] of [[-60, 150, '當舖', RED], [14, 180, '花店', PINK], [232, 184, '藥房', GREEN], [282, 132, '酒吧', VIOLET], [486, 180, '電器', CYAN], [640, 116, '針灸', GREEN], [740, 170, '按摩', PINK], [772, 210, '夜宵', LIGHT]]) o += box(x, y, t, c, 9);
     s += `<g>${o}</g>`;
     // outline neon: a lotus over the shrine, a fish over the fishball stall, a cup over the ice café
     const tube = (d, c, tx, ty, k = 1) => `<g transform="translate(${tx} ${ty}) scale(${k})"><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" opacity="0.25" /><path d="${d}" fill="none" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.8" stroke-linejoin="round" ${glow} /></g>`;
@@ -265,7 +272,7 @@ export function oldTownScene() {
   // the ice café on the ground floor of the mahjong block, open all night: a lit window, two at a table
   { const x = 398; const y = STREET - 32; const w = 64; const h = 26;
     s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="50" ry="16" fill="${spill(CYAN)}" />` + rect(x - 2, y - 2, w + 4, h + 4, '#101214') + rect(x, y, w, h, '#e9e2c0', 'opacity="0.75"') + rect(x, y, w, h, `url(#${p}-door)`);
-    s += human({ x: x + 16, y: y + h + 2, k: 0.66, coat: '#2a3a4a', skin: '#b07a58', arms: 'folded', legs: false, light: CYAN }) + human({ x: x + 42, y: y + h + 2, k: 0.66, coat: '#4a2a2a', skin: '#8a5a3c', hair: '#2a1a14', arms: 'folded', legs: false }) + rect(x + 2, y + h - 9, w - 4, 9, '#3a2a20') + rect(x + 2, y + h - 9, w - 4, 1.4, '#7a5a3a') + `<path d="M${x + 8} ${y + h - 7.6}V${y + h}M${x + w - 8} ${y + h - 7.6}V${y + h}" stroke="#24180f" stroke-width="1.2" />`;
+    s += folk({ x: x + 14, y: y + h + 2, k: 0.72, pose: 'eat', wear: 'jacket', top: '#4a7ab0', lit: CYAN }) + folk({ x: x + 44, y: y + h + 2, k: 0.72, dir: -1, pose: 'talk', wear: 'coat', top: '#b04a4a', hat: 'long', skin: 1, lit: CYAN }) + rect(x + 2, y + h - 9, w - 4, 9, '#3a2a20') + rect(x + 2, y + h - 9, w - 4, 1.4, '#7a5a3a') + `<path d="M${x + 8} ${y + h - 7.6}V${y + h}M${x + w - 8} ${y + h - 7.6}V${y + h}" stroke="#24180f" stroke-width="1.2" />`;
     s += rect(x + 26, y + h - 11, 3, 2, '#fff4dc') + `<path d="M${x + 27.5} ${y + h - 12}q-1 -3 0 -6" stroke="#fff" stroke-width="0.5" fill="none" opacity="0.4" />` + `<path d="M${x + w / 2} ${y}V${y + h}" stroke="#101214" stroke-width="1.4" />` + rect(x, y + 1, w, 0.8, CYAN, `opacity="0.7" ${glow}`);
     street.push([x + w / 2, WARM, w * 0.7, 0.3]); }
   // a corner store under Block 9: shelves, a fridge's cold light, its sign
@@ -276,12 +283,7 @@ export function oldTownScene() {
     s += human({ x: x + 18, y: y + h + 2, k: 0.7, coat: '#2a4a3a', skin: '#a06a48', arms: 'folded', legs: false }) + rect(x + 2, y + h - 8, 36, 8, '#3a3022') + rect(x + 2, y + h - 8, 36, 0.8, lt('#3a3022', 0.4));
     s += hsign(x + 6, y - 12, '士多', RED, 6);
     street.push([x + w / 2, WARM, w * 0.6, 0.3]); }
-  // a neighbour walking home under an umbrella, the same scale as Auntie Fung
-  { const x = 572; const y = STREET + 6;
-    s += `<ellipse cx="${x}" cy="${y + 0.6}" rx="6" ry="1.2" fill="#000" opacity="0.5" />` + poly([[x - 3, y], [x - 2.4, y - 12], [x - 0.4, y - 12], [x, y]], '#16171b') + poly([[x + 0.4, y], [x + 0.8, y - 12], [x + 2.8, y - 12], [x + 3, y]], '#16171b');
-    s += poly([[x - 4.6, y - 11], [x - 5, y - 24], [x - 2, y - 27], [x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11]], '#3a2a30') + poly([[x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11], [x + 3, y - 11]], lt('#3a2a30', 0.4)) + `<circle cx="${x}" cy="${y - 29.4}" r="2.6" fill="#1a1416" />`;
-    s += `<path d="M${x + 1} ${y - 26}L${x + 2} ${y - 38}" stroke="#2a2a2e" stroke-width="0.6" /><path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}Z" fill="#8a2a3a" /><path d="M${x + 6} ${y - 43}Q${x + 12} ${y - 41} ${x + 15} ${y - 36}H${x + 9}Z" fill="${lt('#8a2a3a', 0.4)}" />`;
-    s += `<path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}" stroke="${PINK}" stroke-width="0.5" fill="none" opacity="0.7" ${glow} />`; }
+
 
 
   // --- the street: wet concrete mirroring every light, the alley's steps climbing off to the right ----------------
@@ -352,12 +354,14 @@ export function oldTownScene() {
     s += o; }
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
-    for (const [wx, coat, umb] of walkers) { o += human({ x: wx, y, k: 0.62, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: '#141214' }); if (umb) o += `<g transform="translate(${wx} ${y}) scale(0.62)"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /></g>`; }
+    for (const w of walkers) if (w) r(); o += strollers(a, b, y, 0.66, mix(c, '#fff', 0.45), rp, Math.round((b - a) / 40));
+    // where a bridge meets a wall there is a doorway: a lit lobby in a frame, a canopy over it
+    for (const [dx, side] of [[a - 13, 1], [b, -1]]) if (dx > X0 && dx < X1 - 13) { o += `<ellipse cx="${dx + 6.5}" cy="${y - 10}" rx="20" ry="18" fill="${spill(WARM)}" />` + rect(dx - 1.5, y - 27, 16, 31, '#1c1a20') + rect(dx + 1, y - 24, 11, 24, '#ffcf8a', 'opacity="0.9"') + rect(dx + 1, y - 24, 11, 5, '#fff0d0') + rect(dx + (side > 0 ? 1 : 8), y - 24, 4, 24, '#7a5236', 'opacity="0.75"') + rect(dx + 6, y - 24, 0.8, 24, '#3a2a24') + rect(dx - 3, y - 29, 19, 2.6, '#34303a') + `<path d="M${dx - 3} ${y - 26}h19" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.7" />`; }
     let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
     return o; };
   s += bridge(-150, 140, 130, PINK, [[-110, '#2a2a34', '#1a1a20'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
   s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
-  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+  s += bridge(150, 480, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
 
   // --- stalls on the lane: fishballs on the left, roast meat on the right; tarp roofs with neon edges, bulbs, steam ---
   const stall = (x, base, w, name, c, vendor) => {
@@ -390,17 +394,9 @@ export function oldTownScene() {
     o += `<path d="M-6 -7Q-6 -17 -1 -19L3 -18Q2 -12 2 -8Z" fill="#2a2a34" /><circle cx="0" cy="-21" r="2.8" fill="#14141a" /><path d="M0.6 -22.6h2.4" stroke="${c}" stroke-width="0.9" ${glow} /><path d="M2 -16L9 -9" stroke="#2a2a34" stroke-width="1.8" stroke-linecap="round" />`;
     street.push([x, c, 10, 0.3]);
     return o + '</g>'; };
-  let traffic = bike(176, STREET + 20, 1, CYAN) + bike(616, STREET + 22, -1, PINK);
-  // a crowd on the lane under umbrellas (the reference's busy street at our angle): one scale, nearer a little bigger
-  { const walker = (x, y, k, coat, umb, back = false) => { let o = human({ x, y, k, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68', '#a06a48']), hair: pick(['#141214', '#2a1a14', '#3a3030']), arms: 'down' });
-      if (back) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><ellipse cx="0" cy="-31.6" rx="2.8" ry="3.2" fill="${pick(['#141214', '#2a1a14'])}" /></g>`;
-      if (umb) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /><path d="M6 -45Q12 -43 14 -38H8Z" fill="${lt(umb, 0.35)}" /><path d="M-12 -38Q1 -50 14 -38" stroke="${umb === '#1a1a20' ? CYAN : PINK}" stroke-width="0.4" fill="none" opacity="0.6" /></g>`;
-      return o; };
-    traffic += walker(210, STREET + 8, 1, '#2a2a34', '#1a1a20') + walker(232, STREET + 12, 1.02, '#4a3a30', null, true) + walker(330, STREET + 10, 1.02, '#2a3a3a', '#8a2a3a');
-    traffic += walker(470, STREET + 9, 1.02, '#3a2a3a', '#1a1a20', true) + walker(660, STREET + 12, 1.04, '#2a2a30', '#2a4a6a') + walker(686, STREET + 10, 1.02, '#4a2a2a', null);
-    traffic += walker(-40, STREET + 14, 1.04, '#2a3a2a', '#1a1a20') + walker(-62, STREET + 10, 1.0, '#3a3030', null, true) + walker(780, STREET + 16, 1.06, '#2a2a34', '#6a2a5a'); }
-
-  { const x = 262; const y = STREET + 18; // a delivery pod, a rounded box gliding on its glow, a face on its screen
+  let traffic = bike(424, STREET + 24, 1, CYAN) + bike(668, STREET + 22, -1, PINK);
+  const people = oldTownCrowd(STREET); traffic = people.far + traffic + people.mid;
+  { const x = 314; const y = STREET + 20; // a delivery pod, a rounded box gliding on its glow, a face on its screen
     traffic += `<path d="M${x - 14} ${y - 6}H${x - 60}" stroke="${VIOLET}" stroke-width="2" opacity="0.16" /><ellipse cx="${x}" cy="${y + 2}" rx="12" ry="2" fill="${VIOLET}" opacity="0.35" ${soft} />`;
     traffic += `<rect x="${x - 11}" y="${y - 16}" width="22" height="15" rx="3" fill="#2a2c36" /><rect x="${x + 5}" y="${y - 16}" width="6" height="15" rx="2" fill="${lt('#2a2c36', 0.35)}" />` + rect(x - 8, y - 13, 11, 6, '#0c1018') + `<path d="M${x - 6} ${y - 11}h1.4M${x - 2} ${y - 11}h1.4M${x - 6} ${y - 8.6}q2.2 1.4 4.4 0" stroke="${CYAN}" stroke-width="0.6" fill="none" ${glow} />` + rect(x - 11, y - 3, 22, 1, VIOLET, glow);
     street.push([x, VIOLET, 8, 0.3]); }
@@ -411,7 +407,7 @@ export function oldTownScene() {
   s += traffic;
   for (let k = 0; k < 14; k++) s += rect(X0 + r() * VW, STREET + 6 + r() * 90, 20 + r() * 70, 0.6, '#26272c', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
   // a parked scooter outside the pawnshop
-  { const x = 300; const y = STREET + 16;
+  { const x = 676; const y = STREET + 16;
     s += `<ellipse cx="${x + 12}" cy="${y + 1}" rx="16" ry="2" fill="#000" opacity="0.5" /><circle cx="${x}" cy="${y - 4}" r="4" fill="#0c0c0f" /><circle cx="${x + 24}" cy="${y - 4}" r="4" fill="#0c0c0f" /><circle cx="${x}" cy="${y - 4}" r="1.4" fill="#3a3a40" /><circle cx="${x + 24}" cy="${y - 4}" r="1.4" fill="#3a3a40" />`;
     s += `<path d="M${x - 2} ${y - 8}Q${x + 4} ${y - 14} ${x + 12} ${y - 12}L${x + 20} ${y - 12}L${x + 24} ${y - 20}L${x + 26} ${y - 20}L${x + 26} ${y - 6}L${x + 2} ${y - 6}Z" fill="#7a2a2a" /><path d="M${x + 20} ${y - 12}L${x + 24} ${y - 20}L${x + 26} ${y - 20}L${x + 26} ${y - 6}L${x + 22} ${y - 6}Z" fill="${lt('#7a2a2a', 0.4)}" />`;
     s += rect(x + 2, y - 15, 10, 3, '#1a1a1e') + `<path d="M${x + 25} ${y - 20}L${x + 22} ${y - 26}h-4" stroke="#2a2a2e" stroke-width="1" fill="none" /><circle cx="${x + 26.4}" cy="${y - 17}" r="0.8" fill="#fff4dc" opacity="0.6" />`; }
@@ -426,6 +422,7 @@ export function oldTownScene() {
     for (let i = 0; i < 5; i++) { const px = x + r() * 30 - 4; const py = y - 30 - r() * 50; s += `<rect x="${f(px)}" y="${f(py)}" width="3" height="2" fill="#c9a46a" opacity="0.55" transform="rotate(${Math.round(r() * 80 - 40)} ${f(px)} ${f(py)})" />`; } }
 
 
+  s += people.near;
   // --- our own roof, in front (round 10): the parapet along the bottom, the lane far below beyond it; a water tank, air-con
   // units, the back of a rooftop sign with its glow spilling over, a dish, laundry on a line --------------------------
   { const py = 298; let o = '';
@@ -439,8 +436,8 @@ export function oldTownScene() {
     o += `<ellipse cx="820" cy="${py - 40}" rx="60" ry="40" fill="${spill(PINK)}" />` + rect(790, py - 70, 70, 46, '#0e0d10') + `<path d="M790 ${py - 70}h70v46h-70Z" fill="none" stroke="${PINK}" stroke-width="1.2" opacity="0.7" ${glow} />`;
     let sc = ''; for (const x of [796, 826]) sc += `M${x} ${py - 24}V${py + 4}`; sc += `M796 ${py - 8}L826 ${py - 24}`; o += `<path d="${sc}" stroke="#2a262a" stroke-width="2" />`;
     // a satellite dish and laundry on a line
-    o += `<path d="M150 ${py}V${py - 18}" stroke="#2a282c" stroke-width="1.6" /><ellipse cx="146" cy="${py - 24}" rx="10" ry="12" fill="#3a383e" transform="rotate(-25 146 ${py - 24})" /><path d="M146 ${py - 24}l10 -4" stroke="#2a282c" stroke-width="0.8" />`;
-    o += `<path d="M-40 ${py - 34}Q40 ${py - 26} 110 ${py - 36}" stroke="#3a3a40" stroke-width="0.6" fill="none" />`; for (const [lx, c] of [[-20, '#8a3a3a'], [0, '#c9c2b0'], [24, '#3a5a7a'], [50, '#5a7a4a'], [78, '#c9c2b0']]) o += rect(lx, py - 31 + Math.abs(lx - 35) * 0.04, 12, 16 + r() * 6, c, 'opacity="0.8"');
+
+
     s += o; }
 
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---

@@ -7,7 +7,9 @@
 // mirroring the lights only, and the field on the near straight heading for the winning post. One of yours watches from
 // the Old Stand's stair landing. Seeded, pure strings, no DOM. Replaces the flat basinScene in ui/districtArt.js, which
 // re-exports this one.
-import { mix } from './art.js';
+// 2026-12-25: the Old Stand is full of people in colour, kept darker than the horses.
+
+import { mix } from './sceneCrowd.js';
 
 // The galloping horse used in the Basin scene: a silhouette facing right, ground at y 0, about 50 long.
 // Two stride poses (a, b) so a field of horses isn't all in step.
@@ -177,7 +179,13 @@ export function basinScene() {
   extraDefs += `<clipPath id="${p}-sb"><path d="${body}" /></clipPath><clipPath id="${p}-sl"><path d="${lower}" /></clipPath>`;
   { const tile = (id, w, h, rows, across, dy, cols, bodies) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.12) continue; const cx = (k + 0.5) * (w / across) + (row % 2) * (w / across / 2) + (r() - 0.5) * 0.6; const cy = 1.4 + row * dy; t += `<circle cx="${f(cx % w)}" cy="${f(cy)}" r="1.15" fill="${pick(cols)}" />`; if (bodies) t += rect((cx % w) - 0.8, cy + 1, 1.6, 3.2, pick(bodies)); } return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
     // Heads as repeating tiles (the cheap rows, two kinds of box), not a shape per head (the cost pass).
-    extraDefs += tile('terr', 34, 14.4, 4, 10, 3.6, ['#3a2a24', '#2a2026', '#463026', '#1f1a1c', '#33261f']) + tile('boxa', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']) + tile('boxb', 12.8, 21, 3, 4, 7, ['#4a3226', '#3a2a24', '#5a3c2a'], ['#2a1d1a', '#33241e', '#1f1a1c']); }
+    // the racing crowd: heads and shoulders in colour, arms up, slips waved, handsets lit
+    const SK = ['#d9a27a', '#c08a68', '#a06a48', '#8a5a3c', '#6a4430']; const TOP = ['#c84a5a', '#3a7ab0', '#d8a03a', '#4a9a80', '#8a5ab8', '#d8d0c0', '#5a4a6a', '#3a3a4a', '#a8603a'];
+    const punters = (id, w, h, rows, across, dy, z) => { let t = ''; for (let row = 0; row < rows; row++) for (let k = 0; k < across; k++) { if (r() < 0.1) continue; const cx = Math.min(w - 1.8, Math.max(1.8, (k + 0.5) * (w / across) + (row % 2 ? 0.7 : -0.7) + (r() - 0.5) * 0.7)); const cy = 2.6 + row * dy + (r() - 0.5) * 0.5; const sk = mix(pick(SK), '#1a1210', 0.22); const c = mix(pick(TOP), '#1a1210', 0.5); const up = r();
+      t += `<path d="M${f(cx - 1.7 * z)} ${f(cy + dy + 1)}V${f(cy + 1.9 * z)}Q${f(cx)} ${f(cy + 0.5 * z)} ${f(cx + 1.7 * z)} ${f(cy + 1.9 * z)}V${f(cy + dy + 1)}Z" fill="${c}" /><circle cx="${f(cx)}" cy="${f(cy)}" r="${1.1 * z}" fill="${sk}" /><path d="M${f(cx - 1.1 * z)} ${f(cy)}a${1.1 * z} ${1.1 * z} 0 0 1 ${2.2 * z} 0l-.6 -.3h-1z" fill="${pick(['#17131a', '#2a1a14', '#8a8690', '#7a2a3a'])}" />`;
+      if (up < 0.24) t += `<path d="M${f(cx + 1.5 * z)} ${f(cy + 2.2 * z)}L${f(cx + 2.1 * z)} ${f(cy - 1.4 * z)}" stroke="${sk}" stroke-width="${0.6 * z}" /><path d="M${f(cx + 1.7 * z)} ${f(cy - 2.4 * z)}h.9v1h-.9z" fill="${up < 0.1 ? '#8affff' : '#fff4dc'}" />`; }
+      return `<pattern id="${p}-${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${t}</pattern>`; };
+    extraDefs += punters('terr', 66, 19.2, 4, 17, 4.8, 1) + ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((v) => punters(`box${v}`, 12.8, 21, 3, 3, 7, 1.15)).join(''); }
   { let o = `<path d="${body}" fill="#1a1412" />`;
     // the boxes: one column every 15 px from under the roof down to the deck, each with its lamp; some dark, some full
     for (let bx = x0 + 3; bx < x1 - 14; bx += 15) {
@@ -185,8 +193,8 @@ export function basinScene() {
       o += rect(bx, t, 14, b - t, on ? '#2a1d16' : '#140f0d') + rect(bx + 14, t, 1, b - t, '#0e0a09');
       if (t < 150) o += rect(bx, 160, 14, 2.4, '#2e2420'); // the gallery floor across the tall boxes
       if (on) { o += `<ellipse cx="${bx + 7}" cy="${f(t + 6)}" rx="9" ry="7" fill="${spill(SODIUM)}" /><circle cx="${bx + 7}" cy="${f(t + 3)}" r="0.7" fill="#ffe2b8" ${bloom} />`;
-        o += rect(bx + 0.4, b - 21.6, 13.4, 21, `url(#${p}-box${r() < 0.5 ? 'a' : 'b'})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`);
-        if (t < 150) o += rect(bx + 0.4, 140, 13.4, 19, `url(#${p}-boxa)`, 'opacity="0.8"');
+        o += `<g transform="translate(${f(bx + 0.6)} ${f(b - 21.4)})">` + rect(0, 0, 12.8, 21, `url(#${p}-box${pick([...'abcdefg'])})`, `opacity="${r() < 0.3 ? 0.55 : 1}"`) + '</g>';
+        if (t < 150) o += `<g transform="translate(${f(bx + 0.6)} 140)">` + rect(0, 0, 12.8, 19.6, `url(#${p}-box${pick([...'abcdefg'])})`, 'opacity="0.8"') + '</g>';
         if (r() < 0.3) o += `<circle cx="${f(bx + 4 + r() * 6)}" cy="${f(b - 14 + r() * 10)}" r="0.55" fill="${pick([CYAN, '#ffd9a0'])}" opacity="0.9" />`; }
       o += rect(bx + 6, b - 3, 3, 2, '#c9a24a', 'opacity="0.55"'); // brass box numbers
     }
