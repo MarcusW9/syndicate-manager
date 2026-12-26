@@ -15,7 +15,7 @@
 // Night and rain are paint, not layers: every colour that is not a light is mixed towards the night (dusk), so nothing is blended while a
 // fight plays and the people are never darkened. Pure strings, no DOM; the same site gives the same picture.
 import { hashRng } from '../core/rng.js';
-import { BAMBOO, BURNER, MOOD_LOOK, siteHeight } from '../data/sites.js';
+import { BAMBOO, BURNER, MOOD_LOOK, PARKED, PIPE, siteHeight } from '../data/sites.js';
 import { COVER } from '../core/fightspots.js';
 import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
@@ -109,6 +109,11 @@ const van = (v, b) => E(v + 25, b, 27, 2.8, '#020306', op(0.6)) + P(`M${v} ${b -
 const car = (x, b, [c, d, e], taxi) => E(x + 21, b, 22, 2.6, '#020306', op(0.6)) + P(`M${x + 8} ${b - 11}L${x + 13} ${b - 19}H${x + 28}L${x + 34} ${b - 11}Z`, d) + P(`M${x + 10.4} ${b - 11.4}L${x + 14.2} ${b - 17.6}H${x + 20}V${b - 11.4}ZM${x + 21.4} ${b - 11.4}V${b - 17.6}H${x + 27.2}L${x + 31.4} ${b - 11.4}Z`, '#1f3447') + P(`M${x + 12} ${b - 12}l3.4 -5.4h2l-3.4 5.4Z`, '#9fd4ee', op(0.5)) + P(`M${x + 13} ${b - 19}H${x + 28}l1.4 1.2H${x + 12.2}Z`, e)
   + P(`M${x} ${b - 3.4}V${b - 9}Q${x} ${b - 11.4} ${x + 4} ${b - 11.4}H${x + 35}Q${x + 41} ${b - 10.8} ${x + 42} ${b - 6.6}V${b - 3.4}Z`, c) + R(x + 1, b - 11.2, 36, 1, e) + R(x, b - 5, 42, 1.8, '#0b0d12', op(0.5)) + (taxi ? R(x + 11, b - 8.6, 20, 1.8, '#12151b', op(0.75)) + R(x + 16, b - 22, 8, 3, LAMP) : L(`M${x + 20.8} ${b - 11}v7M${x + 23.4} ${b - 8.8}h2.4`, '#0b0d12', 0.6))
   + [9, 33].map((k) => C(x + k, b - 3, 4, '#0b0d12') + C(x + k, b - 3, 2.2, '#8a94a6') + C(x + k, b - 3, 0.9, '#2b323e')).join('') + R(x + 39.6, b - 8.6, 2.4, 2, '#fff1c4') + R(x, b - 8.8, 1.6, 2.4, '#ff3d5f');
+/** A car waiting to be shipped: the cover is its own length and depth, a white sheet of numbers on the windscreen. */
+const parked = (x, y, w, h, fill) => { const p = [['#3f6f8c', '#274a60', '#7fb4d0'], ['#8c3440', '#5c222c', '#c9707c'], ['#8a94a6', '#59616f', '#c9d2e0']][PARKED.indexOf(fill)], b = y + h; return car(x - 1, b, p) + R(x + 23, b - 16.6, 4, 3.4, '#f6f2e8') + L(`M${x + 23.8} ${b - 15.4}h2.4M${x + 23.8} ${b - 14.3}h1.6`, '#59616f', 0.5); };
+/** A bundle of steel pipe on timbers, strapped: lengths along the top, open ends at the right. */
+const pipes = (x, y, w, h) => { const b = y + h, z = 11, n = 4, k = (z - 2) / 2; return box(x, y, w, h, z, '#7c8592', '#4b525e', '#b4bcc8') + times(n, (i) => R(x, y - z + 1 + (i * h) / n, w, 0.7, '#c4cad3', op(0.7)) + R(x, y - z + (i + 0.8) * (h / n), w, 0.6, '#2b323e')) + R(x, b - z + k, w, 0.8, '#23272f') + R(x, b - z + 1.4, w, 0.8, '#aab3c4') + R(x, b - z + k + 1.6, w, 0.8, '#aab3c4')
+  + times(2, (i) => C(x + w - 2, b - z + 2.4 + i * k, 1.7, '#0b0d12') + L(`M${x + w - 3.6} ${b - z + 2.4 + i * k}a1.6 1.6 0 0 1 3.2 0`, '#c4cad3', 0.6)) + [0.2, 0.76].map((f) => R(x + w * f, y - z, 1.6, h + z - 2, '#d8a02c') + R(x + w * f - 2, b - 2, 6, 2, '#6a4a2c')).join(''); };
 const PAINT = { '#f2d541': ['#d8a92c', '#8a6a1a', '#ffd86a'], '#ff3d5f': ['#8c3440', '#5c222c', '#c9707c'] };
 
 /** Bars of light standing in for a sign's words: the city's languages are many (as ui/siteprops.js glyphs). */
@@ -274,6 +279,8 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     else if (q.cls === 'sp-planter') as('planter', 7, planter(x, y, w, h), { up: 4, fades: true });
     else if (q.fill === BAMBOO) as('scaffold', 8, scaffold(x, y, w, h), { up: 26 - h, fades: true });
     else if (q.fill === BURNER) as('burner', 13, burner(x, y, w, h), { up: 7, fades: true });
+    else if (PARKED.includes(q.fill)) as('parked', 19, parked(x, y, w, h, q.fill), { up: -h, fades: true });
+    else if (q.fill === PIPE) as('pipes', 11, pipes(x, y, w, h), { fades: true });
     else if (q.cls !== 'sp-cover') as('crate', 11, crate(x, y, w, h, 11, GOODS[0]), { fades: true }); // not drawn yet: a crate on its footprint, so cover is never missing
     else if (look === 'docks') { if (Math.max(w, h) >= 27) as('container', T.box, container(x, y, w, h, T.box, TONE[q.fill] ?? 'grey', number(r1)), { shade: 22 }); else as('goods', w > 20 ? 12 : 11, goods(q, r1), { fades: true }); }
     else if (houses.some((k) => within(k, x, y))) as('bench', 6, bench(x, y, w, h));
