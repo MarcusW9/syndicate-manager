@@ -172,6 +172,15 @@ export const FIGHT_TEXT = {
   'view.soak': 'Takes {soak} HP off every hit (a hit still deals at least 1 HP)',
   'standbyOut': '{who} steps out to help.',
   'reinforceIn': '{who} gets there and joins the fight.',
+  // A runner nobody sent for (2026-12-25, drafts/OPTIONS-core-loop.md G2): the feed's reason by how they were near, and the banner over the map.
+  'uncalled.home': '{who} lives two streets away, heard the shooting and came to help.',
+  'uncalled.passing': '{who} was passing through the district, heard the shooting and came to help.',
+  'uncalled.partner': '{who} was nearby, heard {partner} was in trouble and came to help.',
+  'uncalled.inside': '{who} was nearby, heard there was trouble on floor {floor} and came up to help.',
+  'uncalled.title': 'A runner from your tong was close by',
+  'uncalled.say': 'Thought you could use a hand.',
+  'uncalled.sayPartner': "Did you think I'd sit this one out, {partner}?",
+  'shotGuest': '{enemy} hits {who}, who drops out of the fight with a light wound.',
   // Help sent for in a big raid (2026-12-15; the owner's "rohan comes" moment; reviewed by the skill-text-reviewer).
   'helpCalled': 'Help is on the way: {who} will be here in {n} rounds.',
   'helpCalledOne': 'Help is on the way: {who} will be here next round.',
@@ -623,6 +632,17 @@ export const FIGHT_TEXT = {
 // Slice 3-ii-a, builds (the owner's wording, 2026-11-17): several variants a line. core/fighttext.js `lineText` picks one by a stable hash of the key
 // and its slots (never the fight's rng, so a replay reads the same); the first is the default in FIGHT_TEXT above. Every variant uses the same slots.
 export const FIGHT_TEXT_VARIANTS = {
+  // What a runner nobody sent for says as they come in (2026-12-25).
+  'uncalled.say': [
+    'Thought you could use a hand.',
+    "Nobody called me, but I'm here.",
+    'I was on my way home. Home can wait.',
+  ],
+  'uncalled.sayPartner': [
+    "Did you think I'd sit this one out, {partner}?",
+    'You should have called me, {partner}.',
+    "I've got you, {partner}.",
+  ],
   'bounceHit': [
     "{who}'s shot ricochets and rips into {enemy}.",
     "{who}'s shot ricochets and slams into {enemy}.",

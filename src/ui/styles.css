@@ -2907,6 +2907,14 @@ img.scene, svg.scene { display: block; width: 100%; max-width: 100%; height: aut
 .watch__caption[data-tier="clutch"] { bottom: auto; top: 14px; z-index: 3; width: max-content; padding: 6px 14px; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; color: #fff3b0; background: rgba(24, 17, 0, 0.94); border: 1px solid var(--warn); border-left-width: 4px; box-shadow: 0 0 18px rgba(255, 190, 40, 0.35); text-shadow: 0 0 8px rgba(255, 190, 40, 0.6); animation: watch-clutch-in 0.4s ease-out; }
 @keyframes watch-clutch-in { 0% { opacity: 0; transform: translateX(-50%) scale(1.25); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .watch__caption[data-tier="clutch"] { animation: none; } }
+/* A runner nobody sent for (2026-12-25): the gold banner over the map as they come in. */
+.watch__uncalled { position: absolute; z-index: 4; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: grid; justify-items: center; gap: 6px; padding: 14px 16px; text-align: center; background: rgba(8, 10, 14, 0.94); border: 1px solid var(--warn); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); pointer-events: none; animation: watch-uncalled-in 0.3s ease-out; }
+.watch__uncalled[hidden] { display: none; }
+.watch__uncalled small { font: 700 0.75rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--warn); }
+.watch__uncalled strong { font: 700 1rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
+.watch__uncalled q { font-style: italic; }
+@keyframes watch-uncalled-in { from { opacity: 0; transform: translateY(-50%) scaleY(0.6); } }
+@media (prefers-reduced-motion: reduce) { .watch__uncalled { animation: none; } }
 .watch__caption[data-tier="special"] { border-left-color: var(--accent); color: var(--warn); }
 .fs-pace { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 6px; }
 .fs-pace__chip { min-height: 44px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); font: 700 0.8rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }

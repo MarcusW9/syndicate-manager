@@ -26,12 +26,15 @@ const INJURY_ORDER = ['healthy', 'light', 'serious', 'critical', 'dead'];
 
 export const isAway = (state, op) => (op.condition.awayUntil ?? 0) > state.day;
 
+/** Who is in a job's fight without having been sent (core/runfight.js turnUp), while it lasts: a crew holding on a call can leave it open for days. */
+const guestsOf = (am) => (am.battle && !am.battle.end ? (am.battle.runners ?? []).filter((r) => r.guest && !r.withdrawn).map((r) => r.id) : []);
+
 /**
  * Everyone out on work: a job (here or away, every seat), side work or scouting, a security post, a journey. Whoever is in here can't leave
  * the crew: a job whose only runner had gone could not be played on, and threw on every Continue (2026-12-25).
  */
 export const busyIds = (state) => new Set([
-  ...[state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].filter(Boolean).flatMap((am) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id]),
+  ...[state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].filter(Boolean).flatMap((am) => [...am.crewIds, am.overwatch?.id, am.wheels, am.standby?.id, ...guestsOf(am)]),
   ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
   ...(state.contracts?.active ?? []).filter((c) => !c.ended).flatMap((c) => c.crewIds ?? []),
   ...(state.expeditions?.active ?? []).flatMap((e) => e.crewIds ?? []),
@@ -44,6 +47,7 @@ export const busyIds = (state) => new Set([
 export function availability(state, op) {
   const c = op.condition;
   if (c.injury === 'serious' || c.injury === 'critical') return { ok: false, reason: `${c.injury} injury, ${c.injuryDays}d` };
+  if ([state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].some((am) => am && guestsOf(am).includes(op.id))) return { ok: false, reason: 'helping in a fight' };
   if (isAway(state, op)) return { ok: false, reason: `away until day ${c.awayUntil}` };
   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)

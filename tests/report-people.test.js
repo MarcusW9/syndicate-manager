@@ -36,7 +36,7 @@ test('someone hurt on the job has a bad night, said plainly with what it cost', 
   const b = p.people.find((x) => x.id === 'b');
   assert.equal(b.word, 'badnight');
   assert.match(b.line, /b fumbled it\./);
-  assert.match(b.short, /Hurt: light, 3 days\./);
+  assert.match(b.short, /Hurt: light, heals in 3 days\./);
 });
 
 test('a bad night never stands out, however much else they did', () => {
@@ -125,8 +125,8 @@ test('a protector hurt taking hits for a crewmate is not a bad night, says the i
   const p = peopleOf(events, { crew: crew('a', 'b'), hurt: { a: { severity: 'light', days: 2 } } });
   const a = p.people.find((x) => x.id === 'a');
   assert.equal(a.word, 'standout');
-  assert.match(a.line, /Took 21 damage meant for b\. Hurt: light, 2 days\./);
-  assert.match(a.short, /Hurt: light, 2 days\./);
+  assert.match(a.line, /Took 21 damage meant for b\. Hurt: light, heals in 2 days\./);
+  assert.match(a.short, /Hurt: light, heals in 2 days\./);
 });
 
 test('hurt without covering anyone is still a bad night', () => {

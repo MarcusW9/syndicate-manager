@@ -16,6 +16,7 @@ export const QUIET_LINES = {
   overwatch: 'Watched the crew\'s back; never had to fire.',
   wheels: 'Kept the engine running and got them home.',
   standby: 'Waited on standby; not needed.',
+  uncalled: 'Came to help without being called.',
 };
 
 /** Pieces of a line, filled from the run's events. */
@@ -24,7 +25,7 @@ export const PEOPLE_LINES = {
   dealt: (hp, total) => `Did ${hp} of the crew's ${total} damage.`,
   covered: (hp, names) => `Took ${hp} damage meant for ${names}.`,
   saved: (who) => `Got ${who} out of trouble.`,
-  hurt: (severity, days) => `Hurt: ${severity}, ${days} ${days === 1 ? 'day' : 'days'}.`,
+  hurt: (severity, days) => `Hurt: ${severity}, heals in ${days} ${days === 1 ? 'day' : 'days'}.`,
   missing: 'Left behind; back in a week, badly hurt.',
   calledIn: 'Called in from standby.',
 };

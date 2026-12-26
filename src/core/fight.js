@@ -576,7 +576,7 @@ const doorSlots = (b) => FIGHT.doorSlots + (b.standby && !b.standbyOut ? 1 : 0);
 
 /** HP at or under which this runner pulls out at round start (cautious half, steady a third and at least minHp, each rounded up to a whole hpUnit; committed never). */
 export function riskThreshold(b, r) {
-  const level = b.risk.level;
+  const level = r.guest && b.risk.level === 'committed' ? 'steady' : b.risk.level; // a runner nobody sent for never fights to the end (2026-12-25)
   return level === 'cautious' ? roundUpHp(r.max / 2) : level === 'steady' ? Math.max(FIGHT.risk.steady.minHp, roundUpHp(r.max / FIGHT.risk.steady.pullDiv)) : FIGHT.risk.committed.pullAt;
 }
 /** A runner the player chose to keep in at their pull-out point stays in until they lose more HP (r.stayHp, set by keepIn). */
@@ -584,7 +584,7 @@ const keptIn = (r) => r.stayHp != null && r.hp >= r.stayHp;
 /** Is this runner at the point where their risk level pulls them out, and not kept in? */
 export const atPullOut = (b, r) => r.hp <= riskThreshold(b, r) && !keptIn(r);
 /** The runners standing at their pull-out point (not while the van is there: pulling out then means boarding). */
-export const pullOutSubjects = (b) => (boardingStage(b) ? [] : standing(b).filter((r) => atPullOut(b, r)));
+export const pullOutSubjects = (b) => (boardingStage(b) ? [] : standing(b).filter((r) => !r.guest && atPullOut(b, r))); // a runner nobody sent for decides for themself
 /** The player's answer "keep them in": these runners fight on until they lose more HP. */
 export function keepIn(b, ids) { for (const r of b.runners) if (ids.includes(r.id)) r.stayHp = r.hp; }
 
@@ -1483,6 +1483,24 @@ export function sendForHelp(b) {
  */
 const arriveKey = (b, e, key) => (b.inside ? ((e.n - 1) % 2 ? 'inside.arriveStairs' : 'inside.arriveLift') : key);
 
+/** Whoever comes in drags anyone down and not yet safe clear: stable, no bleeding. */
+function clearsDowned(b, by, say) {
+  for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
+    t.stable = true;
+    say('standby', 'helpClears', { who: by.handle, target: t.handle }, { actor: by.id, target: t.id, help: true });
+  }
+}
+
+/** A runner nobody sent for joins as a round ends (2026-12-25; core/runfight.js turnUp says who): they drag the downed clear and are in it from the next. Returns the lines. */
+export function joinUncalled(b, runner, { how, partner = null }) {
+  const lines = [];
+  const say = (kind, key, slots, extra = {}, textKey = key) => lines.push({ kind, key, slots, ...extra, text: lineText(textKey, slots) });
+  b.runners.push(runner);
+  say('standby', 'uncalledIn', { who: runner.handle, ...(partner ? { partner } : {}), ...(b.inside ? { floor: b.inside.floor } : {}) }, { actor: runner.id, success: true }, `uncalled.${partner ? 'partner' : b.inside ? 'inside' : how}`);
+  clearsDowned(b, runner, say);
+  return lines;
+}
+
 /**
  * Help comes through the door (2026-12-15): the first in drags anyone down and not yet safe clear (stable: no bleeding), and the
  * biggest group of raiders who are people (not a boss, not a machine) falters: their cards this round are spent unplayed (telegraph).
@@ -1504,10 +1522,7 @@ function helpArrives(b, came, say) {
         { actor: came[0].id, guard: e.n, enemy: e.n, help: true, helpShot: true, damage: dmg, dropped: !!e.out, ...(downed ? { saved: downed.id } : {}) }, insideKey(b, key));
     }
   }
-  for (const t of b.runners.filter((x) => x.down && !x.stable && !x.dead && !x.withdrawn)) {
-    t.stable = true;
-    say('standby', 'helpClears', { who: came[0].handle, target: t.handle }, { actor: came[0].id, target: t.id, help: true });
-  }
+  clearsDowned(b, came[0], say);
   const groups = new Map();
   for (const e of enemiesUp(b)) if (!e.boss && !(ENEMIES[e.kind]?.foeTags ?? []).includes('synthetic')) groups.set(e.group ?? 0, [...(groups.get(e.group ?? 0) ?? []), e]);
   const pick = [...groups].sort((x, y) => y[1].length - x[1].length || y[0] - x[0])[0]?.[1];
@@ -2339,7 +2354,9 @@ export function playRound(b, rng) {
       const dmg = Math.min(v.hp, lands); v.hp -= dmg; b.hpLost += dmg;
       if (v.hp <= 0) {
         // A runner pulling out alone dies only when the player ordered that withdrawal by hand; otherwise death's door like anyone else.
-        if (v.leaving && v.ordered && mayDie(b)) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
+        // A runner nobody sent for (r.guest) breaks off instead: never down, never dead, a light wound at worst (outcomeOf).
+        if (v.guest) { v.withdrawn = true; withdrawn.push(v.id); say('shot', 'shotGuest', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: 0 }); }
+        else if (v.leaving && v.ordered && mayDie(b)) { v.dead = true; down.push(v.id); say('shot', 'shotDead', slots, { ...named, targetId: v.id, success: true, damage: dmg, dead: true }); }
         else { v.down = true; v.downRound = b.round; v.downBy = e.n; down.push(v.id); say('shot', 'shotDown', slots, { ...named, targetId: v.id, success: true, damage: dmg, down: true }); if (jumpStart(v)) down.pop(); }
       } else { say('shot', 'shotHit', slots, { ...named, targetId: v.id, success: true, damage: dmg, left: v.hp }); coverShot(t, v, e); }
       if (dmg > 0) payback(v, e); // hurt or dropped
@@ -2507,10 +2524,15 @@ function checkEnd(b, rng, say) {
   // The hall: won by rout, or held when the raiders back off at the round cap with the door still ours.
   if (b.type === 'holdHall' && !enemiesUp(b).length && !b.waves?.left.length && !b.arriving.length) return finish(b, 'won', 'end.hallRouted');
   if (b.type === 'holdHall' && b.cap && b.round >= b.cap && standing(b).length) return finish(b, 'held', 'end.held');
-  if (boardingStage(b) && !standing(b).length && !outsideDown(b).length) {
-    const lost = b.runners.filter((r) => r.dead || r.withdrawn);
+  // A runner nobody sent for (r.guest) goes their own way once none of the crew is left in the fight; they are never the one it was lost over.
+  const guests = b.runners.filter((r) => r.guest && present(r));
+  const guestsGo = () => { for (const r of guests) r.withdrawn = true; };
+  if (guests.length && standing(b).length === guests.length && !(boardingStage(b) && outsideDown(b).length)) guestsGo(); // at the van they stay to carry whoever is down
+  const allAway = () => {
+    const lost = b.runners.filter((r) => !r.guest && (r.dead || r.withdrawn));
     return lost.length ? finish(b, 'lostRunner', 'end.lostRunner', { who: nameList(lost.map((r) => r.handle)) }) : finish(b, 'won', 'end.won');
-  }
+  };
+  if (boardingStage(b) && !standing(b).length && !outsideDown(b).length) return allAway();
   const techMatters = !(b.type === 'holdHack' && b.stage === 1); // on the way out the work is done: the tech is one of the crew
   if (prot && techMatters && (prot.down || prot.dead)) return finish(b, 'lost', 'end.lost', { who: prot.handle });
   if (prot && techMatters && prot.withdrawn) return finish(b, 'abandoned', 'end.abandoned', { who: prot.handle });
@@ -2524,6 +2546,7 @@ function checkEnd(b, rng, say) {
     // Run and gun: nobody is left behind. Whoever is still outside is hauled aboard as the van goes, the downed carried (2026-12-19).
     if (b.run) { for (const r of who) r.aboard = true; return finish(b, 'won', 'end.runOut', {}, liftKey(b, 'end.runOut')); }
     // Left behind: standing or down, they are missing (spec 8). On committed a runner left down may not make it.
+    if (guests.length) { guestsGo(); who = who.filter((r) => !r.guest); if (!who.length) return allAway(); } // never left behind: they get home on their own
     for (const r of who) { r.left = true; b.left.push(r.id); }
     if (committed(b)) for (const r of who) if (r.down && !r.dead && rng() < FIGHT.leftDownDeath && mayDie(b)) { r.dead = true; say('death', 'leftDead', { who: r.handle }, { target: r.id, dead: true }); }
     return finish(b, 'leftBehind', 'end.leftBehind', { who: nameList(who.map((r) => r.handle)) });
@@ -2564,7 +2587,7 @@ export function injuryFromHp(r) {
 export function outcomeOf(b) {
   return b.runners.map((r) => ({
     id: r.id, hp: r.hp, max: r.max, dead: r.dead, missing: r.left && !r.dead, down: r.down && !r.dead,
-    injury: r.dead ? 'dead' : r.down ? 'critical' : injuryFromHp(r),
+    injury: r.dead ? 'dead' : r.down ? 'critical' : r.guest && injuryFromHp(r) !== 'none' ? 'light' : injuryFromHp(r), // nobody sent them: a light wound at worst
   }));
 }
 
@@ -2686,6 +2709,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
     (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.steady ?? 0, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
+    ...(b0.runners.some((r) => r.guest) ? [b0.runners.map((r) => r.guest ?? false)] : []), // who breaks off instead of going down
     b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs,
     ...(b0.runners.some((r) => r.patched) || b0.overwatch?.patched ? [b0.runners.map((r) => [r.patched ?? false, r.keeps ?? false]), b0.overwatch?.patched ?? false, keptFromOutside(b0)] : []),
     ...(b0.nobodyDies ? ['nobodyDies'] : [])]); // the shotgun's cone reads the map (2026-12-16)
