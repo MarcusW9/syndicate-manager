@@ -574,6 +574,9 @@ function renderCallIn(m) {
     when: isFightCall(m) ? 'Until you carry on' : 'They hold until we answer', rows });
 }
 
+/** A crew's open call for its own screen (ui/jobroad.js), or '' when they are not calling. */
+export const jobCall = (jobId) => { const m = state.inbox.find((x) => x.kind === 'callin' && !x.resolved && x.payload?.jobId === jobId); return m ? renderCallIn(m) : ''; };
+
 /** A long-serving runner asks to retire (core/retirement.js): stay one more season, or let them go. */
 /**
  * A security post that is hit (core/contracts.js, 2026-11-21): who is there against how many, anyone free to send

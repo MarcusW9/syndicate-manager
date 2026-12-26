@@ -24,6 +24,39 @@ function shuffled(list, rng) {
   return a;
 }
 
+// ---- a long job's street (ui/jobroad.js, 2026-12-26): the same pictures, with somewhere to stand at each stop
+/** Where a prep stop (data/prepStops.js) stands, for the places already drawn: a section, or one by district. Any other stop is on an ordinary street. */
+export const STANDS = {
+  prep_docks_crane: 'crane', prep_docks_ferry: 'pier', prep_docks_tally: 'gate', prep_docks_bonded: 'coldstore',
+  prep_oldtown_mahjong: 'mahjong', prep_oldtown_tram: 'tram', prep_oldtown_stairwell: 'tenement', prep_oldtown_generator: 'tenement', prep_oldtown_herbal: 'shops',
+  prep_market_mahjong: 'parlour', prep_market_clinic: 'clinic', prep_market_handset: 'stalls', prep_market_neon: 'dragon',
+  prep_heights_lockers: 'arcade', prep_heights_steps: 'steps', prep_heights_reception: 'lobby', prep_heights_loading: 'bay',
+  prep_basin_betting: 'tote', prep_basin_undercroft: 'undercroft', prep_basin_tack: 'stables', prep_basin_laundry: 'stables',
+  prep_tea_contact: { docks: 'canteen', oldTown: 'steps', nightMarket: 'stalls', heights: 'counter' }, // a tea house, or somewhere with a counter
+  prep_uniform: { oldTown: 'market', nightMarket: 'silk' },
+};
+/** Sections that are nowhere in particular: for a stop with no picture of its own, and for the way in on the job's day. */
+export const ORDINARY = {
+  oldTown: ['shops', 'tenement', 'scaffold', 'steps'], docks: ['stacks', 'repair', 'tanks', 'coldstore'], nightMarket: ['fortune', 'games', 'silk', 'stalls'],
+  heights: ['gates', 'garden', 'steps', 'demo'], basin: ['rail', 'terrace', 'float', 'gate'],
+};
+/** Stops where being caught is a searchlight in the face: the Red Lantern launch's, off the ferry pier. */
+export const SPOTLIT = new Set(['prep_docks_ferry']);
+const standOf = (stop, district) => { const s = STANDS[stop]; return typeof s === 'object' ? s[district] : s; };
+
+/** A long job's street in one district: streetOf's shape, and where on it each of `stops` and the job's way in stand ({ at: { stop: n }, door: n }). */
+export function roadStreet(seed, id, district, stops) {
+  const rng = hashRng('road', seed, id, district); const place = {};
+  for (const s of stops) { const own = standOf(s, district); if (own) place[s] = own; }
+  const spare = shuffled(ORDINARY[district] ?? [], rng), next = () => spare.find((x) => !Object.values(place).includes(x)) ?? spare[0];
+  for (const s of stops) place[s] ??= next();
+  const door = next(), need = [...new Set([...Object.values(place), door])];
+  const rest = shuffled((STREETS[district] ?? []).filter((x) => !need.includes(x)), rng);
+  const list = shuffled([...need, ...rest].slice(0, LONG), rng);
+  return { sections: list.map((s) => `street-${district}-${s}`), close: streetOf(seed, id, district).close,
+    at: Object.fromEntries(stops.map((s) => [s, list.indexOf(place[s])])), door: list.indexOf(door) };
+}
+
 /** A journey's street: { sections, light, close }, the names of its pictures in order. */
 export function streetOf(seed, id, district) {
   const rng = hashRng('street', seed, id, district);

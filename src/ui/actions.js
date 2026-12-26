@@ -6,6 +6,7 @@ import { NAMES } from '../config/names.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { seeAgain, leaveJourney } from './journey.js';
+import { seeStopAgain, leaveRoad } from './jobroad.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
 import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, moveToHall } from '../core/halls.js';
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
@@ -53,11 +54,13 @@ import { learnSkill } from '../core/levelup.js';
 import { previewSound } from './sound.js';
 import { musicChanged } from './music.js';
 
-/** On a journey's screen when it ends: their report opens in its place. */
+/** On a journey's or a long job's own screen when it ends: their report opens in its place. */
 function journeyHome(next) {
-  if (V.screen !== 'jobs' || !V.journey || expeditionById(next, V.journey)) return next;
-  const report = next.inbox.find((m) => m.id.startsWith(`exp-${V.journey}-`) && m.timeline?.expedition);
-  V.journey = null;
+  if (V.screen !== 'jobs') return next;
+  const gone = V.journey && !expeditionById(next, V.journey), done = V.road && !next.awayJobs?.some((j) => j.mission.jobId === V.road);
+  if (!gone && !done) return next;
+  const report = next.inbox.find((m) => (gone ? m.id.startsWith(`exp-${V.journey}-`) && m.timeline?.expedition : m.id.startsWith('report-') && m.id.endsWith(`-${V.road}`)));
+  V.journey = null; V.road = null;
   if (report) { nav.clear(); V.screen = 'inbox'; V.openMessageId = report.id; V.scrollDue = 0; next.inbox = next.inbox.map((m) => (m === report ? { ...m, read: true } : m)); }
   return next;
 }
@@ -115,7 +118,7 @@ export function onClick(e) {
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'music-mode': setPref('music-off', id === 'off'); setPref('music-quiet', id === 'quiet'); musicChanged(); break; // Save › Look: music (2026-12-24, ui/music.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
-    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.journey = null; V.pickSlot = null; break;
+    case 'nav': if (state.founding && !FOUNDING_TABS.includes(id)) return; V.screen = id; nav.clear(); V.billsOpen = false; V.scrollDue = 0; V.buildView = null; V.tongsView = null; V.cityDistrict = null; V.leadName = null; V.clientPage = null; V.hallPage = null; V.openMessageId = null; V.openOperativeId = null; V.openRecruitId = null; V.gearSlot = null; V.bagPick = null; V.plan = null; V.sidePlan = null; V.journey = null; V.road = null; V.pickSlot = null; break;
     case 'continue': {
       if (isBlocked(state) || Date.now() < V.continueRestUntil) return;
       const next = advanceDay(state);
@@ -135,7 +138,7 @@ export function onClick(e) {
     case 'city-show': V.cityTab = 'map'; V.cityDistrict = V.cityDistrict === id ? null : id; V.cityMapDue = !!V.cityDistrict; break;
     // City's sub-tabs (the Book's own are 'lore-tab'): a different part of the tab, so no page stays open.
     case 'city-tab': V.cityTab = id; V.cityDistrict = null; V.tongsView = null; break;
-    case 'jobs-tab': V.jobsTab = id; V.clientPage = null; V.journey = null; break;
+    case 'jobs-tab': V.jobsTab = id; V.clientPage = null; V.journey = null; V.road = null; break;
     case 'lore-tab': V.loreTab = id; break;
     case 'book-filter': V.bookFilter = id; break;
     case 'book-band': { const n = Number(id); V.bookBands = (V.bookBands ?? [1]).includes(n) ? V.bookBands.filter((x) => x !== n) : [...(V.bookBands ?? [1]), n]; break; }
@@ -530,7 +533,10 @@ export function onClick(e) {
     }
     case 'exp-pull': return setState(journeyHome(pullOutExpedition(state, id)));
     // A journey's own screen (ui/journey.js, 2026-12-25), from its row, its news or the last fight; a small fight's day plays it again.
-    case 'journey-open': remember(action, id); leaveJourney(); goHome('journey'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = id; break;
+    case 'journey-open': remember(action, id); leaveJourney(); goHome('journey'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.road = null; V.journey = id; break;
+    // A long job's days on the street (ui/jobroad.js, 2026-12-26), from its row; a stop's day plays it again.
+    case 'road-open': remember(action, id); leaveRoad(); goHome('road'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = null; V.road = id; break;
+    case 'road-again': seeStopAgain(...id.split('|')); V.scrollDue = 0; break;
     case 'journey-again': { const [trip, d] = id.split('|'); seeAgain(trip, d); V.scrollDue = 0; break; }
     case 'post-help': { const [msgId, opId] = id.split('|'); return setState(toggleHelp(state, msgId, opId)); }
     case 'toggle-side-crew': {
@@ -609,14 +615,14 @@ export function onClick(e) {
     case 'critical': return setState(resolveCritical(state, id));
     case 'close-mission': {
       const trip = state.activeMission?.expedition;
-      nav.clear(); V.screen = 'inbox';
+      nav.clear(); V.road = null; V.screen = 'inbox';
       if (trip && expeditionById(state, trip)) { goHome('journey'); V.journey = trip; } // the big fight is won: back to the road with them
       return setState(closeMission(state));
     }
     case 'finale-close': closeFinale(); return;
     // Away crews calling in (core/away.js): take the call, then hand it back or take command.
     case 'take-call': V.openMessageId = null; return setState(takeCall(state, id));
-    case 'let-fight': V.openMessageId = null; return setState(letThemFight(state, id)); // a fight call let go (2026-12-14): they fight it on their orders
+    case 'let-fight': V.openMessageId = null; return setState(journeyHome(letThemFight(state, id))); // a fight call let go (2026-12-14): they fight it on their orders
     // A warned raid's plan, set from its card or the one-off fixer call (the call is still made at the door).
     case 'raid-post': { const [rid, slot] = id.split('|'); return setState(cycleRaidPost(state, rid, slot)); }
     case 'raid-plan': { const [rid, plan] = id.split('|'); return setState(setRaidPlan(state, rid, plan)); }
@@ -631,7 +637,9 @@ export function onClick(e) {
     case 'raid-pay': return setState(payOffRaid(state, id)); // pay the police off before the day (core/raids.js)
     // A raid at the door, answered from Ops: its call is a message on Today.
     case 'raid-answer': { remember(action, id); V.screen = homeOf('message'); V.openMessageId = id; return setState(markRead(state, id)); }
-    case 'let-run': nav.clear(); V.screen = 'city'; V.cityTab = 'map'; V.cityDistrict = null; return setState(letThemRun(state));
+    case 'let-run':
+      if (!V.road || V.road !== state.activeMission?.jobId) { nav.clear(); V.screen = 'city'; V.cityTab = 'map'; V.cityDistrict = null; } // else the call was taken on their own screen: back to it
+      return setState(letThemRun(state));
     case 'take-command': return setState(takeCommand(state));
     case 'sendoff-close': t.remove(); return;
     case 'export':

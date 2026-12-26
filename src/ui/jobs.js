@@ -65,7 +65,7 @@ function climbLine() {
     <span class="climb__next">Bigger jobs open at ${next.rep} rep</span>
   </div>
   ${infoHtml('reputation', `<p class="infotext small">${esc(`Bigger work opens up once people know your name. Finished jobs build it; aborts cost it. Rookie jobs are open from the start; the rest open at ${ladder}.`)}</p>
-  <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier). The faces are the runners Joss would send. Side work, posts and trips show the stats they test: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
+  <p class="infotext small">On job cards, the bars are Joss's read of the risk (more and redder is riskier). The faces are the runners Joss would send. Side work, posts and journeys show the stats they test: ${ROLL_STATS.map(statIcon).join(' ')}</p>`)}`;
 }
 
 /** Joss's read of one job for the board (core/squad.js jobRead), worked out once per state. */
@@ -291,14 +291,14 @@ function renderBoard(jobs, people) {
     </section>`;
 }
 
-/** Jobs: what work there is. Sub-tabs Board · Side · Trips · Clients (heists are ordinary jobs since 2026-12-04; the card is on the contact's page). `tab` overrides the sub-tab (the list beside a plan). */
+/** Jobs: what work there is. Sub-tabs Board · Side · Journeys · Clients (heists are ordinary jobs since 2026-12-04; the card is on the contact's page). `tab` overrides the sub-tab (the list beside a plan). */
 export function renderJobs(tab = V.jobsTab) {
   const which = ['board', 'side', 'expeditions', 'clients'].includes(tab) ? tab : 'board';
   const people = rosterNow();
   const free = people.filter((x) => x.a.ok).length;
   const head = `<div class="jx-head">
       <h1 class="sr-only">Jobs</h1>
-      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['side', 'Side'], ['expeditions', 'Trips'], ['clients', 'Clients']], which)}
+      ${subTabs('Jobs sections', 'jobs-tab', [['board', 'Board'], ['side', 'Side'], ['expeditions', 'Journeys'], ['clients', 'Clients']], which)}
       <p class="jx-status">Crew <b>${free} of ${people.length}</b> free</p>
     </div>`;
   if (which === 'board') {
