@@ -31,7 +31,7 @@ export const OLD = {
   'container-409': [crate(50, 40), crate(80, 40)],
 };
 const D = PLOTS.docks;
-const parts = [...D.covers, ...D.targets.filter((t) => OLD[t.id])];
+const parts = [...D.covers, ...D.targets].filter((p) => OLD[p.id]); // the yards added since (2026-12-25) never had the old crates
 const now = new Map(parts.map((p) => [p.id, p.shapes]));
 /** Lay the Docks out on the old crates, or as they are now. */
 export const useYard = (old) => { for (const p of parts) p.shapes = !old ? now.get(p.id) : [...OLD[p.id], ...now.get(p.id).filter((s) => s.cls !== 'sp-cover')]; };

@@ -17,7 +17,7 @@ const near = (a, b) => Math.abs(a - b) <= 0.01;
 const rects = (site) => site.shapes.filter((s) => s.t === 'rect' || s.t === 'row').flatMap((s) => rectsOf(s).map((r) => ({ cls: s.cls, x: r.x, y: r.y, w: r.w, h: r.h })));
 
 test('every layout of the Docks and Old Town is here', () => {
-  assert.equal(ALL.length, 18);
+  assert.equal(ALL.length, 120);
   for (const { site } of ALL) assert.ok(canTilt(site));
 });
 

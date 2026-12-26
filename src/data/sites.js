@@ -22,6 +22,9 @@ import { ROOFTOPS } from './rooftops.js';
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
 
+/** Cover the tilted map draws as what it is, told by its colour (ui/tiltStreet.js): bamboo scaffolding, an incense burner. */
+export const BAMBOO = '#4a3c1c', BURNER = '#4a2a1c';
+
 const ROAD = [
   { t: 'rect', cls: 'sp-road', x: 0, y: 212, w: 360, h: 28 },
   { t: 'line', cls: 'sp-road__line', x1: 0, y1: 226, x2: 360, y2: 226 },
@@ -638,6 +641,20 @@ const DOCKS = {
       ],
       labels: [{ x: 196, y: 206, text: 'THE FENCE' }, { x: 292, y: 236, text: 'VAN' }],
     },
+    {
+      id: 'rail', added: 2, aria: 'the van by the siding and a goods gate in the middle of the fence',
+      van: [272, 224], in: [[272, 224], [232, 224], [232, 196]], inside: [[232, 196], [232, 152], [186, 135]],
+      views: { in: [138, 126, 171, 114], inside: [90, 60, 255, 170] },
+      posts: { in: [256, 178], inside: [206, 126] },
+      shapes: [
+        { t: 'poly', cls: 'sp-fence', points: [[8, 196], [218, 196]] },
+        { t: 'poly', cls: 'sp-fence', points: [[246, 196], [352, 196]] },
+        // Sleepers and a pallet by the siding: cover for a fight at the gate (core/fightspots.js).
+        { t: 'rect', cls: 'sp-cover', x: 184, y: 199, w: 28, h: 10, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 254, y: 199, w: 18, h: 10, fill: CONTAINER_TONES[2] },
+      ],
+      labels: [{ x: 276, y: 206, text: 'GOODS GATE' }, { x: 284, y: 236, text: 'VAN' }],
+    },
   ],
   covers: [
     {
@@ -676,6 +693,46 @@ const DOCKS = {
         { t: 'rect', cls: 'sp-cover', x: 200, y: 178, w: 18, h: 12, fill: CONTAINER_TONES[1] },
       ],
       labels: [{ x: 18, y: 140, text: 'THE YARD' }],
+    },
+    {
+      id: 'reefers', added: 2, aria: 'cold containers standing on end to the lanes',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 100, w: 14, h: 44, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 38, y: 100, w: 14, h: 44, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 60, y: 100, w: 14, h: 44, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 156, w: 14, h: 30, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 44, y: 158, w: 30, h: 14, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 130, y: 152, w: 14, h: 38, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 160, y: 152, w: 14, h: 38, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 192, y: 154, w: 14, h: 36, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 114, y: 44, w: 14, h: 40, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 146, y: 44, w: 14, h: 36, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 212, y: 42, w: 14, h: 38, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 254, y: 152, w: 14, h: 22, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 120, w: 14, h: 40, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 68, w: 22, h: 12, fill: CONTAINER_TONES[3] },
+      ],
+      labels: [{ x: 46, y: 186, text: 'COLD ROWS' }],
+    },
+    {
+      id: 'breakers', added: 2, aria: 'a breaker\'s corner of cut plate, cable drums and one long hull section',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 112, w: 46, h: 16, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 146, w: 16, h: 16, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 46, y: 150, w: 16, h: 16, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 22, y: 172, w: 30, h: 12, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 72, w: 20, h: 16, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 124, y: 178, w: 16, h: 12, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 150, y: 156, w: 48, h: 18, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 206, y: 172, w: 14, h: 14, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 118, y: 52, w: 16, h: 16, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 142, y: 66, w: 40, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 206, y: 44, w: 18, h: 18, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 256, y: 158, w: 16, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 124, w: 18, h: 18, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 152, w: 18, h: 26, fill: CONTAINER_TONES[3] },
+      ],
+      labels: [{ x: 18, y: 107, text: 'BREAKERS' }],
     },
   ],
   targets: [
@@ -716,6 +773,33 @@ const DOCKS = {
         { t: 'rect', cls: 'sp-door', x: 98, y: 68, w: 5, h: 12 },
       ],
       labels: [{ x: 40, y: 34, text: 'CONTAINER 409', hi: true }],
+    },
+    {
+      id: 'cold-store', added: 2, aria: 'a cold store with its loading door on the yard',
+      point: [274, 88], path: [[186, 135], [224, 122], [252, 100], [274, 88]], view: [150, 10, 204, 136],
+      post: [294, 74],
+      rifle: [[176, 24], [12, 194], [232, 194], [232, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 242, y: 58, w: 72, h: 54 },
+        { t: 'rect', cls: 'sp-door', x: 239, y: 96, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-desk', x: 252, y: 66, w: 14, h: 14 },
+        { t: 'rect', cls: 'sp-desk', x: 276, y: 64, w: 28, h: 6 },
+        { t: 'rect', cls: 'sp-desk', x: 290, y: 92, w: 16, h: 12 },
+      ],
+      labels: [{ x: 246, y: 52, text: 'COLD STORE', hi: true }],
+    },
+    {
+      id: 'customs-shed', added: 2, aria: 'the customs shed at the landward end of the yard',
+      point: [76, 64], path: [[186, 135], [130, 104], [106, 82], [76, 64]], view: [32, 20, 192, 128],
+      post: [62, 76],
+      rifle: [[176, 24], [118, 58], [118, 194], [300, 194], [300, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 46, y: 36, w: 60, h: 52 },
+        { t: 'rect', cls: 'sp-door', x: 103, y: 70, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-desk', x: 54, y: 44, w: 26, h: 7 },
+        { t: 'rect', cls: 'sp-desk', x: 88, y: 42, w: 10, h: 14 },
+      ],
+      labels: [{ x: 46, y: 30, text: 'CUSTOMS SHED', hi: true }],
     },
   ],
 };
@@ -795,6 +879,20 @@ const OLD_TOWN = {
       ],
       labels: [{ x: 34, y: 145, text: 'WET MARKET' }, { x: 95, y: 236, text: 'VAN' }],
     },
+    {
+      id: 'arcade', added: 2, aria: 'the covered arcade down the east side of the block',
+      van: [292, 224], in: [[292, 224], [330, 222], [330, 196]], inside: [[330, 196], [330, 126], [240, 124], [140, 118]],
+      views: { in: [189, 126, 171, 114], inside: [105, 60, 250, 167] },
+      posts: { in: [328, 152], inside: [200, 142] },
+      shapes: [
+        { t: 'rect', cls: 'sp-alley', x: 318, y: 102, w: 24, h: 110 },
+        { t: 'rect', cls: 'sp-sign', x: 318, y: 204, w: 24, h: 4, fill: '#3de8d8' },
+        // Shop shutters and a delivery trolley under the arches.
+        { t: 'rect', cls: 'sp-cover', x: 344, y: 166, w: 10, h: 26, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 290, y: 198, w: 20, h: 9, fill: CONTAINER_TONES[3] },
+      ],
+      labels: [{ x: 268, y: 172, text: 'ARCADE' }, { x: 262, y: 236, text: 'VAN' }],
+    },
   ],
   covers: [
     {
@@ -808,6 +906,41 @@ const OLD_TOWN = {
         { t: 'rect', cls: 'sp-cover', x: 196, y: 150, w: 14, h: 10, fill: CONTAINER_TONES[2] },
       ],
       labels: [{ x: 150, y: 160, text: 'COURTYARD' }],
+    },
+    {
+      id: 'food-stalls', added: 2, aria: 'a courtyard of food stalls with the stools stacked',
+      shapes: [
+        { t: 'row', cls: 'sp-stall', x: 158, y: 101, w: 26, h: 10, step: 38, n: 4, tones: ['#ff3d5f', '#f2d541', '#3de8d8'] },
+        { t: 'rect', cls: 'sp-stall', x: 144, y: 133, w: 26, h: 11, fill: '#f2d541' },
+        { t: 'rect', cls: 'sp-stall', x: 256, y: 136, w: 26, h: 11, fill: '#ff3d5f' },
+        { t: 'rect', cls: 'sp-cover', x: 190, y: 148, w: 14, h: 10, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 126, y: 134, w: 11, h: 11, fill: CONTAINER_TONES[3] },
+      ],
+      labels: [{ x: 150, y: 164, text: 'FOOD STALLS' }],
+    },
+    {
+      id: 'scaffold', added: 2, aria: 'a courtyard half taken up by bamboo scaffolding and building sand',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 152, y: 100, w: 52, h: 9, fill: BAMBOO },
+        { t: 'rect', cls: 'sp-cover', x: 262, y: 100, w: 36, h: 9, fill: BAMBOO },
+        { t: 'rect', cls: 'sp-cover', x: 146, y: 132, w: 16, h: 14, fill: CONTAINER_TONES[0] },
+        { t: 'rect', cls: 'sp-cover', x: 174, y: 140, w: 28, h: 9, fill: BAMBOO },
+        { t: 'rect', cls: 'sp-cover', x: 126, y: 134, w: 11, h: 11, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 254, y: 138, w: 34, h: 10, fill: CONTAINER_TONES[2] },
+      ],
+      labels: [{ x: 150, y: 164, text: 'SCAFFOLD' }],
+    },
+    {
+      id: 'shrine', added: 2, aria: 'a shrine court with a banyan, stone planters and an incense burner',
+      shapes: [
+        { t: 'rect', cls: 'sp-planter', x: 168, y: 100, w: 30, h: 10 },
+        { t: 'rect', cls: 'sp-planter', x: 232, y: 100, w: 30, h: 10 },
+        { t: 'rect', cls: 'sp-planter', x: 148, y: 134, w: 26, h: 12 },
+        { t: 'rect', cls: 'sp-cover', x: 192, y: 144, w: 14, h: 12, fill: BURNER },
+        { t: 'rect', cls: 'sp-planter', x: 258, y: 136, w: 30, h: 12 },
+        { t: 'rect', cls: 'sp-cover', x: 126, y: 134, w: 11, h: 11, fill: CONTAINER_TONES[2] },
+      ],
+      labels: [{ x: 150, y: 164, text: 'SHRINE COURT' }],
     },
   ],
   targets: [
@@ -842,6 +975,31 @@ const OLD_TOWN = {
         { t: 'rect', cls: 'sp-desk', x: 94, y: 70, w: 16, h: 8 },
       ],
       labels: [{ x: 26, y: 22, text: 'BLOCK 9 CLINIC', hi: true }],
+    },
+    {
+      id: 'print-shop', added: 2, aria: 'a print shop with its presses and paper store', ...OLD_TOWN_TARGET,
+      point: [64, 74], path: [[140, 118], [118, 100], [92, 88], [64, 74]], post: [92, 64],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 24, y: 46, w: 96, h: 66 },
+        { t: 'rect', cls: 'sp-door', x: 117, y: 92, w: 5, h: 12 },
+        { t: 'row', cls: 'sp-desk', x: 34, y: 54, w: 20, h: 8, step: 28, n: 3 },
+        { t: 'rect', cls: 'sp-desk', x: 34, y: 94, w: 30, h: 10 },
+        { t: 'rect', cls: 'sp-sign', x: 100, y: 114, w: 14, h: 4, fill: '#f2d541' },
+      ],
+      labels: [{ x: 28, y: 40, text: 'PRINT SHOP', hi: true }],
+    },
+    {
+      id: 'bathhouse', added: 2, aria: 'an old bathhouse with its boiler room at the back', ...OLD_TOWN_TARGET,
+      point: [58, 52], path: [[140, 118], [118, 100], [86, 76], [58, 52]], view: [10, 10, 204, 136], post: [92, 50],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 24, y: 28, w: 96, h: 84 },
+        { t: 'rect', cls: 'sp-door', x: 117, y: 92, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 32, y: 36, w: 42, h: 28 },
+        { t: 'rect', cls: 'sp-desk', x: 32, y: 78, w: 34, h: 24 },
+        { t: 'rect', cls: 'sp-desk', x: 100, y: 38, w: 12, h: 20 },
+        { t: 'rect', cls: 'sp-sign', x: 100, y: 114, w: 14, h: 4, fill: '#ff3d5f' },
+      ],
+      labels: [{ x: 34, y: 22, text: 'BATHHOUSE', hi: true }],
     },
   ],
 };
@@ -1243,6 +1401,13 @@ const hash = (str) => { let h = 2166136261; for (const ch of String(str)) h = Ma
 const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35); return (v ^ (v >>> 16)) >>> 0; };
 
 /**
+ * Work offered since 2026-12-25 says so in its id (`MAPS`: job-12b, a journey's fight x3b-2), so new map parts never move the map of a job
+ * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in.
+ */
+export const MAPS = 'b';
+const NEW_MAPS = /^(job-\d+|x\d+)b(?=[-:]|$)/;
+
+/**
  * The site for a job: in a district drawn as parts, an approach, a cover and a target picked from
  * the job's id (the job's own target if it has one), so the same job always shows the same place
  * and two offers of the same work can differ. Nothing is stored: the id is the seed. Anywhere else,
@@ -1265,7 +1430,8 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   // So do a journey's fights (2026-12-24, core/expeditions.js planFights: ids like x3-2), or a street would have two maps for five fights.
   // A journey also goes to every place in the district, the ones kept for single jobs too.
   const road = String(templateId).startsWith('exp:') && String(jobId).includes('-');
-  const stirred = roof || road;
-  const pick = (list, salt) => { const h = hash(`${jobId}:${salt}`); return list[(stirred ? stir(h) : h) % list.length]; };
+  // Everything offered since the 2026-12-25 maps is stirred too, and only it sees the parts added then (`added`): work already on offer keeps its place.
+  const fresh = NEW_MAPS.test(String(jobId)), stirred = roof || road || fresh;
+  const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = fresh ? all : all.filter((p) => !p.added); return list[(stirred ? stir(h) : h) % list.length]; };
   return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
 }

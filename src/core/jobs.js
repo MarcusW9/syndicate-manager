@@ -3,6 +3,7 @@
 // An offer is a mission template plus variations: a client, pay +/-25%,
 // threat +/-1, and sometimes a hidden twist (usually hinted on the board).
 
+import { MAPS } from '../data/sites.js';
 import { fixerJobs } from './seats.js';
 import { raidTemplate } from '../data/raids.js';
 import { postTemplate } from '../data/contracts.js';
@@ -165,7 +166,7 @@ const weighted = (rng, items) => {
 
 /** Add an offer. With no rng, it's a plain offer: no variation, no twist (used for the opening board). */
 export function addOffer(state, templateId, { rng = null, clientId = null } = {}) {
-  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1);
+  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1), id = `job-${n}${MAPS}`; // MAPS: which maps it may be fought on (data/sites.js)
   const tpl = templateById(templateId);
   const client = clientId ?? CLIENTS.find((c) => c.jobs.includes(templateId))?.id ?? null;
   let payMult = 1, threatDelta = 0, twist = null, hinted = false;
@@ -188,11 +189,11 @@ export function addOffer(state, templateId, { rng = null, clientId = null } = {}
   // A long job's prep stops (core/prep.js), picked now so the board can show the route. Like a twist, they are a
   // variation: a plain offer (the opening board) has none. A heist's prep job is posted plain (core/heists.js askStep) but gets
   // its stops like any long job (2026-12-04); they come from a hash, so no roll moves.
-  const prep = (rng || tpl.heistOnly) && isLongJob(tpl) ? pickPrep(state.seed, `job-${n}`, tpl, days) : [];
+  const prep = (rng || tpl.heistOnly) && isLongJob(tpl) ? pickPrep(state.seed, id, tpl, days) : [];
   // Its beat versions and title (core/variants.js, save v102), a variation too, picked now so the board shows the title.
-  const variant = rng ? pickVariant(state.seed, `job-${n}`, tpl) : null;
+  const variant = rng ? pickVariant(state.seed, id, tpl) : null;
   state.jobs.push({
-    id: `job-${n}`, templateId, clientId: client, days, ...(prep.length ? { prep } : {}), ...(variant ? { variant } : {}),
+    id, templateId, clientId: client, days, ...(prep.length ? { prep } : {}), ...(variant ? { variant } : {}),
     payMult: Math.round(payMult * 100) / 100, threatDelta, twist, hinted,
     offeredDay: state.day, expiresDay: state.day + 6,
   });
