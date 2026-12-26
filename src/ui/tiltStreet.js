@@ -21,9 +21,10 @@ import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdra
 import { CARS, car, carHeight, van } from './tiltCars.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
 import { tower, tallSign, roofVillage, beyond, sky, passing } from './tiltCity.js';
+import { DISTRICTS } from './tiltDistricts.js';
 
 /** The districts drawn here so far; any other keeps today's map. */
-export const STREETS = new Set(['docks', 'oldTown']);
+export const STREETS = new Set(['docks', 'oldTown', ...Object.keys(DISTRICTS)]);
 /** Heights, in map units; a standing person is about 24. */
 export const TALL = { wall: 11, back: 26, box: 28, fence: 17, crane: 46, lamp: 46, shop: 17, floor: 11, line: 34 };
 /** The near lane: what drives stands here, below the last place anyone can stand (y 232, their feet at 237). */
@@ -156,20 +157,22 @@ const mast = (x, b) => L(`M${x} ${b}v-20M${x - 3} ${b - 16}h6M${x - 2} ${b - 12}
 export const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(${x} ${feet - FEET - 5})"></g>`;
 
 export function tiltStreet(site, { mood = 'plain', district = site.look, city = 'low' } = {}) {
-  const look = site.look, K = LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
+  const look = site.look, D = DISTRICTS[look], K = D?.K ?? LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
   const all = [], pools = [], solid = rects(site), of = (...cls) => solid.filter((q) => cls.includes(q.cls)), lines = site.shapes.filter((s) => s.t === 'line' || s.t === 'poly'), props = site.props ?? [];
+  /** A sign at the foot of a building hangs on its near wall. */
+  const onWall = (q, s) => (D ? within(q, s.x, s.y, 4) && Math.abs(q.y + q.h - s.y) < 16 : within(q, s.x, s.y) && q.y + q.h - s.y < 16);
   const seedAt = (q, k) => hashRng('street', look, k, q.x, q.y);
   let n = 0, perch = null;
   /** Stands a thing on its footprint. up: how far it rises above z. low: the lowest it is drawn, for what hangs in the air. shade: the height its shadow is cast from. */
   const put = (kind, q, z, svg, { up = 0, fades = z + up > 12, through = false, shade = z, low, cover = false } = {}) => { all.push({ id: `${kind}${n++}`, kind, x: q.x, y: q.y, w: q.w, h: q.h, z, base: q.y + q.h, top: q.y - z - up, fades, through, flat: false, shade, svg, ...(low == null ? {} : { low }), ...(z > 20 ? { soon: 3 } : {}), ...(cover ? { cover: true } : {}) }); };
   const light = (x, y, rx, ry, c, o) => pools.push([x, y, rx, ry, c, o]);
-  const water = of('sp-water')[0], edge = water ? water.x : 560, blocks = of('sp-block'), houses = of('sp-building'), rooms = of('sp-room'), steps = site.shapes.filter((s) => s.cls === 'sp-step');
+  const water = of('sp-water')[0], edge = water ? water.x : 560, blocks = of('sp-block'), houses = of('sp-building', 'sp-tower'), rooms = of('sp-room'), steps = site.shapes.filter((s) => s.cls === 'sp-step');
   const legs = [site.paths.in, site.paths.inside, site.paths.target].flatMap((p) => p.slice(1).map((b, i) => { const a = p[i]; return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }));
 
   // ---- the ground, out past the edge of the map, and what is beyond it
   const road = of('sp-road')[0], kerb = road?.y ?? 212, all0 = { x: -198, y: 2, w: edge + 198, h: kerb - 2 };
   let g = R(-200, -200, 760, 720, '#05070a') + R(all0.x, all0.y, all0.w, all0.h, K.floor) + P(tiles(all0, K.cell, 0, () => r() < 0.17), K.alt[0]) + P(tiles(all0, K.cell, 0, () => r() < 0.17), K.alt[1]) + L(grid(all0, K.cell), K.line, 0.6);
-  g += city !== 'low' ? beyond(city, look, look === 'docks' ? edge : 560, 2, hashRng('city', look, city, id)) : look === 'docks' ? skyline(edge, r) : backStreet(r);
+  g += city !== 'low' ? beyond(city, look, look === 'docks' ? edge : 560, 2, hashRng('city', look, city, id)) : look === 'docks' ? skyline(edge, r) : D ? D.behind(r) : backStreet(r);
   if (city !== 'low' && look === 'docks') g += R(edge, -200, 300, 204, '#080d18') + R(edge, -12, 300, 16, '#1c2c4c', op(0.4)) + P(times(14, () => `M${edge + r() * 90} ${-14 - r() * 12}h1.4v1h-1.4Z`), '#f2c85a', op(0.5));
   g += sky(city, look, look === 'docks' ? edge : 560, hashRng('sky', look, id));
   for (const q of of('sp-yard')) {
@@ -177,6 +180,8 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     let d = ['', '', '']; for (let j = 0; j < Math.floor(q.h / 3); j++) for (let x = q.x + (j % 2) * 2.5; x < q.x + q.w - 4; x += 5) if (r() < 0.6) d[Math.floor(r() * 3)] += `M${x + 0.4} ${q.y + 1.6 + j * 3}a2.1 1.1 0 0 1 4.2 0a2.1 1.1 0 0 1 -4.2 0Z`;
     g += R(q.x, q.y, q.w, q.h, '#2c2a26') + d.map((p, i) => P(p, ['#36332d', '#312e2a', '#3a362f'][i])).join('') + L(`M${q.x} ${q.y + q.h}h${q.w}`, '#55503f', 1);
   }
+  const lie = D?.ground({ site, of, r, light }) ?? '', within0 = lie.within ?? ''; // within: what lies on a building's own floor
+  g += lie.under ?? lie;
   for (const q of of('sp-alley')) {
     const flight = steps.find((s) => within(q, s.x, s.y, 2)), rails = lines.filter((s) => s.t === 'line' && s.cls === 'sp-fence' && within(q, s.x1, s.y1, 1));
     g += R(q.x, q.y, q.w, q.h, '#171a21');
@@ -185,7 +190,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     else g += L(times(q.h / 9, (i) => `M${q.x} ${q.y + 6 + i * 9}h${q.w}`), '#20242d', 0.7) + R(q.x + q.w / 2 - 1, q.y, 2, q.h, '#0c0e13') + R(q.x, q.y, 1, q.h, '#2c313c') + R(q.x + q.w - 1, q.y, 1, q.h, '#2c313c');
   }
   if (look === 'docks') g += L('M98 212C100 170 96 140 130 118S190 96 222 96M106 212C108 176 106 146 136 126S190 104 222 104', '#101216', 2.2, op(0.5)) + L('M88 98V146M122 98V146M236 118H288', '#d8a92c', 1, 'stroke-dasharray="6 3" opacity=".28"') + E(112, 178, 13, 3.4, '#14181f') + E(200, 132, 17, 4, '#14181f') + E(98, 112, 9, 2.6, '#0f1217');
-  else g += E(196, 122, 15, 3, '#1c232d') + E(82, 136, 12, 2.6, '#1a2028');
+  else if (!D) g += E(196, 122, 15, 3, '#1c232d') + E(82, 136, 12, 2.6, '#1a2028');
   if (road) { // the kerb, the road and its line
     const w = edge + 200; g += R(-200, kerb, w, 3.2, '#59606f') + R(-200, kerb, w, 0.8, '#8f98aa') + R(-200, kerb + 3.2, w, 300, '#14171d') + P(times(110, () => `M${-190 + r() * (w - 20)} ${kerb + 5 + r() * 70}h${1 + r() * 3}v.5h-3Z`), '#232833');
     for (const s of lines.filter((q) => q.cls === 'sp-road__line')) g += P(times((w - 12) / 22, (i) => `M${-190 + i * 22} ${s.y1 + 2}h11v1.4h-11Z`), '#a8a182', op(0.6));
@@ -201,26 +206,28 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   // ---- the place the job goes into: no roof, the far wall whole, the rest cut to the waist, open where the door is
   for (const q of houses) {
     const doors = of('sp-door').filter((d) => within(q, d.x + d.w / 2, d.y + d.h / 2, 4)).map((d) => { const cx = d.x + d.w / 2, cy = d.y + d.h / 2, flat = d.w > d.h; return { face: flat ? (cy < q.y + q.h / 2 ? 'n' : 's') : cx < q.x + q.w / 2 ? 'w' : 'e', at: flat ? cx : cy, len: flat ? d.w : d.h }; });
+    if (D && !doors.length) for (const a of rooms.filter((p) => p.x >= q.x && p.x + p.w <= q.x + q.w && Math.abs(p.y - q.y - q.h) < 2)) doors.push({ face: 's', at: a.x + a.w / 2, len: a.w, plain: true }); // a room that runs on through its near wall
     const open = !doors.length, tin = site.parts?.target === 'container-409', [t, f, e] = tin ? BOXES.green : K.wall, r1 = seedAt(q, 'house'), Z = tin ? 22 : T.back; // no door: a shelter, open in front
     if (tin) g += R(q.x, q.y, q.w, q.h, '#3a3226') + L(times(q.w / 6, (i) => `M${q.x + 3 + i * 6} ${q.y}v${q.h}`), '#251f17', 0.6);
     else if (open) g += R(q.x, q.y, q.w, q.h, '#2f3541') + L(grid(q, [9, 9]), '#262b35', 0.6) + L(`M${q.x} ${q.y + q.h - 1}h${q.w}`, '#d8a92c', 1.4, op(0.7));
-    else g += R(q.x, q.y, q.w, q.h, K.inside[0]) + (look === 'docks' ? P(tiles(q, [12, 12], 0, (x, y) => (x + y - q.x - q.y) % 24 === 0), K.inside[1]) : L(times(q.h / 6, (i) => `M${q.x} ${q.y + 6 + i * 6}h${q.w}M${q.x + 10 + r1() * (q.w - 20)} ${q.y + i * 6}v6`), '#33281f', 0.5));
-    for (const a of rooms.filter((p) => overlap(p, q) && !open)) g += R(a.x, a.y, a.w, a.h, look === 'docks' ? '#3a2a30' : '#5a2530', op(0.75)) + L(`M${a.x + 2} ${a.y + 2}h${a.w - 4}v${a.h - 4}h${4 - a.w}Z`, '#a5525f', 0.7, op(0.8));
+    else g += R(q.x, q.y, q.w, q.h, K.inside[0]) + (look === 'docks' ? P(tiles(q, [12, 12], 0, (x, y) => (x + y - q.x - q.y) % 24 === 0), K.inside[1]) : look === 'heights' ? L(grid(q, [14, 14]), '#22313a', 0.6) : L(times(q.h / 6, (i) => `M${q.x} ${q.y + 6 + i * 6}h${q.w}M${q.x + 10 + r1() * (q.w - 20)} ${q.y + i * 6}v6`), '#33281f', 0.5));
+    for (const a of rooms.filter((p) => overlap(p, q) && !open)) g += R(a.x, a.y, a.w, a.h, D ? K.room[0] : look === 'docks' ? '#3a2a30' : '#5a2530', op(0.75)) + L(`M${a.x + 2} ${a.y + 2}h${a.w - 4}v${a.h - 4}h${4 - a.w}Z`, D ? K.room[1] : '#a5525f', 0.7, op(0.8));
     light(q.x + q.w / 2, q.y + q.h * 0.6, q.w * 0.55, q.h * 0.5, tin ? RED : '#ffd48a', 0.4);
     lengths(q.x, q.x + q.w).forEach(([a, b], i) => { // the far wall
       const w = b - a, y = q.y; let s = R(a, y + 2.6 - Z, w, Z, open ? '#39465c' : K.back[0], open ? op(0.75) : '') + R(a, y - Z, w, 2.6, t) + R(a, y + 2.6 - Z, w, 0.8, e) + R(a, y + 1, w, 1.6, '#000', op(0.35));
       if (tin) s = R(a, y + 2.6 - Z, w, Z, f) + R(a, y - Z, w, 2.6, t) + R(a, y + 2.6 - Z, w, 0.8, e) + L(times(w / 3, (k) => `M${a + 2 + k * 3} ${y + 4 - Z}V${y + 1}`), '#000', 0.9, op(0.3));
       else if (open) s += R(a + 2, y + 6 - Z, w - 4, 14, choose(r1, ['#1c5a5a', '#5a2a3c', '#4d4426'])) + glyphs(a + 4, y + 8 - Z, w - 8, 9, choose(r1, [CYAN, '#ff8098', '#f2c85a']), r1);
       else if (look === 'docks') s += L(times(w / 4, (k) => `M${a + 2 + k * 4} ${y + 4 - Z}V${y + 1}`), K.back[1], 0.7) + (i % 2 ? R(a + 3, y + 7 - Z, w - 7, 11, '#23272f') + times(6, (k) => R(a + 4.4 + (k % 3) * 5, y + 8.4 - Z + Math.floor(k / 3) * 4.6, 3.4, 3.4, ['#d9dde6', '#e0b23e', '#c9707c'][Math.floor(r1() * 3)])) : R(a + 3, y + 7 - Z, w - 7, 9, '#0c0f15') + R(a + 4, y + 8 - Z, w - 9, 7, '#f2c85a', op(0.75)) + R(a + w / 2 - 0.6, y + 8 - Z, 0.8, 7, '#0c0f15'));
+      else if (D) s += rooms.some((p) => p.y < q.y - 4 && p.x < b - 2 && a < p.x + p.w - 2 && Math.abs(p.y + p.h - q.y) < 2) ? R(a + 1.6, y + 5 - Z, w - 3.2, Z - 5, '#0f2a34') + L(`M${a + 1.6} ${y + 1}V${y + 5 - Z}H${b - 1.6}V${y + 1}`, '#5ff5e6', 1.2) : D.wall(site, a, y, w, Z, i, r1); // or the way through to the next building
       else s += P(times(w / 3, () => `M${a + 1 + r1() * (w - 6)} ${y + 5 - Z + r1() * (Z - 8)}h3.6v1.2h-3.6Z`), K.back[1], op(0.4)) + (i % 2 ? R(a + 4, y + 8 - Z, w - 9, 8, '#3a2f2c') + R(a + 5, y + 9 - Z, w - 11, 6, '#8a3a48') : pane(a + 5, y + 7 - Z, w - 11, 9.4, r1() < 0.3 ? '#f2c85a' : null));
       put('wall', { x: a, y, w, h: 2.6 }, Z - 2.6, s, { up: 2.6 });
     });
     const cut = (lo, hi, face) => { const out = []; let at = lo; for (const d of doors.filter((k) => k.face === face).sort((a, b) => a.at - b.at)) { if (d.at - d.len / 2 > at) out.push([at, d.at - d.len / 2]); at = d.at + d.len / 2; } if (at < hi) out.push([at, hi]); return out; };
     if (open) for (const x of [q.x, q.x + q.w - 2]) put('post', { x, y: q.y + q.h - 3, w: 2, h: 2 }, 25, box(x, q.y + q.h - 3, 2, 2, 25, '#8b98b0', '#59616f', '#c4cad3'), { fades: false, through: true, shade: 8 });
     else {
-      const b = q.y + q.h, own = of('sp-sign').filter((s) => within(q, s.x, s.y) && b - s.y < 16);
+      const b = q.y + q.h, own = of('sp-sign').filter((s) => onWall(q, s));
       for (const [a0, c0] of cut(q.x, q.x + q.w, 's')) for (const [a, c] of lengths(a0, c0)) {
-        const w = c - a; let s = box(a, b - 2.6, w, 2.6, T.wall, t, f, e) + (tin ? L(times(w / 3, (k) => `M${a + 2 + k * 3} ${b - T.wall + 1}V${b - 1}`), '#000', 0.9, op(0.3)) : look === 'docks' ? L(times(w / 4, (k) => `M${a + 2 + k * 4} ${b - T.wall + 1}V${b - 1}`), '#000', 0.6, op(0.25)) : P(times(w / 5, () => `M${a + 1 + r1() * (w - 5)} ${b - 9 + r1() * 7}h3.6v1.2h-3.6Z`), K.back[1], op(0.4)));
+        const w = c - a; let s = box(a, b - 2.6, w, 2.6, T.wall, t, f, e) + (tin ? L(times(w / 3, (k) => `M${a + 2 + k * 3} ${b - T.wall + 1}V${b - 1}`), '#000', 0.9, op(0.3)) : look === 'docks' ? L(times(w / 4, (k) => `M${a + 2 + k * 4} ${b - T.wall + 1}V${b - 1}`), '#000', 0.6, op(0.25)) : look === 'heights' ? R(a, b - T.wall + 2, w, T.wall - 4, '#5fb8c4', op(0.4)) + R(a, b - 1.8, w, 0.8, '#5ff5e6') + R(a, b - T.wall, 0.8, T.wall, e) : P(times(w / 5, () => `M${a + 1 + r1() * (w - 5)} ${b - 9 + r1() * 7}h3.6v1.2h-3.6Z`), K.back[1], op(0.4)));
         if (tin && c === q.x + q.w) s += `<text x="${q.x + q.w - 21}" y="${b - 2.4}" class="tm-name tm-name--big" fill="#dff7ff">409</text>`;
         for (const g0 of own.filter((k) => k.x + k.w / 2 >= a && k.x + k.w / 2 < c)) { const sx = Math.max(a, Math.min(c - g0.w, g0.x)); s += R(sx - 0.8, b - 9.4, g0.w + 1.6, 6.4, '#0b0d12') + glyphs(sx, b - 8.6, g0.w, 5, g0.fill, r1); light(sx + g0.w / 2, b + 4, 16, 7, g0.fill, 0.6); }
         put('wall', { x: a, y: b - 2.6, w, h: 2.6 }, T.wall, s, { fades: true });
@@ -228,17 +235,19 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
       for (const face of ['w', 'e']) { const x = face === 'w' ? q.x : q.x + q.w - 2.6; for (const [a, c] of cut(q.y, b, face)) put('wall', { x, y: a, w: 2.6, h: c - a }, T.wall, box(x, a, 2.6, c - a, T.wall, t, f, e)); }
       for (const d of doors) { // two lit posts, and a mat with arrows outside
         const dx = d.face === 'w' ? -1 : 1, x = d.face === 'w' ? q.x : q.x + q.w - 2.6, k = d.len / 2;
-        if (d.face === 'w' || d.face === 'e') { for (const v of [-k - 1, k - 1]) put('door', { x: x - 0.4, y: d.at + v, w: 3.4, h: 2 }, 16, box(x - 0.4, d.at + v, 3.4, 2, 16, RED, f, e), { fades: false, through: true, shade: 0 }); g += R(x, d.at - k, 2.6, d.len, RED, op(0.6)) + mat(x + (dx < 0 ? 0 : 2.6), d.at, k, dx, RED); } else g += R(d.at - k, d.face === 'n' ? q.y : b - 2.6, d.len, 2.6, RED, op(0.6));
-        light(x + dx * 12, d.at, 18, 10, RED, 0.5);
+        if (d.face === 'w' || d.face === 'e') { for (const v of [-k - 1, k - 1]) put('door', { x: x - 0.4, y: d.at + v, w: 3.4, h: 2 }, 16, box(x - 0.4, d.at + v, 3.4, 2, 16, RED, f, e), { fades: false, through: true, shade: 0 }); g += R(x, d.at - k, 2.6, d.len, RED, op(0.6)) + mat(x + (dx < 0 ? 0 : 2.6), d.at, k, dx, RED); } else if (!d.plain) g += R(d.at - k, d.face === 'n' ? q.y : b - 2.6, d.len, 2.6, RED, op(0.6));
+        if (d.face === 'w' || d.face === 'e' || !D) light(x + dx * 12, d.at, 18, 10, RED, 0.5); else if (!d.plain) light(d.at, d.face === 'n' ? q.y : b + 4, 14, 8, RED, 0.5);
       }
     }
   }
+  g += within0;
   // ---- the blocks nobody goes into, what is on their roofs, and the overwatch where the roof is their perch
   const P0 = site.points.perch, aloft = new Set(), up = (q) => T.shop + 4 + T.floor * Math.max(1, site.shapes.filter((s) => s.cls === 'sp-window' && s.t === 'row' && within(q, s.x, s.y)).length);
   for (const q of blocks) {
     const z = up(q), r1 = seedAt(q, 'block'), rows = site.shapes.filter((s) => s.cls === 'sp-window' && s.t === 'row' && within(q, s.x, s.y)), home = within(q, P0[0], P0[1]); let on = '';
     if (city === 'towers' && !home) { put('block', q, z, highrise(q, hashRng('rise', q.x, q.y), light), { up: RISE - z - q.h, fades: true, shade: 24 }); for (const p of props.filter((k) => k.kind === 'dish' && within(q, k.x, k.y))) aloft.add(p); continue; }
     if (city === 'towers') { const b = q.y + q.h - z - 24, r2 = hashRng('rise', q.x, q.y); on += tower(q.x + 6, b - 100, q.w - 12, 100, r2, { s: 0.9, lit: 0.22 }) + R(q.x + 6, b - 2, q.w - 12, 2, '#0b0d12', op(0.6)) + tallSign(q.x + q.w - 17, b - 52, 39, '#5fd8cc', '#0f3b40', 7); } // the shops' roof is the foot of a tower: the overwatch kneels at its edge
+    else if (D) on = '';
     else if (city === 'roofs') on += roofVillage(q.x, q.y - z, q.w, q.h, hashRng('roof', q.x, q.y), home ? [P0[0] - 18, P0[0] + 18] : null);
     else {
     on += box(q.x + 8, q.y + 14 - z, 16, 12, 7, '#4b5262', '#2f3541', '#7d8799') + C(q.x + 16, q.y + 13 - z, 3.4, '#1d222b') + mast(q.x + 32, q.y + q.h - z - 14) + (q.w < 86 ? box(q.x + q.w - 28, q.y + 16 - z, 14, 12, 13, '#5d4a44', '#3a2e2b', '#93796d') + R(q.x + q.w - 24, q.y + 18 - z, 6, 10, '#241c1a') : '');
@@ -247,7 +256,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     }
     if (city !== 'low') for (const p of props.filter((k) => k.kind === 'dish' && within(q, k.x, k.y))) aloft.add(p);
     if (home) { const feet = q.y + q.h - z - 3; perch = [P0[0], feet - FEET]; on += perchHere(P0[0], feet) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 4.4, K.wall[1]) + R(P0[0] - 16, q.y + q.h - z - 3, 32, 1.2, K.wall[2]); } // they kneel at the low wall over the street
-    put('block', q, z, block(q, z, rows, K, r1, light, on), { fades: true, shade: 24 });
+    put('block', q, z, D?.block ? D.block(q, z, r1) + on : block(q, z, rows, K, r1, light, on), { fades: true, shade: 24 });
   }
   // ---- the gantry crane: the plan's three lines are its beam and its two legs
   const beam = lines.filter((s) => s.cls === 'sp-perch' && s.y1 === s.y2)[0];
@@ -258,10 +267,12 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
       + R(x2 - 24, top + 8, 13, 10, '#39465c') + R(x2 - 22.6, top + 9.4, 8, 5.4, '#9fd4ee', op(0.7)) + L(`M${x2 - 30} ${top + 9}v20M${x2 - 27} ${top + 9}v20`, '#8a94a6', 0.5) + R(x2 - 33, top + 29, 9, 3, '#d8a02c') + L(`M${x2 - 28.5} ${top + 32}v2q-3 1 -2 3.4t4 .4`, '#dfe6f2', 1.1) + C(x1 + 3, top - 1, 1.2, RED) + C(x2 - 3, top - 1, 1.2, RED)
       + perchHere(P0[0], top) + R(P0[0] - 14, top - 5, 28, 0.8, '#ffd77a') + times(4, (i) => R(P0[0] - 14 + i * 9, top - 5, 0.9, 5, '#d8a02c')), { up: 40, fades: false, through: true, shade: 0, low: top + 38 });
   }
+  const extra = D?.stand({ site, of, lines, put, light, perchHere, FEET, houses, g: (s) => { g += s; } }), raise = extra?.raise ?? {};
+  if (extra?.perch) perch = extra.perch;
   // ---- fences: see-through, with a post at each side of the gap that is the way in
   for (const s of lines.filter((k) => k.t === 'poly' && k.cls === 'sp-fence')) for (let i = 1; i < s.points.length; i++) {
     const [ax, y] = s.points[i - 1], x1 = Math.max(ax, 0), x2 = Math.min(s.points[i][0], edge - 5), z = T.fence; let d = ''; for (let x = x1 - z; x < x2; x += 4) { const a = Math.max(x, x1), b = Math.min(x + z, x2); if (b > a) d += `M${a} ${y - (a - x)}L${b} ${y - (b - x)}M${a} ${y - z + (a - x)}L${b} ${y - z + (b - x)}`; }
-    put('fence', { x: x1, y: y - 0.6, w: x2 - x1, h: 0.6 }, z, L(d, '#7f8ba0', 0.35, op(0.6)) + R(x1, y - z, x2 - x1, 1, '#98a4b8') + R(x1, y - 1.4, x2 - x1, 1.4, '#59616f') + times((x2 - x1) / 22 + 1, (k) => R(Math.min(x1 + k * 22, x2 - 1.4), y - z - 2, 1.4, z + 2, '#7d8797')), { fades: false, through: true, shade: 0 });
+    put('fence', { x: x1, y: y - 0.6, w: x2 - x1, h: 0.6 }, z, D?.fence ? D.fence(x1, x2, y) : L(d, '#7f8ba0', 0.35, op(0.6)) + R(x1, y - z, x2 - x1, 1, '#98a4b8') + R(x1, y - 1.4, x2 - x1, 1.4, '#59616f') + times((x2 - x1) / 22 + 1, (k) => R(Math.min(x1 + k * 22, x2 - 1.4), y - z - 2, 1.4, z + 2, '#7d8797')), { fades: false, through: true, shade: 0 });
     for (const x of [x1, x2]) if (x > 12 && x < edge - 12) { put('gatepost', { x: x - 1.6, y: y - 2, w: 3.2, h: 3 }, 24, box(x - 1.6, y - 2, 3.2, 3, 23, '#d8a02c', '#a87a1e', '#ffd77a') + C(x, y - 27, 1.6, RED) + C(x, y - 27, 3.6, RED, op(0.2)), { fades: false, through: true, shade: 10 }); light(x, y + 3, 13, 6, RED, 0.4); }
   }
 
@@ -269,7 +280,9 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   const nos = new Set([409]), number = (r1) => { let v; do v = 100 + Math.floor(r1() * 900); while (nos.has(v)); nos.add(v); return v; };
   for (const q of solid.filter((k) => COVER.has(k.cls))) {
     const { x, y, w, h } = q, r1 = seedAt(q, 'cover'), as = (kind, z, svg, o = {}) => put(kind, q, z, svg, { ...o, cover: true });
-    if (q.cls === 'sp-stall') as('stall', 13, stall(q, r1), { fades: true });
+    const own = D?.cover(q, { site, r: r1, light, inside: houses.some((k) => within(k, x, y)) });
+    if (own) as(...own);
+    else if (q.cls === 'sp-stall') as('stall', 13, stall(q, r1), { fades: true });
     else if (q.cls === 'sp-desk') as('table', h > 12 ? 12 : 9, table(x, y, w, h, look, r1), { up: h > 12 ? 0 : 6, fades: true });
     else if (q.cls === 'sp-cot') as('cot', 5, cot(x, y, w, h));
     else if (q.cls === 'sp-planter') as('planter', 7, planter(x, y, w, h), { up: 4, fades: true });
@@ -287,13 +300,14 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   }
   // ---- signs on two posts, over people's heads (a building's own hang on its wall, above)
   for (const q of of('sp-sign')) {
-    const house = houses.find((k) => within(k, q.x, q.y)); if (house && house.y + house.h - q.y < 16) continue;
+    if (houses.some((k) => onWall(k, q)) || (D && solid.some((k) => COVER.has(k.cls) && within(k, q.x, q.y)))) continue; // on its wall, or part of the piece of cover it is on
     const b = q.y + q.h, z = 31, r1 = seedAt(q, 'sign'), t = b - z, tall = 9; put('sign', { x: q.x, y: b - 1, w: q.w, h: 1 }, z - 1, R(q.x + 0.4, t + tall, 1, z - tall, '#59616f') + R(q.x + q.w - 1.4, t + tall, 1, z - tall, '#59616f') + R(q.x - 1, t - 1, q.w + 2, tall + 1, '#0b0d12') + R(q.x, t, q.w, tall - 1, '#1f1218') + glyphs(q.x, t, q.w, tall - 1, q.fill, r1), { low: t + tall, shade: 0, fades: true });
     light(q.x + q.w / 2, b + 3, q.w * 0.9, 10, q.fill, 0.6);
   }
   // ---- washing on its lines, high enough to walk under
   for (const s of lines.filter((k) => k.cls === 'sp-laundry')) {
-    const [a, m, b] = [s.points[0], s.points[1], s.points.at(-1)], y = Math.max(a[1], b[1]), z = T.line, r1 = hashRng('wash', a[0], a[1]), Y = (x) => { const k = (x - a[0]) / (b[0] - a[0]); return a[1] - z + (b[1] - a[1]) * k + (m[1] - Math.min(a[1], b[1])) * 2 * k * (1 - k); };
+    const [a, m, b] = [s.points[0], s.points[1], s.points.at(-1)], y = Math.max(a[1], b[1]), z = T.line, r1 = hashRng('wash', a[0], a[1]); if (D?.strings) { put('lamps', { x: a[0], y: y - 1, w: b[0] - a[0], h: 1 }, z, D.strings(a, b, z, r1) + [a, b].map((p) => R(p[0] - 0.7, p[1] - z - 1, 1.4, z + 1, '#6a5a7a')).join(''), { fades: true, shade: 0, low: y - z + 16 }); light((a[0] + b[0]) / 2, y, 56, 10, WARM, 0.5); continue; }
+    const Y = (x) => { const k = (x - a[0]) / (b[0] - a[0]); return a[1] - z + (b[1] - a[1]) * k + (m[1] - Math.min(a[1], b[1])) * 2 * k * (1 - k); };
     let q = L(`M${a[0]} ${a[1] - z}Q${(a[0] + b[0]) / 2} ${2 * Y((a[0] + b[0]) / 2) - (a[1] + b[1]) / 2 + z} ${b[0]} ${b[1] - z}`, '#aab3c4', 0.5) + [a, b].map((p) => R(p[0] - 0.7, p[1] - z - 1, 1.4, z + 1, '#6a7389') + R(p[0] - 3, p[1] - z, 6, 1, '#6a7389')).join('');
     for (let x = a[0] + 5, i = 0; x < b[0] - 9; x += 8 + r1() * 5, i++) { const v = Y(x), w = 4 + r1() * 2.4, h = 5 + r1() * 3, c = choose(r1, CLOTHES); q += i % 3 ? R(x, v, w, h, c) + R(x + w * 0.62, v, w * 0.38, h, '#000', op(0.18)) : P(`M${x - 1} ${v}h${w + 2}v2.4h-1.6v${h - 2}h${1.2 - w}v${2 - h}h-1.6Z`, c); }
     put('washing', { x: a[0], y: y - 1, w: b[0] - a[0], h: 1 }, z, q, { fades: true, shade: 0, low: y - z + 14 });
@@ -302,7 +316,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   // ---- the city's tech (data/sites.js props), the lamps, the traffic and the van
   for (const p of props) {
     const r1 = seedAt(p, p.kind), c = p.c ?? '#3de8d8';
-    if (aloft.has(p)) continue;
+    if (aloft.has(p) || (D && p.kind === 'billboard' && houses.some((k) => within(k, p.x, p.y)))) continue;
     if (p.kind === 'vending') { put('vending', { x: p.x, y: p.y, w: 10, h: 6 }, 20, box(p.x, p.y, 10, 6, 20, '#59616f', c === '#ff3d5f' ? '#8a2436' : '#28505a', c) + R(p.x + 1.2, p.y - 12.6, 5.4, 12, '#dff7ff') + times(3, (i) => R(p.x + 1.8, p.y - 11.6 + i * 3.8, 4.2, 2.2, ['#3de8d8', '#f2c85a', '#ff6d8a'][i])) + R(p.x + 7.4, p.y - 9, 1.6, 4, '#0b0d12')); light(p.x + 5, p.y + 10, 14, 6, '#dff7ff', 0.4); }
     else if (p.kind === 'junction') put('junction', { x: p.x, y: p.y, w: 7, h: 5 }, 11, box(p.x, p.y, 7, 5, 11, '#59616f', '#343c4b', '#8a94a6') + C(p.x + 3.4, p.y - 2, 0.8, CYAN) + C(p.x + 3.4, p.y + 1, 0.8, '#ff6d8a'));
     else if (p.kind === 'vent') { g += R(p.x, p.y, 8, 6, '#0c0e13') + L(`M${p.x + 1} ${p.y + 1.6}h6M${p.x + 1} ${p.y + 3.2}h6M${p.x + 1} ${p.y + 4.8}h6`, '#3a404d', 0.7); put('steam', { x: p.x, y: p.y + 5, w: 8, h: 1 }, 16, E(p.x + 4, p.y - 2, 4, 5, '#c9d3e0', op(0.07)) + E(p.x + 6, p.y - 8, 5, 5, '#c9d3e0', op(0.05)), { fades: false, through: true, shade: 0 }); }
@@ -343,6 +357,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   const bare = ({ svg, shade: s, ...q }) => q; // eslint-disable-line no-unused-vars
   const things = all.map((q) => ({ ...bare(q), svg: paint(tidy(q.svg)) })), area = [0, -66, 360, H + 66 + 18];
   const roofed = blocks.flatMap((q) => site.labels.filter((l) => within(q, l.x, l.y)).map((l) => [l, { ...l, y: Math.max(l.y, q.y + 12) - up(q) }])), high = new Map(roofed), crane = beam && site.labels.find((l) => Math.hypot(l.x - beam.x2, l.y - beam.y1) < 12);
+  for (const l of site.labels) if (raise[l.text]) high.set(l, { ...l, ...raise[l.text] });
   if (crane) high.set(crane, { ...crane, x: beam.x2 + 12, y: beam.y1 - T.crane + 8 });
   const floor = placeOnFloor({ ...site, rooms: [], labels: site.labels.filter((l) => !high.has(l)) }, all.map((q) => (q.low == null ? q : { ...q, base: q.low })), null, [], 236, 72);
   return { ground: flat, dark: '', things, far: [], labels: site.labels.map((l) => high.get(l) ?? floor.shift()), box: area, perch, over: rain ? rainOver(`${look}-${id}`, M, area) : '' };

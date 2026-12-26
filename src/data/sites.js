@@ -78,6 +78,7 @@ const GENERIC = {
 // layout (x 88-118 up the west side, y 138 across, x 236-266 down the east side) so every route fits.
 const NIGHT_MARKET = {
   name: 'a night market',
+  look: 'nightMarket', // drawn on the tilted street (ui/tiltDistricts.js); the flat map has no drawings of its own for it
   // The city's tech dotted round (ui/siteprops.js): decoration only, never cover, never on the route.
   props: [
     { kind: 'holo', x: 18, y: 18, w: 56, h: 16, c: '#ff3d5f' }, { kind: 'drone', x: 96, y: 34, c: '#ff3d5f' },

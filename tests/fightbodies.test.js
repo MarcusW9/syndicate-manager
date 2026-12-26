@@ -27,8 +27,8 @@ test('a tower floor is tilted with the setting on, and today\'s map with it off'
 });
 
 test('a place the new look does not cover keeps today\'s map, setting on or off', () => {
-  const drawn = Object.entries(SITES).filter(([, site]) => canTilt(site)).map(([k]) => k).sort(); // slice 4 (2026-12-22): the Docks and Old Town are drawn; tests/tiltstreet.test.js
-  assert.deepEqual(drawn, ['docks', 'oldTown']);
+  const drawn = Object.entries(SITES).filter(([, site]) => canTilt(site)).map(([k]) => k).sort(); // slice 4 (2026-12-22): the Docks and Old Town are drawn, and since 2026-12-26 the other three open districts; tests/tiltstreet.test.js
+  assert.deepEqual(drawn, ['basin', 'docks', 'heights', 'nightMarket', 'oldTown']);
   for (const [k, site] of Object.entries(SITES)) if (!drawn.includes(k)) assert.equal(sitePlanSvg({ site, tilt: true }), sitePlanSvg({ site }), k);
 });
 

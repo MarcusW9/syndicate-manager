@@ -10,7 +10,7 @@ import { tiltStreet, STREETS } from '../src/ui/tiltStreet.js';
 import { CITIES, cityFor } from '../src/ui/tiltCity.js';
 import { sitePlanSvg } from '../src/ui/siteplan.js';
 
-const ALL = allSites().filter((a) => STREETS.has(a.site.look) && a.site.parts).flatMap((a) => CITIES[a.key].map(([city]) => ({ where: `${a.key} ${a.variant} ${city}`, site: a.site, city, map: tiltStreet(a.site, { city }), low: tiltStreet(a.site) })));
+const ALL = allSites().filter((a) => STREETS.has(a.site.look) && a.site.parts).flatMap((a) => (CITIES[a.key] ?? [['low']]).map(([city]) => ({ where: `${a.key} ${a.variant} ${city}`, site: a.site, city, map: tiltStreet(a.site, { city }), low: tiltStreet(a.site) })));
 
 test('a job keeps its city, every city of a district comes up, and a district without one is as before', () => {
   for (const [look, list] of Object.entries(CITIES)) {

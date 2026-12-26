@@ -1,5 +1,5 @@
-// The Docks and Old Town from a slight tilt (ui/tiltStreet.js; slice 4 of drafts/PLAN-fight-look.md, 2026-12-22): as tests/tilt.test.js does for a
-// tower floor, the picture must agree with the rules' map. Every layout the two districts can put together, in every mood.
+// The city's streets from a slight tilt (ui/tiltStreet.js, ui/tiltDistricts.js; slice 4 of drafts/PLAN-fight-look.md, 2026-12-22): as tests/tilt.test.js does for a
+// tower floor, the picture must agree with the rules' map. Every layout the five open districts can put together, in every mood.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,8 +16,8 @@ const ALL = allSites().filter((a) => STREETS.has(a.site.look) && a.site.parts).m
 const near = (a, b) => Math.abs(a - b) <= 0.01;
 const rects = (site) => site.shapes.filter((s) => s.t === 'rect' || s.t === 'row').flatMap((s) => rectsOf(s).map((r) => ({ cls: s.cls, x: r.x, y: r.y, w: r.w, h: r.h })));
 
-test('every layout of the Docks and Old Town is here', () => {
-  assert.equal(ALL.length, 168);
+test('every layout of the five open districts is here', () => {
+  assert.equal(ALL.length, 168 + 24 + 36 + 27); // the Docks and Old Town, the Night Market, Glass Heights, the Basin (2026-12-26)
   for (const { site } of ALL) assert.ok(canTilt(site));
 });
 
@@ -35,8 +35,10 @@ test('every block stands on its footprint, and a building the job goes into has 
     const doors = rects(site).filter((r) => r.cls === 'sp-door'), walls = map.things.filter((q) => q.kind === 'wall');
     for (const b of rects(site).filter((r) => r.cls === 'sp-building')) {
       const at = (x, y) => walls.some((q) => x >= q.x - 0.1 && x <= q.x + q.w + 0.1 && y >= q.y - 0.1 && y <= q.y + q.h + 0.1), door = (x, y) => doors.some((d) => x >= d.x - 3 && x <= d.x + d.w + 3 && y >= d.y - 0.1 && y <= d.y + d.h + 0.1);
+      // the records office: a room (the glass bridge) comes up to its near wall, and that is its doorway (2026-12-26)
+      const through = rects(site).filter((r) => r.cls === 'sp-room' && r.x >= b.x && r.x + r.w <= b.x + b.w && Math.abs(r.y - b.y - b.h) < 2), doorway = (x) => through.some((r) => x > r.x + 0.1 && x < r.x + r.w - 0.1);
       const shelter = !doors.length;
-      for (let x = b.x + 1; x < b.x + b.w; x += 2) { assert.ok(at(x, b.y + 1), `${where}: the far wall at ${x}`); if (!shelter && !door(x, b.y + b.h)) assert.ok(at(x, b.y + b.h - 1), `${where}: the near wall at ${x}`); }
+      for (let x = b.x + 1; x < b.x + b.w; x += 2) { assert.ok(at(x, b.y + 1), `${where}: the far wall at ${x}`); if (!shelter && doorway(x)) assert.ok(!at(x, b.y + b.h - 1), `${where}: the way over the bridge at ${x}`); else if (!shelter && !door(x, b.y + b.h)) assert.ok(at(x, b.y + b.h - 1), `${where}: the near wall at ${x}`); }
       if (!shelter) for (let y = b.y + 0.5; y < b.y + b.h; y += 1) for (const x of [b.x + 1, b.x + b.w - 1]) assert.equal(at(x, y), !door(x, y) || y < b.y + 2.6 || y > b.y + b.h - 2.6, `${where}: the side wall at ${x},${y}`);
     }
   }
@@ -107,7 +109,7 @@ test('the same street gives the same picture, back to front, with no bad numbers
   assert.doesNotMatch(readFileSync(new URL('../src/ui/tiltStreet.js', import.meta.url), 'utf8'), /Math\.random/);
 });
 
-test('the rest of the city keeps today\'s map, and so do these two with the setting off', () => {
+test('the rest of the city keeps today\'s map, and so do these five with the setting off', () => {
   for (const [k, site] of Object.entries(SITES)) if (!STREETS.has(site.look) || !site.parts) assert.ok(!canTilt(site), k);
   for (const { where, site } of ALL) assert.doesNotMatch(sitePlanSvg({ site }), /siteplan--tilt|tm-stand/, where);
 });
