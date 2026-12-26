@@ -19,6 +19,7 @@ import { BAMBOO, BURNER, MOOD_LOOK, PARKED, PIPE, siteHeight } from '../data/sit
 import { COVER } from '../core/fightspots.js';
 import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
 import { CARS, car, carHeight, van } from './tiltCars.js';
+import { TECH, techAt, techLamp } from './tiltTech.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
 import { tower, tallSign, roofVillage, beyond, sky, passing } from './tiltCity.js';
 
@@ -268,7 +269,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   // ---- cover, each piece as the rules have it
   const nos = new Set([409]), number = (r1) => { let v; do v = 100 + Math.floor(r1() * 900); while (nos.has(v)); nos.add(v); return v; };
   for (const q of solid.filter((k) => COVER.has(k.cls))) {
-    const { x, y, w, h } = q, r1 = seedAt(q, 'cover'), as = (kind, z, svg, o = {}) => put(kind, q, z, svg, { ...o, cover: true });
+    const { x, y, w, h } = q, r1 = seedAt(q, 'cover'), as = (kind, z, svg, o = {}) => { const tech = TECH[kind] && techAt(look, id, q); put(kind, q, z, tech ? TECH[kind](x, y, w, h, z, seedAt(q, 'tech'), q.fill) : svg, { ...o, ...(tech && kind === 'goods' && { up: 5 }), cover: true }); };
     if (q.cls === 'sp-stall') as('stall', 13, stall(q, r1), { fades: true });
     else if (q.cls === 'sp-desk') as('table', h > 12 ? 12 : 9, table(x, y, w, h, look, r1), { up: h > 12 ? 0 : 6, fades: true });
     else if (q.cls === 'sp-cot') as('cot', 5, cot(x, y, w, h));
@@ -329,7 +330,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
       const free = (x) => x < edge - 8 && !solid.some((k) => (COVER.has(k.cls) || k.cls === 'sp-sign' || k.cls === 'sp-alley') && overlap({ x: x - 5, y: 200, w: 10, h: 12 }, k, 2)) && !legs.some((k) => overlap({ x: x - 9, y: 198, w: 18, h: 12 }, k, 0.1)) && !props.some((k) => k.kind !== 'car' && k.kind !== 'cables' && Math.abs(k.x + 4 - x) < 12 && k.y > 180);
       let x = null; for (let d = 0; d < 44 && x == null; d += 3) x = free(at + d) ? at + d : free(at - d) ? at - d : null;
       if (x == null) continue;
-      const b = kerb - 2, t = b - T.lamp; put('lamp', { x: x - 1, y: b - 2, w: 2, h: 2 }, T.lamp, R(x - 0.7, t + 2, 1.4, T.lamp - 2, '#4b5568') + R(x - 1.8, b - 3, 3.6, 3, '#39424f') + L(`M${x} ${t + 3}q0 -5 8 -5`, '#4b5568', 1.4) + P(`M${x + 6} ${t - 3}h7l1 2.4h-9Z`, '#59637a') + E(x + 9.6, t, 3.4, 1, LAMP) + P(`M${x + 6.4} ${t}h6.6l10 ${T.lamp + 2}h-27Z`, '#ffd48a', op(mood === 'plain' ? 0.05 : 0.1)), { fades: false, through: true, shade: 10 });
+      const b = kerb - 2, t = b - T.lamp; put('lamp', { x: x - 1, y: b - 2, w: 2, h: 2 }, T.lamp, (techAt(look, id, { x: at, y: b }) ? techLamp(x, b, T.lamp) : R(x - 0.7, t + 2, 1.4, T.lamp - 2, '#4b5568') + R(x - 1.8, b - 3, 3.6, 3, '#39424f') + L(`M${x} ${t + 3}q0 -5 8 -5`, '#4b5568', 1.4) + P(`M${x + 6} ${t - 3}h7l1 2.4h-9Z`, '#59637a') + E(x + 9.6, t, 3.4, 1, LAMP)) + P(`M${x + 6.4} ${t}h6.6l10 ${T.lamp + 2}h-27Z`, '#ffd48a', op(mood === 'plain' ? 0.05 : 0.1)), { fades: false, through: true, shade: 10 });
       light(x + 9, b + 2, 40, 13, '#ffd48a', 0.9);
     }
   }
