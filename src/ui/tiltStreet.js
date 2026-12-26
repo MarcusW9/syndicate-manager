@@ -18,6 +18,7 @@ import { hashRng } from '../core/rng.js';
 import { BAMBOO, BURNER, MOOD_LOOK, PARKED, PIPE, siteHeight } from '../data/sites.js';
 import { COVER } from '../core/fightspots.js';
 import { R, RR, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
+import { CARS, car, carHeight, van } from './tiltCars.js';
 import { FEET, tiles, grid, lengths, mat, placeOnFloor } from './tilt.js';
 import { tower, tallSign, roofVillage, beyond, sky, passing } from './tiltCity.js';
 
@@ -103,14 +104,9 @@ const planter = (x, y, w, h) => box(x, y, w, h, 7, '#6d7078', '#43464e', '#9a9da
 const burner = (x, y, w, h) => { const c = x + w / 2, b = y + h; return R(x + 1.4, b - 5, 2, 5, '#6a4a1c') + R(x + w - 3.4, b - 5, 2, 5, '#6a4a1c') + P(`M${x} ${b - 13}h${w}l-2 9h${4 - w}Z`, '#8a6428') + R(x, b - 13, 1.8, 6, '#d8b060') + E(c, b - 13, w / 2, 2.4, '#d8b060') + E(c, b - 13, w / 2 - 1.4, 1.5, '#2a1c10') + L(times(3, (i) => `M${c - 3 + i * 3} ${b - 13}v-6`), '#c6453f', 0.7) + times(3, (i) => C(c - 3 + i * 3, b - 19, 0.7, LAMP)) + L(`M${c} ${b - 20}q-3 -4 0 -8t0 -8`, '#dfe6f2', 0.8, op(0.4)); };
 const cot = (x, y, w, h) => box(x, y, w, h, 5, '#d8d2c0', '#39424f', '#f2ede0') + RR(x + 0.8, y - 4.2, 3, h - 1.6, 0.8, '#f6f2e8') + R(x + 4.6, y - 5, w - 4.6, h, '#4f8fa0') + R(x + 4.6, y + h - 5, w - 4.6, 3, '#35626f') + R(x + 4.6, y - 5, 1, h, '#8fc3d0');
 
-const van = (v, b) => E(v + 25, b, 27, 2.8, '#020306', op(0.6)) + P(`M${v} ${b - 3}V${b - 27}Q${v} ${b - 29} ${v + 3} ${b - 29}H${v + 36}L${v + 44} ${b - 15}L${v + 50} ${b - 12}V${b - 3}Z`, '#39465c') + R(v + 2, b - 29, 34, 1.6, '#8b9cb8') + P(`M${v + 30} ${b - 15}V${b - 25}H${v + 35.4}L${v + 41} ${b - 15}Z`, '#1c3a48') + P(`M${v + 32} ${b - 15.6}l4 -8h1.4l-4 8Z`, '#9fd4ee', op(0.5))
-  + L(`M${v + 14} ${b - 27}V${b - 5}M${v + 28} ${b - 27}V${b - 5}M${v + 2} ${b - 15}H${v + 28}`, '#1f2836', 0.7) + R(v, b - 9, 50, 1.6, '#3de8d8', op(0.85)) + [11, 40].map((k) => C(v + k, b - 3, 4.6, '#0b0d12') + C(v + k, b - 3, 2.6, '#8a94a6')).join('') + R(v, b - 14, 1.6, 4, '#ff3d5f') + R(v + 48, b - 11, 2, 3, '#fff1c4');
-/** A car side on, nose to the right; a taxi has a lit sign on its roof. */
-const car = (x, b, [c, d, e], taxi) => E(x + 21, b, 22, 2.6, '#020306', op(0.6)) + P(`M${x + 8} ${b - 11}L${x + 13} ${b - 19}H${x + 28}L${x + 34} ${b - 11}Z`, d) + P(`M${x + 10.4} ${b - 11.4}L${x + 14.2} ${b - 17.6}H${x + 20}V${b - 11.4}ZM${x + 21.4} ${b - 11.4}V${b - 17.6}H${x + 27.2}L${x + 31.4} ${b - 11.4}Z`, '#1f3447') + P(`M${x + 12} ${b - 12}l3.4 -5.4h2l-3.4 5.4Z`, '#9fd4ee', op(0.5)) + P(`M${x + 13} ${b - 19}H${x + 28}l1.4 1.2H${x + 12.2}Z`, e)
-  + P(`M${x} ${b - 3.4}V${b - 9}Q${x} ${b - 11.4} ${x + 4} ${b - 11.4}H${x + 35}Q${x + 41} ${b - 10.8} ${x + 42} ${b - 6.6}V${b - 3.4}Z`, c) + R(x + 1, b - 11.2, 36, 1, e) + R(x, b - 5, 42, 1.8, '#0b0d12', op(0.5)) + (taxi ? R(x + 11, b - 8.6, 20, 1.8, '#12151b', op(0.75)) + R(x + 16, b - 22, 8, 3, LAMP) : L(`M${x + 20.8} ${b - 11}v7M${x + 23.4} ${b - 8.8}h2.4`, '#0b0d12', 0.6))
-  + [9, 33].map((k) => C(x + k, b - 3, 4, '#0b0d12') + C(x + k, b - 3, 2.2, '#8a94a6') + C(x + k, b - 3, 0.9, '#2b323e')).join('') + R(x + 39.6, b - 8.6, 2.4, 2, '#fff1c4') + R(x, b - 8.8, 1.6, 2.4, '#ff3d5f');
-/** A car waiting to be shipped: the cover is its own length and depth, a white sheet of numbers on the windscreen. */
-const parked = (x, y, w, h, fill) => { const p = [['#3f6f8c', '#274a60', '#7fb4d0'], ['#8c3440', '#5c222c', '#c9707c'], ['#8a94a6', '#59616f', '#c9d2e0']][PARKED.indexOf(fill)], b = y + h; return car(x - 1, b, p) + R(x + 23, b - 16.6, 4, 3.4, '#f6f2e8') + L(`M${x + 23.8} ${b - 15.4}h2.4M${x + 23.8} ${b - 14.3}h1.6`, '#59616f', 0.5); };
+/** A car waiting to be shipped: the cover is its own length and depth, a white sheet of numbers on its door. */
+const SHIPPED = [['#2f62a8', '#1f3f70', '#7fb4f0'], ['#9a3040', '#5c222c', '#d9707c'], ['#8a94a6', '#59616f', '#d6deea']];
+const parked = (x, y, w, h, fill, kind, ring) => car(x - 1, y + h, SHIPPED[PARKED.indexOf(fill)], { kind, ring }) + R(x + 20.4, y + h - 9, 4, 3.4, '#f6f2e8') + L(`M${x + 21.2} ${y + h - 7.8}h2.4M${x + 21.2} ${y + h - 6.7}h1.6`, '#59616f', 0.5);
 /** A bundle of steel pipe on timbers, strapped: lengths along the top, open ends at the right. */
 const pipes = (x, y, w, h) => { const b = y + h, z = 11, n = 4, k = (z - 2) / 2; return box(x, y, w, h, z, '#7c8592', '#4b525e', '#b4bcc8') + times(n, (i) => R(x, y - z + 1 + (i * h) / n, w, 0.7, '#c4cad3', op(0.7)) + R(x, y - z + (i + 0.8) * (h / n), w, 0.6, '#2b323e')) + R(x, b - z + k, w, 0.8, '#23272f') + R(x, b - z + 1.4, w, 0.8, '#aab3c4') + R(x, b - z + k + 1.6, w, 0.8, '#aab3c4')
   + times(2, (i) => C(x + w - 2, b - z + 2.4 + i * k, 1.7, '#0b0d12') + L(`M${x + w - 3.6} ${b - z + 2.4 + i * k}a1.6 1.6 0 0 1 3.2 0`, '#c4cad3', 0.6)) + [0.2, 0.76].map((f) => R(x + w * f, y - z, 1.6, h + z - 2, '#d8a02c') + R(x + w * f - 2, b - 2, 6, 2, '#6a4a2c')).join(''); };
@@ -279,7 +275,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     else if (q.cls === 'sp-planter') as('planter', 7, planter(x, y, w, h), { up: 4, fades: true });
     else if (q.fill === BAMBOO) as('scaffold', 8, scaffold(x, y, w, h), { up: 26 - h, fades: true });
     else if (q.fill === BURNER) as('burner', 13, burner(x, y, w, h), { up: 7, fades: true });
-    else if (PARKED.includes(q.fill)) as('parked', 19, parked(x, y, w, h, q.fill), { up: -h, fades: true });
+    else if (PARKED.includes(q.fill)) { const kind = choose(r1, CARS); as('parked', carHeight(kind), parked(x, y, w, h, q.fill, kind, r1() < 0.3 ? CYAN : null), { up: -h, fades: true }); }
     else if (q.fill === PIPE) as('pipes', 11, pipes(x, y, w, h), { fades: true });
     else if (q.cls !== 'sp-cover') as('crate', 11, crate(x, y, w, h, 11, GOODS[0]), { fades: true }); // not drawn yet: a crate on its footprint, so cover is never missing
     else if (look === 'docks') { if (Math.max(w, h) >= 27) as('container', T.box, container(x, y, w, h, T.box, TONE[q.fill] ?? 'grey', number(r1)), { shade: 22 }); else as('goods', w > 20 ? 12 : 11, goods(q, r1), { fades: true }); }
@@ -325,7 +321,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
     for (const p of props.filter((k) => k.kind === 'car')) {
       const free = (x) => x > -30 && x + 42 < Math.min(edge - 6, 380) && !taken.some((k) => x < k.x + k.w && k.x < x + 44); let x = null; for (let d = 0; d < 200 && x == null; d += 4) x = free(p.x + d) ? p.x + d : free(p.x - d) ? p.x - d : null;
       if (x == null) continue;
-      taken.push({ x, w: 44 }); put('car', { x, y: LANE - 9, w: 42, h: 9 }, 19, car(x, LANE - 1, PAINT[p.c] ?? (look === 'docks' ? ['#5a6474', '#414957', '#98a4b8'] : ['#3f6f8c', '#274a60', '#7fb4d0']), p.c === '#f2d541'), { up: -9, fades: true, shade: 0 });
+      taken.push({ x, w: 44 }); const r1 = hashRng('street', look, 'car', id, p.x), taxi = p.c === '#f2d541', kind = taxi ? 'fastback' : choose(r1, CARS); put('car', { x, y: LANE - 9, w: 42, h: 9 }, carHeight(kind), car(x, LANE - 1, PAINT[p.c] ?? (look === 'docks' ? ['#5a6474', '#414957', '#98a4b8'] : ['#3f6f8c', '#274a60', '#7fb4d0']), { kind, taxi, ring: taxi || r1() < 0.5 ? null : CYAN }), { up: -9, fades: true, shade: 0 });
       light(x + 54, LANE - 2, 18, 4, '#fff1c4', 0.3);
     }
     // street lamps at the kerb, clear of the way in and of anything standing there
