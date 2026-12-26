@@ -10,3 +10,5 @@ Owner: "mockup the Night Market picture first for me to see". Not in the game. S
 ## Round 2: the crowd
 
 Owner, asked about the people: they agreed to a redraw ("Mockup that please"). `crowd.js`: one jointed figure in sixteen poses (walking, eating, on a phone, pointing, talking, leaning on a counter, pushing a trolley, sharing an umbrella, leading a child, sitting, at the wok), with builds, clothes, hats and hair, each lit by the nearest stall. Placed in knots at the stalls, a queue at the dragon stall, a stream both ways, and dark figures close to our roof. The gallery and footbridges use the same people. A few carry chrome: an arm, a glowing collar, one bright eye, a small drone. `crowd-close.png` shows the lane at twice the size.
+
+**Shipped 2026-12-26.** The code is in the game now (`src/ui/sceneCrowd.js`, `src/ui/districtCrowds.js` and the five `src/ui/*Art.js` scenes), so the copies that stood here are gone; the pictures stay.

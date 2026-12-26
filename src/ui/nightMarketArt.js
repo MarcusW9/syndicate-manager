@@ -9,7 +9,10 @@
 // lights and tin roofs, a thick crowd; our roof along the bottom, one of yours at the parapet. Seeded, pure strings, no
 // DOM. Shown as a baked image when there is one (scripts/bake-art.mjs). Replaces the flat nightMarketScene in
 // ui/districtArt.js, which re-exports this one.
-import { mix } from './art.js';
+// Relit and repopulated 2026-12-25 (owner: "mockup the Night Market picture first", then the crowd): signs you can read,
+// holograms, the shops' colours, a posed crowd (ui/sceneCrowd.js).
+
+import { folk, lane, mix, strollers } from './sceneCrowd.js';
 
 const W = 720; const H = 360;
 const SHADOW = '#1b2340';
@@ -39,15 +42,15 @@ export function nightMarketScene() {
   const dk = (c, t = 0.45) => mix(c, SHADOW, t);
   const p = 'nma';
   let s = `<defs>
-    <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060a" /><stop offset="0.6" stop-color="#100f12" /><stop offset="1" stop-color="#18150f" /></linearGradient>
+    <linearGradient id="${p}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060514" /><stop offset="0.5" stop-color="#1c0e2c" /><stop offset="0.8" stop-color="#4a1a44" /><stop offset="1" stop-color="#5a2438" /></linearGradient>
     <radialGradient id="${p}-light" cx="1.05" cy="0.5" r="0.8"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.22" /><stop offset="0.55" stop-color="${LIGHT}" stop-opacity="0.05" /><stop offset="1" stop-color="${LIGHT}" stop-opacity="0" /></radialGradient>
-    <linearGradient id="${p}-street" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17171a" /><stop offset="1" stop-color="#0a0b0d" /></linearGradient>
+    <linearGradient id="${p}-street" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241826" /><stop offset="1" stop-color="#0c0912" /></linearGradient>
     <linearGradient id="${p}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.9" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
     <mask id="${p}-ms" maskUnits="userSpaceOnUse" x="${X0}" y="${Y0}" width="${VW}" height="${VH}"><rect x="${X0}" y="${STREET + 2}" width="${VW}" height="${Y1 - STREET - 2}" fill="url(#${p}-fade)" /></mask>
     <linearGradient id="${p}-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.45" /><stop offset="0.45" stop-color="#000" stop-opacity="0.08" /><stop offset="1" stop-color="#000" stop-opacity="0" /></linearGradient>
     <linearGradient id="${p}-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT}" stop-opacity="0.06" /><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.4" /></linearGradient>
     <linearGradient id="${p}-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${WARM}" stop-opacity="0.3" /><stop offset="1" stop-color="${WARM}" stop-opacity="0" /></linearGradient>
-    ${[['y', LIGHT], ['r', RED], ['c', CYAN], ['p', PINK], ['g', GREEN], ['f', FIRE], ['w', WARM], ['v', VIOLET]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.32" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.09" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
+    ${[['y', LIGHT], ['r', RED], ['c', CYAN], ['p', PINK], ['g', GREEN], ['f', FIRE], ['w', WARM], ['v', VIOLET]].map(([k, c]) => `<radialGradient id="${p}-sp${k}"><stop offset="0" stop-color="${c}" stop-opacity="0.5" /><stop offset="0.45" stop-color="${c}" stop-opacity="0.15" /><stop offset="1" stop-color="${c}" stop-opacity="0" /></radialGradient>`).join('')}
     <linearGradient id="${p}-railglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PINK}" stop-opacity="0.16" /><stop offset="1" stop-color="${PINK}" stop-opacity="0" /></linearGradient>
     <pattern id="${p}-scan" width="4" height="2" patternUnits="userSpaceOnUse"><rect width="4" height="0.7" fill="#bff" opacity="0.18" /></pattern>
     <filter id="${p}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
@@ -55,26 +58,30 @@ export function nightMarketScene() {
     <filter id="${p}-haze"><feGaussianBlur stdDeviation="8" /></filter>
     <filter id="${p}-soft"><feGaussianBlur stdDeviation="1.2" /></filter>
     <filter id="${p}-smoke"><feGaussianBlur stdDeviation="3" /></filter>
+    <radialGradient id="${p}-room" cx="0.5" cy="0.05" r="1"><stop offset="0" stop-color="#fff6dc" stop-opacity="0.9" /><stop offset="0.45" stop-color="#ffd890" stop-opacity="0.35" /><stop offset="1" stop-color="#1a0818" stop-opacity="0.45" /></radialGradient>
+    <linearGradient id="${p}-up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08061a" stop-opacity="0.62" /><stop offset="0.5" stop-color="#1a0a2a" stop-opacity="0.2" /><stop offset="0.8" stop-color="#ff4f9a" stop-opacity="0.1" /><stop offset="1" stop-color="#ff8a4a" stop-opacity="0.3" /></linearGradient>
     <filter id="${p}-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" /><feColorMatrix type="saturate" values="0" /></filter>
-    <radialGradient id="${p}-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity="0.72" /></radialGradient>
+    <radialGradient id="${p}-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#04020a" stop-opacity="0.6" /></radialGradient>
   </defs>`;
   const glow = `filter="url(#${p}-glow)"`; const bloom = `filter="url(#${p}-bloom)"`; const haze = `filter="url(#${p}-haze)"`; const soft = `filter="url(#${p}-soft)"`;
   const spill = (c) => `url(#${p}-sp${{ [LIGHT]: 'y', [RED]: 'r', [CYAN]: 'c', [PINK]: 'p', [GREEN]: 'g', [FIRE]: 'f', [WARM]: 'w', [VIOLET]: 'v' }[c] ?? 'w'})`;
 
   // A person at one scale: 36 px tall at the shopfronts (k scales it). Facing us: a head with a lit cheek and hair, a
   // neck, sloped shoulders, arms with hands, a coat with its lit edge on the right, legs. Built to read at small sizes.
+  let seen = 0; const rp = seeded(41);
   const human = ({ x, y, k = 1, coat = '#2a2a30', skin = '#b07a58', hair = '#141214', bun = false, apron = null, arms = 'down', legs = true, light = LIGHT }) => {
-    const L = (c, t) => mix(c, light, t); let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">`;
+    const L = (c, t) => mix(c, seen % 2 ? '#ff9ac8' : light, Math.min(1, t * 1.35)); let o = `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">`;
     if (legs) o += `<ellipse cx="0" cy="0.4" rx="6" ry="1.2" fill="#000" opacity="0.45" />` + rect(-3.2, -15, 2.8, 15, dk(coat, 0.45)) + rect(0.4, -15, 2.8, 15, dk(coat, 0.3)) + rect(2.4, -15, 0.8, 15, L(coat, 0.3)) + rect(-3.6, -1.2, 3.4, 1.4, '#0c0c0e') + rect(0.2, -1.2, 3.6, 1.4, '#0c0c0e');
     o += `<path d="M-5 -14L-5.6 -23.6Q-5.2 -26.4 -2.4 -27H2.4Q5.2 -26.4 5.6 -23.6L5 -14Z" fill="${coat}" /><path d="M2.4 -27Q5.2 -26.4 5.6 -23.6L5 -14H3.4L3.8 -23.4Q3.6 -26 2.4 -27Z" fill="${L(coat, 0.45)}" />`;
     if (apron) o += `<path d="M-3.4 -22H3.4L3.8 -13H-3.8Z" fill="${apron}" /><path d="M-3.4 -22L-2 -26M3.4 -22L2 -26" stroke="${apron}" stroke-width="0.5" />`;
     if (arms === 'down') o += `<path d="M-5.2 -24.6Q-6.6 -20 -6.4 -15.4" stroke="${dk(coat, 0.2)}" stroke-width="2" stroke-linecap="round" fill="none" /><path d="M5.2 -24.6Q6.6 -20 6.4 -15.4" stroke="${L(coat, 0.35)}" stroke-width="2" stroke-linecap="round" fill="none" /><circle cx="-6.4" cy="-14.6" r="1" fill="${dk(skin, 0.2)}" /><circle cx="6.4" cy="-14.6" r="1" fill="${L(skin, 0.3)}" />`;
     else o += `<path d="M-5.2 -24.6Q-6.4 -20 -4 -17.4L1 -17" stroke="${dk(coat, 0.2)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><path d="M5.2 -24.6Q6.4 -20 4 -17.4L-1 -17" stroke="${L(coat, 0.35)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><circle cx="1.6" cy="-17" r="1" fill="${L(skin, 0.3)}" /><circle cx="-1.6" cy="-17" r="1" fill="${dk(skin, 0.15)}" />`; // arms folded or on a counter
     o += rect(-1, -29, 2, 2.4, dk(skin, 0.25)) + `<ellipse cx="0" cy="-31.6" rx="2.6" ry="3" fill="${dk(skin, 0.15)}" /><path d="M0.4 -34.5A2.6 3 0 0 1 0.4 -28.7Q2 -31.6 0.4 -34.5Z" fill="${L(skin, 0.4)}" />`;
+    if (++seen % 4 === 0 && k > 0.6) o += `<circle cx="1.1" cy="-31.8" r="2.4" fill="${spill(CYAN)}" /><circle cx="1.1" cy="-31.8" r="0.7" fill="#d8fffa" />`; // one chrome eye
     o += `<path d="M-2.8 -31Q-3 -35.4 0 -35.2Q3 -35.4 2.8 -31.6Q2 -33.6 0 -33.6Q-1.8 -33.6 -2.8 -31Z" fill="${hair}" />` + (bun ? `<circle cx="0" cy="-35.6" r="1.4" fill="${hair}" /><circle cx="0.5" cy="-36" r="0.5" fill="${L(hair, 0.5)}" />` : '');
     return o + '</g>';
   };
-  const fogBand = (y, h, op) => `<rect x="${X0}" y="${y}" width="${VW}" height="${h}" fill="#8a6a44" opacity="${op}" ${haze} /><rect x="140" y="${y + h * 0.25}" width="440" height="${h * 0.5}" fill="#ffc070" opacity="${op * 0.5}" ${haze} />`;
+  const fogBand = (y, h, op) => `<rect x="${X0}" y="${y}" width="${VW}" height="${h}" fill="#7a3a7a" opacity="${op * 0.8}" ${haze} /><rect x="140" y="${y + h * 0.25}" width="440" height="${h * 0.5}" fill="#ffc070" opacity="${op * 0.5}" ${haze} />`;
   const street = []; // [x, colour, width, strength] for the wet street to mirror
 
   // --- the sky: low cloud with the city's warm light under it, sodium from the right ---------------------------
@@ -109,7 +116,7 @@ export function nightMarketScene() {
   const tops = [];
   for (let i = 0; i < blocks.length; i++) {
     const [x, w] = blocks[i]; const top = [-260, -60, -230, -30, -6, -80, -140, -190, -110, -220][i] + r() * 10; tops.push(top);
-    const c = dk(['#3a3530', '#2f3438', '#3b3234', '#33363c', '#2c3036', '#3a332c', '#33302e', '#30343a', '#38322e', '#2e3238'][i], 0.35);
+    const c = dk(['#2e2638', '#262a3e', '#33243a', '#282a40', '#2c3036', '#30263a', '#2a2438', '#282c40', '#302638', '#262a3c'][i], 0.3);
     s += rect(x, top, w, STREET - top, c) + rect(x, top, w, STREET - top, `url(#${p}-shade)`) + rect(x, top, w * 0.3, STREET - top, `url(#${p}-side)`);
     s += rect(x + w - 3, top, 3, STREET - top, lt(c, 0.45)) + rect(x, top, w, 2, lt(c, 0.3)) + rect(x - 1, top - 2, w + 2, 2, dk(c, 0.3));
     // the roof: water tanks, an aerial, a rooftop shed
@@ -133,11 +140,12 @@ export function nightMarketScene() {
       }
     }
     s += `<path d="${B.frame}" fill="${dk(c, 0.5)}" /><path d="${B.dark}" fill="#0d0f13" /><path d="${B.tv}" fill="#5a9ac8" opacity="0.55" />`;
-    B.lit.forEach((d, k) => { s += `<path d="${d}" fill="${mix(LIGHT, '#c9772f', k * 0.3)}" opacity="0.82" />`; });
+    B.lit.forEach((d, k) => { s += `<path d="${d}" fill="${['#ffcf8a', '#e58a5a', '#a878d8'][k]}" opacity="${[0.92, 0.62, 0.34][k]}" />`; });
     s += `<path d="${B.door}" fill="url(#${p}-door)" /><path d="${B.curtain}" fill="#8a4a2a" opacity="0.3" /><path d="${B.bulb}" fill="#fff4dc" ${glow} />`;
     s += `<path d="${B.cage}" fill="none" stroke="${mix('#5a606c', LIGHT, 0.1)}" stroke-width="0.7" /><path d="${B.bars}" stroke="#4a4f5a" stroke-width="0.45" />`;
     s += `<path d="${B.pot}" fill="#2f5a2a" /><path d="${B.leaf}" fill="#2a4a24" /><path d="${B.ac}" fill="#454a55" /><path d="${B.acRim}" fill="${lt('#454a55', 0.5)}" /><path d="${B.fan}" fill="#2a2e36" /><path d="${B.drip}" fill="#9ab8d0" opacity="0.35" />`;
     s += `<path d="${B.line}" stroke="#5a606c" stroke-width="0.6" />`; ['#8a3a3a', '#3a5a7a', '#c9c2b0', '#5a7a4a', '#7a5a8a'].forEach((col, k) => { s += `<path d="${B.wash[k]}" fill="${col}" opacity="0.85" />`; });
+    s += rect(x, top, w, STREET - top, `url(#${p}-up)`); // dark at the crown, the market's light climbing from the lane
     // the shopfront level: a dark band, a shutter or a lit window
     s += rect(x, STREET - 40, w, 3, mix(c, '#08080a', 0.3)) + rect(x, STREET - 37, w, 37, mix(c, '#08080a', 0.6));
     if (i === 0 || i === 4 || i === 2) { const sx0 = i === 2 ? x + 54 : x + 8; const sw = i === 2 ? 28 : w - 16; s += rect(sx0, STREET - 30, sw, 30, '#1c1e22'); let sh = ''; for (let y = STREET - 29; y < STREET; y += 2) sh += `M${sx0} ${y}h${sw}`; s += `<path d="${sh}" stroke="#2a2d33" stroke-width="0.7" />` + rect(sx0, STREET - 30, sw, 1, lt('#2a2d33', 0.4)); }
@@ -154,9 +162,9 @@ export function nightMarketScene() {
     for (let i = 0; i < blocks.length; i++) { const [x, w] = blocks[i]; for (let y = Math.max(tops[i], 0) + 30; y < STREET - 50; y += 20) if (r() < 0.16) { const c = pick([PINK, CYAN, VIOLET]); const a = x + 6 + Math.floor(r() * 3) * 20; strips[c] += `M${a - 1} ${y + 11.4}h${f(Math.min(w - 12, 20 + r() * 40))}`; } }
     for (const [c, d] of Object.entries(strips)) s += `<path d="${d}" stroke="${c}" stroke-width="3" opacity="0.18" /><path d="${d}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.6" />`; }
   // the three holo-ads hanging in the air over the market (新, 夢, 福), scanlines, flickering, each on its projector beam
-  for (const [hx, hy, hw, hh, c, t] of [[-120, -110, 90, 50, CYAN, '新'], [560, -150, 120, 64, PINK, '夢'], [300, 86, 60, 36, GREEN, '福']]) {
+  for (const [hx, hy, hw, hh, c, t] of [[-120, -110, 90, 50, CYAN, '新'], [560, -150, 120, 64, PINK, '夢'], [318, 70, 60, 40, GREEN, '福']]) {
     s += `<ellipse cx="${hx + hw / 2}" cy="${hy + hh / 2}" rx="${hw * 0.8}" ry="${hh * 0.9}" fill="${spill(c)}" />` + rect(hx, hy, hw, hh, c, 'opacity="0.09"') + rect(hx, hy, hw, hh, `url(#${p}-scan)`) + `<rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" fill="none" stroke="${c}" stroke-width="0.6" opacity="0.6" />`;
-    s += `<text x="${hx + hw / 2}" y="${hy + hh * 0.8}" class="da-neon" fill="${mix(c, '#fff', 0.25)}" font-size="${hh * 0.74}" text-anchor="middle" opacity="0.6">${t}</text>` + `<path d="M${hx + hw / 2} ${hy + hh}L${hx + hw / 2 + 8} ${hy + hh + 50}" stroke="${c}" stroke-width="5" opacity="0.07" />`; }
+    s += `<text x="${hx + hw / 2}" y="${hy + hh * 0.8}" class="da-neon" fill="${mix(c, '#fff', 0.25)}" font-size="${hh * 0.74}" text-anchor="middle" opacity="0.3" stroke="${c}" stroke-width="5">${t}</text><text x="${hx + hw / 2}" y="${hy + hh * 0.8}" class="da-neon" fill="${mix(c, '#fff', 0.45)}" font-size="${hh * 0.74}" text-anchor="middle" opacity="0.92">${t}</text>` + rect(hx, hy, hw, hh, `url(#${p}-scan)`) + `<path d="M${hx + hw / 2} ${hy + hh}L${hx + hw / 2 + 8} ${hy + hh + 50}" stroke="${c}" stroke-width="5" opacity="0.07" />`; }
 
   // --- the neon down the facades: herbal tea, bone-setter, pawnshop, ice café, mahjong; Block 9's number --------
   const sign = (x, y, text, c, w = 9, h = null) => {
@@ -174,7 +182,7 @@ export function nightMarketScene() {
       + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#ffffff', 0.35)}" font-size="${size}" text-anchor="middle" ${glow}>${text}</text>`;
   };
   s += hsign(560, 84, '銀扇', LIGHT, 7);
-  s += sign(226, 92, '找換', '#f2d541') + sign(470, 98, '醫館', CYAN) + sign(690, 100, '大牌檔', GREEN);
+  s += sign(458, 104, '醫館', CYAN, 11);
 
 
   // --- round 3, the owner's three pictures (a corner block wrapped in lit panels and signs, a market seen from above with
@@ -184,19 +192,21 @@ export function nightMarketScene() {
     { const [bx, bw] = blocks[4]; let pan = ''; let dim = ''; for (let y = 0; y < 200; y += 9) for (let x = bx + 4; x < bx + bw - 6; x += 8) (r() < 0.93 ? (pan += `M${x} ${y}h6.4v7h-6.4Z`) : (dim += `M${x} ${y}h6.4v7h-6.4Z`));
       o += `<ellipse cx="${bx + bw / 2}" cy="100" rx="${bw}" ry="130" fill="${ORANGE}" opacity="0.18" ${haze} />` + rect(bx, -4, bw, 208, '#2a1408') + `<path d="M${bx - 14} 0Q${bx - 4} -2 ${bx + 6} -14H${bx + bw - 6}Q${bx + bw + 4} -2 ${bx + bw + 14} 0Q${bx + bw / 2} -6 ${bx - 14} 0Z" fill="#5a1a14" /><path d="M${bx - 14} 0Q${bx + bw / 2} -6 ${bx + bw + 14} 0" stroke="#ffd27a" stroke-width="3" opacity="0.35" fill="none" /><path d="M${bx - 14} 0Q${bx + bw / 2} -6 ${bx + bw + 14} 0" stroke="#fff0c0" stroke-width="0.8" fill="none" />` + rect(bx + 10, -20, bw - 20, 6, '#3a1410') + `<path d="M${bx + 10} -20q-4 -4 -2 -8M${bx + bw - 10} -20q4 -4 2 -8" stroke="#3a1410" stroke-width="2" fill="none" />` + `<path d="${pan}" fill="#ffb04a" opacity="0.9" /><path d="${dim}" fill="#5a2a10" />`;
       let mull = ''; for (let x = bx + 3.2; x < bx + bw - 4; x += 8) mull += `M${x} -4v208`; o += `<path d="${mull}" stroke="#2a1408" stroke-width="1.2" />`;
-      for (const [sx, t, c] of [[bx - 2, '大排檔通宵', RED], [bx + bw - 12, '夜光街美食', CYAN]]) { const ch = [...t]; o += rect(sx, 8, 14, ch.length * 15 + 6, '#1a0a0a') + `<rect x="${sx + 0.8}" y="8.8" width="12.4" height="${ch.length * 15 + 4.4}" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="1.6" ${glow} />`; ch.forEach((k, i) => { o += `<text x="${sx + 7}" y="${22 + i * 15}" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="12" text-anchor="middle">${k}</text>`; }); }
-      o += rect(bx + 20, 96, bw - 40, 26, '#1a0a0a') + `<rect x="${bx + 21}" y="97" width="${bw - 42}" height="24" fill="${CYAN}" opacity="0.2" stroke="${CYAN}" stroke-width="1.4" ${glow} /><text x="${bx + bw / 2}" y="115" class="da-neon" fill="#e9ffff" font-size="15" text-anchor="middle">串燒</text>`;
+      for (const [sx, t, c] of [[bx - 2, '大排檔通宵', RED], [bx + bw - 12, '夜光街美食', CYAN]]) { const ch = [...t]; o += rect(sx, 8, 14, ch.length * 15 + 6, '#1a0a0a') + `<rect x="${sx + 0.8}" y="8.8" width="12.4" height="${ch.length * 15 + 4.4}" fill="none" stroke="${c}" stroke-width="1.6" ${glow} />`; ch.forEach((k, i) => { o += `<text x="${sx + 7}" y="${22 + i * 15}" class="da-neon" fill="${mix(c, '#fff', 0.7)}" font-size="12.5" text-anchor="middle">${k}</text>`; }); }
+      o += rect(bx + 20, 96, bw - 40, 26, '#1a0a0a') + `<rect x="${bx + 21}" y="97" width="${bw - 42}" height="24" fill="${CYAN}" opacity="0.2" stroke="${CYAN}" stroke-width="1.4" ${glow} /><text x="${bx + bw / 2}" y="115" class="da-neon" fill="#f4ffff" font-size="15" text-anchor="middle">串燒</text>`;
       street.push([bx + bw / 2, ORANGE, bw * 0.8, 0.45]); }
     // floor-edge lines in orange along two blocks, like a mall's floors seen at night
     { let d = ''; for (const i of [1, 6]) { const [bx, bw] = blocks[i]; for (let y = Math.max(tops[i], Y0) + 20; y < STREET - 50; y += 20) d += `M${bx} ${y + 12.6}h${bw}`; }
       o += `<path d="${d}" stroke="${ORANGE}" stroke-width="3" opacity="0.28" /><path d="${d}" stroke="#ffd0a0" stroke-width="0.6" />`; }
     // big bold signs over the lane, as in the market picture: filled with their colour, thick glowing tubes, big words
-    const big = (x, y, w, h, t, c, size, vert = false) => { let g = `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w}" ry="${h}" fill="${spill(c)}" />` + rect(x, y, w, h, '#120808') + `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="${c}" opacity="0.32" />` + `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" fill="none" stroke="${c}" stroke-width="5" opacity="0.35" /><rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" fill="none" stroke="${mix(c, '#fff', 0.6)}" stroke-width="1.2" />`;
-      const word = (tx, ty, k) => `<text x="${tx}" y="${ty}" class="da-neon" fill="none" stroke="${c}" stroke-width="3" opacity="0.55" font-size="${size}" text-anchor="middle">${k}</text><text x="${tx}" y="${ty}" class="da-neon" fill="${mix(c, '#fff', 0.75)}" font-size="${size}" text-anchor="middle">${k}</text>`;
-      if (vert) [...t].forEach((k, i) => { g += word(x + w / 2, y + 4 + size * (i + 0.9), k); });
+    const big = (x, y, w, h, t, c, size, vert = false) => { const hot = mix(c, '#fff', 0.78); let g = `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.8 + 34}" ry="${h * 0.7 + 34}" fill="${c}" opacity="0.3" ${haze} />`;
+      g += rect(x + 2, y + 3, w, h, '#000', 'opacity="0.5"') + rect(x, y, w, h, mix(c, '#0a0612', 0.9)) + rect(x + 3, y + 3, w - 6, h - 6, c, 'opacity="0.1"');
+      g += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="1.5" fill="none" stroke="${c}" stroke-width="5" opacity="0.4" /><rect x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="1.5" fill="none" stroke="${mix(c, '#fff', 0.4)}" stroke-width="1.6" />`;
+      const word = (tx, ty, k) => `<text x="${tx}" y="${ty}" class="da-neon" fill="${c}" stroke="${c}" stroke-width="3.4" opacity="0.45" font-size="${size}" text-anchor="middle" ${soft}>${k}</text><text x="${tx}" y="${ty}" class="da-neon" fill="${hot}" font-size="${size}" text-anchor="middle">${k}</text>`;
+      if (vert) { const step = (h - 6) / [...t].length; [...t].forEach((k, i) => { g += word(x + w / 2, y + 3 + step * i + step / 2 + size * 0.36, k); }); }
       else g += word(x + w / 2, y + h / 2 + size * 0.36, t);
-      g += rect(x + w / 2 - 0.6, y - 10, 1.2, 10, '#2a2a2e'); street.push([x + w / 2, c, w * 0.6, 0.5]); return g; };
-    o += big(-140, 20, 34, 128, '夜光街', RED, 26, true) + big(150, 100, 104, 36, '海鮮酒家', '#f2d541', 20) + big(760, 30, 82, 54, '找換', '#4a7aff', 30) + big(256, 70, 34, 82, '電子城', PINK, 20, true) + big(700, 112, 90, 30, '茶餐廳', ORANGE, 18);
+      g += rect(x + 6, y - 7, 1.4, 7, '#3a3444') + rect(x + w - 7.4, y - 7, 1.4, 7, '#3a3444') + rect(x + 2, y - 8, w - 4, 1.6, '#3a3444'); street.push([x + w / 2, c, w * 0.6, 0.6]); return g; };
+    o += big(-140, 2, 36, 104, '夜光街', RED, 27, true) + big(150, 100, 104, 34, '海鮮酒家', '#ffc83a', 21) + big(760, 26, 82, 50, '找換', '#4a9aff', 32) + big(258, 62, 34, 92, '電子城', PINK, 24, true) + big(700, 112, 90, 32, '茶餐廳', ORANGE, 22);
     s += o; }
 
   // --- round 4 (owner: "more neon on the buildings and a two tier level with some Chinese style roofing"): neon outlines
@@ -210,12 +220,13 @@ export function nightMarketScene() {
     // the shops behind glass on the upper tier, each lit its own colour, its sign band and goods
     const SH = [['#ffb04a', '金飾'], ['#ff5fae', '時裝'], ['#3de8d8', '手機'], ['#b48cff', '遊戲'], ['#ffd27a', '餅家'], ['#5dff9b', '藥材'], ['#ff8a2a', '玩具'], ['#4a7aff', '鐘錶']];
     let k = 0; for (let x = X0; x < X1; ) { const w = 44 + r() * 26; const [c, t] = SH[k++ % SH.length];
-      o += rect(x, shopTop, w, deck - shopTop, '#120c14') + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, c, 'opacity="0.45"') + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, `url(#${p}-door)`);
+      o += rect(x, shopTop, w, deck - shopTop, '#120c14') + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, mix(c, '#3a1830', 0.3)) + rect(x + 2, shopTop + 8, w - 4, deck - shopTop - 8, `url(#${p}-room)`);
       for (let gx = x + 6; gx < x + w - 6; gx += 6) o += rect(gx, deck - 12 - r() * 8, 3.6, 4 + r() * 6, pick(['#e9e2cf', '#2a2a34', mix(c, '#fff', 0.4)]), 'opacity="0.8"');
-      o += rect(x, shopTop, w, 8, '#0c0a10') + `<text x="${f(x + w / 2)}" y="${shopTop + 6.6}" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="6" text-anchor="middle">${t}</text>` + `<path d="M${f(x)} ${shopTop + 8}h${f(w)}" stroke="${c}" stroke-width="2" opacity="0.5" />` + rect(x + w - 1, shopTop, 1.4, deck - shopTop, '#0c0a10');
+      o += rect(x, shopTop, w, 8, '#0c0a10') + `<text x="${f(x + w / 2)}" y="${shopTop + 6.6}" class="da-neon" fill="${mix(c, '#fff', 0.7)}" font-size="7" text-anchor="middle">${t}</text>` + `<path d="M${f(x)} ${shopTop + 8}h${f(w)}" stroke="${c}" stroke-width="2" opacity="0.5" />` + rect(x + w - 1, shopTop, 1.4, deck - shopTop, '#0c0a10');
       street.push([x + w / 2, c, w * 0.4, 0.25]); x += w; }
     // people strolling on the gallery
-    for (let i = 0; i < 12; i++) { const px = X0 + 20 + r() * (VW - 40); o += human({ x: px, y: deck, k: 0.78, coat: pick(['#2a2a34', '#4a2a3a', '#2a3a3a', '#3a3030', '#2a2a44']), skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: pick(['#141214', '#2a1a14']) }); }
+    for (let i = 0; i < 48; i++) r(); // the old people's dice, so the roofs after them stay put
+    o += strollers(X0, X1, deck, 0.68, '#ffd0a0', rp, 26);
     // the deck, its orange underside light, brackets, and a glass rail with a cyan top line
     o += rect(X0, deck, VW, 5, '#1e1a20') + rect(X0, deck, VW, 0.8, lt('#1e1a20', 0.5)) + `<path d="M${X0} ${deck + 5.4}H${X1}" stroke="#ff8a2a" stroke-width="3" opacity="0.3" /><path d="M${X0} ${deck + 5.4}H${X1}" stroke="#ffd0a0" stroke-width="0.6" />`;
     let br = ''; for (let x = X0 + 20; x < X1; x += 60) br += `M${x} ${deck + 5}l-8 10M${x} ${deck + 5}l8 10`; o += `<path d="${br}" stroke="#2a2428" stroke-width="1.4" />`;
@@ -226,7 +237,7 @@ export function nightMarketScene() {
       let tl = ''; for (let x = a + 6; x < b - 4; x += 3.2) tl += `M${x} ${y - 14}L${x - 1} ${y + 4}`;
       return `<path d="${d}" fill="${tile}" /><path d="${tl}" stroke="#000" stroke-width="0.5" opacity="0.35" />` + rect(a + 4, y - 17, b - a - 8, 3, mix(tile, '#000', 0.3)) + `<path d="M${a + 4} ${y - 17}q-3 -3 -1 -6M${b - 4} ${y - 17}q3 -3 1 -6" stroke="${mix(tile, '#000', 0.3)}" stroke-width="1.6" fill="none" />`
         + `<path d="M${a - 10} ${y - 5}Q${a - 2} ${y + 5} ${a + 14} ${y + 5}H${b - 14}Q${b + 2} ${y + 5} ${b + 10} ${y - 5}" stroke="#f2c040" stroke-width="3" fill="none" opacity="0.3" /><path d="M${a - 10} ${y - 5}Q${a - 2} ${y + 5} ${a + 14} ${y + 5}H${b - 14}Q${b + 2} ${y + 5} ${b + 10} ${y - 5}" stroke="#ffe8a0" stroke-width="0.7" fill="none" />`; };
-    for (let x = X0 - 6, i = 0; x < X1; i++) { const w = 120 + r() * 60; o += roof(x + 6, x + w - 6, shopTop - 4, i % 2 ? '#7a1f22' : '#1f4a3a'); x += w; }
+    for (let x = X0 - 6, i = 0; x < X1; i++) { const w = 120 + r() * 60; o += roof(x + 6, x + w - 6, shopTop - 4, i % 2 ? '#8a2030' : '#17504a'); x += w; }
     s += o; }
 
   // --- the reference's crowding (owner's picture, 2026-12-02; the feeling, not the angle): signs sticking out from the
@@ -234,7 +245,7 @@ export function nightMarketScene() {
   { const box = (x, y, text, c, size = 6) => { const w = [...text].length * size + 6; street.push([x + w / 2, c, w * 0.5, 0.25]);
       return `<ellipse cx="${f(x + w / 2)}" cy="${f(y + size / 2 + 1)}" rx="${f(w * 0.8)}" ry="${f(size + 5)}" fill="${spill(c)}" />` + rect(x - 6, y + size / 2, 6, 0.8, '#2b2f36') + rect(x, y, w, size + 3, '#0c0b10') + rect(x, y, w, size + 3, c, 'opacity="0.18"') + `<rect x="${f(x + 0.5)}" y="${f(y + 0.5)}" width="${f(w - 1)}" height="${f(size + 2)}" fill="none" stroke="${c}" stroke-width="0.5" ${glow} />` + `<text x="${f(x + w / 2)}" y="${f(y + size + 0.6)}" class="da-neon" fill="${mix(c, '#fff', 0.4)}" font-size="${size}" text-anchor="middle">${text}</text>`; };
     let o = '';
-    for (const [x, y, t, c] of [[-60, 150, '義肢', CYAN], [300, 132, '酒吧', VIOLET], [640, 116, '算命', GREEN], [760, 200, '夜宵', '#f2d541']]) o += box(x, y, t, c, 9);
+    for (const [x, y, t, c] of [[-60, 150, '義肢', CYAN], [300, 132, '酒吧', VIOLET], [640, 116, '算命', GREEN], [792, 196, '夜宵', '#f2d541']]) o += box(x, y, t, c, 9);
     s += `<g>${o}</g>`;
     // outline neon: a lotus over the shrine, a fish over the fishball stall, a cup over the ice café
     const tube = (d, c, tx, ty, k = 1) => `<g transform="translate(${tx} ${ty}) scale(${k})"><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" opacity="0.25" /><path d="${d}" fill="none" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.8" stroke-linejoin="round" ${glow} /></g>`;
@@ -265,10 +276,10 @@ export function nightMarketScene() {
   // --- Madam Rao's Silk & Credit Emporium: a warm shopfront, saris hung from a rail in folds, gold borders, her counter --
   { const x0 = 120; const top = 222;
     s += `<path d="M${x0 + 6} ${STREET}L${x0 - 20} ${Y1}L${x0 + 110} ${Y1}L${x0 + 90} ${STREET}Z" fill="url(#${p}-door)" />` + `<ellipse cx="${x0 + 48}" cy="${STREET - 20}" rx="80" ry="40" fill="${spill(WARM)}" />`;
-    s += rect(x0, top, 96, STREET - top, '#1d1520') + rect(x0 + 6, top + 6, 84, STREET - top - 6, mix('#f2d541', '#3a1a2a', 0.55));
+    s += rect(x0, top, 96, STREET - top, '#1d1520') + rect(x0 + 6, top + 6, 84, STREET - top - 6, mix('#f2d541', '#6a2a3a', 0.35)) + rect(x0 + 6, top + 6, 84, STREET - top - 6, `url(#${p}-room)`);
     s += `<path d="M${x0 + 6} ${top + 10}H${x0 + 90}" stroke="#c9a46a" stroke-width="1.2" />`;
     [['#ff9a3d', 26], ['#d42a48', 32], ['#3de8d8', 22], ['#f2d541', 30], ['#b48cff', 26], ['#ff5fae', 34]].forEach(([c, len], i) => { const sx = x0 + 10 + i * 13; const y0 = top + 10;
-      s += `<path d="M${sx} ${y0}Q${sx - 1.6} ${y0 + len * 0.5} ${sx + 0.8} ${y0 + len}L${sx + 10} ${y0 + len - 2.4}Q${sx + 10.6} ${y0 + len * 0.5} ${sx + 9} ${y0}Z" fill="${dk(c, 0.15)}" /><path d="M${sx + 7.4} ${y0}Q${sx + 9} ${y0 + len * 0.5} ${sx + 8.2} ${y0 + len - 1.6}L${sx + 9.8} ${y0 + len - 2.4}Q${sx + 10.4} ${y0 + len * 0.5} ${sx + 9} ${y0}Z" fill="${lt(c, 0.45)}" />` + rect(sx, y0 + len - 2.4, 10, 1.2, '#f2d541', 'opacity="0.8"'); });
+      s += `<path d="M${sx} ${y0}Q${sx - 1.6} ${y0 + len * 0.5} ${sx + 0.8} ${y0 + len}L${sx + 10} ${y0 + len - 2.4}Q${sx + 10.6} ${y0 + len * 0.5} ${sx + 9} ${y0}Z" fill="${dk(c, 0.04)}" /><path d="M${sx + 7.4} ${y0}Q${sx + 9} ${y0 + len * 0.5} ${sx + 8.2} ${y0 + len - 1.6}L${sx + 9.8} ${y0 + len - 2.4}Q${sx + 10.4} ${y0 + len * 0.5} ${sx + 9} ${y0}Z" fill="${lt(c, 0.45)}" />` + rect(sx, y0 + len - 2.4, 10, 1.2, '#f2d541', 'opacity="0.8"'); });
     s += human({ x: x0 + 70, y: STREET - 4, k: 0.72, coat: '#6a2a4a', skin: '#8a5a3c', hair: '#141214', bun: true, arms: 'folded', legs: false });
     s += rect(x0 + 6, STREET - 17, 84, 17, '#3a2420') + rect(x0 + 6, STREET - 17, 84, 1.4, lt('#3a2420', 0.5)) + `<path d="M${x0 + 34} ${STREET - 17}v17M${x0 + 62} ${STREET - 17}v17" stroke="#24160a" stroke-width="0.8" />` + rect(x0 + 14, STREET - 20, 12, 3, '#d42a48') + rect(x0 + 28, STREET - 19.6, 10, 2.6, '#3de8d8');
     s += poly([[x0 - 8, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 - 2, top + 6]], '#5a2a5a') + poly([[x0 + 80, top - 2], [x0 + 104, top - 2], [x0 + 98, top + 6], [x0 + 76, top + 6]], lt('#5a2a5a', 0.4));
@@ -286,17 +297,12 @@ export function nightMarketScene() {
 
   // a counterfeit implant clinic under the tall block: a cold-lit window, a reclining chair, the doc in a mask, arms on a rail
   { const x = 600; const y = STREET - 32; const w = 52; const h = 32;
-    s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="40" ry="14" fill="${spill(CYAN)}" />` + rect(x, y, w, h, '#14202a') + rect(x + 2, y + 2, w - 4, h - 2, '#bfe8f0', 'opacity="0.5"');
+    s += `<ellipse cx="${x + w / 2}" cy="${y + h}" rx="40" ry="14" fill="${spill(CYAN)}" />` + rect(x, y, w, h, '#14202a') + rect(x + 2, y + 2, w - 4, h - 2, '#7fe6de', 'opacity="0.8"') + rect(x + 2, y + 2, w - 4, h - 2, `url(#${p}-room)`, 'opacity="0.6"');
     s += `<path d="M${x + 8} ${y + h - 6}L${x + 20} ${y + h - 12}H${x + 34}L${x + 38} ${y + h - 6}Z" fill="#2a3a44" />` + human({ x: x + 40, y: y + h + 2, k: 0.7, coat: '#d8e8ec', skin: '#a06a48', arms: 'folded', legs: false, light: CYAN });
     s += `<path d="M${x + 6} ${y + 6}H${x + 46}" stroke="#5a7a80" stroke-width="0.8" />`; for (const ax of [x + 10, x + 18, x + 26]) s += `<path d="M${ax} ${y + 6}v8" stroke="#8aa8b0" stroke-width="1.6" stroke-linecap="round" />`;
     s += rect(x + 2, y + h - 8, 48, 8, '#1a2a32') + hsign(x + 6, y - 12, '義肢診所', CYAN, 5.4);
     street.push([x + w / 2, CYAN, w * 0.6, 0.3]); }
-  // a neighbour walking home under an umbrella, the same scale as Auntie Fung
-  { const x = 572; const y = STREET + 6;
-    s += `<ellipse cx="${x}" cy="${y + 0.6}" rx="6" ry="1.2" fill="#000" opacity="0.5" />` + poly([[x - 3, y], [x - 2.4, y - 12], [x - 0.4, y - 12], [x, y]], '#16171b') + poly([[x + 0.4, y], [x + 0.8, y - 12], [x + 2.8, y - 12], [x + 3, y]], '#16171b');
-    s += poly([[x - 4.6, y - 11], [x - 5, y - 24], [x - 2, y - 27], [x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11]], '#3a2a30') + poly([[x + 2, y - 27], [x + 5, y - 24], [x + 4.6, y - 11], [x + 3, y - 11]], lt('#3a2a30', 0.4)) + `<circle cx="${x}" cy="${y - 29.4}" r="2.6" fill="#1a1416" />`;
-    s += `<path d="M${x + 1} ${y - 26}L${x + 2} ${y - 38}" stroke="#2a2a2e" stroke-width="0.6" /><path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}Z" fill="#8a2a3a" /><path d="M${x + 6} ${y - 43}Q${x + 12} ${y - 41} ${x + 15} ${y - 36}H${x + 9}Z" fill="${lt('#8a2a3a', 0.4)}" />`;
-    s += `<path d="M${x - 11} ${y - 36}Q${x + 2} ${y - 48} ${x + 15} ${y - 36}" stroke="${PINK}" stroke-width="0.5" fill="none" opacity="0.7" ${glow} />`; }
+
 
 
   // --- the street: wet concrete mirroring every light, the alley's steps climbing off to the right ----------------
@@ -325,13 +331,13 @@ export function nightMarketScene() {
     // searchlights from the gondola, sweeping down
     o += `<path d="M${cx - 40} ${cy + 46}L${cx - 140} ${STREET}L${cx - 90} ${STREET}Z" fill="${WARM}" opacity="0.05" /><path d="M${cx + 60} ${cy + 46}L${cx + 130} ${STREET}L${cx + 180} ${STREET}Z" fill="${PINK}" opacity="0.05" />`;
     // the hull: patched silver, lit from below by the market, a dark top, the patches
-    o += `<ellipse cx="${cx}" cy="${cy + 20}" rx="${rx + 40}" ry="${ry + 30}" fill="${spill(PINK)}" />` + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#5a5a66" /><ellipse cx="${cx}" cy="${cy - 8}" rx="${rx - 6}" ry="${ry - 10}" fill="#3a3a46" /><ellipse cx="${cx + 10}" cy="${cy + 18}" rx="${rx - 30}" ry="${ry - 22}" fill="${mix('#5a5a66', PINK, 0.3)}" />`;
+    o += `<ellipse cx="${cx}" cy="${cy + 20}" rx="${rx + 40}" ry="${ry + 30}" fill="${spill(PINK)}" />` + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3c3850" /><ellipse cx="${cx}" cy="${cy - 8}" rx="${rx - 6}" ry="${ry - 10}" fill="#3a3a46" /><ellipse cx="${cx + 10}" cy="${cy + 18}" rx="${rx - 30}" ry="${ry - 22}" fill="${mix('#4a3a5c', PINK, 0.38)}" />`;
     let seams = ''; for (let k = -4; k <= 4; k++) { const sx = cx + k * 34; const hh = ry * Math.sqrt(Math.max(0, 1 - (k * 34 / rx) ** 2)); seams += `M${sx} ${f(cy - hh)}Q${sx + 6} ${cy} ${sx} ${f(cy + hh)}`; } o += `<path d="${seams}" stroke="#2a2a34" stroke-width="0.7" fill="none" />`;
-    for (const [px2, py2, pw, ph] of [[cx - 90, cy - 14, 26, 12], [cx + 20, cy - 20, 30, 10], [cx + 70, cy + 4, 22, 12], [cx - 40, cy + 8, 18, 10]]) o += rect(px2, py2, pw, ph, '#6a6a76', 'opacity="0.7"') + `<path d="M${px2} ${py2}h${pw}v${ph}h${-pw}Z" fill="none" stroke="#2a2a34" stroke-width="0.4" stroke-dasharray="1 1" />`;
-    o += `<path d="M${cx + rx - 10} ${cy}L${cx + rx + 26} ${cy - 22}L${cx + rx + 26} ${cy + 22}Z" fill="#4a4a56" /><path d="M${cx + rx + 6} ${cy - 4}h20" stroke="#2a2a34" stroke-width="1" />`; // the tail fins
+    for (const [px2, py2, pw, ph] of [[cx - 90, cy - 14, 26, 12], [cx + 20, cy - 20, 30, 10], [cx + 70, cy + 4, 22, 12], [cx - 40, cy + 8, 18, 10]]) o += rect(px2, py2, pw, ph, '#6a6480', 'opacity="0.35"') + `<path d="M${px2} ${py2}h${pw}v${ph}h${-pw}Z" fill="none" stroke="#2a2a34" stroke-width="0.4" stroke-dasharray="1 1" />`;
+    o += `<path d="M${cx + rx - 10} ${cy}L${cx + rx + 26} ${cy - 22}L${cx + rx + 26} ${cy + 22}Z" fill="#241c34" stroke="${PINK}" stroke-width="0.6" /><path d="M${cx + rx + 6} ${cy - 4}h20" stroke="#2a2a34" stroke-width="1" />`; // the tail fins
     // a ring of neon round the hull's waist, 喜樂 on its side
     o += `<path d="M${cx - rx + 8} ${cy + 6}Q${cx} ${cy + 24} ${cx + rx - 8} ${cy + 6}" stroke="${PINK}" stroke-width="3" fill="none" opacity="0.25" /><path d="M${cx - rx + 8} ${cy + 6}Q${cx} ${cy + 24} ${cx + rx - 8} ${cy + 6}" stroke="${mix(PINK, '#fff', 0.45)}" stroke-width="0.7" fill="none" />`;
-    o += `<text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="none" stroke="${PINK}" stroke-width="2" opacity="0.5" font-size="15" text-anchor="middle">喜樂</text><text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="#fff0fa" font-size="15" text-anchor="middle">喜樂</text>`;
+    o += `<text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="none" stroke="${PINK}" stroke-width="2" opacity="0.75" font-size="17" text-anchor="middle">喜樂</text><text x="${cx - 80}" y="${cy + 22}" class="da-neon" fill="#fff4fc" font-size="17" text-anchor="middle">喜樂</text>`;
     // the gondola: the baccarat floor lit gold, players at the windows, a strip of lights under it
     const gx = cx - 40; const gy = cy + ry - 4; o += `<path d="M${gx} ${gy}H${gx + 110}L${gx + 100} ${gy + 20}H${gx + 10}Z" fill="#2a2630" />`;
     let gw = ''; for (let k = 0; k < 8; k++) gw += `M${gx + 14 + k * 11} ${gy + 4}h8v9h-8Z`; o += `<path d="${gw}" fill="#ffd27a" opacity="0.85" ${glow} />`;
@@ -347,7 +353,7 @@ export function nightMarketScene() {
       let dots = ''; for (let k = 0; k <= 28; k++) { const t = k / 28; const a = Math.PI * (0.06 + 0.88 * t); dots += `M${f(cx - Math.cos(a) * (rx - 6) - 0.9)} ${f(cy + Math.sin(a) * (ry - 4))}h1.8v1.8h-1.8Z`; }
       o += `<path d="${dots}" fill="#ffe8a0" />`;
       const scx = cx + 30; const scy = cy + 6; o += rect(scx, scy, 70, 16, '#0a0812') + rect(scx, scy, 70, 16, PINK, 'opacity="0.22"') + `<rect x="${scx}" y="${scy}" width="70" height="16" fill="none" stroke="${PINK}" stroke-width="0.8" />`;
-      o += `<text x="${scx + 35}" y="${scy + 8}" class="da-neon" fill="#fff0fa" font-size="6.4" text-anchor="middle">百家樂</text><text x="${scx + 35}" y="${scy + 14}" fill="${mix(CYAN, '#fff', 0.5)}" font-size="4.2" letter-spacing="1" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">BACCARAT · 24H</text>`;
+      o += `<text x="${scx + 35}" y="${scy + 8}" class="da-neon" fill="#fff0fa" font-size="7.4" text-anchor="middle">百家樂</text><text x="${scx + 35}" y="${scy + 14}" fill="${mix(CYAN, '#fff', 0.6)}" font-size="4.8" letter-spacing="1" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">BACCARAT · 24H</text>`;
       const gx = cx - 40; const gy = cy + ry - 4; o += tube(`M${gx} ${gy}H${gx + 110}L${gx + 100} ${gy + 20}H${gx + 10}Z`, '#ffc040', 2.4);
       o += `<ellipse cx="${cx}" cy="${cy + ry + 26}" rx="${rx * 0.6}" ry="14" fill="${spill(PINK)}" />`; }
     o += `<circle cx="${cx - rx + 6}" cy="${cy}" r="1.4" fill="${RED}" ${bloom} /><circle cx="${cx + rx + 24}" cy="${cy - 20}" r="1.2" fill="${GREEN}" ${bloom} /><circle cx="${cx}" cy="${cy - ry}" r="1.2" fill="#fff" ${bloom} />`;
@@ -355,17 +361,19 @@ export function nightMarketScene() {
     s += o; }
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
-    for (const [wx, coat, umb] of walkers) { o += human({ x: wx, y, k: 0.62, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68']), hair: '#141214' }); if (umb) o += `<g transform="translate(${wx} ${y}) scale(0.62)"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /></g>`; }
+    for (const w of walkers) if (w) r(); o += strollers(a, b, y, 0.66, mix(c, '#fff', 0.45), rp, Math.round((b - a) / 34));
+    // where a bridge meets a wall there is a doorway: a lit lobby in a frame, a canopy over it
+    for (const [dx, side] of [[a - 13, 1], [b, -1]]) if (dx > X0 && dx < X1 - 13) { o += `<ellipse cx="${dx + 6.5}" cy="${y - 10}" rx="20" ry="18" fill="${spill(WARM)}" />` + rect(dx - 1.5, y - 27, 16, 31, '#1c1a20') + rect(dx + 1, y - 24, 11, 24, '#ffcf8a', 'opacity="0.9"') + rect(dx + 1, y - 24, 11, 5, '#fff0d0') + rect(dx + (side > 0 ? 1 : 8), y - 24, 4, 24, '#7a5236', 'opacity="0.75"') + rect(dx + 6, y - 24, 0.8, 24, '#3a2a24') + rect(dx - 3, y - 29, 19, 2.6, '#34303a') + `<path d="M${dx - 3} ${y - 26}h19" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.7" />`; }
     let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
     return o; };
-  s += bridge(-150, 140, 130, PINK, [[-110, '#2a2a34', '#1a1a20'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
+  s += bridge(-150, 133, 130, PINK, [[-94, '#2a2a44', '#3a2a5a'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
   s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
-  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+  s += bridge(150, 455, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
 
 
   // stall roofs packed along the lane, seen from above (round 3: the market picture): tin roofs in colours, their goods
   // glowing yellow under them, strings of bulbs
-  { let roof = ['', '', '', '', '']; let edge = ''; let goods = ''; const cols = ['#a02a3a', '#2a7a7a', '#6a3a8a', '#c06a2a', '#3a5aa0'];
+  { let roof = ['', '', '', '', '']; let edge = ''; let goods = ''; const cols = ['#c03048', '#2a9a96', '#8a48b8', '#d8782a', '#4a6ec8'];
     for (const [a, b] of [[-150, 110], [222, 322], [486, 590], [658, 850]]) for (let x = a; x < b - 16; ) { const w = 22 + r() * 22; const y = STREET - 10 + r() * 3; const k = Math.floor(r() * 5);
       roof[k] += `M${f(x)} ${f(y)}L${f(x + w)} ${f(y - 4)}L${f(x + w + 2)} ${f(y + 3)}L${f(x + 2)} ${f(y + 7)}Z`; edge += `M${f(x + 2)} ${f(y + 7.4)}L${f(x + w + 2)} ${f(y + 3.4)}`; goods += `M${f(x + 4)} ${f(y + 8)}h${f(w - 6)}v6h${f(-(w - 6))}Z`; x += w + 1; }
     roof.forEach((d, k) => { s += `<path d="${d}" fill="${cols[k]}" />`; });
@@ -375,23 +383,24 @@ export function nightMarketScene() {
   const stall = (x, base, w, name, c, vendor) => {
     let o = `<ellipse cx="${x + w / 2}" cy="${base - 20}" rx="${w * 0.9}" ry="30" fill="${spill(WARM)}" /><ellipse cx="${x + w / 2}" cy="${base + 1}" rx="${w * 0.6}" ry="3" fill="#000" opacity="0.5" />`;
     o += rect(x + 2, base - 46, 1.4, 46, '#2a2a2e') + rect(x + w - 3.4, base - 46, 1.4, 46, '#2a2a2e');
+    o += rect(x + 3, base - 42, w - 6, 26, mix(c, '#4a2030', 0.45)) + rect(x + 3, base - 42, w - 6, 26, `url(#${p}-room)`); for (let k = 0; k < 7; k++) o += rect(x + 8 + k * (w - 20) / 7, base - 34 - (k % 3) * 2, 4, 5 + (k % 3) * 2, ['#ff5fae', '#3de8d8', '#f2d541', '#fff0d8'][k % 4]);
     o += human({ x: x + w * 0.4, y: base - 2, k: 0.9, coat: vendor[0], skin: vendor[1], hair: vendor[2], apron: '#d8d0c0', arms: 'folded', legs: false });
     o += rect(x, base - 18, w, 18, '#3a2e26') + rect(x, base - 18, w, 1.2, lt('#3a2e26', 0.5)) + rect(x + w - 3, base - 18, 3, 18, lt('#3a2e26', 0.4)) + rect(x + 4, base - 15, w - 8, 9, '#5a4a3a', 'opacity="0.5"');
     for (let k = 0; k < 4; k++) o += `<ellipse cx="${x + 8 + k * (w - 16) / 3}" cy="${base - 19}" rx="3.4" ry="1.2" fill="#d8d0c0" />`;
     o += `<path d="M${x + 12} ${base - 21}Q${x + 6} ${base - 30} ${x + 14} ${base - 38}Q${x + 20} ${base - 46} ${x + 12} ${base - 54}" stroke="#fff4dc" stroke-width="3" fill="none" opacity="0.16" ${soft} />`;
-    o += poly([[x - 4, base - 44], [x + w + 4, base - 50], [x + w + 6, base - 44], [x - 2, base - 38]], '#2a4a5a') + poly([[x + w - 10, base - 49], [x + w + 4, base - 50], [x + w + 6, base - 44], [x + w - 8, base - 42]], lt('#2a4a5a', 0.35));
+    o += poly([[x - 4, base - 44], [x + w + 4, base - 50], [x + w + 6, base - 44], [x - 2, base - 38]], mix(c, '#141428', 0.55)) + poly([[x + w - 10, base - 49], [x + w + 4, base - 50], [x + w + 6, base - 44], [x + w - 8, base - 42]], mix(c, '#141428', 0.25));
     o += `<path d="M${x - 2} ${base - 38}L${x + w + 6} ${base - 44}" stroke="${c}" stroke-width="3" opacity="0.2" /><path d="M${x - 2} ${base - 38}L${x + w + 6} ${base - 44}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.7" />`;
     for (const bx of [x + 10, x + w - 12]) o += rect(bx - 0.2, base - 40, 0.4, 3, '#2a2a2e') + `<circle cx="${bx}" cy="${base - 36}" r="1.3" fill="#fff0c8" ${bloom} />`;
-    o += `<ellipse cx="${x + w / 2}" cy="${base - 56}" rx="20" ry="8" fill="${spill(c)}" />` + rect(x + w / 2 - 15, base - 62, 30, 11, '#0c0b10') + `<rect x="${x + w / 2 - 14.4}" y="${base - 61.4}" width="28.8" height="9.8" fill="none" stroke="${c}" stroke-width="0.6" ${bloom} /><text x="${x + w / 2}" y="${base - 53.6}" class="da-neon" fill="${mix(c, '#fff', 0.35)}" font-size="7" text-anchor="middle" ${glow}>${name}</text>`;
+    o += `<ellipse cx="${x + w / 2}" cy="${base - 56}" rx="20" ry="8" fill="${spill(c)}" />` + rect(x + w / 2 - 15, base - 62, 30, 11, '#0c0b10') + `<rect x="${x + w / 2 - 14.4}" y="${base - 61.4}" width="28.8" height="9.8" fill="none" stroke="${c}" stroke-width="0.6" ${bloom} /><text x="${x + w / 2}" y="${base - 53.6}" class="da-neon" fill="${mix(c, '#fff', 0.8)}" font-size="7.6" text-anchor="middle">${name}</text>`;
     street.push([x + w / 2, c, w * 0.5, 0.3]);
     return o;
   };
   s += stall(-130, STREET + 14, 60, '炒栗子', '#f2d541', ['#3a2a2a', '#b07a58', '#141214']) + stall(22, STREET + 14, 64, '手機殼', PINK, ['#4a2a3a', '#c08a68', '#141214']) + stall(500, STREET + 14, 60, '芯片', CYAN, ['#2a3a2a', '#8a5a3c', '#2a1a14']) + stall(740, STREET + 14, 64, '魚蛋', PINK, ['#2a2a44', '#a06a48', '#141214']);
-  { let bulbs = ''; let wire = ''; for (const [a, b, y] of [[-150, 330, 226], [480, 850, 222]]) { wire += `M${a} ${y}Q${(a + b) / 2} ${y + 12} ${b} ${y}`; for (let x = a + 6; x < b; x += 10) { const t = (x - a) / (b - a); bulbs += `<circle cx="${x}" cy="${f(y + 24 * t * (1 - t) + 1.4)}" r="1.1" fill="${['#f2d541', PINK, CYAN][Math.floor(x / 10) % 3 < 0 ? 0 : Math.abs(Math.floor(x / 10)) % 3]}" />`; } } s += `<path d="${wire}" stroke="#14171d" stroke-width="0.6" fill="none" />` + `<g ${glow}>${bulbs}</g>`; }
+  { let bulbs = ''; let wire = ''; for (const [a, b, y] of [[-150, 330, 226], [480, 850, 222]]) { wire += `M${a} ${y}Q${(a + b) / 2} ${y + 12} ${b} ${y}`; for (let x = a + 6; x < b; x += 10) { if ([-100, 54, 530, 772, 621].some((q) => Math.abs(x - q) < 19)) continue; const t = (x - a) / (b - a); bulbs += `<circle cx="${x}" cy="${f(y + 24 * t * (1 - t) + 1.4)}" r="1.1" fill="${['#f2d541', PINK, CYAN][Math.floor(x / 10) % 3 < 0 ? 0 : Math.abs(Math.floor(x / 10)) % 3]}" />`; } } s += `<path d="${wire}" stroke="#14171d" stroke-width="0.6" fill="none" />` + `<g ${glow}>${bulbs}</g>`; }
 
   // --- drones over the lane: a delivery drone with a parcel, a police drone sweeping a cyan scan, small ones blinking --
   const drone = (x, y, k, light, extra = '') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 -1L9 -1" stroke="#2a2c34" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.22" /><ellipse cx="9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.22" /><path d="M-4 -2H4L5 1.6H-5Z" fill="#1a1c22" />${rect(-4, -2, 8, 0.6, lt('#2a2c34', 0.4))}<circle cx="-3" cy="0" r="0.7" fill="${RED}" ${glow} /><circle cx="3" cy="0" r="0.7" fill="${light}" ${glow} />${extra}</g>`;
-  s += drone(92, 178, 1.2, GREEN, `<path d="M-2 1.6V5M2 1.6V5" stroke="#8a8f9c" stroke-width="0.4" />${rect(-3.4, 5, 6.8, 5, '#8a6a3a')}${rect(-3.4, 7, 6.8, 0.8, '#5a4426')}`);
+  s += drone(118, 150, 1.2, GREEN, `<path d="M-2 1.6V5M2 1.6V5" stroke="#8a8f9c" stroke-width="0.4" />${rect(-3.4, 5, 6.8, 5, '#8a6a3a')}${rect(-3.4, 7, 6.8, 0.8, '#5a4426')}`);
   s += `<path d="M560 118L520 ${STREET + 30}L600 ${STREET + 30}Z" fill="${CYAN}" opacity="0.06" /><path d="M560 118L540 ${STREET + 28}M560 118L582 ${STREET + 28}" stroke="${CYAN}" stroke-width="0.4" opacity="0.3" />` + drone(560, 114, 1.4, CYAN, `<text x="0" y="-4" fill="${mix(CYAN, '#fff', 0.4)}" font-size="2.6" text-anchor="middle" style="font-family: Rajdhani, sans-serif; font-weight: 700">POLICE</text>`);
   for (const [dx, dy, dk2, dc] of [[170, -128, 0.7, CYAN], [404, -146, 0.9, PINK], [446, -96, 0.55, VIOLET], [650, -138, 0.75, CYAN], [-70, -158, 0.6, PINK], [262, -156, 0.5, GREEN], [560, -112, 0.5, WARM]]) s += `<path d="M${dx + 8 * dk2} ${dy}h${f(30 * dk2)}" stroke="${dc}" stroke-width="${f(1.4 * dk2)}" opacity="0.25" />` + `<g transform="translate(${dx} ${dy}) scale(${dk2})"><path d="M-9 -1H9" stroke="#2a2c34" stroke-width="1.4" /><ellipse cx="-9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.2" /><ellipse cx="9" cy="-2" rx="5" ry="0.9" fill="#d8dce6" opacity="0.2" /><path d="M-4 -2H4L5 1.6H-5Z" fill="#1a1c22" /><circle cx="-3" cy="0" r="5" fill="${spill(RED)}" /><circle cx="3" cy="0" r="6" fill="${spill(dc)}" /><circle cx="-3" cy="0" r="0.8" fill="#ff9aa8" /><circle cx="3" cy="0" r="0.9" fill="${mix(dc, '#fff', 0.5)}" /></g>`;
   s += drone(236, 142, 0.7, PINK) + drone(648, 212, 0.8, CYAN) + drone(470, 26, 0.6, VIOLET) + drone(160, 70, 0.5, PINK);
@@ -403,24 +412,15 @@ export function nightMarketScene() {
     o += `<path d="M-6 -7Q-6 -17 -1 -19L3 -18Q2 -12 2 -8Z" fill="#2a2a34" /><circle cx="0" cy="-21" r="2.8" fill="#14141a" /><path d="M0.6 -22.6h2.4" stroke="${c}" stroke-width="0.9" ${glow} /><path d="M2 -16L9 -9" stroke="#2a2a34" stroke-width="1.8" stroke-linecap="round" />`;
     street.push([x, c, 10, 0.3]);
     return o + '</g>'; };
-  let traffic = bike(176, STREET + 20, 1, CYAN) + bike(616, STREET + 22, -1, PINK);
-  // a crowd on the lane under umbrellas (the reference's busy street at our angle): one scale, nearer a little bigger
-  { const walker = (x, y, k, coat, umb, back = false) => { let o = human({ x, y, k, coat, skin: pick(['#b07a58', '#8a5a3c', '#c08a68', '#a06a48']), hair: pick(['#141214', '#2a1a14', '#3a3030']), arms: 'down' });
-      if (back) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><ellipse cx="0" cy="-31.6" rx="2.8" ry="3.2" fill="${pick(['#141214', '#2a1a14'])}" /></g>`;
-      if (umb) o += `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><path d="M1 -24L2 -40" stroke="#2a2a2e" stroke-width="0.6" /><path d="M-12 -38Q1 -50 14 -38Z" fill="${umb}" /><path d="M6 -45Q12 -43 14 -38H8Z" fill="${lt(umb, 0.35)}" /><path d="M-12 -38Q1 -50 14 -38" stroke="${umb === '#1a1a20' ? CYAN : PINK}" stroke-width="0.4" fill="none" opacity="0.6" /></g>`;
-      return o; };
-    traffic += walker(210, STREET + 8, 1, '#2a2a34', '#1a1a20') + walker(232, STREET + 12, 1.02, '#4a3a30', null, true) + walker(330, STREET + 10, 1.02, '#2a3a3a', '#8a2a3a');
-    traffic += walker(470, STREET + 9, 1.02, '#3a2a3a', '#1a1a20', true) + walker(660, STREET + 12, 1.04, '#2a2a30', '#2a4a6a') + walker(686, STREET + 10, 1.02, '#4a2a2a', null);
-    traffic += walker(-40, STREET + 14, 1.04, '#2a3a2a', '#1a1a20') + walker(-62, STREET + 10, 1.0, '#3a3030', null, true) + walker(780, STREET + 16, 1.06, '#2a2a34', '#6a2a5a');
-    for (let i = 0; i < 11; i++) { const wx = -140 + r() * 980; if (wx > 320 && wx < 490) continue; traffic += walker(wx, STREET + 8 + r() * 12, 1 + r() * 0.06, pick(['#2a2a34', '#3a2a3a', '#2a3a3a', '#3a3030', '#4a2a2a']), r() < 0.45 ? pick(['#1a1a20', '#6a2a5a', '#2a4a6a', '#8a2a3a']) : null, r() < 0.4); } }
-
+  let traffic = bike(190, STREET + 22, 1, CYAN) + bike(664, STREET + 22, -1, PINK);
+  const people = lane(STREET); traffic = people.far + traffic + people.mid; // the crowd: crowd.js
   { const x = 262; const y = STREET + 18; // a delivery pod, a rounded box gliding on its glow, a face on its screen
     traffic += `<path d="M${x - 14} ${y - 6}H${x - 60}" stroke="${VIOLET}" stroke-width="2" opacity="0.16" /><ellipse cx="${x}" cy="${y + 2}" rx="12" ry="2" fill="${VIOLET}" opacity="0.35" ${soft} />`;
     traffic += `<rect x="${x - 11}" y="${y - 16}" width="22" height="15" rx="3" fill="#2a2c36" /><rect x="${x + 5}" y="${y - 16}" width="6" height="15" rx="2" fill="${lt('#2a2c36', 0.35)}" />` + rect(x - 8, y - 13, 11, 6, '#0c1018') + `<path d="M${x - 6} ${y - 11}h1.4M${x - 2} ${y - 11}h1.4M${x - 6} ${y - 8.6}q2.2 1.4 4.4 0" stroke="${CYAN}" stroke-width="0.6" fill="none" ${glow} />` + rect(x - 11, y - 3, 22, 1, VIOLET, glow);
     street.push([x, VIOLET, 8, 0.3]); }
 
   street.push([372, FIRE, 30, 0.7]);
-  { let o = ''; for (const [x, c, w, str] of street) o += rect(x - w / 2, STREET + 3, w, Y1 - STREET - 3, c, `opacity="${(str * 0.42).toFixed(2)}"`) + rect(x - w * 0.12, STREET + 3, w * 0.24 + 0.6, Y1 - STREET - 3, c, `opacity="${(str * 0.85).toFixed(2)}"`);
+  { let o = ''; for (const [x, c, w, str] of street) o += rect(x - w / 2, STREET + 3, w, Y1 - STREET - 3, c, `opacity="${Math.min(0.5, str * 0.7).toFixed(2)}"`) + rect(x - w * 0.12, STREET + 3, w * 0.24 + 0.6, Y1 - STREET - 3, c, `opacity="${Math.min(0.95, str * 1.25).toFixed(2)}"`);
     s += `<g mask="url(#${p}-ms)">${o}</g>`; }
   s += traffic;
   for (let k = 0; k < 14; k++) s += rect(X0 + r() * VW, STREET + 6 + r() * 90, 20 + r() * 70, 0.6, '#26272c', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
@@ -437,39 +437,48 @@ export function nightMarketScene() {
     s += rect(x + 2, base - 50, 1.6, 50, '#2a2a2e') + rect(x + w - 4, base - 50, 1.6, 50, '#2a2a2e');
     s += poly([[x - 6, base - 50], [x + w + 6, base - 56], [x + w + 8, base - 48], [x - 4, base - 42]], '#2a4a3a') + poly([[x + w - 16, base - 55], [x + w + 6, base - 56], [x + w + 8, base - 48], [x + w - 14, base - 46]], lt('#2a4a3a', 0.35));
     s += `<path d="M${x - 4} ${base - 42}L${x + w + 8} ${base - 48}" stroke="${GREEN}" stroke-width="3" opacity="0.2" /><path d="M${x - 4} ${base - 42}L${x + w + 8} ${base - 48}" stroke="${mix(GREEN, '#fff', 0.4)}" stroke-width="0.7" />`;
+    s += rect(x + 66, base - 42, w - 74, 30, '#3a4a2a') + rect(x + 66, base - 42, w - 74, 30, `url(#${p}-room)`, 'opacity="0.8"');
     const dragon = `M${x + 14} ${base - 64}Q${x + 34} ${base - 84} ${x + 54} ${base - 70}Q${x + 74} ${base - 56} ${x + 94} ${base - 72}Q${x + 110} ${base - 84} ${x + 124} ${base - 74}L${x + 134} ${base - 80}L${x + 130} ${base - 70}L${x + 140} ${base - 68}L${x + 128} ${base - 64}`;
-    s += `<path d="${dragon}" stroke="${GREEN}" stroke-width="5" fill="none" opacity="0.22" stroke-linejoin="round" /><path d="${dragon}" stroke="${mix(GREEN, '#fff', 0.35)}" stroke-width="1.4" fill="none" stroke-linejoin="round" ${glow} /><circle cx="${x + 130}" cy="${base - 74}" r="1.2" fill="${RED}" ${bloom} />`;
-    s += `<text x="${x + 76}" y="${base - 88}" class="da-neon" fill="${mix(GREEN, '#fff', 0.35)}" font-size="8" text-anchor="middle" ${glow}>龍記大牌檔</text>`;
+    s += `<path d="${dragon}" stroke="${GREEN}" stroke-width="5" fill="none" opacity="0.22" stroke-linejoin="round" /><path d="${dragon}" stroke="${mix(GREEN, '#fff', 0.35)}" stroke-width="2" fill="none" stroke-linejoin="round" ${glow} /><circle cx="${x + 130}" cy="${base - 74}" r="1.2" fill="${RED}" ${bloom} />`;
+    s += `<ellipse cx="${x + 76}" cy="${base - 91}" rx="44" ry="14" fill="${spill(GREEN)}" />` + rect(x + 48, base - 92, 56, 13, '#07140e') + `<rect x="${x + 48.6}" y="${base - 91.4}" width="54.8" height="11.8" fill="none" stroke="${GREEN}" stroke-width="0.9" />` + `<text x="${x + 76}" y="${base - 82}" class="da-neon" fill="${mix(GREEN, '#fff', 0.7)}" font-size="9" text-anchor="middle" ${glow}>龍記大牌檔</text>`;
     // the cook's station: the burner, the wok fire, the cook
     // the cook stands on the ground beside the burner, at the same scale as everyone on the lane
-    s += human({ x: x + 20, y: base - 2, k: 0.9, coat: '#d8d0c0', skin: '#8a5a3c', hair: '#141214', apron: '#e9e2cf', arms: 'folded' }) + rect(x + 30, base - 20, 34, 20, '#2b2f36') + rect(x + 60, base - 20, 4, 20, lt('#2b2f36', 0.4));
+    s += folk({ x: x + 22, y: base - 1, pose: 'wok', wear: 'vest', top: '#f0e8d8', legs: '#3a3a50', hat: 'cap', hair: '#c03048', skin: 1, wide: 1.2, lit: FIRE, chrome: 'arm' }) + rect(x + 30, base - 20, 34, 20, '#2b2f36') + rect(x + 60, base - 20, 4, 20, lt('#2b2f36', 0.4));
     s += `<path d="M${x + 34} ${base - 20}Q${x + 38} ${base - 34} ${x + 43} ${base - 24}Q${x + 46} ${base - 40} ${x + 50} ${base - 26}Q${x + 54} ${base - 32} ${x + 58} ${base - 20}Z" fill="${FIRE}" ${glow} /><path d="M${x + 38} ${base - 20}Q${x + 42} ${base - 28} ${x + 45} ${base - 23}Q${x + 48} ${base - 30} ${x + 52} ${base - 20}Z" fill="#ffe2a8" /><ellipse cx="${x + 46}" cy="${base - 21}" rx="10" ry="2.2" fill="#1a1a1e" />`;
     s += `<path d="M${x + 46} ${base - 40}Q${x + 36} ${base - 70} ${x + 52} ${base - 96}Q${x + 64} ${base - 120} ${x + 48} ${base - 150}" stroke="#4a4440" stroke-width="10" fill="none" opacity="0.2" filter="url(#${p}-smoke)" />`;
     let sp = ''; for (let i = 0; i < 12; i++) sp += `M${f(x + 36 + r() * 20)} ${f(base - 30 - r() * 40)}h1.1v1.1h-1.1Z`; s += `<path d="${sp}" fill="${FIRE}" opacity="0.8" ${glow} />`;
     // two folding tables with diners on stools, bowls steaming
-    for (const tx of [x + 76, x + 112]) { s += human({ x: tx + 4, y: base + 2, k: 0.86, coat: pick(['#2a2a34', '#4a2a3a', '#2a3a3a']), skin: pick(['#b07a58', '#8a5a3c']), arms: 'folded', legs: false }) + human({ x: tx + 24, y: base + 2, k: 0.86, coat: pick(['#3a3030', '#2a2a44', '#3a2a2a']), skin: pick(['#c08a68', '#a06a48']), arms: 'folded', legs: false });
-      s += rect(tx - 2, base - 12, 32, 2.4, '#7a1f22') + rect(tx, base - 9.6, 2, 9.6, '#3a3f4a') + rect(tx + 26, base - 9.6, 2, 9.6, '#3a3f4a') + `<ellipse cx="${tx + 8}" cy="${base - 12.6}" rx="3" ry="1" fill="#e9e2cf" /><ellipse cx="${tx + 20}" cy="${base - 12.6}" rx="3" ry="1" fill="#e9e2cf" />` + `<path d="M${tx + 8} ${base - 14}q-1 -4 0 -7M${tx + 20} ${base - 14}q1 -4 0 -7" stroke="#fff4dc" stroke-width="0.6" fill="none" opacity="0.4" />`; }
+    for (const tx of [x + 74, x + 116]) { for (const [q, d, j] of [[-3, 1, 0], [31, -1, 1]]) { const n = j + (tx > x + 80 ? 2 : 0); s += rect(tx + q - 3, base - 8, 6, 1.4, '#d83a4a') + rect(tx + q - 2, base - 7, 0.9, 7, '#6a2030') + rect(tx + q + 1.4, base - 7, 0.9, 7, '#6a2030') + folk({ x: tx + q, y: base, dir: d, pose: 'sit', wear: ['jacket', 'puffer', 'dress', 'coat'][n], top: ['#3a8ac0', '#d8a02a', '#d84a7a', '#2a9a80'][n], hat: ['short', 'bun', 'long', 'grey'][n], skin: n, lit: j ? GREEN : FIRE, from: j ? 1 : -1, chrome: n === 1 ? 'eye' : '' }); }
+      s += rect(tx + 4, base - 13, 20, 2, '#c03040') + rect(tx + 6, base - 11, 1.4, 11, '#5a6072') + rect(tx + 21, base - 9.6, 2, 9.6, '#3a3f4a') + `<ellipse cx="${tx + 10}" cy="${base - 13.4}" rx="3" ry="1" fill="#e9e2cf" /><ellipse cx="${tx + 18}" cy="${base - 13.4}" rx="3" ry="1" fill="#e9e2cf" />` + `<path d="M${tx + 8} ${base - 14}q-1 -4 0 -7M${tx + 18} ${base - 14}q1 -4 0 -7" stroke="#fff4dc" stroke-width="0.6" fill="none" opacity="0.4" />`; }
     street.push([x + 46, FIRE, 30, 0.7], [x + w / 2, GREEN, 60, 0.3]); }
+
+  s += people.near;
+  // --- holograms standing over the stalls and a running board along the gallery, in the journey streets' manner --------
+  { const holo = (x, y, w, h, c, d) => `<path d="M${x + w / 2 - 3} ${y + h + 14}L${x} ${y + h}H${x + w}L${x + w / 2 + 3} ${y + h + 14}Z" fill="${c}" opacity="0.14" /><ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.9}" ry="${h * 0.9}" fill="${spill(c)}" /><g opacity="0.9">${d}</g>` + rect(x, y, w, h, `url(#${p}-scan)`) + rect(x + w / 2 - 5, y + h + 13, 10, 1.6, mix(c, '#fff', 0.6));
+    s += `<g transform="translate(116 -62)">` + holo(-22, 196, 40, 26, CYAN, `<path d="M-18 210q10 -12 24 -4l8 -6v18l-8 -6q-14 8 -24 -2Z" fill="none" stroke="${CYAN}" stroke-width="1.8" /><circle cx="-11" cy="208" r="1.3" fill="#eaffff" /><path d="M-4 204q4 5 0 11" stroke="${CYAN}" stroke-width="1.2" fill="none" />`) + '</g>';
+    s += `<g transform="translate(-114 -66)">` + holo(708, 194, 42, 26, PINK, `<path d="M712 204h34q-2 13 -11 15h-12q-9 -2 -11 -15Z" fill="${PINK}" opacity="0.8" /><path d="M713 203q4 -5 8 -1q5 -5 9 0q5 -4 8 0q4 -2 7 1" stroke="#ffe0f0" stroke-width="1.6" fill="none" /><path d="M732 201l10 -8M737 202l10 -6" stroke="#ffd0e8" stroke-width="1.2" />`) + '</g>';
+    const board = (x, w, c, words) => rect(x, 214.6, w, 7.4, '#07050c') + `<path d="M${x} 214.6h${w}M${x} 222h${w}" stroke="${c}" stroke-width="0.7" /><svg x="${x}" y="214" width="${w}" height="9"><text x="4" y="6.6" class="da-neon" fill="${mix(c, '#fff', 0.5)}" font-size="6.2" letter-spacing="0.8">${words}</text></svg>`;
+    s += board(-146, 200, '#ffc83a', '夜光街 · 通宵營業 · 海鮮 今晚到 · 義肢 即日換 · 金價 ▲ · 夜光街') + board(500, 236, CYAN, '三樓 麻雀 有位 · 喜樂號 03:30 登船 · 百家樂 · 龍記 走冰 · 三樓 麻雀'); }
 
   // --- our own roof, in front (round 10): the parapet along the bottom, the lane far below beyond it; a water tank, air-con
   // units, the back of a rooftop sign with its glow spilling over, a dish, laundry on a line --------------------------
   { const py = 298; let o = '';
-    o += `<ellipse cx="350" cy="${py}" rx="520" ry="16" fill="${FIRE}" opacity="0.1" ${haze} />` + rect(X0, py, VW, Y1 - py, '#141316') + rect(X0, py, VW, 1.4, lt('#2a2628', 0.5)) + rect(X0, py + 1.4, VW, 3, '#1e1c1f');
+    o += `<ellipse cx="350" cy="${py}" rx="520" ry="16" fill="${FIRE}" opacity="0.1" ${haze} />` + rect(X0, py, VW, Y1 - py, '#0b0912') + rect(X0, py, VW, 1.4, lt('#2a2628', 0.5)) + rect(X0, py + 1.4, VW, 3, '#1e1c1f');
     let stain = ''; for (let x = X0; x < X1; x += 14 + r() * 20) stain += `M${f(x)} ${py + 5}v${f(4 + r() * 12)}`; o += `<path d="${stain}" stroke="#0a0a0c" stroke-width="2" opacity="0.4" />`;
     // the water tank on legs, left
-    o += rect(-130, py - 30, 3, 34, '#1c1a1d') + rect(-84, py - 30, 3, 34, '#1c1a1d') + rect(-134, py - 64, 56, 36, '#2a282c') + rect(-90, py - 64, 12, 36, lt('#2a282c', 0.3)) + `<ellipse cx="-106" cy="${py - 64}" rx="28" ry="4" fill="#323035" />` + `<path d="M-134 ${py - 52}h56M-134 ${py - 40}h56" stroke="#1a181c" stroke-width="1" />`;
+    o += rect(-130, py - 30, 3, 34, '#1c1a1d') + rect(-84, py - 30, 3, 34, '#1c1a1d') + rect(-134, py - 64, 56, 36, '#151020') + rect(-90, py - 64, 12, 36, '#5a3468') + `<ellipse cx="-106" cy="${py - 64}" rx="28" ry="4" fill="#241a34" />` + `<path d="M-134 ${py - 52}h56M-134 ${py - 40}h56" stroke="#1a181c" stroke-width="1" />`;
     // air-con units, right, a fan in each
-    for (const [ax, ay] of [[640, py - 18], [680, py - 18], [660, py - 36], [720, py - 18]]) o += rect(ax, ay, 36, 20, '#2c2c32') + rect(ax + 32, ay, 4, 20, lt('#2c2c32', 0.4)) + `<circle cx="${ax + 13}" cy="${ay + 10}" r="7" fill="#18181c" /><path d="M${ax + 7} ${ay + 10}h12M${ax + 13} ${ay + 4}v12" stroke="#2c2c32" stroke-width="1" />` + rect(ax + 22, ay + 4, 8, 1, '#3a3a40') + rect(ax + 22, ay + 8, 8, 1, '#3a3a40');
+    for (const [ax, ay] of [[640, py - 18], [680, py - 18], [660, py - 36], [720, py - 18]]) o += rect(ax, ay, 36, 20, '#17121f') + rect(ax + 32, ay, 4, 20, '#7a3a78') + `<circle cx="${ax + 13}" cy="${ay + 10}" r="7" fill="#07060c" stroke="#4a3a5c" stroke-width="0.7" /><path d="M${ax + 7} ${ay + 10}h12M${ax + 13} ${ay + 4}v12" stroke="#4a3a5c" stroke-width="1" />` + rect(ax + 22, ay + 4, 8, 1, '#3a3a40') + rect(ax + 22, ay + 8, 8, 1, '#3a3a40');
     // the back of a rooftop sign at the right edge: its scaffold, the pink light spilling round its edges
     o += `<ellipse cx="820" cy="${py - 40}" rx="60" ry="40" fill="${spill(PINK)}" />` + rect(790, py - 70, 70, 46, '#0e0d10') + `<path d="M790 ${py - 70}h70v46h-70Z" fill="none" stroke="${PINK}" stroke-width="1.2" opacity="0.7" ${glow} />`;
     let sc = ''; for (const x of [796, 826]) sc += `M${x} ${py - 24}V${py + 4}`; sc += `M796 ${py - 8}L826 ${py - 24}`; o += `<path d="${sc}" stroke="#2a262a" stroke-width="2" />`;
     // a satellite dish and laundry on a line
-    o += `<path d="M150 ${py}V${py - 18}" stroke="#2a282c" stroke-width="1.6" /><ellipse cx="146" cy="${py - 24}" rx="10" ry="12" fill="#3a383e" transform="rotate(-25 146 ${py - 24})" /><path d="M146 ${py - 24}l10 -4" stroke="#2a282c" stroke-width="0.8" />`;
-    o += `<path d="M-40 ${py - 34}Q40 ${py - 26} 110 ${py - 36}" stroke="#3a3a40" stroke-width="0.6" fill="none" />`; for (const [lx, c] of [[-20, '#8a3a3a'], [0, '#c9c2b0'], [24, '#3a5a7a'], [50, '#5a7a4a'], [78, '#c9c2b0']]) o += rect(lx, py - 31 + Math.abs(lx - 35) * 0.04, 12, 16 + r() * 6, c, 'opacity="0.8"');
+    o += '<g transform="translate(474 0)">' + `<path d="M150 ${py}V${py - 18}" stroke="#2a282c" stroke-width="1.6" /><ellipse cx="146" cy="${py - 24}" rx="10" ry="12" fill="#2a2036" transform="rotate(-25 146 ${py - 24})" /><path d="M146 ${py - 24}l10 -4" stroke="#2a282c" stroke-width="0.8" /></g>`;
+    o += `<path d="M-78 ${py - 44}Q-64 ${py - 40} -46 ${py - 44}" stroke="#3a3a40" stroke-width="0.6" fill="none" />`; for (const [lx, c] of []) o += rect(lx, py - 31 + Math.abs(lx - 35) * 0.04, 12, 16 + r() * 6, c) + rect(lx + 11, py - 31 + Math.abs(lx - 35) * 0.04, 1, 16, mix(c, '#ff9ac8', 0.6));
     s += o; }
 
   // --- one of yours: back to us, hood up, the rifle across the back; sodium rim on the right, the fire on the left ---
-  { const x = 330; const y = 346; const coat = '#232733'; const skin = '#8a5a3c'; const manAt = s.length;
+  { const x = 330; const y = 346; const coat = '#1c1a2c'; const skin = '#8a5a3c'; const manAt = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />` + rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`);
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], mix(dk(coat, 0.5), FIRE, 0.1)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
     s += rect(x - 9, y - 2, 8, 2.4, '#101217') + rect(x + 1, y - 2, 9, 2.4, '#101217');
@@ -483,14 +492,14 @@ export function nightMarketScene() {
     s = s.slice(0, manAt) + `<g transform="translate(${x} ${y}) scale(0.82) translate(${-x} ${-y})">` + s.slice(manAt) + '</g>'; }
 
   // --- mist, rain (bright near the fire and the shop), the grade, grain and a vignette ----------------------------
-  s += fogBand(150, 90, 0.1);
+  s += fogBand(150, 60, 0.05);
   let far = ''; let near = ''; let lit = '';
   for (let i = 0; i < 160; i++) { const x = X0 + r() * (VW + 40); const y = Y0 + r() * VH; const l = 4 + r() * 5; far += `M${f(x)} ${f(y)}l${f(-l * 0.25)} ${f(l)}`; }
   for (let i = 0; i < 100; i++) { const x = X0 + r() * (VW + 40); const y = Y0 + r() * VH; const l = 9 + r() * 8; near += `M${f(x)} ${f(y)}l${f(-l * 0.25)} ${f(l)}`; }
   for (const [cx0, sp] of [[376, 60], [168, 70]]) for (let i = 0; i < 40; i++) { const x = cx0 + (r() - 0.5) * sp * 2; const y = STREET - 90 + r() * 110; lit += `M${f(x)} ${f(y)}l-1.6 7`; }
   s += `<path d="${far}" stroke="#c9d3e0" stroke-width="0.4" opacity="0.1" /><path d="${near}" stroke="#d9e0ea" stroke-width="0.6" opacity="0.16" /><path d="${lit}" stroke="#ffd9a0" stroke-width="0.6" opacity="0.4" />`;
-  s += `<ellipse cx="760" cy="200" rx="260" ry="220" fill="#d02a9a" opacity="0.12" ${haze} />`;
-  s += `<ellipse cx="350" cy="250" rx="560" ry="90" fill="#ff8a2a" opacity="0.14" ${haze} />` + rect(X0, Y0, VW, VH, '#05060a', 'opacity="0.03"') + rect(X0, Y0, VW, VH, LIGHT, 'opacity="0.05" style="mix-blend-mode:soft-light"');
+  s += `<ellipse cx="760" cy="200" rx="260" ry="220" fill="#d02a9a" opacity="0.07" ${haze} />`;
+  s += `<ellipse cx="350" cy="250" rx="560" ry="70" fill="#ff6a4a" opacity="0.07" ${haze} />` + rect(X0, Y0, VW, VH, '#05060a', 'opacity="0.03"') + rect(X0, Y0, VW, VH, LIGHT, 'opacity="0.05" style="mix-blend-mode:soft-light"');
   s += rect(X0, Y0, VW, VH, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(X0, Y0, VW, VH, `url(#${p}-vig)`);
   cache.svg = `<svg viewBox="${X0} ${Y0} ${VW} ${VH}" class="scene" role="img" aria-label="The Night Market: the Hei Lok airship moored above a crowded neon lane, holo-ads, the Neon Dragon dai pai dong, saris in Madam Rao's shopfront, one of your crew on a rooftop above" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;

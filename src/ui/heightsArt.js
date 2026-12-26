@@ -6,7 +6,10 @@
 // Venn and Hang Yuen Systems lit on towers in the back; light pillars from real crowns; traffic in the distance; dim
 // lobbies, Venn House and a few tiny people on a wet plaza that mirrors the city. A business district: no shopfronts.
 // Seeded, pure strings, no DOM. Replaces the flat heightsScene in ui/districtArt.js, which re-exports this one.
-import { mix } from './art.js';
+// 2026-12-25: people in colour with reflections (ui/districtCrowds.js), and the skywalk runs into the clinic's tower.
+
+import { folk, mix } from './sceneCrowd.js';
+import { heightsCrowd } from './districtCrowds.js';
 
 const W = 720; const H = 360;
 const BG = '#0d1016'; const SHADOW = '#1b2340';
@@ -136,7 +139,7 @@ export function heightsScene() {
   const backTower = (x, w, top, col) => rect(x, top, w, H - top, col) + rect(x, top, w * 0.33, H - top, mix(col, '#05090c', 0.25)) + rect(x + w - 1, top, 1, H - top, mix(col, LIGHT, 0.25)) + rect(x + w * 0.2, top - 6, w * 0.6, 6, col);
   { const x = 586; const w = 36; const top = 30; const col = mix('#070c10', HAZE, 0.22);
     s += backTower(x, w, top, col) + `<ellipse cx="${x + w / 2}" cy="${top + 9}" rx="28" ry="10" fill="${spill(WHITE)}" />` + `<path d="M${x + 5} ${top + 7}l2.6 -1.5l2.6 1.5v3l-2.6 1.5l-2.6 -1.5Z" fill="none" stroke="${WHITE}" stroke-width="0.7" ${glow} />`;
-    s += `<text x="${x + w / 2 + 4}" y="${top + 10.6}" fill="${WHITE}" text-anchor="middle" font-size="4.6" letter-spacing="0.6" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700" ${glow}>HANG YUEN</text>`; }
+    s += `<text x="${x + w / 2 + 8}" y="${top + 10.6}" fill="${WHITE}" text-anchor="middle" font-size="4.6" letter-spacing="0.6" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700" ${glow}>HANG YUEN</text>`; }
   // Light pillars from two real crowns, straight up into the cloud.
   for (const [bx, top, c] of [[604, 24, '#e9f9ff'], [188, 52, '#ffd28a']]) s += `<rect x="${bx - 6}" y="0" width="12" height="${top}" fill="${c}" opacity="0.3" filter="url(#${p}-haze)" /><rect x="${bx - 0.5}" y="0" width="1" height="${top}" fill="${c}" opacity="0.75" ${bloom} /><ellipse cx="${bx}" cy="8" rx="26" ry="7" fill="${c}" opacity="0.16" filter="url(#${p}-haze)" /><circle cx="${bx}" cy="${top}" r="4" fill="${c}" opacity="0.35" filter="url(#${p}-soft)" />`;
   // Traffic in the distance: small cars on the lanes, tail-light streaks behind them.
@@ -234,8 +237,11 @@ export function heightsScene() {
     s += `<g clip-path="url(#${vclip})"><g opacity="0.42" ${glow}><path d="${d}" stroke="${LIGHT}" stroke-width="0.7" fill="none" />${dots}</g>${pulse}</g>`; }
   s += tower(470, 104, 62, '#0b1418', 'taper') + tower(598, 100, 96, '#0c1519', 'twin');
   // The Glass-Bridge Promenade: a lit glass tube between two towers, people walking it.
-  s += `<ellipse cx="449" cy="130" rx="40" ry="16" fill="${spill(CYAN)}" />` + rect(428, 124, 42, 11, '#1a2a33') + rect(428, 124, 42, 11, LIGHT, 'opacity="0.2"') + rect(428, 134, 42, 1.2, LIGHT, `opacity="0.85" ${bloom}`) + rect(428, 124, 42, 0.8, LIGHT, 'opacity="0.5"');
-  for (const px of [435, 446, 461]) s += `<circle cx="${px + 1}" cy="127.5" r="1.1" fill="#081014" />` + rect(px, 128.5, 2, 5, '#081014');
+  s += `<ellipse cx="457" cy="130" rx="40" ry="16" fill="${spill(CYAN)}" />` + rect(427, 124, 61, 11, '#1a2a33') + rect(427, 124, 61, 11, LIGHT, 'opacity="0.2"') + rect(427, 134, 61, 1.2, LIGHT, `opacity="0.85" ${bloom}`) + rect(427, 124, 61, 0.8, LIGHT, 'opacity="0.5"');
+  // it runs from Veridian-Apex into the clinic's tower: a lit collar where it goes into each wall, panes along the glass
+  for (const cx of [425, 484]) s += rect(cx, 121.5, 5, 16, '#22343e') + rect(cx + 4.2, 121.5, 0.8, 16, LIGHT, 'opacity="0.7"') + rect(cx, 121.5, 5, 0.8, LIGHT, 'opacity="0.7"');
+  for (let gx = 437; gx < 484; gx += 8) s += rect(gx, 124, 0.5, 10, '#0e1a20');
+  for (const [px, d, c] of [[434, 1, '#8a92a4'], [446, -1, '#d85a8a'], [452, 1, '#4a6a9a'], [466, -1, '#e0a040'], [477, 1, '#8a5ab8']]) s += folk({ x: px, y: 134, k: 0.24, dir: d, pose: d > 0 ? 'walk' : 'talk', wear: 'coat', top: c, lit: LIGHT });
   s += rect(116, 170, 34, 8, '#1a2a33') + rect(116, 170, 34, 8, LIGHT, 'opacity="0.16"') + rect(116, 177, 34, 1, LIGHT, `opacity="0.7" ${bloom}`);
   // Venn House: an old stone front in the base of the right-hand tower, deep windows, brass plates, a warm clock.
   s += `<g transform="translate(640 ${GROUND}) scale(0.62) translate(-640 -${GROUND})">`;
@@ -284,22 +290,7 @@ export function heightsScene() {
   for (let k = 0; k < 18; k++) s += rect(0, 308 + k * 2.9 + r(), W, 0.4 + r() * 0.6, '#071014', `opacity="${(0.3 + r() * 0.3).toFixed(2)}"`);
   for (let gx = 0; gx < W + 80; gx += 40) s += `<path d="M${gx} 306L${gx - 60} ${H}" stroke="${LIGHT}" stroke-width="0.4" opacity="0.1" />`;
   for (const px of [40, 470]) s += rect(px, 320, 24, 3.5, '#1d2a34') + rect(px + 31, 320, 3, 5, lt('#1d2a34', 0.4)) + `<path d="M${px + 1} 320Q${px + 8} 311 ${px + 16} 319Q${px + 24} 310 ${px + 33} 320Z" fill="#1f4a3a" />`;
-  // People, few at 3am: a suit waiting on a car, shift workers, a cleaner with a cart, and one of yours in the drone's light.
-  const crowd = [];
-  for (const [c, n] of [[60, 2], [120, 3], [230, 2], [372, 4], [470, 2], [540, 3], [620, 2], [690, 2]]) for (let k = 0; k < n; k++) crowd.push([c + (r() + r() + r() - 1.5) * 18, 303 + r() * 1.5, 0.11 + r() * 0.015, '#0a0c13']);
-  for (const [c, n] of [[90, 2], [170, 3], [300, 2], [440, 3], [520, 2], [610, 3], [680, 1]]) for (let k = 0; k < n; k++) crowd.push([c + (r() + r() + r() - 1.5) * 14, 310 + r() * 10, 0.15 + r() * 0.025, '#040509']);
-  crowd.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, k, body] of crowd) {
-    const w = 0.85 + r() * 0.3;
-    let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k * w)} ${f(k)})" fill="${body}"><circle cx="0" cy="-46" r="6" />`;
-    g += r() < 0.6 ? '<path d="M-8 -38H8L10 -14L6 0H2L0 -12L-2 0H-6L-10 -14Z" />' : '<path d="M-8 -38H8L12 -6L9 0H-9L-12 -6Z" />';
-    if (r() < 0.35) g += '<rect x="7" y="-28" width="9" height="11" />'; // a briefcase or a takeaway bag
-    if (r() < 0.25) { const u = pick([CYAN, WHITE, VIOLET]); g += `<path d="M4 -36V-62" stroke="${body}" stroke-width="1.6" /><path d="M-20 -60Q4 -84 28 -60Z" fill="#141c22" /><path d="M4 -80Q20 -76 28 -60H4Z" fill="${lt('#141c22', 0.35, u)}" /><path d="M-20 -60Q4 -84 28 -60" fill="none" stroke="${u}" stroke-width="1.8" opacity="0.9" />`; }
-    s += `${g}</g>`;
-    if (body === '#040509') s += rect(x + 4.4 * k, y - 21 * k, 0.7, 17 * k, LIGHT, 'opacity="0.45"') + `<ellipse cx="${f(x)}" cy="${f(y + 1)}" rx="${f(6 * k)}" ry="1.2" fill="#000" opacity="0.5" />`;
-  }
-  // A cleaner pushing a cart past the planters.
-  s += `<g transform="translate(330 314) scale(0.16)" fill="#040509"><circle cx="0" cy="-46" r="6" /><path d="M-8 -38H8L10 -14L6 0H-6L-10 -14Z" /><rect x="12" y="-26" width="22" height="20" /><rect x="12" y="-28" width="22" height="2" fill="${lt('#040509', 0.5)}" /><circle cx="15" cy="-3" r="3" /><circle cx="31" cy="-3" r="3" /></g>`;
+  s += heightsCrowd(seeded(77));
   // One of yours, hood up, rifle across the back, standing in the scanning drone's cone.
   s += `<g transform="translate(262 318) scale(0.19)"><ellipse cx="2" cy="1" rx="15" ry="2.6" fill="#05070a" opacity="0.6" />${poly([[-8, 0], [-6, -26], [-1, -26], [0, 0]], dk('#2a2622', 0.5))}${poly([[1, 0], [2, -26], [7, -26], [9, 0]], dk('#2a2622', 0.35))}${poly([[-12, -24], [-13, -50], [-8, -60], [8, -60], [13, -50], [12, -24]], '#2a2622')}${poly([[6, -60], [13, -50], [12, -24], [8, -24], [9, -50]], lt('#2a2622', 0.5))}<path d="M-7 -60Q-9 -74 0 -75Q9 -74 8 -60Z" fill="${dk('#2a2622', 0.15)}" /><path d="M3 -74Q9 -72 8 -60L5 -60Q7 -70 3 -74Z" fill="${lt('#2a2622', 0.6)}" /><path d="M-14 -34L16 -66" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /></g>`;
 

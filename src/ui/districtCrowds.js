@@ -1,10 +1,10 @@
-// Who is out at 3am in Old Town, the Docks and Glass Heights (mockup, 2026-12-25), drawn with the Night Market crowd's figure.
-import { folk, trolley, pet } from '../2026-12-25-night-market-picture/crowd.js';
+// Who is out at 3am in Old Town, the Docks and Glass Heights, drawn with ui/sceneCrowd.js (2026-12-25). Each takes the y of its own ground.
+import { folk, trolley, pet } from './sceneCrowd.js';
 const F = '#ff9a4a'; const W = '#ffd08a'; const P = '#ff8ac4'; const C = '#6ff0e6'; const Y = '#ffe070'; const R = '#ff6a7a'; const V = '#c0a0ff';
 
 /** Old Town: neighbours. The tea shop's regulars on stools, someone at the shrine, joss paper for the dead, the ice café letting out. */
-export function oldTown(mix, S) {
-  const f = (o) => folk(mix, o); const A = S + 9; const B = S + 15; let far = ''; let mid = ''; let near = '';
+export function oldTownCrowd(S) {
+  const f = (o) => folk(o); const A = S + 9; const B = S + 15; let far = ''; let mid = ''; let near = '';
   const stool = (x, y) => `<path d="M${x - 3} ${y - 8}h6v1.4h-6zM${x - 2.4} ${y - 7}h1v7h-1zM${x + 1.4} ${y - 7}h1v7h-1z" fill="#c0303c"/>`;
   // the fishball stall
   far += f({ x: 30, y: B, back: true, pose: 'lean', wear: 'jacket', top: '#4a7ab0', hat: 'cap', hair: '#2a3a5a', lit: P, skin: 1 }) + f({ x: 60, y: B, back: true, pose: 'stand', wear: 'coat', top: '#b05a4a', hat: 'bun', lit: P, dir: -1 }) + f({ x: 71, y: B, k: 0.62, back: true, pose: 'led', dir: -1, wear: 'rain', top: '#e8c040', hat: 'hood', lit: P }) + f({ x: 98, y: A, pose: 'eat', dir: -1, wear: 'vest', top: '#d8d0c0', legs: '#3a4a6a', hat: 'short', lit: P, skin: 2, from: -1 });
@@ -23,20 +23,20 @@ export function oldTown(mix, S) {
   far += f({ x: 760, y: A, pose: 'talk', wear: 'coat', top: '#7a6a9a', hat: 'grey', lit: P }) + f({ x: 773, y: A, dir: -1, pose: 'hip', wear: 'vest', top: '#c89a3a', hat: 'bun', lit: P, skin: 2 });
   // walking home, both ways
   mid += f({ x: -116, y: B, pose: 'walk', wear: 'jacket', top: '#8a5a3a', hat: 'cap', lit: Y, skin: 1 }) + f({ x: -58, y: B, pose: 'brolly', wear: 'coat', top: '#4a6a8a', hat: 'bun', lit: Y, umb: '#3a7a5a' }) + f({ x: -44, y: B, pose: 'walk', wear: 'coat', top: '#a0704a', hat: 'grey', lit: Y, skin: 3 }) + f({ x: -8, y: B, dir: -1, pose: 'bags', wear: 'puffer', top: '#a84a6a', hat: 'tail', lit: P });
-  mid += f({ x: 122, y: B + 2, dir: -1, pose: 'push', wear: 'vest', top: '#d8d0c0', legs: '#4a5a7a', hat: 'cone', skin: 2, lit: W, from: -1 }) + trolley(mix, 108, B + 2, -1) + f({ x: 226, y: B, pose: 'brolly', wear: 'jacket', top: '#5a8a6a', hat: 'short', lit: W, umb: '#b83a3a', from: -1 });
+  mid += f({ x: 122, y: B + 2, dir: -1, pose: 'push', wear: 'vest', top: '#d8d0c0', legs: '#4a5a7a', hat: 'cone', skin: 2, lit: W, from: -1 }) + trolley(108, B + 2, -1) + f({ x: 226, y: B, pose: 'brolly', wear: 'jacket', top: '#5a8a6a', hat: 'short', lit: W, umb: '#b83a3a', from: -1 });
   mid += f({ x: 584, y: B, dir: -1, pose: 'brolly', wear: 'coat', top: '#a05a7a', hat: 'long', lit: W, umb: '#2f6a9a', from: 1 }) + f({ x: 700, y: B, pose: 'walk', wear: 'rain', top: '#d8a03a', hat: 'hood', lit: P }) + f({ x: 714, y: B, pose: 'step', wear: 'jacket', top: '#4a5aa0', hat: 'short', lit: P, skin: 4, chrome: 'eye' });
   near += [[-28, 'walk', 1, 'cone', Y], [88, 'step', -1, 'bun', P], [548, 'step', -1, 'tail', C], [612, 'walk', 1, 'short', W]].map(([x, pose, dir, hat, lit]) => f({ x, y: S + 37, k: 1.36, pose, dir, hat, wear: 'coat', lit, top: '#4a4048', dark: 0.78, from: x % 4 ? 1 : -1 })).join('');
   return { far, mid, near };
 }
 
 /** The Docks: the night shift. A noodle cart under the lamp, checkers and porters by the stacks, the Red Lanterns' collectors by their lanterns. */
-export function docks(mix, Q) {
-  const f = (o) => folk(mix, { k: 0.6, ...o }); let o = ''; const HV = '#f07a2a'; const HL = '#c8e040'; const hard = { hat: 'cap', hair: '#f0c030' };
+export function docksCrowd(Q) {
+  const f = (o) => folk({ k: 0.6, ...o }); let o = ''; const HV = '#f07a2a'; const HL = '#c8e040'; const hard = { hat: 'cap', hair: '#f0c030' };
   // small, along the stacks
-  for (const p of [{ x: 262, pose: 'point', top: HL, ...hard, lit: W, from: -1 }, { x: 270, dir: -1, pose: 'phone', top: HV, ...hard, hair: '#f0f0f0', lit: W, skin: 1 }, { x: 322, pose: 'walk', top: HV, ...hard, lit: W, skin: 2 }, { x: 428, pose: 'phone', wear: 'coat', top: '#3a5a8a', hat: 'short', lit: R }, { x: 436, dir: -1, pose: 'point', top: HL, ...hard, lit: R, skin: 3 }, { x: 508, dir: -1, pose: 'push', top: HV, ...hard, lit: R, wide: 1.2, chrome: 'arm' }, { x: 632, pose: 'step', top: HL, ...hard, lit: C }]) o += folk(mix, { y: Q + 31, k: 0.44, wear: 'vest', legs: '#2a3a5a', ...p });
-  o += `<g transform="translate(501 ${Q + 31}) scale(.44)">${trolley(mix, 0, 0, -1)}</g>`;
+  for (const p of [{ x: 262, pose: 'point', top: HL, ...hard, lit: W, from: -1 }, { x: 270, dir: -1, pose: 'phone', top: HV, ...hard, hair: '#f0f0f0', lit: W, skin: 1 }, { x: 322, pose: 'walk', top: HV, ...hard, lit: W, skin: 2 }, { x: 428, pose: 'phone', wear: 'coat', top: '#3a5a8a', hat: 'short', lit: R }, { x: 436, dir: -1, pose: 'point', top: HL, ...hard, lit: R, skin: 3 }, { x: 508, dir: -1, pose: 'push', top: HV, ...hard, lit: R, wide: 1.2, chrome: 'arm' }, { x: 632, pose: 'step', top: HL, ...hard, lit: C }]) o += folk({ y: Q + 31, k: 0.44, wear: 'vest', legs: '#2a3a5a', ...p });
+  o += `<g transform="translate(501 ${Q + 31}) scale(.44)">${trolley(0, 0, -1)}</g>`;
   // the quay's edge: two on a break, one fishing off the bollard
-  o += folk(mix, { x: 48, y: Q + 5, k: 0.44, dir: -1, pose: 'lean', back: true, wear: 'coat', top: '#5a4a5a', hat: 'cone', lit: R }) + `<path d="M44 ${Q - 4}L22 ${Q - 16}Q18 ${Q - 6} 18 ${Q + 1}" stroke="#c9a46a" stroke-width=".5" fill="none"/>` + folk(mix, { x: 104, y: Q + 6, k: 0.44, pose: 'talk', wear: 'vest', top: HV, ...hard, lit: V, skin: 1 }) + folk(mix, { x: 111, y: Q + 6, k: 0.44, dir: -1, pose: 'hip', wear: 'vest', top: HL, hat: 'tail', lit: V });
+  o += folk({ x: 48, y: Q + 5, k: 0.44, dir: -1, pose: 'lean', back: true, wear: 'coat', top: '#5a4a5a', hat: 'cone', lit: R }) + `<path d="M44 ${Q - 4}L22 ${Q - 16}Q18 ${Q - 6} 18 ${Q + 1}" stroke="#c9a46a" stroke-width=".5" fill="none"/>` + folk({ x: 104, y: Q + 6, k: 0.44, pose: 'talk', wear: 'vest', top: HV, ...hard, lit: V, skin: 1 }) + folk({ x: 111, y: Q + 6, k: 0.44, dir: -1, pose: 'hip', wear: 'vest', top: HL, hat: 'tail', lit: V });
   // the noodle cart: a lit roof, steam, a cook, a line of workers and two eating
   { const x = 206; const y = Q + 60; o += `<radialGradient id="dk-cart"><stop offset="0" stop-color="#ffb060" stop-opacity=".34"/><stop offset=".5" stop-color="#ffb060" stop-opacity=".1"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient><ellipse cx="${x + 14}" cy="${y - 8}" rx="78" ry="36" fill="url(#dk-cart)"/>`;
     o += `<path d="M${x + 1} ${y - 27}h1v27h-1zM${x + 28} ${y - 27}h1v27h-1z" fill="#3a3038"/>` + f({ x: x + 12, y: y - 1, pose: 'wok', wear: 'vest', top: '#f0e8d8', hat: 'cap', hair: '#c03048', lit: W, skin: 1, wide: 1.1 });
@@ -46,13 +46,13 @@ export function docks(mix, Q) {
     o += f({ x: x - 12, y: y + 1, pose: 'eat', wear: 'vest', top: HL, legs: '#2a3a5a', hat: 'short', lit: W, skin: 2, wide: 1.2 }) + f({ x: x - 24, y, dir: 1, pose: 'eat', wear: 'puffer', top: '#8a5ac0', hat: 'bun', lit: W }); }
   // the Red Lanterns: three in dark coats with red collars, a porter paying up
   o += f({ x: 626, y: Q + 60, k: 0.66, dir: -1, pose: 'hip', wear: 'coat', top: '#5a1c28', legs: '#1c1620', hat: 'short', lit: R, chrome: 'collar', wide: 1.15 }) + f({ x: 640, y: Q + 59, k: 0.62, dir: -1, pose: 'phone', wear: 'coat', top: '#3a2430', legs: '#1c1620', hat: 'bald', lit: R, skin: 1, chrome: 'eye' }) + f({ x: 654, y: Q + 61, k: 0.64, dir: -1, pose: 'stand', wear: 'jacket', top: '#6a2030', legs: '#1c1620', hat: 'tail', lit: R, skin: 2, chrome: 'arm' });
-  o += f({ x: 610, y: Q + 60, pose: 'point', wear: 'vest', top: HV, legs: '#2a3a5a', ...hard, lit: R }) + `<g transform="translate(596 ${Q + 60}) scale(.6)">${trolley(mix, 0, 0, 1)}</g>`;
-  o += f({ x: 500, y: Q + 58, pose: 'walk', wear: 'rain', top: '#4a8ab0', hat: 'hood', lit: R }) + f({ x: 512, y: Q + 59, pose: 'step', wear: 'vest', top: HL, legs: '#2a3a5a', ...hard, lit: R, skin: 4 }) + pet(mix, 0, -90).replace('translate(0 -90)', `translate(524 ${Q + 24}) scale(.6)`);
+  o += f({ x: 610, y: Q + 60, pose: 'point', wear: 'vest', top: HV, legs: '#2a3a5a', ...hard, lit: R }) + `<g transform="translate(596 ${Q + 60}) scale(.6)">${trolley(0, 0, 1)}</g>`;
+  o += f({ x: 500, y: Q + 58, pose: 'walk', wear: 'rain', top: '#4a8ab0', hat: 'hood', lit: R }) + f({ x: 512, y: Q + 59, pose: 'step', wear: 'vest', top: HL, legs: '#2a3a5a', ...hard, lit: R, skin: 4 }) + pet(0, -90).replace('translate(0 -90)', `translate(524 ${Q + 24}) scale(.6)`);
   return o;
 }
 
 /** Glass Heights: few people, well dressed, and the ones who clean up after them. Each has a faint reflection in the wet stone. */
-export function heights(mix, r) {
+export function heightsCrowd(r) {
   const put = []; const suit = ['#3a4a68', '#5a5a70', '#2f5a66', '#6a5a4a', '#8a92a4', '#4a3a5a']; const pick = (l) => l[Math.floor(r() * l.length)];
   const add = (o) => put.push({ k: 0.25, wear: 'coat', legs: '#20242e', lit: C, ...o });
   // back row, by the lobbies
@@ -68,5 +68,5 @@ export function heights(mix, r) {
   add({ x: 412, y: 318, k: 0.34, dir: -1, pose: 'bags', wear: 'rain', top: '#e84a7a', hat: 'hood', lit: '#ffd08a' }); add({ x: 436, y: 314, k: 0.31, pose: 'brolly', wear: 'coat', top: '#4a6a9a', hat: 'short', umb: '#c83a6a', skin: 1, lit: '#ffd08a' }); add({ x: 442, y: 315, k: 0.31, pose: 'walk', wear: 'dress', top: '#d8d0e0', hat: 'long' });
   add({ x: 524, y: 318, k: 0.34, pose: 'step', wear: 'jacket', top: '#e8a030', hat: 'cap', hair: '#2a2a34', chrome: 'arm', lit: '#ffd08a' }); add({ x: 612, y: 316, k: 0.32, dir: -1, pose: 'talk', top: '#8a5a4a', hat: 'grey', lit: '#ffd08a' }); add({ x: 605, y: 316, k: 0.32, pose: 'hip', top: '#5a5a70', hat: 'long', skin: 1, lit: '#ffd08a' }); add({ x: 672, y: 318, k: 0.34, dir: -1, pose: 'brolly', top: '#3a5a6a', hat: 'tail', umb: '#2a8a9a' });
   put.sort((a, b) => a.y - b.y);
-  return put.map((o) => { const g = folk(mix, o) + (o.cart ? `<g transform="translate(${o.x + 4.6} ${o.y}) scale(${o.k})">${trolley(mix, 0, 0, 1)}</g>` : ''); return `<g transform="translate(0 ${2 * o.y + 0.6}) scale(1 -1)" opacity=".2">${g}</g>` + g; }).join('') + pet(mix, 0, 0).replace('translate(0 0)', 'translate(166 303) scale(.4)');
+  return put.map((o) => { const g = folk(o) + (o.cart ? `<g transform="translate(${o.x + 4.6} ${o.y}) scale(${o.k})">${trolley(0, 0, 1)}</g>` : ''); return `<g transform="translate(0 ${2 * o.y + 0.6}) scale(1 -1)" opacity=".2">${g}</g>` + g; }).join('') + pet(0, 0).replace('translate(0 0)', 'translate(166 303) scale(.4)');
 }

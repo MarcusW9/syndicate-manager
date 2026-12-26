@@ -8,7 +8,11 @@
 // a cargo drone); two sodium lamps with the rain lit in their cones; red lanterns on a line; one of yours, back to us,
 // looking at the box. Seeded, pure strings, no DOM. Replaces the flat docksScene in ui/districtArt.js, which re-exports
 // this one.
-import { mix } from './art.js';
+// 2026-12-25: the night shift round a noodle cart, the Red Lanterns' collectors, and the runner at everyone's scale
+// (ui/districtCrowds.js).
+
+import { mix } from './sceneCrowd.js';
+import { docksCrowd } from './districtCrowds.js';
 
 const W = 720; const H = 360;
 const SHADOW = '#1b2340';
@@ -267,7 +271,7 @@ export function docksScene() {
   s += row(QUAY + 28, 62, 21, 230, 720, 0, true);
   for (const x of LAMPS) s += `<ellipse cx="${x + 4}" cy="${QUAY - 6}" rx="40" ry="16" fill="${SODIUM}" opacity="0.1" ${haze} />`;
   // bollards on the quay's edge, a line out to the water
-  for (const x of [30, 170, 330]) s += rect(x, QUAY - 7, 8, 9, '#262a33') + rect(x + 6, QUAY - 7, 2, 9, lt('#262a33', 0.5)) + rect(x - 1, QUAY - 9, 10, 2.5, '#363b48') + rect(x - 1, QUAY - 9, 10, 0.6, lt('#363b48', 0.4));
+  for (const x of [30, 170]) s += rect(x, QUAY - 7, 8, 9, '#262a33') + rect(x + 6, QUAY - 7, 2, 9, lt('#262a33', 0.5)) + rect(x - 1, QUAY - 9, 10, 2.5, '#363b48') + rect(x - 1, QUAY - 9, 10, 0.6, lt('#363b48', 0.4));
   s += `<path d="M38 ${QUAY - 4}Q60 ${QUAY + 6} 92 ${QUAY + 3}" stroke="#4a4038" stroke-width="0.9" fill="none" />`;
 
   // --- red lanterns on a wire from the crane's leg to a post: Red Lantern turf, plainly ---------------------
@@ -317,8 +321,10 @@ export function docksScene() {
   for (let k = 0; k < 14; k++) s += rect(r() * W, QUAY + 34 + r() * 50, 30 + r() * 90, 0.6, '#2a2c38', `opacity="${(0.3 + r() * 0.4).toFixed(2)}"`);
   { let lanes = ''; for (let x = 6; x < W; x += 70) lanes += `M${x} 326H${x + 34}L${x + 30} 330H${x - 4}Z`; s += `<path d="${lanes}" fill="${SODIUM}" opacity="0.22" />`; }
 
+  s += docksCrowd(QUAY);
   // --- one of yours: back to us, hood up, the rifle across the back, looking at 409; red rim on the right ------
-  { const x = 392; const y = QUAY + 50; const coat = '#232733'; const skin = '#8a5a3c';
+  // (owner, 2026-12-26: they looked huge beside the dockers) the same scale as everyone else on the quay, a step nearer to us
+  { const x = 440; const y = QUAY + 66; const coat = '#46506e'; const skin = '#8a5a3c'; const at = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />`;
     s += rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`); // its reflection in the wet
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], dk(coat, 0.5)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
@@ -330,6 +336,7 @@ export function docksScene() {
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`; // the sling
     s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />` + `<circle cx="${x + 15}" cy="${y - 64}" r="0.6" fill="${RED}" ${glow} />`;
+    s = s.slice(0, at) + `<radialGradient id="${p}-pool"><stop offset="0" stop-color="${SODIUM}" stop-opacity="0.3" /><stop offset="1" stop-color="${SODIUM}" stop-opacity="0" /></radialGradient><ellipse cx="${x}" cy="${y - 6}" rx="46" ry="20" fill="url(#${p}-pool)" /><g transform="translate(${x} ${y}) scale(0.38) translate(${-x} ${-y})">` + s.slice(at) + '</g>';
   }
 
   // --- rain: far and near, and bright where the lamps catch it; the grade, grain and a vignette ----------------
@@ -340,6 +347,6 @@ export function docksScene() {
   s += `<path d="${far}" stroke="#c9d3e0" stroke-width="0.4" opacity="0.12" /><path d="${near}" stroke="#d9e0ea" stroke-width="0.6" opacity="0.18" /><path d="${lit}" stroke="#ffe2a0" stroke-width="0.6" opacity="0.45" />`;
   s += rect(0, 0, W, H, `url(#${p}-red)`, 'opacity="0.2"') + rect(0, 0, W, H, '#05060a', 'opacity="0.16"') + rect(0, 0, W, H, RED, 'opacity="0.06" style="mix-blend-mode:soft-light"');
   s += rect(0, 0, W, H, '#000', `filter="url(#${p}-grain)" opacity="0.09" style="mix-blend-mode:overlay"`) + rect(0, 0, W, H, `url(#${p}-vig)`);
-  cache.svg = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Docks at night: cranes over the harbour, container stacks, red lanterns, one of your crew looking at container 409" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  cache.svg = `<svg viewBox="0 0 ${W} ${H}" class="scene" role="img" aria-label="The Docks at night: cranes over the harbour, container stacks, the night shift round a noodle cart, red lanterns, one of your crew looking at container 409" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
   return cache.svg;
 }

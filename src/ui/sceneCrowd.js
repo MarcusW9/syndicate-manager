@@ -1,5 +1,14 @@
-// The Night Market's crowd (mockup, 2026-12-25): one jointed figure, about 36 units tall, in many poses, builds and clothes. Each is lit by
-// what stands nearest: a copy of the whole figure in that light under the dark one, nudged towards it (ART.md "One scale"). Pure strings.
+// The people in the district pictures (owner, 2026-12-25: "Much better reflect the same on the other relevant pics"): one jointed figure,
+// about 36 units tall, in many poses, builds and clothes (`folk`). Each is lit by what stands nearest: a copy of the whole figure in that
+// light under the dark one, nudged towards it. Who stands where: `lane` here for the Night Market, ui/districtCrowds.js for the others.
+// Pure strings, no DOM. Rules in ART.md "Scenes"; the rounds are in docs/mockups/2026-12-25-night-market-picture and -district-crowds.
+
+import { mix as mixLong } from './art.js';
+
+const long = (c) => (c.length === 4 ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : c);
+/** The scenes' colour mixer: ui/art.js reads '#fff' as deep blue, so short colours are written out first. */
+export const mix = (a, b, t) => mixLong(long(a), long(b), t);
+
 const n1 = (v) => +v.toFixed(1);
 const SKIN = ['#c08a68', '#a06a48', '#8a5a3c', '#d9a27a', '#6a4430'];
 /** Where the joints go, facing right: legs [knee, foot] near then far, arms [elbow, hand] near then far, how far the body leans, where the hips are. */
@@ -27,7 +36,7 @@ const POSE = {
  * wear: 'jacket' | 'coat' | 'rain' | 'puffer' | 'vest' | 'dress'. hat: 'short' | 'long' | 'bun' | 'tail' | 'hood' | 'cap' | 'cone' | 'crest' | 'bald' | 'grey'.
  * wide: build. lit: the colour of the light beside them, from: which side it is on. chrome: 'arm' | 'collar' | 'eye'. Umbrella: its colour.
  */
-export function folk(mix, { x, y, k = 1, dir = 1, pose = 'stand', back = false, wear = 'jacket', top = '#7a3a5a', legs = '#2a2a3c', skin = 0, hat = 'short', hair = '#17131a', wide = 1, lit = '#ff9ac8', from = 1, chrome = '', umb = null, dark = 0 }) {
+export function folk({ x, y, k = 1, dir = 1, pose = 'stand', back = false, wear = 'jacket', top = '#7a3a5a', legs = '#2a2a3c', skin = 0, hat = 'short', hair = '#17131a', wide = 1, lit = '#ff9ac8', from = 1, chrome = '', umb = null, dark = 0 }) {
   const P = POSE[pose]; const hipY = P.hip ?? -16; const sh = hipY - 11; const L = P.lean; const w = 4 * wide; const sk = SKIN[skin];
   const D = (c) => (dark ? mix(c, '#0c0716', dark) : c);
   const limb = (a, j, c, sw) => `<path d="M${n1(a[0])} ${n1(a[1])}L${n1(j[0][0])} ${n1(j[0][1])}L${n1(j[1][0])} ${n1(j[1][1])}" stroke="${c}" stroke-width="${n1(sw)}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
@@ -66,8 +75,8 @@ export function folk(mix, { x, y, k = 1, dir = 1, pose = 'stand', back = false, 
 
 const G = '#ffc070'; const PK = '#ff8ac4'; const CY = '#6ff0e6'; const VI = '#c0a0ff'; const FI = '#ff9a4a'; const GR = '#8affb8';
 /** Everyone on the lane, far row first. Knots at each stall with their backs to us, a stream both ways past them, and dark shapes close to our roof. */
-export function lane(mix, S) {
-  const f = (o) => folk(mix, o); const A = S + 9; const B = S + 15; const N = S + 23; let far = ''; let mid = ''; let near = '';
+export function lane(S) {
+  const f = (o) => folk(o); const A = S + 9; const B = S + 15; const N = S + 23; let far = ''; let mid = ''; let near = '';
   // at the chestnut stall and the phone-case stall, waiting, choosing, eating
   far += f({ x: -72, y: A, pose: 'eat', dir: -1, wear: 'puffer', top: '#d8a02a', hat: 'bun', lit: G, from: -1 }) + f({ x: -58, y: A, pose: 'talk', dir: -1, wear: 'coat', top: '#3a5a8a', skin: 1, lit: G, from: -1 });
   far += f({ x: 34, y: B, k: 0.98, back: true, pose: 'lean', wear: 'jacket', top: '#c03a5a', hat: 'tail', hair: '#5a2a7a', lit: PK, skin: 3 }) + f({ x: 62, y: B, back: true, pose: 'stand', wear: 'vest', top: '#2a6a7a', skin: 2, wide: 1.2, hat: 'short', chrome: 'arm', lit: PK, dir: -1 });
@@ -84,26 +93,26 @@ export function lane(mix, S) {
   // the stream down the middle, both ways: couples, a parent and child, porters, bags, umbrellas
   mid += f({ x: -112, y: B, pose: 'walk', wear: 'coat', top: '#5a3a7a', hat: 'cap', lit: G, skin: 1 }) + f({ x: -34, y: B, pose: 'brolly', wear: 'jacket', top: '#b83a6a', hat: 'long', lit: PK, umb: '#7a2a8a' }) + f({ x: -44, y: B, k: 1.05, pose: 'walk', wear: 'jacket', top: '#2a5a7a', hat: 'short', lit: PK, skin: 2 });
   mid += f({ x: 4, y: B + 2, pose: 'lead', dir: -1, wear: 'puffer', top: '#3a7ac0', hat: 'tail', lit: PK }) + f({ x: 13, y: B + 2, k: 0.6, pose: 'led', dir: -1, wear: 'rain', top: '#f0c030', hat: 'hood', lit: PK });
-  mid += f({ x: 112, y: B + 2, pose: 'push', wear: 'vest', top: '#d8682a', hat: 'cone', skin: 2, wide: 1.15, lit: G }) + trolley(mix, 126, B + 2, 1);
+  mid += f({ x: 112, y: B + 2, pose: 'push', wear: 'vest', top: '#d8682a', hat: 'cone', skin: 2, wide: 1.15, lit: G }) + trolley(126, B + 2, 1);
   mid += f({ x: 226, y: B, pose: 'brolly', dir: -1, wear: 'coat', top: '#2a7a8a', hat: 'bun', lit: G, umb: '#b82a4a', from: -1 }) + f({ x: 240, y: B + 1, k: 1.04, pose: 'step', dir: -1, wear: 'jacket', top: '#7a7a2a', hat: 'short', lit: G, skin: 4, from: -1 }) + f({ x: 250, y: A, k: 0.96, pose: 'walk', dir: 1, wear: 'dress', top: '#e05a8a', legs: '#6a3a4a', hat: 'long', hair: '#d8d0f0', lit: FI, chrome: 'collar' });
   mid += f({ x: 566, y: B + 2, pose: 'bags', wear: 'puffer', top: '#30a890', hat: 'grey', wide: 1.1, lit: CY, skin: 3 }) + f({ x: 582, y: B + 3, k: 1.02, pose: 'step', wear: 'rain', top: '#7a6af0', hat: 'hood', lit: CY });
   mid += f({ x: 628, y: B + 1, pose: 'brolly', dir: -1, wear: 'jacket', top: '#c84a2a', hat: 'short', lit: CY, umb: '#1f6a9a', skin: 1, from: -1 }) + f({ x: 640, y: B + 1, k: 0.95, pose: 'walk', dir: -1, wear: 'dress', top: '#b84ad0', legs: '#4a2a5a', hat: 'tail', lit: CY, from: -1 });
   mid += f({ x: 694, y: B, pose: 'walk', wear: 'coat', top: '#c8a040', hat: 'crest', hair: '#8affb8', lit: PK, chrome: 'eye' }) + f({ x: 708, y: B + 1, pose: 'point', dir: -1, wear: 'jacket', top: '#3a6ac8', hat: 'cap', lit: PK, skin: 2 });
-  mid += pet(mix, 712, B - 45);
+  mid += pet(712, B - 45);
   // close to our roof: big and dark, only their edges lit, their feet hidden behind the parapet
   near += [[-20, 'walk', 1, 'hood', 'coat', VI], [96, 'step', -1, 'cone', 'coat', G], [284, 'step', -1, 'tail', 'coat', PK], [540, 'walk', -1, 'crest', 'jacket', CY], [612, 'walk', 1, 'tail', 'coat', CY]].map(([x, pose, dir, hat, wear, lit]) => f({ x, y: N + 14, k: 1.36, pose, dir, hat, wear, lit, top: '#4a3060', dark: 0.78, from: x % 4 ? 1 : -1 })).join('');
   near += f({ x: 266, y: N + 14, k: 1.36, pose: 'brolly', wear: 'coat', top: '#4a3060', hat: 'long', lit: G, dir: -1, dark: 0.75, umb: '#6a2a7a' });
   return { far, mid, near };
 }
-export function trolley(mix, x, y, d) { return `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-5 -19V-2H12" stroke="#8a90a4" stroke-width="1.2" fill="none"/><circle cx="-3" cy="-.6" r="1.8" fill="#15111c"/><circle cx="9" cy="-.6" r="1.8" fill="#15111c"/><path d="M-3.6 -10h13v7.4h-13z" fill="#b8683a"/><path d="M-2.6 -18h11v7.4h-11z" fill="#3a8a9a"/><path d="M8 -18h1.2v7.4H8zM9 -10h1.2v7.4H9z" fill="#ffc070"/><path d="M-3.6 -6.4h13M-2.6 -14.4h11" stroke="#000" stroke-width=".7" opacity=".35"/></g>`; }
+export function trolley(x, y, d) { return `<g transform="translate(${x} ${y}) scale(${d} 1)"><path d="M-5 -19V-2H12" stroke="#8a90a4" stroke-width="1.2" fill="none"/><circle cx="-3" cy="-.6" r="1.8" fill="#15111c"/><circle cx="9" cy="-.6" r="1.8" fill="#15111c"/><path d="M-3.6 -10h13v7.4h-13z" fill="#b8683a"/><path d="M-2.6 -18h11v7.4h-11z" fill="#3a8a9a"/><path d="M8 -18h1.2v7.4H8zM9 -10h1.2v7.4H9z" fill="#ffc070"/><path d="M-3.6 -6.4h13M-2.6 -14.4h11" stroke="#000" stroke-width=".7" opacity=".35"/></g>`; }
 /** A small drone that keeps to one person's shoulder. */
-export function pet(mix, x, y) { return `<g transform="translate(${x} ${y})"><circle r="7" fill="#ff5fae" opacity=".2"/><ellipse rx="3.2" ry="2.4" fill="#e8e2f4"/><circle cx="1" r="1.1" fill="#ff5fae"/><path d="M-5 -2.4h10" stroke="#8a86a0" stroke-width=".8"/></g>`; }
+export function pet(x, y) { return `<g transform="translate(${x} ${y})"><circle r="7" fill="#ff5fae" opacity=".2"/><ellipse rx="3.2" ry="2.4" fill="#e8e2f4"/><circle cx="1" r="1.1" fill="#ff5fae"/><path d="M-5 -2.4h10" stroke="#8a86a0" stroke-width=".8"/></g>`; }
 
 /** People on a deck or a footbridge between a and b, spaced in ones, twos and threes. */
-export function strollers(mix, a, b, y, k, lit, r, many) {
+export function strollers(a, b, y, k, lit, r, many) {
   const pick = (l) => l[Math.floor(r() * l.length)]; let o = ''; let x = a + 8 + r() * 14;
   for (let n = 0; n < many && x < b - 8; n++) { const dir = r() < 0.5 ? 1 : -1; const team = r() < 0.4 ? 2 : r() < 0.15 ? 3 : 1;
-    for (let j = 0; j < team; j++, x += 9 * k + 1) o += folk(mix, { x, y, k: k * (0.92 + r() * 0.12), dir, pose: team > 1 && r() < 0.4 ? 'talk' : pick(['walk', 'step', 'walk', 'phone', 'bags', 'hip']), wear: pick(['jacket', 'coat', 'puffer', 'dress', 'rain']), top: pick(['#d84a6a', '#3a8ac0', '#d8a03a', '#7a5ad0', '#2aa090', '#c86a3a', '#c8c0d8']), legs: pick(['#2a2a3c', '#3a2a4a', '#4a3a3a']), skin: Math.floor(r() * 5), hat: pick(['short', 'long', 'bun', 'tail', 'cap', 'grey', 'hood', 'cone']), lit, from: r() < 0.5 ? 1 : -1 });
+    for (let j = 0; j < team; j++, x += 9 * k + 1) o += folk({ x, y, k: k * (0.92 + r() * 0.12), dir, pose: team > 1 && r() < 0.4 ? 'talk' : pick(['walk', 'step', 'walk', 'phone', 'bags', 'hip']), wear: pick(['jacket', 'coat', 'puffer', 'dress', 'rain']), top: pick(['#d84a6a', '#3a8ac0', '#d8a03a', '#7a5ad0', '#2aa090', '#c86a3a', '#c8c0d8']), legs: pick(['#2a2a3c', '#3a2a4a', '#4a3a3a']), skin: Math.floor(r() * 5), hat: pick(['short', 'long', 'bun', 'tail', 'cap', 'grey', 'hood', 'cone']), lit, from: r() < 0.5 ? 1 : -1 });
     x += 12 + r() * ((b - a) / many) * 1.3; }
   return o;
 }
