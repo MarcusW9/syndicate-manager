@@ -363,11 +363,13 @@ export function nightMarketScene() {
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
     for (const w of walkers) if (w) r(); o += strollers(mix, a, b, y, 0.66, mix(c, '#fff', 0.45), rp, Math.round((b - a) / 34));
+    // where a bridge meets a wall there is a doorway: a lit lobby in a frame, a canopy over it
+    for (const [dx, side] of [[a - 13, 1], [b, -1]]) if (dx > X0 && dx < X1 - 13) { o += `<ellipse cx="${dx + 6.5}" cy="${y - 10}" rx="20" ry="18" fill="${spill(WARM)}" />` + rect(dx - 1.5, y - 27, 16, 31, '#1c1a20') + rect(dx + 1, y - 24, 11, 24, '#ffcf8a', 'opacity="0.9"') + rect(dx + 1, y - 24, 11, 5, '#fff0d0') + rect(dx + (side > 0 ? 1 : 8), y - 24, 4, 24, '#7a5236', 'opacity="0.75"') + rect(dx + 6, y - 24, 0.8, 24, '#3a2a24') + rect(dx - 3, y - 29, 19, 2.6, '#34303a') + `<path d="M${dx - 3} ${y - 26}h19" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.7" />`; }
     let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
     return o; };
-  s += bridge(-150, 140, 130, PINK, [[-94, '#2a2a44', '#3a2a5a'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
+  s += bridge(-150, 133, 130, PINK, [[-94, '#2a2a44', '#3a2a5a'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
   s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
-  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+  s += bridge(150, 455, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
 
 
   // stall roofs packed along the lane, seen from above (round 3: the market picture): tin roofs in colours, their goods

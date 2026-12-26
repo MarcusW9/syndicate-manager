@@ -10,3 +10,8 @@ Owner, on the Night Market crowd: "Much better reflect the same on the other rel
 - All four carry their own fixed colour mixer: the shared one in `src/ui/art.js` reads `#fff` as deep blue, which made some signs blue and dim.
 
 `before-after.jpg` shows live on the left, mockup on the right.
+
+## Round 2 (owner, 2026-12-26)
+
+- "the main character looks huge compared to the other guys": the Docks runner is now drawn at the dockers' scale, in a pool of lamplight in front of AHX 409.
+- "there is a skywalk but it doesn't end anywhere": Glass Heights' skywalk now runs from Veridian-Apex into the clinic's tower, with a collar at each wall. The footbridges in Old Town and the Night Market had the same fault: each end that meets a wall now has a lit doorway.

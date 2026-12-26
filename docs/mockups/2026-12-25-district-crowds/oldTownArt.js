@@ -162,7 +162,7 @@ export function oldTownScene() {
   { let strips = { [PINK]: '', [CYAN]: '', [VIOLET]: '' };
     for (let i = 0; i < blocks.length; i++) { const [x, w] = blocks[i]; for (let y = Math.max(tops[i], 0) + 30; y < STREET - 50; y += 20) if (r() < 0.16) { const c = pick([PINK, CYAN, VIOLET]); const a = x + 6 + Math.floor(r() * 3) * 20; strips[c] += `M${a - 1} ${y + 11.4}h${f(Math.min(w - 12, 20 + r() * 40))}`; } }
     for (const [c, d] of Object.entries(strips)) s += `<path d="${d}" stroke="${c}" stroke-width="3" opacity="0.18" /><path d="${d}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.6" />`; }
-  { const x = 350; const y = 36; const w = 96; const h = 44; // a hologram projected off the mahjong block's wall
+  { const x = 310; const y = 48; const w = 96; const h = 44; // a hologram projected off the mahjong block's wall
     s += `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="70" ry="40" fill="${spill(CYAN)}" />` + rect(x, y, w, h, CYAN, 'opacity="0.08"') + rect(x, y, w, h, `url(#${p}-scan)`) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${CYAN}" stroke-width="0.5" opacity="0.6" />`;
     s += `<path d="M${x + 14} ${y + 26}Q${x + 22} ${y + 12} ${x + 34} ${y + 20}Q${x + 40} ${y + 14} ${x + 42} ${y + 22}Q${x + 40} ${y + 30} ${x + 34} ${y + 26}Q${x + 22} ${y + 36} ${x + 14} ${y + 26}Z" fill="none" stroke="${PINK}" stroke-width="0.9" ${glow} />`; // a koi
     s += `<text x="${x + 70}" y="${y + 22}" class="da-neon" fill="${mix(PINK, '#fff', 0.3)}" font-size="13" text-anchor="middle">雲吞麵</text>` + `<text x="${x + 70}" y="${y + 34}" fill="${mix(CYAN, '#fff', 0.4)}" font-size="6" text-anchor="middle" letter-spacing="1" style="font-family: Rajdhani, 'Arial Narrow', sans-serif; font-weight: 700">24H · 夜宵</text>`;
@@ -356,11 +356,13 @@ export function oldTownScene() {
   const bridge = (a, b, y, c, walkers) => { let o = `<ellipse cx="${(a + b) / 2}" cy="${y + 6}" rx="${(b - a) * 0.6}" ry="14" fill="${spill(c)}" />`;
     o += rect(a, y, b - a, 4, '#262426') + rect(a, y, b - a, 0.8, lt('#262426', 0.5)) + `<path d="M${a} ${y + 4.6}H${b}" stroke="${c}" stroke-width="2.6" opacity="0.2" /><path d="M${a} ${y + 4.6}H${b}" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.5" />`;
     for (const w of walkers) if (w) r(); o += strollers(mix, a, b, y, 0.66, mix(c, '#fff', 0.45), rp, Math.round((b - a) / 40));
+    // where a bridge meets a wall there is a doorway: a lit lobby in a frame, a canopy over it
+    for (const [dx, side] of [[a - 13, 1], [b, -1]]) if (dx > X0 && dx < X1 - 13) { o += `<ellipse cx="${dx + 6.5}" cy="${y - 10}" rx="20" ry="18" fill="${spill(WARM)}" />` + rect(dx - 1.5, y - 27, 16, 31, '#1c1a20') + rect(dx + 1, y - 24, 11, 24, '#ffcf8a', 'opacity="0.9"') + rect(dx + 1, y - 24, 11, 5, '#fff0d0') + rect(dx + (side > 0 ? 1 : 8), y - 24, 4, 24, '#7a5236', 'opacity="0.75"') + rect(dx + 6, y - 24, 0.8, 24, '#3a2a24') + rect(dx - 3, y - 29, 19, 2.6, '#34303a') + `<path d="M${dx - 3} ${y - 26}h19" stroke="${mix(c, '#fff', 0.4)}" stroke-width="0.7" />`; }
     let rail = ''; for (let x = a + 3; x < b; x += 6) rail += `M${x} ${y}v-7`; o += `<path d="${rail}M${a} ${y - 7}H${b}" stroke="#3a3a40" stroke-width="0.6" />`;
     return o; };
   s += bridge(-150, 140, 130, PINK, [[-110, '#2a2a34', '#1a1a20'], [-70, '#4a2a2a', null], [10, '#2a3a3a', null], [60, '#3a2a3a', '#8a2a3a'], [100, '#2a2a30', null]]);
   s += bridge(420, 850, 96, CYAN, [[460, '#3a3a2a', null], [500, '#2a2a34', '#1a1a20'], [612, '#4a3a30', null], [640, '#2a3a2a', null], [730, '#3a2a3a', '#2a4a6a'], [800, '#2a2a30', null]]);
-  s += bridge(150, 470, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
+  s += bridge(150, 480, 40, VIOLET, [[190, '#2a2a34', null], [260, '#4a2a3a', '#6a2a5a'], [330, '#2a3a3a', null], [420, '#3a3030', null]]);
 
   // --- stalls on the lane: fishballs on the left, roast meat on the right; tarp roofs with neon edges, bulbs, steam ---
   const stall = (x, base, w, name, c, vendor) => {

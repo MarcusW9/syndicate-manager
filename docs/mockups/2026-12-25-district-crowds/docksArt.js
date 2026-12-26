@@ -323,7 +323,8 @@ export function docksScene() {
 
   s += docks(mix, QUAY);
   // --- one of yours: back to us, hood up, the rifle across the back, looking at 409; red rim on the right ------
-  { const x = 392; const y = QUAY + 50; const coat = '#232733'; const skin = '#8a5a3c';
+  // (owner, 2026-12-26: they looked huge beside the dockers) the same scale as everyone else on the quay, a step nearer to us
+  { const x = 440; const y = QUAY + 66; const coat = '#46506e'; const skin = '#8a5a3c'; const at = s.length;
     s += `<ellipse cx="${x + 2}" cy="${y + 1}" rx="16" ry="2.6" fill="#05070a" opacity="0.7" />`;
     s += rect(x - 9, y + 2, 20, 20, coat, `opacity="0.18" ${soft}`); // its reflection in the wet
     s += poly([[x - 8, y], [x - 6, y - 26], [x - 1, y - 26], [x, y]], dk(coat, 0.5)) + poly([[x + 1, y], [x + 2, y - 26], [x + 7, y - 26], [x + 9, y]], dk(coat, 0.35)) + poly([[x + 6, y], [x + 7, y - 26], [x + 7.6, y - 26], [x + 9, y]], lt(coat, 0.4));
@@ -335,6 +336,7 @@ export function docksScene() {
     s += poly([[x + 12, y - 44], [x + 15, y - 30], [x + 13, y - 29], [x + 10, y - 42]], lt(skin, 0.4));
     s += `<path d="M${x - 12} ${y - 48}Q${x} ${y - 52} ${x + 12} ${y - 48}" stroke="#181a20" stroke-width="1.4" fill="none" />`; // the sling
     s += `<path d="M${x - 14} ${y - 34}L${x + 16} ${y - 66}" stroke="#2b3038" stroke-width="3" stroke-linecap="round" /><path d="M${x - 13} ${y - 35}L${x + 17} ${y - 67}" stroke="${lt('#2b3038', 0.5)}" stroke-width="0.8" />` + `<circle cx="${x + 15}" cy="${y - 64}" r="0.6" fill="${RED}" ${glow} />`;
+    s = s.slice(0, at) + `<radialGradient id="${p}-pool"><stop offset="0" stop-color="${SODIUM}" stop-opacity="0.3" /><stop offset="1" stop-color="${SODIUM}" stop-opacity="0" /></radialGradient><ellipse cx="${x}" cy="${y - 6}" rx="46" ry="20" fill="url(#${p}-pool)" /><g transform="translate(${x} ${y}) scale(0.38) translate(${-x} ${-y})">` + s.slice(at) + '</g>';
   }
 
   // --- rain: far and near, and bright where the lamps catch it; the grade, grain and a vignette ----------------

@@ -239,8 +239,11 @@ export function heightsScene() {
     s += `<g clip-path="url(#${vclip})"><g opacity="0.42" ${glow}><path d="${d}" stroke="${LIGHT}" stroke-width="0.7" fill="none" />${dots}</g>${pulse}</g>`; }
   s += tower(470, 104, 62, '#0b1418', 'taper') + tower(598, 100, 96, '#0c1519', 'twin');
   // The Glass-Bridge Promenade: a lit glass tube between two towers, people walking it.
-  s += `<ellipse cx="449" cy="130" rx="40" ry="16" fill="${spill(CYAN)}" />` + rect(428, 124, 42, 11, '#1a2a33') + rect(428, 124, 42, 11, LIGHT, 'opacity="0.2"') + rect(428, 134, 42, 1.2, LIGHT, `opacity="0.85" ${bloom}`) + rect(428, 124, 42, 0.8, LIGHT, 'opacity="0.5"');
-  for (const [px, d, c] of [[434, 1, '#8a92a4'], [446, -1, '#d85a8a'], [452, 1, '#4a6a9a'], [464, -1, '#e0a040']]) s += folk(mix, { x: px, y: 134, k: 0.24, dir: d, pose: d > 0 ? 'walk' : 'talk', wear: 'coat', top: c, lit: LIGHT });
+  s += `<ellipse cx="457" cy="130" rx="40" ry="16" fill="${spill(CYAN)}" />` + rect(427, 124, 61, 11, '#1a2a33') + rect(427, 124, 61, 11, LIGHT, 'opacity="0.2"') + rect(427, 134, 61, 1.2, LIGHT, `opacity="0.85" ${bloom}`) + rect(427, 124, 61, 0.8, LIGHT, 'opacity="0.5"');
+  // it runs from Veridian-Apex into the clinic's tower: a lit collar where it goes into each wall, panes along the glass
+  for (const cx of [425, 484]) s += rect(cx, 121.5, 5, 16, '#22343e') + rect(cx + 4.2, 121.5, 0.8, 16, LIGHT, 'opacity="0.7"') + rect(cx, 121.5, 5, 0.8, LIGHT, 'opacity="0.7"');
+  for (let gx = 437; gx < 484; gx += 8) s += rect(gx, 124, 0.5, 10, '#0e1a20');
+  for (const [px, d, c] of [[434, 1, '#8a92a4'], [446, -1, '#d85a8a'], [452, 1, '#4a6a9a'], [466, -1, '#e0a040'], [477, 1, '#8a5ab8']]) s += folk(mix, { x: px, y: 134, k: 0.24, dir: d, pose: d > 0 ? 'walk' : 'talk', wear: 'coat', top: c, lit: LIGHT });
   s += rect(116, 170, 34, 8, '#1a2a33') + rect(116, 170, 34, 8, LIGHT, 'opacity="0.16"') + rect(116, 177, 34, 1, LIGHT, `opacity="0.7" ${bloom}`);
   // Venn House: an old stone front in the base of the right-hand tower, deep windows, brass plates, a warm clock.
   s += `<g transform="translate(640 ${GROUND}) scale(0.62) translate(-640 -${GROUND})">`;

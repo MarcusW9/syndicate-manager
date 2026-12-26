@@ -47,7 +47,7 @@ export function docks(mix, Q) {
   // the Red Lanterns: three in dark coats with red collars, a porter paying up
   o += f({ x: 626, y: Q + 60, k: 0.66, dir: -1, pose: 'hip', wear: 'coat', top: '#5a1c28', legs: '#1c1620', hat: 'short', lit: R, chrome: 'collar', wide: 1.15 }) + f({ x: 640, y: Q + 59, k: 0.62, dir: -1, pose: 'phone', wear: 'coat', top: '#3a2430', legs: '#1c1620', hat: 'bald', lit: R, skin: 1, chrome: 'eye' }) + f({ x: 654, y: Q + 61, k: 0.64, dir: -1, pose: 'stand', wear: 'jacket', top: '#6a2030', legs: '#1c1620', hat: 'tail', lit: R, skin: 2, chrome: 'arm' });
   o += f({ x: 610, y: Q + 60, pose: 'point', wear: 'vest', top: HV, legs: '#2a3a5a', ...hard, lit: R }) + `<g transform="translate(596 ${Q + 60}) scale(.6)">${trolley(mix, 0, 0, 1)}</g>`;
-  o += f({ x: 470, y: Q + 58, pose: 'walk', wear: 'rain', top: '#4a8ab0', hat: 'hood', lit: R }) + f({ x: 482, y: Q + 59, pose: 'step', wear: 'vest', top: HL, legs: '#2a3a5a', ...hard, lit: R, skin: 4 }) + pet(mix, 0, -90).replace('translate(0 -90)', `translate(474 ${Q + 27}) scale(.6)`);
+  o += f({ x: 500, y: Q + 58, pose: 'walk', wear: 'rain', top: '#4a8ab0', hat: 'hood', lit: R }) + f({ x: 512, y: Q + 59, pose: 'step', wear: 'vest', top: HL, legs: '#2a3a5a', ...hard, lit: R, skin: 4 }) + pet(mix, 0, -90).replace('translate(0 -90)', `translate(524 ${Q + 24}) scale(.6)`);
   return o;
 }
 
