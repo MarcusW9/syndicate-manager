@@ -9,6 +9,7 @@ import { stageSpots, stageNeed } from '../src/core/fightmap.js';
 import { FEET } from '../src/ui/tilt.js';
 import { tiltStreet, STREETS, TALL } from '../src/ui/tiltStreet.js';
 import { sitePlanSvg, canTilt } from '../src/ui/siteplan.js';
+import { techAt } from '../src/ui/tiltTech.js';
 import { hides } from '../src/ui/fightbodies.js';
 import { rectsOf } from '../src/ui/siteart.js';
 
@@ -110,4 +111,15 @@ test('the same street gives the same picture, back to front, with no bad numbers
 test('the rest of the city keeps today\'s map, and so do these two with the setting off', () => {
   for (const [k, site] of Object.entries(SITES)) if (!STREETS.has(site.look) || !site.parts) assert.ok(!canTilt(site), k);
   for (const { where, site } of ALL) assert.doesNotMatch(sitePlanSvg({ site }), /siteplan--tilt|tm-stand/, where);
+});
+
+test('old and new stand side by side: about half the pieces have the city\'s newer look, and the same place always has the same one', () => {
+  let tech = 0, all = 0; const docks = [];
+  for (const { site } of ALL) {
+    const id = Object.values(site.parts).join('-'), cover = rects(site).filter((r) => r.cls === 'sp-cover'), n = cover.filter((q) => techAt(site.look, id, q)).length;
+    tech += n; all += cover.length; if (site.look === 'docks') docks.push(n / cover.length);
+    assert.deepEqual(cover.map((q) => techAt(site.look, id, q)), cover.map((q) => techAt(site.look, id, { ...q })));
+  }
+  assert.ok(tech / all > 0.42 && tech / all < 0.58, `${tech} of ${all}`);
+  assert.ok(docks.every((k) => k > 0 && k < 1), 'no yard is all old or all new');
 });

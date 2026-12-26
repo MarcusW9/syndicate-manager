@@ -12,6 +12,7 @@ import { COVER } from '../core/fightspots.js';
 import { R, P, L, C, E, op, times, choose, cast, box, tidy } from './tiltdraw.js';
 import { FEET, tiles, grid, lengths, placeOnFloor } from './tilt.js';
 import { dusk, lightsOver, rainOver, perchHere } from './tiltStreet.js';
+import { TECH_ROOF, techAt } from './tiltTech.js';
 import { tower, tallSign, hut, aerial, plants, pad, beyond, sky, TIN } from './tiltCity.js';
 
 const CYAN = '#5ff5e6', RED = '#ff5a72', WARM = '#f2c85a', WALL = 11, BACK = 25, NEAR = 243;
@@ -84,7 +85,7 @@ export function tiltRoof(site, { mood = 'plain', district = 'oldTown', city = 't
   for (const q of rects.filter((k) => COVER.has(k.cls))) {
     if (q.cls === 'sp-desk') { put('table', q, 9, box(q.x, q.y, q.w, q.h, 9, '#6a5535', '#40331f', '#a88b58') + R(q.x + 1.6, q.y - 13, 6, 6, '#1b212c') + R(q.x + 2.4, q.y - 12, 4.4, 3, CYAN), { up: 5, fades: true, cover: true }); continue; }
     if (q.cls === 'sp-cot') { put('cot', q, 5, box(q.x, q.y, q.w, q.h, 5, '#4f8fa0', '#40331f', '#8fc3d0') + R(q.x + 1, q.y - 4.4, 3.4, q.h - 1, '#d8cbb0'), { cover: true }); continue; }
-    const kind = KIND[q.fill] ?? 'crates', [z, up, svg] = COVERS[kind](q); put(kind, q, z, svg, { up, fades: z + up > 7, cover: true });
+    const kind = KIND[q.fill] ?? 'crates', [z, up, svg] = (techAt('rooftop', id, q) ? TECH_ROOF : COVERS)[kind](q); put(kind, q, z, svg, { up, fades: z + up > 7, cover: true });
     if (kind === 'glass') light(q.x + q.w / 2, q.y + q.h + 4, q.w * 0.8, 10, WARM, 0.7);
   }
   // ---- washing on its line, high enough to walk under
