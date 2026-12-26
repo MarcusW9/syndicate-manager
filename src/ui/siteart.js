@@ -5,6 +5,7 @@
 // outlined. Pure strings, no DOM; ui/siteplan.js and ui/minimap.js draw with it.
 
 import { ROOF_TONES } from '../data/rooftops.js';
+import { PARKED, PIPE } from '../data/sites.js';
 
 const NAVY = '#1b2340';
 /** A site's city light when it names none (sodium). */
@@ -116,6 +117,11 @@ function container(r, light) {
   return `<g class="sp-art"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${tone}"/>${lines(ribs, '#000', 0.6, 0.3)}${door}
     <rect x="${r.x}" y="${r.y}" width="${r.w}" height="1" fill="${mix(tone, '#ffffff', 0.12)}"/></g>`;
 }
+
+/** A parked car from above: roof, screens and lamps. A bundle of pipe: its lengths, and two straps. */
+const parkedCar = ({ x, y, w, h, fill }, light) => `<g class="sp-art"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.4" fill="${fill}"/><rect x="${x + w * 0.2}" y="${y + 1.4}" width="${w * 0.52}" height="${h - 2.8}" rx="2" fill="#10161f"/><rect x="${x + w * 0.31}" y="${y + 1.4}" width="${w * 0.27}" height="${h - 2.8}" fill="${mix(fill, '#ffffff', 0.12)}"/>${[1.6, h - 3.6].map((d) => `<rect x="${x + w - 1.6}" y="${y + d}" width="1.6" height="2" fill="${light}"/>`).join('')}</g>`;
+const pipeBundle = ({ x, y, w, h, fill }, light) => `<g class="sp-art"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>${lines([1, 2, 3].map((i) => `M${x} ${y + (h * i) / 4}H${x + w}`), '#000', 0.8, 0.4)}${lines([0, 1, 2, 3].map((i) => `M${x} ${y + (h * i) / 4 + 0.8}H${x + w}`), '#ffffff', 0.5, 0.18)}${lines([0.2, 0.78].map((k) => `M${x + w * k} ${y}V${y + h}`), light, 1.2, 0.45)}</g>`;
+const yardCover = (r, light) => (PARKED.includes(r.fill) ? parkedCar : r.fill === PIPE ? pipeBundle : container)(r, light);
 
 /** A crate or bin: planks across, lit on its right third. */
 function crate(r, light) {
@@ -244,7 +250,7 @@ const pipes = (r) => slats(r, '#3a424f', '#1b2028', 11);
 
 /** Drawers by district (site.look), by class. */
 export const LOOKS = {
-  docks: { 'sp-cover': container, 'sp-water': water, 'sp-jetty': jetty, 'sp-pier': jetty },
+  docks: { 'sp-cover': yardCover, 'sp-water': water, 'sp-jetty': jetty, 'sp-pier': jetty },
   oldTown: { 'sp-block': (r, l) => roof(r, l), 'sp-tank': tank, 'sp-laundry': laundry, 'sp-cover': crate },
   heights: { 'sp-planter': planter, 'sp-block': (r, l) => roof(r, l, { helipad: true }) },
   rooftop: { 'sp-block': (r, l) => roof(r, l), 'sp-laundry': laundry, 'sp-cover': roofCover, 'sp-planks': planks, 'sp-pipes': pipes },
