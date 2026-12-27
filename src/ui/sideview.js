@@ -17,7 +17,7 @@ import { GEAR } from '../data/gear.js';
 import { isAway } from '../core/crew.js';
 import { PIECES, DORM_TIERS, ROOMS } from '../data/hallBuild.js';
 import { buildingsOf } from './hallbuild.js';
-import { floorName } from './hallinside.js';
+import { floorName, floorUp } from './hallinside.js';
 import { money } from '../core/money.js';
 import { sideScene, sideSpots, STAIR_TREADS } from './sideart.js';
 import { figure, buildGeo } from './figure.js';
@@ -85,7 +85,7 @@ const badlyHurt = (op) => ['serious', 'critical'].includes(op.condition?.injury)
  */
 export function hallLife(state, district) {
   const buildings = buildingsOf(state, district);
-  const lay = Object.fromEntries(buildings.map((b) => { const L = sideLayout(state, district, b.id); return [b.id, { ...L, spots: sideSpots(L.floors) }]; }));
+  const lay = Object.fromEntries(buildings.map((b) => { const L = sideLayout(state, district, b.id); return [b.id, { ...L, spots: sideSpots(L.floors, { district, part: b.id }) }]; }));
   const slotAt = (part, room) => { const [, f, side] = room.match(/^f(\d+)([LR])$/); return lay[part].floors[+f][side === 'L' ? 0 : 1]; };
   const taken = new Set(), out0 = [], at = {};
   const take = (part, key) => { taken.add(`${part}|${key}`); };
@@ -164,9 +164,9 @@ const FT = buildGeo(BUILD).top;
 const BLANKETS = ['#55407a', '#2f5a8a', '#8a3046', '#2f6a50', '#7a6430', '#2a6070'];
 const sceneCache = new Map();
 /** The building's picture, kept by its layout (the drawing is large; it only changes when a room or a bed does). */
-function sceneOf(floors) {
-  const key = JSON.stringify(floors);
-  if (!sceneCache.has(key)) { if (sceneCache.size > 12) sceneCache.clear(); sceneCache.set(key, sideScene(floors, 'sv')); }
+function sceneOf(floors, place) {
+  const key = JSON.stringify([place, floors]);
+  if (!sceneCache.has(key)) { if (sceneCache.size > 12) sceneCache.clear(); sceneCache.set(key, sideScene(floors, 'sv', place)); }
   return sceneCache.get(key);
 }
 
@@ -184,20 +184,20 @@ const pct = (v, of) => +(v / of * 100).toFixed(3);
 export function renderSideView(state, district, partId, { pick = null } = {}) {
   const life = hallLife(state, district);
   const L = life.lay[partId] ?? { ...sideLayout(state, district, partId), spots: {} };
-  const art = sceneOf(L.floors);
+  const art = sceneOf(L.floors, { district, part: partId }), up = floorUp(district, partId);
   const ops = Object.fromEntries(state.crew.map((o) => [o.id, o]));
   const here = Object.entries(life.at).filter(([, a]) => a.part === partId).map(([id, a]) => ({ op: ops[id], ...a }));
   const labels = art.rooms.map((r) => {
     const [x, y, w, h] = r.box, sl = r.slot, on = pick === sl.bay;
     const beds = sl.kind === 'dorm' || sl.kind === 'bunks' ? ` · ${sl.beds} ${sl.beds === 1 ? 'bed' : 'beds'}` : '';
     const word = sl.kind === 'spare' ? '+ Build a room' : `${slotName(sl)}${beds}`;
-    const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
+    const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f + up).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
     const short = sl.kind === 'spare' ? '+ Build' : sl.kind === 'dorm' ? (sl.tier > 1 ? tierName(sl.tier) : `Dorm ${sl.n}`) : slotName(sl); // on a phone the building is small: a short name, and the whole room is the button
     const box = `--rx:${pct(x, art.w)}%;--ry:${pct(y, art.h)}%;--rw:${pct(w, art.w)}%;--rh:${pct(h, art.h)}%`;
     return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" data-short="${esc(short)}" style="${box};left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
   }).join('');
   const nF = L.floors.length;
-  const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
+  const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f + up === 0 ? 'GF' : `${r.f + up}F`}</span>`).join('');
   const fig = ({ op, spot, from, pose, left, seat, state: st, where }, k) => {
     const [x, y] = L.spots[spot].at;
     const inside = pose === 'lie' && L.spots[spot].inside ? ` style="${pocket(L.spots[spot].inside)}"` : '';
@@ -251,7 +251,7 @@ export function floorButton(state, district, partId) {
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
   if (n >= most) return `<span class="sv-floor">${n} ${n === 1 ? 'floor' : 'floors'} · as high as it goes</span>`;
   const c = canAddFloor(state, district, partId);
-  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b" data-action="floor-add" data-id="${esc(partId)}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}`;
+  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b" data-action="floor-add" data-id="${esc(partId)}" aria-label="${esc(`Add a floor: ${floorName(n + floorUp(district, partId)).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
@@ -307,7 +307,7 @@ export function mountSideView(root) {
     Object.assign(el.style, pos(b));
   };
   const pos = ([x, y]) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%` });
-  const flight = (a, b) => (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
+  const flight = (a, b) => (a === 'drop' && b === 'kerb') || (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
   const lvl = (f) => nF - f; // floor f's landing on the fire escape, counted from the roof
   const fe = (from, to) => { const r = []; if (from < to) { for (let k = from; k < to; k++) r.push(`land${k}`, `half${k}`); r.push(`land${to}`); } else { for (let k = from; k > to; k--) r.push(`land${k}`, `half${k - 1}`); r.push(`land${to}`); } return r; };
   const route = (a, b) => {
@@ -350,12 +350,14 @@ export function mountSideView(root) {
   // motion they are simply there.
   if (sc.classList.contains('is-alarm')) {
     const fromRoof = (from) => { const fa = SP[from].f; return [from, ...(from[2] === 'L' ? [`mid${fa}`] : []), `door${fa}`, `landIn${lvl(fa)}`, ...fe(lvl(fa), 0), 'landIn0', 'roof']; };
+    // over a shop, the way out is the fire escape and the ladder down past the shopfront
+    const toStreet = (from, to) => { if (!SP.kerb) return [...route(from, 'front'), to]; const fa = SP[from].f; return [from, ...(from[2] === 'L' ? [`mid${fa}`] : []), `door${fa}`, `landIn${lvl(fa)}`, ...fe(lvl(fa), lvl(0)), 'drop', 'kerb', to]; };
     els.filter((el) => el.dataset.from && SP[el.dataset.from] && SP[el.dataset.spot]).forEach(async (el, k) => {
       const svg = svgOf(el), to = el.dataset.spot, from = el.dataset.from;
       el.style.setProperty('--d', '0s'); Object.assign(el.style, pos(SP[from].at)); el.classList.remove('is-left');
       setPose(svg, 'alert');
       await sleep(500 + k * 700);
-      const keys = to === 'roof' ? fromRoof(from) : to === 'window' ? route(from, 'window') : [...route(from, 'front'), to];
+      const keys = to === 'roof' ? fromRoof(from) : to === 'window' ? route(from, 'window') : toStreet(from, to);
       await walk(el, keys, 230);
       if (!sc.isConnected) return;
       el.classList.add('is-left');

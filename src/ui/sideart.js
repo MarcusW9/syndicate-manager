@@ -4,6 +4,9 @@
 // roof and the street. Flat shapes, hard light, neon through wet glass (ART.md "Scenes"). Pure: returns SVG strings and where
 // people can stand; ui/sideview.js puts the people in.
 
+import { SKINS, shopUnder } from './sideskins.js';
+
+let SK = SKINS.oldTown; // the shell being drawn (sideScene sets it): the rooms' wallpaper and panelling come from it too
 const BLANKETS = ['#2f5a8a', '#8a3046', '#2f6a50', '#7a6430', '#55407a', '#6a3e2a', '#2a6070', '#6a5488'];
 
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -117,7 +120,7 @@ function bareSide(u, len) {
 function drawDorm1(id, u, K3, rect, o = {}) {
   const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
   const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
-    s += room('d1', u('paperA'));
+    s += room('d1', u('skA'));
     s += windowB(x + w / 2 - 56, y + 60, 112, 104, '#ff5fae', '夜市', '#ff5fae');
     s += curtain(x + w / 2 - 82, y + 44, 26, 140, '#6a2a3a') + R(x + w / 2 - 86, y + 40, 172, 5, '#5a6478');
     // a film poster, a calendar, a shelf of tins and a radio
@@ -143,7 +146,7 @@ function drawDorm1(id, u, K3, rect, o = {}) {
 function drawDorm2(id, u, K3, rect, o = {}) {
   const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
   const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
-    s += room('d2', u('paperA'));
+    s += room('d2', u('skA'));
     s += windowB(x + w / 2 - 56, y + 60, 112, 104, '#3de8d8', '藥房', '#3de8d8');
     s += curtain(x + w / 2 + 56, y + 44, 26, 140, '#2a4a5a') + R(x + w / 2 - 86, y + 40, 172, 5, '#5a6478');
     // a washing line of shirts and socks across the room
@@ -171,7 +174,7 @@ function drawDorm2(id, u, K3, rect, o = {}) {
 function drawWork(id, u, K3, rect, o = {}) {
   const { room: room0, ao: ao0, windowB, curtain, bunk } = K3; const room = (k, paper) => room0(rect, paper); const ao = () => ao0(rect);
   const [x, y, w, h] = rect; const F = y + h - 12; let s = '';
-    s += room('wb', u('paperB'));
+    s += room('wb', u('skB'));
     // where the plaster's come away, brick
     s += P(`M${x + w - 190} ${y + 40}q40 -8 70 6t64 -4q20 30 8 70t-30 50q-50 10 -80 -10t-32 -112z`, u('brick')) + P(`M${x + w - 190} ${y + 40}q40 -8 70 6t64 -4q20 30 8 70t-30 50q-50 10 -80 -10t-32 -112z`, 'none', 'stroke="#4a3a32" stroke-width="3"');
     // the cork board: photos of faces, a map, notes, the red string
@@ -225,7 +228,7 @@ function kit3(id, u) {
   const room = (rect, paper) => {
     const [x, y, w, h] = rect;
     let r = R(x, y, w, h, paper) + R(x, y, w, h, '#000', `filter="url(#${id}-grime)" opacity=".5"`);
-    r += R(x, y + h - 120, w, 92, '#2a221c') + R(x, y + h - 120, w, 92, u('foldH'), 'opacity=".3"') + R(x, y + h - 122, w, 5, '#5a4632') + R(x, y + h - 117, w, 1.5, '#8a6e4a', 'opacity=".6"');
+    r += R(x, y + h - 120, w, 92, SK.dado[0]) + R(x, y + h - 120, w, 92, u('foldH'), 'opacity=".3"') + R(x, y + h - 122, w, 5, SK.dado[1]) + R(x, y + h - 117, w, 1.5, SK.dado[2], 'opacity=".6"');
     for (let xx = x + 60; xx < x + w; xx += 80) r += R(xx, y + h - 116, 2, 88, '#1c1611');
     r += R(x, y + h - 28, w, 28, u('boardsV')) + P(Array.from({ length: 14 }, (_, i) => `M${n(x + (i * w) / 13)} ${y + h - 28}L${n(x + w / 2 + ((i * w) / 13 - w / 2) * 1.25)} ${y + h}`).join(''), 'none', 'stroke="#140f0c" stroke-width="1.2"');
     r += R(x, y + h - 30, w, 4, '#140f0c');
@@ -285,8 +288,6 @@ function kit3(id, u) {
 
 /** The cross-section's wallpapers, brick, concrete and the hatching of a cut wall. */
 const sectionPatterns = (id) => `
-    <pattern id="${id}-paperA" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#24323a"/><rect width="17" height="34" fill="#28363f"/><path d="M8.5 9l3 4-3 4-3-4zM25.5 26l3 4-3 4-3-4z" fill="#33454f"/><path d="M8.5 0v34" stroke="#2c3b44" stroke-width=".6"/></pattern>
-    <pattern id="${id}-paperB" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3a2e2a"/><circle cx="10" cy="10" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="30" cy="30" r="5" fill="none" stroke="#4a3a32" stroke-width="1.4"/><circle cx="10" cy="10" r="1.4" fill="#57453a"/><circle cx="30" cy="30" r="1.4" fill="#57453a"/></pattern>
     <pattern id="${id}-brick" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="#2a1d1a"/><rect x="1" y="1" width="42" height="9" fill="#5a3226"/><rect x="-21" y="12" width="42" height="9" fill="#55302a"/><rect x="23" y="12" width="42" height="9" fill="#60382a"/></pattern>
     <pattern id="${id}-conc" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#22252c"/><path d="M6 14l9 5M33 44l10-4M44 10l4 7M14 50l3-6" stroke="#2c3038" stroke-width="1.2"/><circle cx="24" cy="24" r="1.2" fill="#1a1c21"/><circle cx="50" cy="52" r="1" fill="#1a1c21"/></pattern>
     <pattern id="${id}-cut" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#3a4150"/><path d="M0 0v10" stroke="#2c323e" stroke-width="3"/></pattern>
@@ -325,7 +326,7 @@ function drawClinic3(id, u, K3, rect) {
 
 function drawCanteen3(id, u, K3, rect) {
   const [x, y, w, h] = rect; const F = y + h - 12;
-  let s = K3.room(rect, u('paperB'));
+  let s = K3.room(rect, u('skB'));
   s += K3.windowB(x + 80, y + 60, 120, 96, '#ff9a3d', '粥', '#ff9a3d');
   // the menu board, red with gold characters
   s += R(x + 250, y + 54, 150, 80, '#7a1a18') + R(x + 250, y + 54, 150, 80, 'none', 'stroke="#c9a46a" stroke-width="3"') + T(x + 262, y + 84, '茶 · 飯 · 麵', 20, '#f2d541') + T(x + 262, y + 116, '$12 · $18 · $22', 14, '#e8e2d0');
@@ -350,7 +351,7 @@ function drawCanteen3(id, u, K3, rect) {
 
 function drawDen3(id, u, K3, rect) {
   const [x, y, w, h] = rect; const F = y + h - 12;
-  let s = K3.room(rect, u('paperA'));
+  let s = K3.room(rect, u('skA'));
   s += K3.windowB(x + 260, y + 60, 120, 96, '#ff5fae', '麻雀', '#ff5fae');
   // a neon sign on the wall, a framed photo, a plant
   s += T(x + 40, y + 120, '發', 64, '#5dff9b') + T(x + 40, y + 120, '發', 64, '#5dff9b', `filter="url(#${id}-glowS)"`) + C(x + 72, y + 98, 70, '#5dff9b', 'opacity=".08"');
@@ -383,7 +384,7 @@ function drawDen3(id, u, K3, rect) {
 
 function drawStash(id, u, K3, rect) {
   const [x, y, w, h] = rect; const F = y + h - 12;
-  let s = K3.room(rect, u('paperB'));
+  let s = K3.room(rect, u('skB'));
   // steel shelving, three shelves of crates and cases, stencilled
   const sx = x + 30, sw = 300;
   s += R(sx + 8, F - 6, sw, 8, '#000', `opacity=".5" filter="url(#${id}-soft)"`) + R(sx, F - 262, 8, 262, u('metal')) + R(sx + sw - 8, F - 262, 8, 262, u('metal'));
@@ -414,7 +415,7 @@ function drawStash(id, u, K3, rect) {
 
 function drawLookout(id, u, K3, rect) {
   const [x, y, w, h] = rect; const F = y + h - 12;
-  let s = K3.room(rect, u('paperA'));
+  let s = K3.room(rect, u('skA'));
   s += K3.windowB(x + w - 270, y + 50, 210, 150, '#ff3d5f', '警', '#ff3d5f');
   // a map of the streets on the wall, a red ring on it, pins
   s += R(x + 50, y + 56, 210, 130, '#d8d0b8') + R(x + 50, y + 56, 210, 130, u('foldH'), 'opacity=".25"');
@@ -458,7 +459,7 @@ function drawCyberdoc(id, u, K3, rect) {
 
 function drawSpare(id, u, K3, rect) {
   const [x, y, w, h] = rect; const F = y + h - 12;
-  let s = K3.room(rect, u('paperA'));
+  let s = K3.room(rect, u('skA'));
   s += K3.windowB(x + w / 2 - 56, y + 60, 112, 104, '#3d7bff', '空', '#3d7bff');
   // boxes stacked, a folded chair, a ladder against the wall: nothing in it yet
   s += R(x + 60, F - 70, 90, 70, '#6b5a2a') + R(x + 60, F - 70, 90, 70, u('foldH'), 'opacity=".5"') + R(x + 70, F - 124, 70, 54, '#5a4a24') + R(x + 70, F - 124, 70, 54, u('foldH'), 'opacity=".5"');
@@ -536,7 +537,7 @@ function drawDormTier(id, u, K3, rect, tier, beds = 4) {
   const [x, y, w, h] = rect; const F = y + h - 12;
   let s = '';
   if (tier === 2) {
-    s += K3.room(rect, u('paperA'));
+    s += K3.room(rect, u('skA'));
     s += K3.windowB(x + w / 2 - 56, y + 60, 112, 104, '#ff5fae', '夜市', '#ff5fae');
     s += P(`M${x + w / 2 - 56} ${y + 172}h112l110 ${F - y - 172}h-332z`, u('spillP'), 'style="mix-blend-mode:screen" opacity=".7"');
     // a plinth of drawers under each stack, a step stool, a small table under the window with a kettle
@@ -630,15 +631,17 @@ ROOM_SPOTS.bunks = ROOM_SPOTS.dorm; // the Bunk room: a dorm of two
 
 /** Steps in a flight of the fire escape: the art draws them, a climbing figure lands on each (ui/sideview.js). */
 export const STAIR_TREADS = 10;
+/** The shop's height, under a building that stands over one (ui/sideskins.js shopUnder). */
+const SHOP_H = 250;
 /** A doorway's height (2026-12-12): a head over the people (ui/figure.js 'sd' stands about 181 tall); it was 150, shorter than them. */
 const DOOR_H = 215;
 const W = 1560, L = 110, Rr = 1390, MID = 750, WT = 14, RH = 340, SLAB = 28, ROOF = 236, TOP = ROOF + 34;
 
 /** The building's measures: storeys (top first), the street, the picture's height, each side's room box, the fire escape. */
-function geom(floors) {
+function geom(floors, ext = 0) {
   const nF = Math.max(1, floors.length);
   const storeys = Array.from({ length: nF }, (_, k) => { const y = TOP + k * (RH + SLAB); return { y, F: y + RH - 12, floor: y + RH }; });
-  const GROUND = storeys[nF - 1].floor + 22, H = GROUND + 52;
+  const GROUND = storeys[nF - 1].floor + 22, H = GROUND + 52 + ext;
   const left = (k) => [L + WT, storeys[k].y, MID - 6 - (L + WT), RH];
   const right = (k) => [MID + 6, storeys[k].y, Rr - WT - (MID + 6), RH];
   const levels = [ROOF, ...storeys.map((st) => st.floor), GROUND];
@@ -651,8 +654,9 @@ function geom(floors) {
  * each floor, `front` and `street` at the ground; `land<k>`, `landIn<k>`, `half<k>` on the fire escape, k from the roof down
  * (floor f's landing is k = floors - f). Each is { at: [x, y], f, pose, seat, left, bed, room } in picture units.
  */
-export function sideSpots(floors) {
-  const { nF, storeys, GROUND, left, right, levels, FX0, FX1 } = geom(floors);
+export function sideSpots(floors, place = {}) {
+  const EXT = shopUnder(place) ? SHOP_H : 0;
+  const { nF, storeys, GROUND, left, right, levels, FX0, FX1 } = geom(floors, EXT);
   const spots = {};
   storeys.forEach((st, k) => {
     const f = nF - 1 - k;
@@ -670,7 +674,8 @@ export function sideSpots(floors) {
   spots.front = { at: [L + 30, g.F], f: 0 }; spots.street = { at: [44, g.F], f: 0 };
   // a raid (ui/sideview.js raidAlarm): the roof's nest, the ground floor's front window, and the pavement out front, a place each
   spots.roof = { at: [640, ROOF - 6], f: nF, left: true }; spots.window = { at: [L + 64, g.F], f: 0, left: true };
-  for (let k = 0; k < 12; k++) spots[`out${k}`] = { at: [210 + (k % 9) * 128 + (k >= 9 ? 64 : 0), GROUND + (k >= 9 ? 46 : 34)], f: 0, left: true };
+  for (let k = 0; k < 12; k++) spots[`out${k}`] = { at: [210 + (k % 9) * 128 + (k >= 9 ? 64 : 0), GROUND + EXT + (k >= 9 ? 46 : 34)], f: 0, left: true };
+  if (EXT) { spots.drop = { at: [FX0 + 48, GROUND], f: 0 }; spots.kerb = { at: [FX0 + 48, GROUND + EXT + 30], f: 0 }; } // the ladder from the fire escape down past the shop
   levels.forEach((ly, k) => { spots[`land${k}`] = { at: [FX1 - 14, ly - 4] }; spots[`landIn${k}`] = { at: [FX0 + 14, ly - 4] }; if (k < levels.length - 1) spots[`half${k}`] = { at: [FX0 + 20, (ly + levels[k + 1]) / 2 - 2] }; });
   return spots;
 }
@@ -678,30 +683,19 @@ export function sideSpots(floors) {
 /**
  * The building from the side. `floors`: bottom first, each [left, right], a slot `{ kind, beds, n }` (kind a room piece's id,
  * 'dorm' or 'spare'). Returns { w, h, svg, rooms, spots }: `rooms` each slot's box (picture units) with its floor and side;
- * `spots` as sideSpots gives them.
+ * `spots` as sideSpots gives them. `place`: { district, part }, whose shell it is drawn in (ui/sideskins.js; Old Town's without one).
  */
-export function sideScene(floors, id = 'sv') {
+export function sideScene(floors, id = 'sv', place = {}) {
+  SK = SKINS[place.district] ?? SKINS.oldTown;
+  const EXT = shopUnder(place) ? SHOP_H : 0;
   const u = U(id);
-  const rng = seeded(20261210);
-  const { nF, storeys, GROUND, H, left, right, levels, FX0, FX1 } = geom(floors);
-  let s = defs(id, sectionPatterns(id) + tierPatterns(id) + storeys.map((_, k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
+  const { nF, storeys, GROUND, H, left, right, levels, FX0, FX1 } = geom(floors, EXT);
+  let s = defs(id, sectionPatterns(id) + SK.defs(id) + tierPatterns(id) + storeys.map((_, k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
   const K3 = kit3(id, u);
-  // ---- the night
-  s += R(0, 0, W, H, u('skyN'));
-  s += E(300, H * 0.5, 560, 200, '#ff6a9a', `opacity=".16" filter="url(#${id}-glow)"`) + E(1250, H * 0.54, 560, 200, '#3de8d8', `opacity=".1" filter="url(#${id}-glow)"`);
-  s += towers(rng, -20, W + 20, Math.max(560, H * 0.56), 340, 700, '#0e1020', { lit: 0.18, cw: 3, ch: 4, gx: 3, gy: 4, colors: ['#8a7a9a', '#c9a46a'], dim: '#121527' });
-  s += R(0, 380, W, H, '#2a1a3a', 'opacity=".25"');
-  s += towers(rng, -40, W + 40, Math.max(640, H * 0.63), 280, 600, '#0b0c18', { lit: 0.26, cw: 4, ch: 5, gx: 3, gy: 5, colors: ['#f2d58a', '#9fd8ff'], dim: '#10121f' });
-  s += R(0, 0, 70, H, '#0a0b12') + windowGrid(rng, 4, 120, 60, H - 220, { cw: 10, ch: 12, gx: 8, gy: 16, lit: 0.22, dim: '#0e1019' });
-  s += P(`M0 120Q380 220 760 110M740 112Q1100 210 1560 90`, 'none', 'stroke="#05060a" stroke-width="2"');
-  // ---- the roof: parapet, the water tank, the aerial, a string of lanterns
-  s += R(L - 26, ROOF - 6, Rr - L + 52, TOP - ROOF + 6, u('conc')) + R(L - 26, ROOF - 6, Rr - L + 52, 4, '#5a6478') + R(L - 26, ROOF - 30, Rr - L + 52, 6, '#3a4150') + R(L - 26, ROOF - 28, 10, 24, '#2a2f38') + R(Rr + 16, ROOF - 28, 10, 24, '#2a2f38');
-  s += R(220, ROOF - 120, 6, 100, '#262c36') + R(300, ROOF - 120, 6, 100, '#262c36') + R(206, ROOF - 182, 114, 66, '#3a4a5a', 'rx="6"') + R(206, ROOF - 182, 114, 66, u('foldH'), 'rx="6"') + R(206, ROOF - 182, 114, 6, '#6a7a8a', 'rx="3"') + T(232, ROOF - 140, '水', 24, '#1c242c', 'opacity=".8"');
-  s += P(`M960 ${ROOF - 30}V${ROOF - 170}M940 ${ROOF - 150}h40M946 ${ROOF - 126}h28`, 'none', 'stroke="#2a303b" stroke-width="3"') + C(960, ROOF - 172, 3, '#ff3d5f') + C(960, ROOF - 172, 10, '#ff3d5f', `opacity=".5" filter="url(#${id}-glowS)"`);
-  s += P(`M420 ${ROOF - 54}Q600 ${ROOF - 20} 820 ${ROOF - 58}`, 'none', 'stroke="#1a1d24" stroke-width="1.5"');
-  for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8, xx = 420 + t * 400, yy = ROOF - 54 + 2 * t * (1 - t) * 60; const c = ['#ff3d5f', '#f2d541', '#ff9a3d'][k % 3]; s += E(xx, yy + 9, 6, 8, c) + E(xx, yy + 9, 14, 16, c, `opacity=".5" filter="url(#${id}-glowS)"`); }
-  // ---- the shell, then the rooms, storey by storey (top first)
-  s += R(L - 26, TOP, Rr - L + 52, GROUND - TOP + 10, '#14161c');
+  // ---- the district's shell: the sky, the roof, the outer walls (ui/sideskins.js)
+  const kit = { R, P, C, E, T, u, id, W, H, L, Rr, ROOF, TOP, GROUND, seeded, windowGrid, towers, storeys, part: place.part ?? 'room' };
+  s += SK.sky(kit) + SK.roof(kit) + SK.walls(kit);
+  // ---- the rooms, storey by storey (top first)
   const rooms = [];
   const drawSlot = (k, side, slot, rect) => {
     if (slot.kind === 'dorm' && slot.tier > 1) return `<g clip-path="url(#${id}-c${side}${k})">${drawDormTier(id, u, K3, rect, slot.tier, slot.beds ?? 4)}</g>`;
@@ -714,7 +708,7 @@ export function sideScene(floors, id = 'sv') {
     rooms.push({ f, side: 'L', slot: sl, box: left(k), F: st.F }, { f, side: 'R', slot: sr, box: right(k), F: st.F });
   });
   // ---- the cut: slabs, walls, the doorways through the middle wall, doors out onto the fire escape
-  const cut = (x, y, w, hh) => R(x, y, w, hh, u('cut')) + R(x, y, w, 2, '#8a96a8', 'opacity=".5"') + R(x, y, 2, hh, '#8a96a8', 'opacity=".35"');
+  const cut = (x, y, w, hh) => R(x, y, w, hh, u('skcut')) + R(x, y, w, 2, '#8a96a8', 'opacity=".5"') + R(x, y, 2, hh, '#8a96a8', 'opacity=".35"');
   s += cut(L, TOP - 34, Rr - L, 34);
   storeys.forEach((st, k) => { s += cut(L, st.floor, Rr - L, k === nF - 1 ? 22 : SLAB); });
   s += cut(L, TOP - 34, WT, GROUND - TOP + 34) + cut(Rr - WT, TOP - 34, WT, GROUND - TOP + 34) + cut(MID - 6, TOP, 12, GROUND - TOP - 22);
@@ -722,9 +716,10 @@ export function sideScene(floors, id = 'sv') {
     s += R(MID - 6, st.F - DOOR_H, 12, DOOR_H, '#0d1014') + R(Rr - WT, st.F - DOOR_H, WT, DOOR_H, '#120f0a') + R(Rr - WT, st.F - DOOR_H, WT, DOOR_H, '#ffd38a', `opacity=".25" filter="url(#${id}-glowS)"`);
   });
   const g = storeys[nF - 1];
-  s += R(L, g.F - DOOR_H, WT, DOOR_H, '#120f0a') + R(L - 4, g.F - DOOR_H, WT + 8, DOOR_H, '#f2d541', `opacity=".22" filter="url(#${id}-glowS)"`); // the front door, onto the street
-  // ---- the street, wet
-  s += R(0, GROUND, W, H - GROUND, '#0b0d12') + R(0, GROUND + 18, W, 2, '#3a4252') + [[300, '#ffd38a'], [560, '#ff5fae'], [1100, '#3de8d8'], [1250, '#ffd38a']].map(([xx, c]) => R(xx - 6, GROUND + 24, 12, 24, c, `opacity=".3" filter="url(#${id}-glowS)"`)).join('');
+  if (!EXT) s += R(L, g.F - DOOR_H, WT, DOOR_H, '#120f0a') + R(L - 4, g.F - DOOR_H, WT + 8, DOOR_H, '#f2d541', `opacity=".22" filter="url(#${id}-glowS)"`); // the front door, onto the street
+  // ---- the street, or the shop under the building with the street below it and a ladder down from the fire escape
+  s += EXT ? SK.shop(kit) : SK.street(kit);
+  if (EXT) s += R(FX0 + 30, GROUND, 5, EXT + 18, '#8a98a8') + R(FX0 + 62, GROUND, 5, EXT + 18, '#8a98a8') + P(Array.from({ length: 12 }, (_, i) => `M${FX0 + 30} ${GROUND + 14 + i * 20}h36`).join(''), 'none', 'stroke="#8a98a8" stroke-width="4"');
   // ---- the fire escape: a landing at each floor and at the roof, two flights a storey, a rail. A flight is STAIR_TREADS steps
   // between the half landing and a landing, each tread a steel plate with a lit nosing, a sawtooth stringer under it, a handrail
   const steel = '#5a6478';
@@ -744,11 +739,9 @@ export function sideScene(floors, id = 'sv') {
     s += R(FX0, mid - 3, 40, 5, steel) + flight(FX0 + 20, mid - 2, FX1 - 14, ny - 4) + flight(FX0 + 20, mid - 2, FX1 - 14, ly - 4);
   });
   s += R(FX0 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150') + R(FX1 - 2, ROOF - 44, 4, GROUND - ROOF + 44, '#3a4150');
-  // a vertical sign on the left of the block
-  const sy = Math.min(360, TOP + 90);
-  s += R(L - 80, sy, 42, 320, '#1a0f18', 'rx="3"') + R(L - 80, sy, 42, 320, 'none', 'rx="3" stroke="#ff5fae" stroke-width="3"') + ['旅', '館', '冷', '氣'].map((c, i) => T(L - 74, sy + 60 + i * 72, c, 30, '#ffd0e6')).join('') + R(L - 90, sy - 10, 62, 340, '#ff5fae', `opacity=".35" filter="url(#${id}-glow)"`);
-  s += R(0, 0, W, H, u('rain'), 'opacity=".7"');
+  s += SK.sign(kit);
+  s += R(0, 0, W, H, u('rain'), 'opacity=".5"');
   s += finish(id, W, H);
-  const spots = sideSpots(floors);
+  const spots = sideSpots(floors, place);
   return { w: W, h: H, svg: s, rooms, spots, levels: levels.length };
 }

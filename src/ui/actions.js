@@ -13,7 +13,7 @@ import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
 import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, canAddFloor, hallMap, addBeds, upgradeDorm } from '../core/hallbuild.js';
-import { floorName } from './hallinside.js';
+import { floorName, floorUp } from './hallinside.js';
 import { PIECES, ROOMS } from '../data/hallBuild.js';
 import { floorsOf } from '../core/hallrooms.js';
 import { isBlocked, advanceDay } from '../core/time.js';
@@ -96,7 +96,7 @@ export function onClick(e) {
       const d = V.hallPage, h = hallIn(state, d);
       if (!h || !canAddFloor(state, d, id).ok) break;
       const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
-      if (!confirm(`Add a ${floorName(floorsOf(h, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      if (!confirm(`Add a ${floorName(floorsOf(h, id) + floorUp(d, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
       const next = addFloor(state, d, id);
       if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
       return setState(next);

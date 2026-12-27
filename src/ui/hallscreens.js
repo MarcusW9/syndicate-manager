@@ -347,13 +347,13 @@ export function fitHall(rootEl) {
   const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
   box.classList.toggle('is-fit', fits);
   box.style.setProperty('--hx-top', `${Math.max(84, Math.round(top))}px`);
-  // a building from the side (2026-12-10): as wide as the column lets the whole building show at once, never under 560px
+  // a building from the side (2026-12-10): as wide as the column lets the whole building show at once, never under 500px
   const side = box.querySelector('.hx-build .sv-scene');
   if (side) {
     if (!fits) { side.style.maxWidth = ''; return; }
     const col = side.closest('.hallpage__map'), ar = side.offsetWidth / Math.max(1, side.offsetHeight);
     const room = col.clientHeight - (side.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop) - (col.querySelector('.sv-key')?.offsetHeight ?? 0) - 16;
-    side.style.maxWidth = `${Math.max(560, Math.floor(room * ar))}px`;
+    side.style.maxWidth = `${Math.max(500, Math.floor(room * ar))}px`;
     return;
   }
   const plan = box.querySelector('.hx-build .hallpage__plan');

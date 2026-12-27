@@ -11,10 +11,13 @@ import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { isAway } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { esc } from './shared.js';
+import { shopUnder } from './sideskins.js';
 import { roomKey } from './roomArt.js';
 
 const FLOOR_NAMES = ['Ground floor', 'First floor', 'Second floor', 'Third floor'];
 export const floorName = (k) => FLOOR_NAMES[k] ?? `Floor ${k}`;
+/** How many floors up a building's rooms start: 1 over a shop (the shop is the ground floor), else 0. */
+export const floorUp = (district, part) => (shopUnder({ district, part }) ? 1 : 0);
 /** Room kinds a building can take, in the palette's order (dorms come with the buildings, not here). */
 const ROOM_KINDS = () => Object.entries(PIECES).filter(([, p]) => p.kind === 'room').map(([id]) => id);
 
@@ -49,7 +52,7 @@ export function buildingBoard(state, district, part, pick, { art = null } = {}) 
   if (!hall) return '';
   const sleepers = sleepersOf(state, hall);
   const more = floorsOf(hall, part) < floorRange(part)[1];
-  const add = more ? `<button class="hi-grow ${pick === 'floor' ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|floor`)}" aria-pressed="${pick === 'floor'}">+ Add a floor<small>${esc(floorName(floorsOf(hall, part)))} · two rooms · ${esc(money(ROOMS.floorCost))}</small></button>`
+  const add = more ? `<button class="hi-grow ${pick === 'floor' ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${part}|floor`)}" aria-pressed="${pick === 'floor'}">+ Add a floor<small>${esc(floorName(floorsOf(hall, part) + floorUp(district, part)))} · two rooms · ${esc(money(ROOMS.floorCost))}</small></button>`
     : '<p class="hi-roof">As high as it goes</p>';
   const rows = floorsTopDown(hall, part).map(({ floor, slots }) => `<li class="hi-floor"><span class="hi-floor__n" aria-hidden="true">${floor ? `${floor}F` : 'GF'}</span><ul class="hi-slots" aria-label="${esc(floorName(floor))}">${slots.map(({ slot, room }) => {
     const on = pick && pick !== 'floor' && pick.slot === slot;
@@ -81,7 +84,7 @@ export function buildingPanel(state, district, part, pick) {
   const why = (c) => `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`;
   if (pick === 'floor') {
     const c = canAddFloor(state, district, part);
-    return `<p class="tx-intro">${esc(floorName(floorsOf(hall, part)))} on ${esc(name.replace(/^The /, 'the '))}: two more rooms, no more rent.</p>
+    return `<p class="tx-intro">${esc(floorName(floorsOf(hall, part) + floorUp(district, part)))} on ${esc(name.replace(/^The /, 'the '))}: two more rooms, no more rent.</p>
       <div class="hi-act">${c.ok ? `<button class="tx-btn" data-action="floor-add" data-id="${esc(part)}">Add a floor · ${esc(money(ROOMS.floorCost))}</button>` : why(c)}</div>`;
   }
   if (!pick) {
@@ -89,7 +92,7 @@ export function buildingPanel(state, district, part, pick) {
     return `<p class="tx-intro">${esc(name)}: ${floorsOf(hall, part)} ${floorsOf(hall, part) === 1 ? 'floor' : 'floors'}, ${n} of ${floorsOf(hall, part) * ROOMS.perFloor} rooms used. Tap a room to see it, or an empty one to build.</p>`;
   }
   const room = roomAt(hall, part, pick.slot);
-  const where = `${floorName(slotFloor(pick.slot))}, ${pick.slot % ROOMS.perFloor ? 'right' : 'left'}`;
+  const where = `${floorName(slotFloor(pick.slot) + floorUp(district, part))}, ${pick.slot % ROOMS.perFloor ? 'right' : 'left'}`;
   if (!room) {
     // what can be built now first, then what can't yet and why; what the hall already has is one line at the end (2026-12-27)
     const has = (k) => (hall.rooms ?? []).some((r) => r.kind === k);
