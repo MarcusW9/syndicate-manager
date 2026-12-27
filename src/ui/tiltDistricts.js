@@ -12,7 +12,9 @@
 import { R, RR, P, L, C, E, op, times, choose, box } from './tiltdraw.js';
 import { tiles, grid } from './tilt.js';
 import { tallSign, aerial } from './tiltCity.js';
-import { techAt } from './tiltTech.js';
+import { TECH, techAt } from './tiltTech.js';
+import * as MT from './tiltMarketTech.js';
+import * as HT from './tiltHeightsTech.js';
 import { stableTech, floatTech, hayTech, feedTech, boothTech, counterTech, railTech, viewPod, oddsHolo } from './tiltBasinTech.js';
 
 const CYAN = '#5ff5e6', TEAL = '#3de8d8', PINK = '#ff8098', HOT = '#ff3d5f', WARM = '#ffc865', AMBER = '#f2b544', GOLD = '#f2c85a', VIOLET = '#b48cff', PALE = '#dff7ff', LAMP = '#ffe6b0', RED = '#ff5a72', GREEN = '#5fe0a5';
@@ -78,6 +80,7 @@ const market = {
       s += R(x, t, w, 4 - t, c) + R(x, t, w, 1, edge) + R(x, t, 0.8, 4 - t, edge, op(0.6)) + windows(x, t + 1, w, -t - 12, r, [9, 9], [5, 5], 0.45, [GOLD, PINK, '#f2a65a'], '#1a1424') + (r() < 0.6 ? aerial(x + w * 0.3, t, 9) : R(x + w * 0.5, t - 5, 10, 5, '#2a2038'));
       const [k, back] = choose(r, [[PINK, '#5a1226'], [CYAN, '#0f3b40'], [WARM, '#4d3a12'], [VIOLET, '#2c1a52']]); s += tallSign(x + w - 9, t + 5, 28, k, back, 8); x += w + 2;
     }
+    s += MT.heiLok(72, -44, 0.85) + MT.dragonSign(266, -38);
     // a row of stalls along the far side, each kind of paint one path
     const row = Array.from({ length: 29 }, (_, i) => -200 + i * 27), of4 = (f, c, o) => c.map((k, n) => P(row.filter((_, i) => i % 4 === n).map(f).join(''), k, o)).join(''), awn = Object.values(AWN);
     s += R(-200, -6, 783, 9, '#1d1622') + of4((x) => `M${x + 2} -5h22v5h-22Z`, [WARM, VIOLET, CYAN, PINK], op(0.55)) + P(row.map((x) => times(4, (k) => `M${x + 4 + k * 5} -3.4h2.6v3.6h-2.6Z`)).join(''), '#241a2c') + of4((x) => `M${x} -11h26l1 5h-28Z`, awn.map((k) => k[0])) + of4((x) => times(3, (k) => `M${x + 4 + k * 8} -11h4l.3 5h-4.3Z`), awn.map((k) => k[1]));
@@ -102,15 +105,15 @@ const market = {
     return R(x, top + 9, k, 7, '#3a2030') + L(times(k / 4, (j) => `M${x + 2 + j * 4} ${top + 9}v7`), '#5a3448', 0.7) + (i % 2 ? R(x + 3, top, k - 6, 8, '#120e18') + R(x + 4, top + 1, k - 8, 6, '#5a1226') + L(`M${x + 6} ${top + 2.6}h${k - 12}M${x + 6} ${top + 5}h${(k - 12) * 0.6}`, PINK, 1) : E(x + k * 0.3, top + 3, 2.4, 2.8, HOT) + E(x + k * 0.7, top + 3, 2.4, 2.8, HOT) + E(x + k * 0.3, top + 3, 1, 2.6, PINK) + E(x + k * 0.7, top + 3, 1, 2.6, PINK)); // the parlour
   },
   cover(q, { site, r, light, inside }) {
-    const { x, y, w, h } = q;
-    if (q.cls === 'sp-stall') return LIGHT[q.fill] ? ['stall', 7, openStall(q, r), { up: 10, fades: true, shade: 14 }] : ['stall', 13, shutStall(q, r), { up: 1, fades: true }];
-    if (q.cls === 'sp-desk') return site.parts.target === 'parlour' ? ['mahjong', 9, mahjong(x, y, w, h), { fades: true }] : ['counter', 9, counter(x, y, w, h, site.parts.target === 'pawn-shop' ? ['#5a6474', '#343c4b', '#aab3c4'] : ['#7a5644', '#42302c', '#c9925a'], site.parts.target === 'pawn-shop' ? GOLD : PINK), { fades: true }];
+    const { x, y, w, h } = q, tech = techAt('nightMarket', Object.values(site.parts).join('-'), q);
+    if (q.cls === 'sp-stall') return LIGHT[q.fill] ? ['stall', 7, tech ? MT.stallTech(q, r, LIGHT[q.fill]) : openStall(q, r), { up: 10, fades: true, shade: 14 }] : ['stall', 13, tech ? TECH.stall(x, y, w, h, 13, r) : shutStall(q, r), { up: 1, fades: true }];
+    if (q.cls === 'sp-desk') return site.parts.target === 'parlour' ? ['mahjong', 9, tech ? MT.mahjongTech(x, y, w, h) : mahjong(x, y, w, h), { up: tech ? 8 : 0, fades: true }] : ['counter', 9, tech ? MT.counterTech(x, y, w, h, site.parts.target === 'pawn-shop' ? GOLD : PINK) : counter(x, y, w, h, site.parts.target === 'pawn-shop' ? ['#5a6474', '#343c4b', '#aab3c4'] : ['#7a5644', '#42302c', '#c9925a'], site.parts.target === 'pawn-shop' ? GOLD : PINK), { fades: true }];
     if (q.cls !== 'sp-cover' || inside) return null;
-    if (site.parts.cover === 'food-court' && w === 20) { light(x + w / 2, y + h, 20, 9, WARM, 0.35); return ['eating', 8, eating(x, y, w, h, r), { up: 2, fades: true }]; }
+    if (site.parts.cover === 'food-court' && w === 20) { light(x + w / 2, y + h, 20, 9, WARM, 0.35); return ['eating', 8, tech ? MT.eatingTech(x, y, w, h, r) : eating(x, y, w, h, r), { up: 2, fades: true }]; }
     if (w === 24 && y >= 190) return null; // a food stall at the gate: the street's own
-    if (w === 18) return ['gas', 12, gas(x, y, w, h), { up: 4, fades: true }];
-    if (w >= 22) return ['trike', 8, trike(x, y, w, h, r), { up: 3, fades: true }];
-    return ['boxes', 11, boxes(x, y, w, h), { fades: true }];
+    if (w === 18) return ['gas', 12, tech ? MT.cellsTech(x, y, w, h) : gas(x, y, w, h), { up: 4, fades: true }];
+    if (w >= 22) return ['trike', 8, tech ? MT.sledTech(x, y, w, h, r) : trike(x, y, w, h, r), { up: 3, fades: true }];
+    return ['boxes', 11, tech ? MT.tankTech(x, y, w, h) : boxes(x, y, w, h), { fades: true }];
   },
   stand({ site, of, lines, put, light, perchHere, FEET }) {
     const q = of('sp-bridge')[0], z = 36, b = q.y + q.h, top = q.y - z, f = b - z, feet = f - 1, x2 = q.x + q.w, [px] = site.points.perch;
@@ -165,7 +168,7 @@ const heights = {
   },
   ground({ of, site }) {
     const q = of('sp-plaza')[0]; let s = R(q.x, q.y, q.w, q.h, '#33444e') + P(tiles(q, [17, 17], 0, (x, y) => ((x - q.x) / 17 + (y - q.y) / 17) % 2 === 0), '#3a4d58') + L(grid(q, [17, 17]), '#283842', 0.7) + P(`M${q.x + 40} ${q.y}h26l-60 ${q.h}h-6v-40ZM${q.x + 120} ${q.y}h12l-70 ${q.h}h-12Z`, PALE, op(0.05)) + L(`M${q.x} ${q.y + q.h}V${q.y}H${q.x + q.w}`, '#7fa0aa', 1.2) + L(`M${q.x + 2.4} ${q.y + q.h}V${q.y + 2.4}H${q.x + q.w}`, TEAL, 0.7, op(0.7));
-    if (site.parts.cover !== 'security-queue') s += `<ellipse cx="128" cy="148" rx="22" ry="11" fill="none" stroke="#5f7f8a" stroke-width="1"/><ellipse cx="128" cy="148" rx="17" ry="8.4" fill="none" stroke="${TEAL}" stroke-width=".8" opacity=".7"/>` + V(128, 148, 5, '#6fb8bc', 1.4);
+    if (site.parts.cover !== 'security-queue') s += `<ellipse cx="128" cy="148" rx="22" ry="11" fill="none" stroke="#5f7f8a" stroke-width="1"/><ellipse cx="128" cy="148" rx="17" ry="8.4" fill="none" stroke="${TEAL}" stroke-width=".8" opacity=".7"/>` + V(128, 148, 5, '#6fb8bc', 1.4) + (site.parts.cover === 'planters' && techAt('heights', Object.values(site.parts).join('-'), { x: 'helix', y: 0 }) ? HT.helix(128, 148) : '');
     const steps = of('sp-step').filter((k) => k.y > 180 && k.x < 230), flat = of('sp-step').filter((k) => !steps.includes(k));
     if (steps.length) { const x = steps[0].x, y = steps[0].y, w = steps[0].w; s += R(x, y - 1, w, 26, '#1b2830') + times(5, (i) => R(x, y - 1 + i * 5, w, 3.4, '#8ea5af') + R(x, y - 1 + i * 5, w, 0.8, '#d3e4e9') + R(x, y + 2.4 + i * 5, w, 0.8, CYAN, op(0.6))) + R(x - 2, y - 2, 2, 27, '#5a6f7a') + R(x + w, y - 2, 2, 27, CYAN, op(0.8)); }
     return { under: s, within: flat.map((k) => R(k.x, k.y, k.w, 2.6, '#7f98a4') + R(k.x, k.y, k.w, 0.7, '#d3e4e9') + R(k.x, k.y + 2.6, k.w, 1.4, '#14222a')).join('') };
@@ -178,17 +181,17 @@ const heights = {
     if (t === 'shift-records' && y < 60) return R(x, top, k, 17, '#23323a') + times(k / 5, (j) => R(x + j * 5, top + 1, 4.2, 15.4, '#7f949e') + times(4, (m) => R(x + 0.6 + j * 5, top + 2 + m * 3.7, 3, 2.6, '#4f646e') + R(x + 1.6 + j * 5, top + 3 + m * 3.7, 1, 0.6, GOLD)));
     return view + R(x + k / 2 - 0.4, top, 0.8, 17, '#7fa0aa');
   },
-  cover(q, { site, r, light }) {
-    const { x, y, w, h } = q;
-    if (q.cls === 'sp-planter') { light(x + w / 2, y + h, 16, 5, CYAN, 0.4); return ['planter', 6, garden(x, y, w, h), { up: 16, fades: true, shade: 14 }]; }
-    if (q.cls === 'sp-cot') return ['cot', 5, medBed(x, y, w, h), { up: 8, fades: true }];
-    if (q.cls === 'sp-desk') return ['table', 9, whiteDesk(x, y, w, h), { up: w > h ? 5 : 0, fades: true }];
-    if (h === 4) return ['queue', 10, queue(x, y, w, h), { up: 1, fades: true, shade: 0 }];
-    if (w === 37) { light(x + w / 2, y + h + 3, 24, 7, HOT, 0.5); return ['checkpoint', 10, whiteDesk(x, y, w, h) + R(x + 20, y - 24, 14, 9, '#0f1a20') + R(x + 21, y - 23, 12, 7, '#4a1020') + L(`M${x + 23} ${y - 21}l8 4M${x + 31} ${y - 21}l-8 4`, PINK, 1.2) + R(x + 26.4, y - 15, 1.2, 8, '#59616f'), { up: 14, fades: true }]; }
-    if (w === 21 && h === 6) return ['sofa', 4, sofa(x, y, w, h), { up: 5, fades: true }];
-    if (h === 16 && w === 32) { light(x + w / 2, y + h + 2, 20, 5, CYAN, 0.4); return ['pod', 13, pod(x, y, w, h, r), { fades: true }]; }
-    if (h === 16) return ['pad', 9, dronePad(x, y, w, h), { up: 0, fades: true }];
-    return ['cases', 10, cases(x, y, w, h), { fades: true }];
+  cover(q, { site, r, light, old = false }) {
+    const { x, y, w, h } = q, tech = !old && techAt('heights', Object.values(site.parts).join('-'), q);
+    if (q.cls === 'sp-planter') { light(x + w / 2, y + h, 16, 5, CYAN, 0.4); return ['planter', 6, tech ? HT.gardenTech(x, y, w, h, r) : garden(x, y, w, h), { up: 16, fades: true, shade: 14 }]; }
+    if (q.cls === 'sp-cot') return ['cot', 5, tech ? HT.bedTech(x, y, w, h) : medBed(x, y, w, h), { up: 8, fades: true }];
+    if (q.cls === 'sp-desk') return ['table', 9, tech ? HT.deskTech(x, y, w, h) : whiteDesk(x, y, w, h), { up: w > h ? 5 : 0, fades: true }];
+    if (h === 4) return ['queue', 10, tech ? HT.queueTech(x, y, w, h) : queue(x, y, w, h), { up: 1, fades: true, shade: 0 }];
+    if (w === 37) { light(x + w / 2, y + h + 3, 24, 7, HOT, 0.5); return ['checkpoint', 10, tech ? HT.checkTech(x, y, w, h) : whiteDesk(x, y, w, h) + R(x + 20, y - 24, 14, 9, '#0f1a20') + R(x + 21, y - 23, 12, 7, '#4a1020') + L(`M${x + 23} ${y - 21}l8 4M${x + 31} ${y - 21}l-8 4`, PINK, 1.2) + R(x + 26.4, y - 15, 1.2, 8, '#59616f'), { up: 14, fades: true }]; }
+    if (w === 21 && h === 6) return ['sofa', 4, tech ? HT.sofaTech(x, y, w, h) : sofa(x, y, w, h), { up: 5, fades: true }];
+    if (h === 16 && w === 32) { light(x + w / 2, y + h + 2, 20, 5, CYAN, 0.4); return ['pod', 13, tech ? HT.podTech(x, y, w, h, r) : pod(x, y, w, h, r), { fades: true }]; }
+    if (h === 16) return ['pad', 9, tech ? HT.padTech(x, y, w, h) : dronePad(x, y, w, h), { up: tech ? 6 : 0, fades: true }];
+    return ['cases', 10, tech ? HT.casesTech(x, y, w, h) : cases(x, y, w, h), { up: tech ? 3 : 0, fades: true }];
   },
   /** The next tower, cut off at the roof the overwatch is on: its landing ring behind them, its glass below. */
   block(q, z, r) {
@@ -288,5 +291,5 @@ const basin = {
 
 export { HIDES };
 /** The Basin's older pieces, for the old-and-new sheet (scripts/mock-basin.mjs). */
-export const OLD = { stable, float, hay, feedBin, booth };
+export const OLD = { stable, float, hay, feedBin, booth, openStall, eating, gas, boxes, trike, mahjong, counter, garden, pod, dronePad, queue, whiteDesk, sofa, cases, medBed };
 export const DISTRICTS = { nightMarket: market, heights, basin };

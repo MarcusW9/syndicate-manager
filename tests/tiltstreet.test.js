@@ -138,3 +138,12 @@ test('the Basin mixes its newer pieces with the old, and its horses stay real', 
   const q = { x: 0, y: 0, w: 98, h: 20 };
   for (let i = 0; i < 20; i++) { const seen = []; stableTech(q, hashRng('t', i), false, (x, y, hide) => { seen.push(hide); return ''; }, HIDES); assert.ok(seen.every((k) => HIDES.includes(k))); }
 });
+
+test('the Night Market and Glass Heights mix their newer pieces with the old', () => {
+  for (const key of ['nightMarket', 'heights']) {
+    const own = allSites().filter((a) => a.key === key).map((a) => { const id = Object.values(a.site.parts).join('-'); return rects(a.site).filter((q) => COVER.has(q.cls)).map((q) => techAt(key, id, q)); });
+    const all = own.flat(), share = all.filter(Boolean).length / all.length;
+    assert.ok(share > 0.4 && share < 0.6, `${key} ${share}`);
+    assert.ok(own.every((k) => k.includes(true) && k.includes(false)), `${key}: every layout has both`);
+  }
+});
