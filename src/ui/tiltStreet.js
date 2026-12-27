@@ -159,7 +159,7 @@ export const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(
 
 export function tiltStreet(site, { mood = 'plain', district = site.look, city: around = 'low' } = {}) {
   const look = site.look, D = DISTRICTS[look], city = D?.low ? 'low' : around, // the Silt: no towers out on the flats
-     K = D?.K ?? LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
+     K = D?.K ?? LOOK[look], id = Object.values(site.parts ?? {}).join('-') + (D?.dress && site.dress ? `-${site.dress}` : ''), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
   const all = [], pools = [], solid = rects(site), of = (...cls) => solid.filter((q) => cls.includes(q.cls)), lines = site.shapes.filter((s) => s.t === 'line' || s.t === 'poly'), props = site.props ?? [];
   /** A sign at the foot of a building hangs on its near wall. */
   const onWall = (q, s) => (D ? within(q, s.x, s.y, 4) && Math.abs(q.y + q.h - s.y) < 16 : within(q, s.x, s.y) && q.y + q.h - s.y < 16);
