@@ -1,5 +1,5 @@
-// The Docks and Old Town in a fight, today's map and the new fight look (2026-12-22, slice 4 of drafts/PLAN-fight-look.md): the same save in both,
-// for every layout the two districts can put together, at 390x844 and 844x390; or how fast each runs.
+// A district street in a fight, today's map and the new fight look (2026-12-22, slice 4 of drafts/PLAN-fight-look.md): the same save in both,
+// for every layout the five open districts can put together, at 390x844 and 844x390; or how fast each runs.
 //   node scripts/capture-streets.mjs <dir> [--only docks:gate+stacks+office] [--walk] [--mood night|rain|plain] [--city towers|roofs|low] [--sniper rifle|drone] [--zone inside] [--map] [--scale 2] [--wait ms] [--special ricochet]     --special: the first round's attacks as that move, four shots of it from the first round flying (-1 to -4)
 //     [--film 12]     that many pictures of the map, as fast as they come, from when the next round is asked for (-01 on); --looks new for the new look only; --effect frag: that round forged as one effect (ui/fightstage.js forceEffect); --calm: reduced motion
 //   node scripts/capture-streets.mjs --rate 4 [--only ...]     frames a second over ten seconds of a watched fight (round after round, no waiting between), the CPU slowed that many times
@@ -26,7 +26,8 @@ const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i
 const only = flag('only'), mood = flag('mood'), city = flag('city'), kit = flag('sniper'), rate = Number(flag('rate') ?? 0), scale = Number(flag('scale') ?? 2), wait = Number(flag('wait') ?? 2600), zone = flag('zone') ?? 'inside', special = flag('special'), effect = flag('effect'), calm = has('calm'), film = Number(flag('film') ?? 0), looks = (flag('looks') ?? 'old,new').split(','), walk = has('walk'), mapOnly = has('map');
 const dir = args[0] ?? 'streets';
 if (!rate) mkdirSync(dir, { recursive: true });
-const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', 'cold-store': 'warehouse', 'customs-shed': 'warehouse', 'boat-shed': 'warehouse', flat: 'courier', 'print-shop': 'courier', bathhouse: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault' };
+const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', 'cold-store': 'warehouse', 'customs-shed': 'warehouse', 'boat-shed': 'warehouse', flat: 'courier', 'print-shop': 'courier', bathhouse: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault',
+  parlour: 'casino', 'silk-shop': 'the_second_fitting', 'tea-house': 'casino', 'pawn-shop': 'casino', 'shift-records': 'keep_one_copy', 'server-room': 'data_scrub', 'clinic-floor': 'data_scrub', 'executive-lobby': 'data_scrub', 'vet-block': 'favourite', 'weighing-room': 'favourite', 'betting-office': 'favourite' };
 const layouts = allSites().filter((a) => (STREETS.has(a.site.look) || a.site.look === 'rooftop') && a.site.parts).map((a) => ({ ...a, name: `${a.key}:${a.variant}`, job: JOB[a.site.parts.target] })).filter((a) => !only || a.name.includes(only));
 
 /** The job under way in this layout: a fight just started (in the zone asked for if the job ever has one there), or the crew on the walk. */

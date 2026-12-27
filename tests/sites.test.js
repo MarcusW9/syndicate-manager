@@ -217,12 +217,15 @@ const BEFORE = {
   heights: 'aefe7e576de4f208',
   basin: 'bad8ebf7fb7ce6a6',
 };
+// The Night Market has said which district it is since 2026-12-26 (`look`, for ui/tiltDistricts.js). That is a name, not a place: without it, its maps
+// are the ones these prints were taken from.
+const mapOf = (site) => JSON.stringify(site.look === 'nightMarket' ? { ...site, look: undefined } : site);
 test('work already on offer, or under way, keeps the map it had before the new parts', () => {
   for (const [d, was] of Object.entries(BEFORE)) {
     const h = createHash('sha256');
     for (let n = 1; n <= 150; n++) {
-      h.update(JSON.stringify(pickSite(d, `job-${n}`))); h.update(JSON.stringify(pickSite(d, `job-${n}:stop2`)));
-      for (let i = 1; i <= 5; i++) h.update(JSON.stringify(pickSite(d, `x${n}-${i}`, `exp:${d}`)));
+      h.update(mapOf(pickSite(d, `job-${n}`))); h.update(mapOf(pickSite(d, `job-${n}:stop2`)));
+      for (let i = 1; i <= 5; i++) h.update(mapOf(pickSite(d, `x${n}-${i}`, `exp:${d}`)));
     }
     assert.equal(h.digest('hex').slice(0, 16), was, `${d}: an old id's map moved (a new part needs \`added\`, and a new letter in MAPS)`);
   }
@@ -241,8 +244,8 @@ test('work offered with the letter b keeps its map too', () => {
   for (const [d, was] of Object.entries(BEFORE_C)) {
     const h = createHash('sha256');
     for (let n = 1; n <= 150; n++) {
-      h.update(JSON.stringify(pickSite(d, `job-${n}b`))); h.update(JSON.stringify(pickSite(d, `job-${n}b:stop2`)));
-      for (let i = 1; i <= 5; i++) h.update(JSON.stringify(pickSite(d, `x${n}b-${i}`, `exp:${d}`)));
+      h.update(mapOf(pickSite(d, `job-${n}b`))); h.update(mapOf(pickSite(d, `job-${n}b:stop2`)));
+      for (let i = 1; i <= 5; i++) h.update(mapOf(pickSite(d, `x${n}b-${i}`, `exp:${d}`)));
     }
     assert.equal(h.digest('hex').slice(0, 16), was, `${d}: a b id's map moved`);
   }
