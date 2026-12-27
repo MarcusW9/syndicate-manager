@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { LANDMARK_KEYS } from '../src/ui/cityModel.js';
 import { readFileSync } from 'node:fs';
 import { landmark } from '../src/ui/landmarks.js';
 import { HALL_SITES } from '../src/data/halls.js';
@@ -32,8 +33,6 @@ test('the halls and the raid screens show the hall\'s landmark, and so does the 
   // Since 2026-12-16 (owner: every decision a picture card) the call at the door is a picture card: its picture is the hall's
   // district scene, which stands in for the landmark there; the warning keeps the landmark wherever it has no card.
   assert.match(body('renderRaidCall'), /districtArt\(raid\.district\)/, 'the call at the door: the district\'s scene');
-  // Since 2026-11-07 (owner) the map uses them too: on a label for a hall of ours or the picked
-  // district, and on the map once zoomed in (tests/citymap.test.js).
-  const map = readFileSync(new URL('../src/ui/citymap.js', import.meta.url), 'utf8');
-  assert.match(map, /from '\.\/landmarks\.js'/, 'on the labels and the zoomed map');
+  // Since 2026-12-27 the map is a picture of the city, with every district's real landmark standing in it (ui/cityModel.js).
+  assert.deepEqual(['basin', 'nightMarket', 'docks', 'oldTown', 'heights'].filter((k) => !LANDMARK_KEYS.includes(k)), [], 'in the picture of the city');
 });

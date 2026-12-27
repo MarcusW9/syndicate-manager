@@ -26,7 +26,7 @@ import { renderThreatLines, raidsNow } from './raidcards.js';
 import { openRaids } from '../core/raids.js';
 import { backroomWages } from '../core/backroom.js';
 import { districtArt, districtBackdrop } from './districtArt.js';
-import { cityMapSvg, FULL_VIEW } from './citymap.js';
+import { cityMapSvg, cityMapPicture, FULL_VIEW } from './citymap.js';
 import { mapDistricts } from './city.js';
 import { newGearRow } from './gear.js';
 import { esc, face, cityName, gearUi, andList } from './shared.js';
@@ -232,7 +232,7 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
 // --- The feed: The Word, the crews out on the map, where today's crews went ------------------------------------------------
 
 /** The map drawing for the feed, without City's taps (the feed is a glance; "Open the map" goes to City). */
-const feedMap = (districts, names = false) => cityMapSvg(districts, esc, { portrait, view: FULL_VIEW, pxPerUnit: 1.6, names })
+const feedMap = (districts, names = false) => cityMapPicture(districts) + cityMapSvg(districts, esc, { portrait, view: FULL_VIEW, pxPerUnit: 1.2, names })
   .replace(/ (data-action|data-id|tabindex|role|aria-pressed)="[^"]*"/g, '').replace('class="citymap ', 'class="citymap citymap--feed ');
 
 function feedSlides() {
