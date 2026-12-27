@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>City map redesigns</title>
+<meta name="claude:search" content="Three playable redesigns of a cyberpunk game's city map, beside the map in the game now. Switch between a view from above, a tilted model city and a street-lights map, and tap any district to pick it. Dark street-terminal look with cut corners. Also: district map mockup, Lantern Bay, Syndicate Manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+  <header><h1>City map redesigns</h1><p>Tap a district on the map, or its name. Tap it again, or the harbour, to go back to the whole city.</p></header>
+  <nav id="tabs" role="tablist" aria-label="Map designs"></nav>
+  <div class="cols">
+    <section class="frame" aria-label="The city map"><i class="tab a"></i><i class="tab b"></i><i class="haz"></i><div class="cut"><div class="card">
+      <p class="ch">CH.03 // 1 calling · 1 raid warned</p>
+      <h2 id="head"></h2>
+      <div id="stage"><div id="world"><canvas id="base"></canvas><div id="veil"></div><canvas id="lift"></canvas><svg id="hit" viewBox="0 0 1 1"></svg></div><div id="labels"></div><img id="now" src="now.webp" alt="The City map in the game now: flat coloured shapes with name labels" hidden></div>
+      <div class="foot"><button id="out">× Whole city</button><div class="key" id="key"><span><i style="background:#3de8d8"></i>Crew</span><span><i style="background:#f2d541"></i>Calling</span><span><i style="background:#ff4a4a"></i>Raid warned</span><span>⌂ Hall</span></div></div>
+    </div></div></section>
+    <aside><section class="panel" id="info" aria-live="polite"></section><section class="panel" id="about"></section></aside>
+  </div>
+  <section class="cmp"><h2>Side by side</h2><div id="cards"></div></section>
+  <p class="small">The jobs, heat and crews are samples. The faces are drawn by the game's own code.</p>
+</main>
+<script src="faces.js"></script><script src="citydata.js"></script><script src="mapart.js"></script><script src="app.js"></script>
+</body></html>

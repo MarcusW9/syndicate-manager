@@ -4,7 +4,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, fullView, stretchOf, MAX_STRETCH, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
+import { cityMap, cityMapSvg, cityMapLabels, cityMapLegend, cityMapView, fullView, labelSub, FULL_VIEW, MAP_DISTRICTS } from '../src/ui/citymap.js';
 import { readFileSync } from 'node:fs';
 import { districtArt, bakedArt, loadScenes, ART_KEYS } from '../src/ui/districtArt.js';
 import { docksScene, SCENES } from '../src/ui/districtScenes.js';
@@ -38,11 +38,10 @@ test('a label says who is based there, its work, and heat only from 1; the picke
   assert.equal((cityMapSvg(ds, esc).match(/class="cm-d [^"]*is-selected/g) ?? []).length, 1, 'the picked district lights up');
 });
 
-test('labels carry the landmark for a hall of ours and the picked district, never a locked one', () => {
-  const ds = MAP_DISTRICTS.map((k) => district(k, k === 'oldTown' ? { home: true, based: 3 } : k === 'docks' ? { selected: true } : k === 'silt' ? { locked: true, selected: false } : {}));
-  const labels = cityMapLabels(ds, esc);
-  const icons = [...labels.matchAll(/data-id="(\w+)"[^>]*>(?:<span class="cm-label__raid">[^<]*<\/span>)?<svg class="cm-label__icon"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(icons, ['docks', 'oldTown']);
+test('the picked district\'s label moves under it, so the lifted district shows whole; no label carries an icon (2026-12-27)', () => {
+  const at = (over) => Number(cityMapLabels([district('oldTown', over)], esc).match(/--py:([\d.]+)|top:([\d.]+)/).slice(1).find(Boolean));
+  assert.ok(at({ selected: true }) > at({}), 'lower once picked');
+  assert.doesNotMatch(cityMapLabels(MAP_DISTRICTS.map((k) => district(k, { home: true, selected: k === 'docks' })), esc), /<svg/, 'the picture has the real landmarks');
 });
 
 test('the glance layer: heat glows, crews out as faces on a route, a call pulses, a raid rings the hall', () => {
@@ -64,11 +63,9 @@ test('the glance layer: heat glows, crews out as faces on a route, a call pulses
   assert.match(cityMapLegend(), /Crew.*Calling.*Raid warned.*Hall/);
 });
 
-test('nothing moves on the map unless it means something: no ferry, no train; a landmark only once zoomed in', () => {
+test('nothing moves on the map unless it means something: no ferry, no train', () => {
   const svg = cityMapSvg(MAP_DISTRICTS.map((k) => district(k, { heat: 8 })), esc);
   assert.doesNotMatch(svg, /map-ferry|cm-train|cm-landmark|cm-mark|cm-heat is-hot/);
-  const zoomed = cityMapSvg(MAP_DISTRICTS.map((k) => district(k, { selected: k === 'docks' })), esc);
-  assert.equal((zoomed.match(/class="cm-mark"/g) ?? []).length, 1, "the picked district's landmark, on the map (owner, 2026-11-07)");
 });
 
 test('zoom: the whole city by default; a picked district fills the view at the map\'s shape, inside the city', () => {
@@ -94,21 +91,15 @@ test('a wider frame (desktop, 2026-12-16): the view takes its shape, so the city
       assert.ok(w < all[2] && h < all[3], `${k} at ${ar}: zoomed in`);
     }
   }
-  assert.deepEqual(cityMapView(null, 330 / 290), FULL_VIEW);
+  assert.deepEqual(cityMapView(null, FULL_VIEW[2] / FULL_VIEW[3]), FULL_VIEW);
 });
 
-test('a wider frame draws the city wider (2026-12-16): the ground stretches up to MAX_STRETCH, the faces and rings keep their shape', () => {
-  assert.equal(stretchOf(330 / 290), 1);
-  assert.equal(stretchOf(0.8), 1, 'never squeezed');
-  assert.ok(Math.abs(stretchOf(1.6) - 1.6 / (330 / 290)) < 0.01);
-  assert.equal(stretchOf(5), MAX_STRETCH);
-  const d = MAP_DISTRICTS.map((key) => ({ key, name: key, label: key, locked: false, jobs: 0, raid: key === 'docks' ? 'FRI' : null, crews: [] }));
-  const narrow = cityMapSvg(d, (t) => t), wide = cityMapSvg(d, (t) => t, { aspect: 1.6 });
-  const docks = (svg) => svg.match(/data-id="docks"[^>]*><path class="cm-d__area" d="([^"]+)"/)[1];
-  const span = (path) => { const xs = [...path.matchAll(/(-?\d+(?:\.\d+)?) \d/g)].map((m) => +m[1]); return Math.max(...xs) - Math.min(...xs); };
-  assert.ok(Math.abs(span(docks(wide)) / span(docks(narrow)) - stretchOf(1.6)) < 0.02, 'the Docks drawn wider by the stretch');
-  assert.equal(wide.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], narrow.match(/class="cm-raid" [^>]*r="(\d+)"/)[1], 'a raid ring stays round, the same size');
-  assert.doesNotMatch(wide, /scale\(/, 'nothing is drawn through a stretching transform');
+test('a wider frame shows more harbour and mainland, never a stretched city (2026-12-27, instead of the 2026-12-16 stretch)', () => {
+  const ds = MAP_DISTRICTS.map((k) => district(k));
+  const docks = (html) => html.match(/data-id="docks"[^>]*><path class="cm-d__area" d="([^"]+)"/)[1];
+  assert.equal(docks(cityMap(ds, esc, { aspect: 1.6 })), docks(cityMap(ds, esc)), 'the ground keeps its shape');
+  const [x, , w] = fullView(1.6);
+  assert.ok(x < FULL_VIEW[0] && x + w > FULL_VIEW[0] + FULL_VIEW[2], 'more to see at both sides');
 });
 
 test('the framed map: zoomed in, "× Whole city" takes the legend\'s place; the harbour zooms out too', () => {
