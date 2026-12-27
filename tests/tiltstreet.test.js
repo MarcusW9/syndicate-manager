@@ -4,12 +4,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { allSites, SITES, siteHeight } from '../src/data/sites.js';
+import { hashRng } from '../src/core/rng.js';
 import { COVER } from '../src/core/fightspots.js';
 import { stageSpots, stageNeed } from '../src/core/fightmap.js';
 import { FEET } from '../src/ui/tilt.js';
 import { tiltStreet, STREETS, TALL } from '../src/ui/tiltStreet.js';
 import { sitePlanSvg, canTilt } from '../src/ui/siteplan.js';
 import { techAt } from '../src/ui/tiltTech.js';
+import { stableTech } from '../src/ui/tiltBasinTech.js';
+import { HIDES } from '../src/ui/tiltDistricts.js';
 import { hides } from '../src/ui/fightbodies.js';
 import { rectsOf } from '../src/ui/siteart.js';
 
@@ -124,4 +127,14 @@ test('old and new stand side by side: about half the pieces have the city\'s new
   }
   assert.ok(tech / all > 0.42 && tech / all < 0.58, `${tech} of ${all}`);
   assert.ok(docks.every((k) => k > 0 && k < 1), 'no yard is all old or all new');
+});
+
+test('the Basin mixes its newer pieces with the old, and its horses stay real', () => {
+  const own = allSites().filter((a) => a.key === 'basin').map((a) => { const id = Object.values(a.site.parts).join('-'); return rects(a.site).filter((q) => ['sp-stable', 'sp-cover', 'sp-desk'].includes(q.cls)).map((q) => techAt('basin', id, q)); });
+  const all = own.flat(), share = all.filter(Boolean).length / all.length;
+  assert.ok(share > 0.35 && share < 0.65, `${share}`);
+  assert.ok(own.filter((k) => k.includes(true) && k.includes(false)).length > own.length * 0.8, 'most layouts have both');
+  // every new stable still has flesh and blood in it: a horse in one of the Basin's hides, never a lit one
+  const q = { x: 0, y: 0, w: 98, h: 20 };
+  for (let i = 0; i < 20; i++) { const seen = []; stableTech(q, hashRng('t', i), false, (x, y, hide) => { seen.push(hide); return ''; }, HIDES); assert.ok(seen.every((k) => HIDES.includes(k))); }
 });
