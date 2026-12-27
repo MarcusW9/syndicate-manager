@@ -5124,6 +5124,19 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-hero h2.nomargin::before { content: '▌' / ''; color: var(--dsp-teal); margin-right: 6px; }
 .cx-hero h2 .muted { font-size: 1.1rem; letter-spacing: 0.04em; color: #b7b0b9; }
 .cx-hero__side { margin: 4px 0 0; color: #b7b0b9; }
+/* A district's page: the title under its picture, so the people in the street show (2026-12-27; docs/mockups/2026-12-27-district-page-title). */
+.citycard .cx-hero:has(.cx-hero__art) { display: block; min-height: 0; padding: 0; }
+.citycard .cx-hero__art { position: relative; inset: auto; display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 280px; overflow: hidden; opacity: 1; }
+.citycard .cx-hero__art .scene, .citycard .cx-hero__art svg { position: absolute; left: 0; bottom: 0; filter: brightness(1.15); }
+.citycard .cx-hero__art::after { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px), linear-gradient(180deg, transparent 92%, #18171b); }
+.citycard .cx-hero__art ~ h2.nomargin { margin: 10px 16px 0; }
+.citycard .cx-hero__art ~ .cx-hero__side { margin: 2px 16px 12px; }
+@media (max-height: 500px) { /* a phone on its side: a strip of the street */
+  .citycard .cx-hero__art { max-height: 136px; }
+  .citycard .cx-hero__art .scene, .citycard .cx-hero__art svg { bottom: -26px; }
+  .citycard .cx-hero__art ~ h2.nomargin { margin-top: 6px; }
+  .citycard .cx-hero__art ~ .cx-hero__side { margin-bottom: 8px; }
+}
 .cx-reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
 .cx-read { display: grid; gap: 4px; align-content: start; padding: 10px 16px; border-left: 1px solid var(--dsp-hair); min-width: 0; }
 .cx-read:first-child { border-left: 0; }
