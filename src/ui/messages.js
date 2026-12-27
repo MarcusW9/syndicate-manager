@@ -491,7 +491,7 @@ function renderRenewal(m) {
 /** A rival tong has made an offer for one of ours (core/mobility.js): match it or take the buyout. */
 /** A runner out on work can't leave yet (core/crew.js busyIds): the row says so and the message waits. */
 const outNow = (op) => !!op && busyIds(state).has(op.id);
-const OUT_NOW = 'Out on work: decide when they are back.';
+const OUT_NOW = 'They are out working. You can choose this once they are back.';
 
 function renderPoach(m) {
   if (m.resolved) return m.payload.outcome ? `<p><strong>${esc(m.payload.outcome)}</strong></p>` : '';

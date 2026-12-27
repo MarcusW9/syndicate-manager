@@ -1716,6 +1716,7 @@ function repairCrewsOut(state) {
   const gone = (ids) => ids.length > 0 && !ids.some((id) => (state.crew ?? []).some((o) => o?.id === id));
   state.awayJobs = state.awayJobs.filter((j) => {
     if (j?.mission && typeof j.mission === 'object' && Array.isArray(j.mission.crewIds) && !gone(j.mission.crewIds)) return true;
+    if (Array.isArray(j?.mission?.crewIds) && gone(j.mission.crewIds)) lostJob(state, j.mission);
     if (j?.mission && typeof j.mission === 'object') home(crewOfRun(j.mission));
     return false;
   });
@@ -1759,6 +1760,16 @@ function repairCrewsOut(state) {
 }
 
 /** Everyone a run has out: the inside team and whoever is on overwatch, the wheels or standby. */
+/** The job the repair dropped because its crew had all been let go: say so, or it just vanishes from Today (2026-12-27). */
+function lostJob(state, m) {
+  const name = m.variant?.title ?? templateById(m.jobId)?.name ?? 'A job';
+  state.inbox = [{
+    id: `job-lost-${m.jobId}-${state.day}`, type: 'job', day: state.day, subject: `${name} is called off`,
+    body: 'Every runner on this job has left your tong, so there is nobody to finish it. The job pays nothing, and there will be no report.',
+    blocking: false, read: false,
+  }, ...(Array.isArray(state.inbox) ? state.inbox : [])];
+}
+
 function crewOfRun(m) {
   return [...(m.crewIds ?? []), m.overwatch?.id, m.wheels, m.standby?.id].filter(Boolean);
 }
