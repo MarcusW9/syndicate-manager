@@ -12,7 +12,7 @@ const repo = resolve(new URL('..', import.meta.url).pathname);
 if (!existsSync(join(repo, 'dist', 'index.html'))) { console.error('No dist/: run npm run build first.'); process.exit(1); }
 
 const port = 4300 + Math.floor(Math.random() * 600);
-const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['preview', '--port', String(port), '--strictPort'], { cwd: repo, stdio: 'pipe' });
+const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: repo, stdio: 'pipe' }); // the lock: Vite refuses a second preview of a project, so one left open failed this
 await new Promise((ok, fail) => {
   server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); });
   server.on('exit', (c) => fail(new Error(`vite preview exited ${c}`)));

@@ -78,6 +78,12 @@ test('a save whose job lost its only runner loads and plays on', async () => {
   saveGame(s);
   s = loadGame();
   assert.equal(s.awayJobs.length, 0);
+  const told = () => s.inbox.filter((m) => m.id.startsWith('job-lost-'));
+  assert.equal(told().length, 1, 'the player is told the job is off');
+  assert.match(told()[0].subject, /\w.* is called off$/);
+  saveGame(s);
+  s = loadGame();
+  assert.equal(told().length, 1, 'and only once');
   assert.equal(advanceDay(s).day, s.day + 1);
 });
 
