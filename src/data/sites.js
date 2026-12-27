@@ -22,8 +22,8 @@ import { ROOFTOPS } from './rooftops.js';
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
 
-/** Cover the tilted map draws as what it is, told by its colour (ui/tiltStreet.js): bamboo scaffolding, an incense burner. */
-export const BAMBOO = '#4a3c1c', BURNER = '#4a2a1c';
+/** Cover drawn as what it is, told by its colour (ui/tiltStreet.js; the last two in ui/siteart.js too): bamboo scaffolding, an incense burner, cars waiting to be shipped, a bundle of steel pipe. */
+export const BAMBOO = '#4a3c1c', BURNER = '#4a2a1c', PARKED = ['#2f4a63', '#6a2f3a', '#4c5666'], PIPE = '#4d4a46';
 
 const ROAD = [
   { t: 'rect', cls: 'sp-road', x: 0, y: 212, w: 360, h: 28 },
@@ -642,7 +642,7 @@ const DOCKS = {
       labels: [{ x: 196, y: 206, text: 'THE FENCE' }, { x: 292, y: 236, text: 'VAN' }],
     },
     {
-      id: 'rail', added: 2, aria: 'the van by the siding and a goods gate in the middle of the fence',
+      id: 'rail', added: 2, aria: 'the van by a railway siding and a goods gate in the middle of the fence',
       van: [272, 224], in: [[272, 224], [232, 224], [232, 196]], inside: [[232, 196], [232, 152], [186, 135]],
       views: { in: [138, 126, 171, 114], inside: [90, 60, 255, 170] },
       posts: { in: [256, 178], inside: [206, 126] },
@@ -695,7 +695,7 @@ const DOCKS = {
       labels: [{ x: 18, y: 140, text: 'THE YARD' }],
     },
     {
-      id: 'reefers', added: 2, aria: 'cold containers standing on end to the lanes',
+      id: 'reefers', added: 2, aria: 'rows of refrigerated containers with narrow lanes between them',
       shapes: [
         { t: 'rect', cls: 'sp-cover', x: 16, y: 100, w: 14, h: 44, fill: CONTAINER_TONES[0] },
         { t: 'rect', cls: 'sp-cover', x: 38, y: 100, w: 14, h: 44, fill: CONTAINER_TONES[1] },
@@ -712,10 +712,10 @@ const DOCKS = {
         { t: 'rect', cls: 'sp-cover', x: 292, y: 120, w: 14, h: 40, fill: CONTAINER_TONES[1] },
         { t: 'rect', cls: 'sp-cover', x: 18, y: 68, w: 22, h: 12, fill: CONTAINER_TONES[3] },
       ],
-      labels: [{ x: 46, y: 186, text: 'COLD ROWS' }],
+      labels: [{ x: 46, y: 186, text: 'COLD CARGO' }],
     },
     {
-      id: 'breakers', added: 2, aria: 'a breaker\'s corner of cut plate, cable drums and one long hull section',
+      id: 'breakers', added: 2, aria: 'a ship-breaker\'s corner with cut steel plate, cable drums and a long section of hull',
       shapes: [
         { t: 'rect', cls: 'sp-cover', x: 18, y: 112, w: 46, h: 16, fill: CONTAINER_TONES[3] },
         { t: 'rect', cls: 'sp-cover', x: 18, y: 146, w: 16, h: 16, fill: CONTAINER_TONES[1] },
@@ -732,7 +732,49 @@ const DOCKS = {
         { t: 'rect', cls: 'sp-cover', x: 292, y: 124, w: 18, h: 18, fill: CONTAINER_TONES[0] },
         { t: 'rect', cls: 'sp-cover', x: 292, y: 152, w: 18, h: 26, fill: CONTAINER_TONES[3] },
       ],
-      labels: [{ x: 18, y: 107, text: 'BREAKERS' }],
+      labels: [{ x: 18, y: 107, text: 'SHIP SCRAP' }],
+    },
+    {
+      id: 'export-cars', added: 3, aria: 'rows of cars waiting to be shipped',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 98, w: 40, h: 13, fill: PARKED[0] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 122, w: 40, h: 13, fill: PARKED[2] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 146, w: 40, h: 13, fill: PARKED[1] },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 170, w: 40, h: 13, fill: PARKED[0] },
+        { t: 'rect', cls: 'sp-cover', x: 60, y: 170, w: 40, h: 13, fill: PARKED[2] },
+        { t: 'rect', cls: 'sp-cover', x: 120, y: 150, w: 40, h: 13, fill: PARKED[1] },
+        { t: 'rect', cls: 'sp-cover', x: 170, y: 154, w: 40, h: 13, fill: PARKED[2] },
+        { t: 'rect', cls: 'sp-cover', x: 120, y: 174, w: 40, h: 13, fill: PARKED[0] },
+        { t: 'rect', cls: 'sp-cover', x: 172, y: 176, w: 40, h: 13, fill: PARKED[1] },
+        { t: 'rect', cls: 'sp-cover', x: 114, y: 46, w: 40, h: 13, fill: PARKED[2] },
+        { t: 'rect', cls: 'sp-cover', x: 140, y: 68, w: 40, h: 13, fill: PARKED[0] },
+        { t: 'rect', cls: 'sp-cover', x: 190, y: 64, w: 40, h: 13, fill: PARKED[1] },
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 72, w: 22, h: 12, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 250, y: 160, w: 20, h: 12, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 120, w: 18, h: 12, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 144, w: 18, h: 28, fill: CONTAINER_TONES[0] },
+      ],
+      labels: [{ x: 62, y: 130, text: 'EXPORT CARS' }],
+    },
+    {
+      id: 'pipe-yard', added: 3, aria: 'long low bundles of steel pipe',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 96, w: 66, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 122, w: 48, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 146, w: 74, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 16, y: 172, w: 56, h: 12, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 120, y: 154, w: 62, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 150, y: 178, w: 68, h: 11, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 114, y: 46, w: 78, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 146, y: 70, w: 80, h: 10, fill: PIPE },
+        { t: 'rect', cls: 'sp-cover', x: 18, y: 72, w: 18, h: 12, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 196, y: 154, w: 16, h: 12, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 206, y: 46, w: 18, h: 14, fill: CONTAINER_TONES[2] },
+        { t: 'rect', cls: 'sp-cover', x: 252, y: 158, w: 16, h: 14, fill: CONTAINER_TONES[3] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 120, w: 18, h: 14, fill: CONTAINER_TONES[1] },
+        { t: 'rect', cls: 'sp-cover', x: 292, y: 146, w: 18, h: 26, fill: CONTAINER_TONES[3] },
+      ],
+      labels: [{ x: 18, y: 118, text: 'PIPE YARD' }],
     },
   ],
   targets: [
@@ -789,7 +831,7 @@ const DOCKS = {
       labels: [{ x: 246, y: 52, text: 'COLD STORE', hi: true }],
     },
     {
-      id: 'customs-shed', added: 2, aria: 'the customs shed at the landward end of the yard',
+      id: 'customs-shed', added: 2, aria: 'the customs shed on the side of the yard away from the water',
       point: [76, 64], path: [[186, 135], [130, 104], [106, 82], [76, 64]], view: [32, 20, 192, 128],
       post: [62, 76],
       rifle: [[176, 24], [118, 58], [118, 194], [300, 194], [300, 40]],
@@ -800,6 +842,20 @@ const DOCKS = {
         { t: 'rect', cls: 'sp-desk', x: 88, y: 42, w: 10, h: 14 },
       ],
       labels: [{ x: 46, y: 30, text: 'CUSTOMS SHED', hi: true }],
+    },
+    {
+      id: 'boat-shed', added: 3, aria: 'a boat shed with its big doors facing the yard',
+      point: [268, 76], path: [[186, 135], [230, 130], [268, 118], [268, 76]], view: [150, 4, 204, 136],
+      post: [290, 60],
+      rifle: [[176, 24], [12, 194], [232, 194], [232, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 238, y: 36, w: 72, h: 68 },
+        { t: 'rect', cls: 'sp-door', x: 257, y: 101, w: 22, h: 5 },
+        { t: 'rect', cls: 'sp-desk', x: 246, y: 46, w: 32, h: 8 },
+        { t: 'rect', cls: 'sp-desk', x: 288, y: 74, w: 14, h: 18 },
+        { t: 'rect', cls: 'sp-desk', x: 243, y: 78, w: 12, h: 12 },
+      ],
+      labels: [{ x: 246, y: 30, text: 'BOAT SHED', hi: true }],
     },
   ],
 };
@@ -891,7 +947,7 @@ const OLD_TOWN = {
         { t: 'rect', cls: 'sp-cover', x: 344, y: 166, w: 10, h: 26, fill: CONTAINER_TONES[1] },
         { t: 'rect', cls: 'sp-cover', x: 290, y: 198, w: 20, h: 9, fill: CONTAINER_TONES[3] },
       ],
-      labels: [{ x: 268, y: 172, text: 'ARCADE' }, { x: 262, y: 236, text: 'VAN' }],
+      labels: [{ x: 268, y: 172, text: 'COVERED WALK' }, { x: 262, y: 236, text: 'VAN' }],
     },
   ],
   covers: [
@@ -1402,10 +1458,12 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
 
 /**
  * Work offered since 2026-12-25 says so in its id (`MAPS`: job-12b, a journey's fight x3b-2), so new map parts never move the map of a job
- * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in.
+ * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in:
+ * b is batch 2 (2026-12-25), c is batch 3 (2026-12-26, the Docks). An id sees its own batch and every one before it.
  */
-export const MAPS = 'b';
-const NEW_MAPS = /^(job-\d+|x\d+)b(?=[-:]|$)/;
+export const MAPS = 'c';
+const NEW_MAPS = /^(?:job-\d+|x\d+)([bc])(?=[-:]|$)/;
+const batchOf = (jobId) => { const m = NEW_MAPS.exec(String(jobId)); return m ? m[1].charCodeAt(0) - 96 : 1; };
 
 /**
  * The site for a job: in a district drawn as parts, an approach, a cover and a target picked from
@@ -1430,8 +1488,8 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   // So do a journey's fights (2026-12-24, core/expeditions.js planFights: ids like x3-2), or a street would have two maps for five fights.
   // A journey also goes to every place in the district, the ones kept for single jobs too.
   const road = String(templateId).startsWith('exp:') && String(jobId).includes('-');
-  // Everything offered since the 2026-12-25 maps is stirred too, and only it sees the parts added then (`added`): work already on offer keeps its place.
-  const fresh = NEW_MAPS.test(String(jobId)), stirred = roof || road || fresh;
-  const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = fresh ? all : all.filter((p) => !p.added); return list[(stirred ? stir(h) : h) % list.length]; };
+  // Everything offered since the 2026-12-25 maps is stirred too, and it sees the parts added up to its own batch (`added`): work already on offer keeps its place.
+  const batch = batchOf(jobId), stirred = roof || road || batch > 1;
+  const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
   return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
 }

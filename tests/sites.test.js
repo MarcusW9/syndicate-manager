@@ -228,13 +228,33 @@ test('work already on offer, or under way, keeps the map it had before the new p
   }
 });
 
+// The same for work offered on 2026-12-25, whose ids carry the letter b: taken from the code before the Docks' third batch, with
+// only that day's reworded labels and descriptions put in (the layouts are the same).
+const BEFORE_C = {
+  docks: '6ef75edc4b00d281',
+  oldTown: '0fae70ccadc0c33e',
+  nightMarket: '3fb76f1b8425e571',
+  heights: 'b7932a685cb670e9',
+  basin: 'fee291f657643826',
+};
+test('work offered with the letter b keeps its map too', () => {
+  for (const [d, was] of Object.entries(BEFORE_C)) {
+    const h = createHash('sha256');
+    for (let n = 1; n <= 150; n++) {
+      h.update(JSON.stringify(pickSite(d, `job-${n}b`))); h.update(JSON.stringify(pickSite(d, `job-${n}b:stop2`)));
+      for (let i = 1; i <= 5; i++) h.update(JSON.stringify(pickSite(d, `x${n}b-${i}`, `exp:${d}`)));
+    }
+    assert.equal(h.digest('hex').slice(0, 16), was, `${d}: a b id's map moved`);
+  }
+});
+
 test('new work gets every layout of its district, none of them much more than the rest', () => {
   for (const [d, plot] of Object.entries(PLOTS)) {
     const all = plot.approaches.length * plot.covers.length * targetsFor(plot, null).length, seen = {}, N = all * 60;
     for (let n = 1; n <= N; n++) { const v = Object.values(pickSite(d, `job-${n}${MAPS}`).parts).join('+'); seen[v] = (seen[v] ?? 0) + 1; }
     assert.equal(Object.keys(seen).length, all, `${d}: every layout comes up`);
     assert.ok(Math.max(...Object.values(seen)) < 60 * 1.7, `${d}: ${JSON.stringify(seen)}`);
-    if (['docks', 'oldTown'].includes(d)) assert.ok(all >= 36, `${d} has ${all} layouts`);
+    assert.ok(all >= ({ docks: 72, oldTown: 36 }[d] ?? 0), `${d} has ${all} layouts`);
   }
 });
 
