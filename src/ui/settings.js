@@ -15,6 +15,7 @@ import { state, V } from './view.js';
 import { STATS } from '../core/development.js';
 import { soundMode } from './sound.js';
 import { musicMode } from './music.js';
+import { lookChoices } from './lookpreviews.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -172,27 +173,17 @@ export function renderSettings() {
       <div class="riskcard">
         <p>Colours: <strong>${getPref('theme-red') ? 'red channel' : 'cyan'}</strong></p>
         <p class="muted small">Cyan is the standard look. Red channel turns the frame red (headings, lines, tabs) and keeps cyan for what is picked and for money. This only changes how the game looks, and is kept on this device, not in the save.</p>
-        <div class="segmented segmented--grid">
-          <button class="seg ${getPref('theme-red') ? '' : 'is-on'}" data-action="theme" data-id="cyan" aria-pressed="${!getPref('theme-red')}"><strong>Cyan</strong><span>Standard</span></button>
-          <button class="seg ${getPref('theme-red') ? 'is-on' : ''}" data-action="theme" data-id="red" aria-pressed="${getPref('theme-red')}"><strong>Red channel</strong><span>Red frame</span></button>
-        </div>
+        ${lookChoices('colours')}
       </div>
       <div class="riskcard">
         <p>Today: <strong>${getPref('today-classic') ? 'classic inbox' : getPref('today-desk') ? 'the desk' : 'the dispatcher'}</strong></p>
         <p class="muted small">The dispatcher highlights what needs an answer and lists unread reports separately. It shows the week in a row and your crews on the map. The desk shows the same as cards with a news log. The classic inbox lists every message as mail. This only changes how Today looks, and is kept on this device, not in the save.</p>
-        <div class="segmented segmented--grid">
-          <button class="seg ${!getPref('today-classic') && !getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="dispatch" aria-pressed="${!getPref('today-classic') && !getPref('today-desk')}"><strong>The dispatcher</strong><span>New</span></button>
-          <button class="seg ${!getPref('today-classic') && getPref('today-desk') ? 'is-on' : ''}" data-action="today-layout" data-id="desk" aria-pressed="${!getPref('today-classic') && getPref('today-desk')}"><strong>The desk</strong><span>Cards and a log</span></button>
-          <button class="seg ${getPref('today-classic') ? 'is-on' : ''}" data-action="today-layout" data-id="classic" aria-pressed="${getPref('today-classic')}"><strong>Classic inbox</strong><span>Every message</span></button>
-        </div>
+        ${lookChoices('today')}
       </div>
       <div class="riskcard">
-        <p>New fight look: <strong>${getPref('fight-look') ? 'on' : 'off'}</strong></p>
-        <p class="muted small">Shows jobs in the Docks, in Old Town and inside Glass Heights towers with small people in place of the round portraits, on a map seen from a slight tilt. Jobs everywhere else look the same as before. It is still being built. This only changes how fights look, and is kept on this device, not in the save.</p>
-        <div class="segmented segmented--grid">
-          <button class="seg ${getPref('fight-look') ? '' : 'is-on'}" data-action="fight-look" data-id="old" aria-pressed="${!getPref('fight-look')}"><strong>Off</strong><span>Portraits</span></button>
-          <button class="seg ${getPref('fight-look') ? 'is-on' : ''}" data-action="fight-look" data-id="new" aria-pressed="${!!getPref('fight-look')}"><strong>On</strong><span>Small people</span></button>
-        </div>
+        <p>Fights: <strong>${getPref('fight-look') ? 'small people (new fight look)' : 'portraits'}</strong></p>
+        <p class="muted small">The new fight look shows small people in place of the round portraits, on a map seen from a slight tilt. It covers most places: the streets of the five districts, rooftops, inside the towers and the Nines. Anywhere else keeps the portraits. It is still being built. This only changes how fights look, and is kept on this device, not in the save.</p>
+        ${lookChoices('fights')}
       </div>
       <div class="riskcard">
         <p>Fight sound: <strong>${{ on: 'on', big: 'big moments only', off: 'off' }[soundMode()]}</strong></p>

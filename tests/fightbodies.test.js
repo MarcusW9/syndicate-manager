@@ -1,5 +1,6 @@
 // The new fight look (Save > Look; slice 2 of drafts/PLAN-fight-look.md, 2026-12-22): small people on tilted tower floors. The browser half is
 // scripts/play-fight-look.mjs; here, what can be checked without one: who gets which map, everyone has a body, the file and the fading.
+import { lookChoices } from '../src/ui/lookpreviews.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -71,7 +72,9 @@ test('the camera on a tilted floor takes in the heights, and the sniper\'s windo
 test('the setting is a preference on the device, off until it is asked for', () => {
   const read = (f) => readFileSync(new URL(`../src/ui/${f}.js`, import.meta.url), 'utf8');
   assert.match(read('watch'), /tilt: getPref\('fight-look'\)/);
-  assert.match(read('settings'), /data-action="fight-look"/);
+  assert.match(read('settings'), /lookChoices\('fights'\)/);
+  assert.match(lookChoices('fights'), /data-action="fight-look" data-id="old" aria-pressed="true"/, 'portraits until it is asked for'); // the buttons moved to ui/lookpreviews.js, 2026-12-27
+  assert.match(lookChoices('fights'), /data-action="fight-look" data-id="new" aria-pressed="false"/);
   assert.match(read('actions'), /case 'fight-look'/);
   for (const f of ['fightbodies', 'fightrig', 'fightwear', 'tilt']) assert.doesNotMatch(read(f), /Math\.random/, f);
 });
