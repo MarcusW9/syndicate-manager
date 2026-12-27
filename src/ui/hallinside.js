@@ -8,6 +8,7 @@ import { PIECES, ROOMS, DORM, DORM_TIERS } from '../data/hallBuild.js';
 import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn } from '../core/hallrooms.js';
 import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, canUpgradeDorm, refundOf, hallMap } from '../core/hallbuild.js';
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
+import { isAway } from '../core/crew.js';
 import { money } from '../core/money.js';
 import { esc } from './shared.js';
 import { roomKey } from './roomArt.js';
@@ -59,6 +60,19 @@ export function buildingBoard(state, district, part, pick, { art = null } = {}) 
   return `<div class="hi-board ${art ? 'has-art' : ''}"><div class="hi-over">${add}<ol class="hi-floors">${rows}</ol>${art ? '<span class="hi-street" aria-hidden="true"></span>' : ''}</div></div>`;
 }
 
+/** Who a clinic or a canteen is working on today: everyone at home in the hall who is hurt, or tired, the worst first. */
+function helping(state, district, kind) {
+  const home = residents(state, district).filter((o) => !o.freelance && !isAway(state, o));
+  const by = (key) => home.filter((o) => (o.condition?.[key] ?? 0) > 0).sort((a, b) => b.condition[key] - a.condition[key]);
+  const names = (list) => list.map((o) => `<b>${esc(o.handle)}</b>`).join(', ');
+  if (kind === 'clinic') {
+    const hurt = by('injuryDays');
+    return hurt.length ? `Healing twice as fast: ${names(hurt)}.` : 'Nobody at home in this hall is hurt right now.';
+  }
+  if (kind === 'canteen') { const tired = by('fatigue'); return tired.length ? `Resting faster: ${names(tired)}.` : 'Nobody at home in this hall is tired right now.'; }
+  return '';
+}
+
 /** The side panel: the picked slot or floor, or the building as a whole. */
 export function buildingPanel(state, district, part, pick) {
   const hall = hallIn(state, district);
@@ -77,12 +91,15 @@ export function buildingPanel(state, district, part, pick) {
   const room = roomAt(hall, part, pick.slot);
   const where = `${floorName(slotFloor(pick.slot))}, ${pick.slot % ROOMS.perFloor ? 'right' : 'left'}`;
   if (!room) {
-    const rows = ROOM_KINDS().map((k) => {
+    // what can be built now first, then what can't yet and why; what the hall already has is one line at the end (2026-12-27)
+    const has = (k) => (hall.rooms ?? []).some((r) => r.kind === k);
+    const kinds = ROOM_KINDS().filter((k) => !has(k)).map((k) => ({ k, c: canBuildRoom(state, district, k, part, pick.slot) }));
+    const built = ROOM_KINDS().filter(has).map((k) => PIECES[k].name.toLowerCase());
+    const rows = [...kinds.filter((x) => x.c.ok), ...kinds.filter((x) => !x.c.ok)].map(({ k, c }) => {
       const p = PIECES[k];
-      const c = canBuildRoom(state, district, k, part, pick.slot);
       return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub hi-eff">${esc(p.effect ?? p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
     }).join('');
-    return `<p class="tx-intro">Empty · ${esc(where)}. Each hall can have one of each room. A room helps whoever lives in this hall, on days they're home; the cyber doc helps the whole tong.</p><ul class="hi-opts">${rows}</ul>`;
+    return `<p class="tx-intro">Empty · ${esc(where)}. Each hall can have one of each room. A room helps whoever lives in this hall, on days they're home; the cyber doc helps the whole tong.</p>${rows ? `<ul class="hi-opts">${rows}</ul>` : ''}${built.length ? `<p class="tx-intro hi-built">Already in this hall: ${esc(built.join(', '))}.</p>` : ''}`;
   }
   if (room.kind === 'dorm') {
     const who = sleepersOf(state, hall).get(room.id) ?? [];
@@ -100,7 +117,8 @@ export function buildingPanel(state, district, part, pick) {
   }
   const p = PIECES[room.kind];
   const rm = canRemoveRoom(state, district, room.id);
-  return `<p class="tx-intro"><b>${esc(p.name)}</b> · ${esc(where)}${room.day ? ` · built day ${room.day}` : ''}</p><p class="tx-intro hi-eff">${esc(p.effect ?? p.about)}</p>
+  const helps = helping(state, district, room.kind);
+  return `<p class="tx-intro"><b>${esc(p.name)}</b> · ${esc(where)}${room.day ? ` · built day ${room.day}` : ''}</p><p class="tx-intro hi-eff">${esc(p.effect ?? p.about)}</p>${helps ? `<p class="tx-intro">${helps}</p>` : ''}
     <div class="hi-act">${rm.ok ? `<button class="tx-btn tx-btn--ghost" data-action="room-remove" data-id="${esc(room.id)}">Take it out · ${esc(money(refundOf(room.kind)))} back</button>` : why(rm)}</div>`;
 }
 

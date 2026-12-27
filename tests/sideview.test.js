@@ -8,6 +8,7 @@ import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
 import { putRoom } from '../src/core/hallrooms.js';
 import { sideLayout, hallLife, renderSideView, floorButton, slotName } from '../src/ui/sideview.js';
+import { buildingPanel } from '../src/ui/hallinside.js';
 import { sideSpots, sideScene } from '../src/ui/sideart.js';
 
 /** Old Town at level 2 (the Room and the Flat): a work board and a clinic on the Room's ground floor, two dorms of four above
@@ -144,4 +145,30 @@ test('a raid today: the alarm, everyone able in armour with their weapon heading
   assert.match(scene, /class="pf-alert"/);
   s.raids[0].answer = 'paid';
   assert.equal(renderSideView(s, 'oldTown', 'room').raid, null, 'paid off: no alarm');
+});
+
+test('one room close up: a picked room fills the frame, with a way back out, and the clinic says who it heals', () => {
+  const s = hall();
+  Object.assign(s.crew[0].condition, { injury: 'serious', injuryDays: 5 });
+  const whole = renderSideView(s, 'oldTown', 'room');
+  assert.doesNotMatch(whole.scene, /is-in|class="sv-out"/);
+  assert.match(whole.scene, /data-short="Clinic"/); assert.match(whole.scene, /data-short="Dorm 1"/);
+  const { scene } = renderSideView(s, 'oldTown', 'room', { pick: 1 });
+  assert.match(scene, /class="sv-wrap is-in" data-in="room\|1"/);
+  assert.match(scene, /<button class="sv-out" data-action="room-pick" data-id="room\|1">‹ Whole building/, 'the same tap lets the room go');
+  const panel = buildingPanel(s, 'oldTown', 'room', { slot: 1 });
+  assert.match(panel, new RegExp(`Healing twice as fast: <b>${s.crew[0].handle}</b>`));
+  const board = renderSideView(s, 'oldTown', 'room', { pick: 0 });
+  assert.match(board.scene, /class="pf [^"]*is-else"/, 'nobody in another room can be tapped close up');
+});
+
+test('an empty room lists what can be built now first, then what can\'t and why; rooms the hall has are one line', () => {
+  const s = hall(); // level 2: a work board, a clinic and a canteen built
+  s.cash = 12500; // the stash and the lookout, not the den; the cyber doc needs level 3
+  const html = buildingPanel(s, 'oldTown', 'flat', { slot: 1 });
+  const names = [...html.matchAll(/<li class="hi-opt"><span><span class="tx-cap">([^<]+)/g)].map((m) => m[1]);
+  assert.deepEqual(names, ['Stash', 'Lookout', 'Den', 'Cyber doc']);
+  assert.equal((html.match(/data-action="room-build"/g) ?? []).length, 2);
+  assert.match(html, /Already in this hall: clinic, canteen, work board\./);
+  assert.doesNotMatch(html, /already has/);
 });

@@ -4,11 +4,11 @@
 // Clinic), one more hurt (their bunk), two worn out (asleep), two out on a job, one settling in, the rest about the rooms. Inside
 // the Room on a desktop, a person tapped (their card), the Flat, an empty room tapped (the rooms to build, ui/hallinside.js
 // buildingPanel) and a dorm (its fit-out);
-// the Room on a phone (and scrolled to the fire escape) and on its side; then the raid's day: the alarm, on a desktop (after they
+// the Room on a phone and on its side, whole and one room close up (its details on screen without scrolling); then the raid's day: the alarm, on a desktop (after they
 // have walked out) and on a phone; + Add a floor on the Flat (asked once, the new floor's left room then picked) and with too little money;
 // Wick's cyber eye, close (16-lens). Checks for page errors, unfilled text, short tap targets and sideways scroll of the page. A clip
 // of the walking about: <out>/side-walk.webm with --clip.
-// Run: node scripts/capture-side-view.mjs <out dir> [--clip]
+// Run: node scripts/capture-side-view.mjs <out dir> [--clip] [--only=08,11] (one run at a time: Vite allows one server per folder)
 import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
 import { placePost } from '../src/core/hallbuild.js';
@@ -21,6 +21,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
 const args = process.argv.slice(2);
 const out = `${args.find((a) => !a.startsWith('--')) ?? 'docs/screenshots/side-view'}/`.replace(/\/+$/, '/');
 const clip = args.includes('--clip');
+const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 mkdirSync(out, { recursive: true });
 
 let state = createNewGame({ seed: 11, startCrew: 'fresh' });
@@ -71,6 +72,19 @@ const open = async (p, building = 'room', save = state) => {
   await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
   await p.evaluate((id) => document.querySelector(`[data-action="hall-building"][data-id="${id}"]`).click(), building); await p.waitForTimeout(500);
 };
+// a room tapped on a small screen (2026-12-27): it fills the frame, and its details (`want`: the first thing to tap there) are on
+// screen without scrolling, clear of the top bar and the dock
+const near = async (p, name, id, want = '.hallpage__side p') => {
+  await vis(p, `[data-action="room-pick"][data-id="${id}"]`).click(); await p.waitForTimeout(400);
+  const r = await p.evaluate((sel) => {
+    const b = (q) => document.querySelector(q)?.getBoundingClientRect(), dock = b('.dock');
+    const w = b('.sv-wrap'), k = b('.sv-pick'), t = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect())[0];
+    return { full: k && k.width / w.width, tall: k && k.height / w.height, off: k && Math.abs(k.top - w.top - (w.height - k.height) / 2), top: t?.top, bottom: t?.bottom, floor: dock?.height ? dock.top : innerHeight };
+  }, want);
+  if (!(r.full > 0.9 && r.full < 1)) problems.push(`${name}: the room fills ${r.full} of the frame`);
+  if (!(r.tall > 0.85 && r.tall < 1 && r.off < 3)) problems.push(`${name}: the room is ${r.tall} of the frame's height, ${r.off}px off its middle`);
+  if (!(r.top > 0 && r.bottom <= r.floor)) problems.push(`${name}: ${want} is at ${Math.round(r.top)}-${Math.round(r.bottom)}, off a screen that ends at ${Math.round(r.floor)}`);
+};
 const check = async (p, name, vp) => {
   const text = await p.evaluate(() => document.querySelector('.hx')?.innerText ?? '');
   if (!text) problems.push(`${name}: no hall page`);
@@ -87,6 +101,7 @@ const check = async (p, name, vp) => {
 };
 try {
   const shot = async (vp, name, then = async () => {}, { building = 'room', motion = false, full = false, save = state, wait = 0 } = {}) => {
+    if (only && !only.includes(name.split('-')[0])) return;
     const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2 });
     p.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
     await p.emulateMedia({ reducedMotion: motion ? 'no-preference' : 'reduce' });
@@ -106,11 +121,14 @@ try {
   await shot(desk, '06-raid', async () => {}, { motion: true, save: raidDay, wait: 20000 });
   await shot(desk, '07-raid-still', async () => {}, { save: raidDay });
   await shot(phone, '08-phone', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { motion: true });
-  await shot(phone, '09-phone-escape', async (p) => { await p.evaluate(() => { const w = document.querySelector('.sv-wrap'); w.scrollLeft = w.scrollWidth; w.scrollIntoView({ block: 'start' }); scrollBy(0, -60); }); }, { motion: true });
+  await shot(phone, '09-phone-clinic', async (p) => { await near(p, '09-phone-clinic', 'room|1'); await p.locator('.sv-wrap .pf.is-hurt:not(.is-else) .pf-hit').first().click(); }, { motion: true });
   await shot(phone, '10-phone-full', async () => {}, { full: true });
-  await shot(phone, '11-phone-build', async (p) => { await vis(p, '[data-action="room-pick"][data-id="room|4"]').click(); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.hallpage__side').scrollIntoView({ block: 'start' })); });
+  await shot(phone, '11-phone-build', async (p) => { await near(p, '11-phone-build', 'room|4', '.hi-opt .tx-btn'); await p.locator('.sv-out').click(); await p.waitForTimeout(200); if (await p.locator('.sv-wrap.is-in').count()) problems.push('11-phone-build: no way back to the whole building'); await near(p, '11-phone-build', 'room|4', '.hi-opt .tx-btn'); });
   await shot(phone, '12-phone-raid', async (p) => { await p.evaluate(() => document.querySelector('.sv-wrap').scrollIntoView({ block: 'start' })); await p.evaluate(() => scrollBy(0, -60)); }, { save: raidDay });
   await shot(land, '13-landscape', async () => {}, { motion: true });
+  await shot(land, '13b-landscape-build', async (p) => { await near(p, '13b-landscape-build', 'room|4', '.hi-opt .tx-btn'); });
+  await shot({ width: 360, height: 700 }, '13c-small-dorm', async (p) => { await near(p, '13c-small-dorm', 'room|2'); await p.locator('.sv-wrap .pf.is-lie:not(.is-else) .pf-hit').first().click(); });
+  await shot({ width: 834, height: 1194 }, '13d-tablet-build', async (p) => { await vis(p, '[data-action="room-pick"][data-id="room|4"]').click(); });
   // + Add a floor (2026-12-11): one button over the Flat (two of three floors), asked once as Expand is; the new floor's left room
   // is then picked. Short of money: the button is off and says why. Then Wick's cyber eye, close.
   await shot(desk, '14-add-floor', async (p) => {
@@ -127,7 +145,7 @@ try {
     if (!(await p.locator('[data-action="floor-add"][disabled]').count())) problems.push('15-floor-short: the button is not off');
     if (await p.locator('[data-action="floor-add"][data-id="room"]').count()) problems.push('15-floor-short: the Room is as high as it goes, yet offers a floor');
   }, { building: 'flat', save: broke });
-  {
+  if (!only || only.includes('16')) {
     const p = await b.newPage({ viewport: desk, deviceScaleFactor: 3 });
     p.on('pageerror', (e) => problems.push(`16-lens: ${e.message}`));
     await p.emulateMedia({ reducedMotion: 'reduce' });

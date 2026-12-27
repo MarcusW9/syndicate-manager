@@ -83,7 +83,7 @@ export function onClick(e) {
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
     // A building's rooms (save v117; ui/hallinside.js, core/hallbuild.js buildRoom).
-    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
+    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; V.roomDue = !!V.roomPick; break; }
     case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
     case 'room-remove': {
       const p = V.roomPick; const r = hallIn(state, p?.district)?.rooms?.find((x) => x.id === id);

@@ -170,6 +170,9 @@ function sceneOf(floors) {
   return sceneCache.get(key);
 }
 
+/** One room close up: the units across the frame, and the wall left round the room (ui/sideart.js: a room is 620 × 340). */
+const ZOOM = { w: 660, pad: 20 };
+let lastIn = null; // the room last shown close up, so a redraw of the same room doesn't move in again
 const pct = (v, of) => +(v / of * 100).toFixed(3);
 
 /**
@@ -189,7 +192,9 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     const beds = sl.kind === 'dorm' || sl.kind === 'bunks' ? ` · ${sl.beds} ${sl.beds === 1 ? 'bed' : 'beds'}` : '';
     const word = sl.kind === 'spare' ? '+ Build a room' : `${slotName(sl)}${beds}`;
     const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
-    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" style="left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
+    const short = sl.kind === 'spare' ? '+ Build' : sl.kind === 'dorm' ? (sl.tier > 1 ? tierName(sl.tier) : `Dorm ${sl.n}`) : slotName(sl); // on a phone the building is small: a short name, and the whole room is the button
+    const box = `--rx:${pct(x, art.w)}%;--ry:${pct(y, art.h)}%;--rw:${pct(w, art.w)}%;--rh:${pct(h, art.h)}%`;
+    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" data-short="${esc(short)}" style="${box};left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
   }).join('');
   const nF = L.floors.length;
   const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
@@ -200,7 +205,7 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
     const svg = inside ? svg0.replace(/^<svg /, `<svg${inside} `) : svg0;
     const lie = pose === 'lie';
-    return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
+    return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}${room && L.spots[spot].room !== `f${room.f}${room.side}` ? ' is-else' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
       <button class="pf-hit" data-sv="pick" aria-label="${esc(`${op.handle}: ${where}`)}"></button>
       <span class="pf-card" hidden>${face(op, 'sm')}<span class="pf-card__t"><b>${esc(op.handle)}</b><small data-where>${esc(where)}</small></span><button class="tx-btn" data-action="open-op" data-id="${esc(op.id)}">Open ›</button></span></span>`;
   };
@@ -209,7 +214,13 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   const raid = life.raid;
   const alarm = raid ? '<span class="sv-wash" aria-hidden="true"></span>' : '';
   const banner = raid ? '<p class="sv-banner" role="status"><b>Raid today</b> <span>Everyone able is kitted up and out to hold the hall. The badly hurt stay in bed.</span></p>' : '';
-  const scene = `${banner}<div class="sv-wrap"><div class="sv-scene ${raid ? 'is-alarm' : ''}" style="--ar:${art.w / art.h};--ft:${FT}" data-floors="${nF}" data-w="${art.w}" data-h="${art.h}" data-treads="${STAIR_TREADS}" data-spots="${esc(JSON.stringify(walkable))}">
+  // the picked room, close up on a small screen (2026-12-27; styles.css "One room, close up"): the scene is drawn ZOOM units wide to
+  // the frame, moved so the room fills it, with the way back out over it (the same room-pick, which lets the room go)
+  const room = pick == null ? null : art.rooms.find((r) => r.slot.bay === pick);
+  const [zx, zy] = room ? [room.box[0] - ZOOM.pad, room.box[1] - ZOOM.pad] : [0, 0];
+  const close = room ? ` is-in" data-in="${esc(`${partId}|${pick}`)}" style="--zw:${pct(art.w, ZOOM.w)}%;--zl:${pct(-zx, ZOOM.w)}%;--zt:${pct(-zy, ZOOM.w)}%;--fx:${pct(zx, art.w)}%;--fy:${pct(zy, art.h)}%;--fs:${+(ZOOM.w / art.w).toFixed(4)}` : '';
+  const out = room ? `<button class="sv-out" data-action="room-pick" data-id="${esc(`${partId}|${pick}`)}">‹ Whole building</button>` : '';
+  const scene = `${banner}<div class="sv-wrap${close}">${out}<div class="sv-scene ${raid ? 'is-alarm' : ''}" style="--ar:${art.w / art.h};--ft:${FT}" data-floors="${nF}" data-w="${art.w}" data-h="${art.h}" data-treads="${STAIR_TREADS}" data-spots="${esc(JSON.stringify(walkable))}">
       <svg class="sv-art" viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${alarm}${floorsTags}${labels}${here.map(fig).join('')}</div></div>`;
   const all = [...here.map((h) => ({ op: h.op, where: h.where, hurt: h.state === 'hurt' })),
     ...Object.entries(life.at).filter(([, a]) => a.part !== partId).map(([id, a]) => ({ op: ops[id], where: `${buildingsOf(state, district).find((b) => b.id === a.part)?.name ?? 'Elsewhere'} · ${a.where}`, hurt: a.state === 'hurt', other: true })),
@@ -255,6 +266,9 @@ export function mountSideView(root) {
   const sc = root?.querySelector?.('.sv-scene');
   if (!sc || sc.dataset.awake) return;
   sc.dataset.awake = '1';
+  const wrap = sc.closest('.sv-wrap'), inside = wrap?.dataset.in ?? null;
+  if (inside && inside !== lastIn) wrap.classList.add('is-moving');
+  lastIn = inside;
   const W = +sc.dataset.w, H = +sc.dataset.h, nF = +sc.dataset.floors, TREADS = +sc.dataset.treads;
   const SP = JSON.parse(sc.dataset.spots);
   const els = [...sc.querySelectorAll('.pf')];
@@ -265,9 +279,14 @@ export function mountSideView(root) {
     if (!hit) return;
     const el = hit.closest('.pf'), card = el.querySelector('.pf-card'), open = card.hidden;
     sc.querySelectorAll('.pf-card').forEach((c) => { c.hidden = true; c.closest('.pf').classList.remove('is-picked'); });
-    const x = parseFloat(el.style.left) || 50; // keep the card inside the picture near its edges
-    card.style.setProperty('--cx', x < 18 ? '-12%' : x > 82 ? '-88%' : '-50%');
     card.hidden = !open; el.classList.toggle('is-picked', open);
+    if (!open) return;
+    // keep the card inside what shows of the picture: the whole building, or one room close up
+    const f = (wrap ?? sc).getBoundingClientRect();
+    card.style.margin = '0'; card.style.maxWidth = `${Math.floor(f.width - 12)}px`;
+    const c = card.getBoundingClientRect();
+    const dx = Math.max(f.left + 6 - c.left, Math.min(0, f.right - 6 - c.right)), dy = inside && getComputedStyle(wrap.querySelector('.sv-out')).display !== 'none' ? f.bottom - 6 - c.bottom : Math.max(0, f.top + 6 - c.top); // close up: along the foot, clear of the way back
+    card.style.margin = `0 0 ${-Math.round(dy)}px ${Math.round(dx)}px`;
   });
   if (stillMotion()) return;
   // ---- walking about (UI only)

@@ -141,7 +141,7 @@ export function renderHallPage(d) {
   // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
   // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
   const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
-  const planBox = bld ? `${sv.scene}<p class="sv-key small muted"><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
+  const planBox = bld ? `${sv.scene}<p class="sv-key small muted"><span>Tap a room to build or fit it out<span class="sv-key__who"> · tap someone for their card</span></span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -197,6 +197,7 @@ export function renderHallPage(d) {
   // Status: a raid first, then the buildings (each opens on Build) beside the ground outside.
   const bCards = `<ul class="hx-cards">${inside.map((p) => {
     const b = buildings.find((y) => y.id === p.id);
+    if (!b && x?.part === p.id) return `<li><button class="hx-card is-locked is-next" data-action="hall-tab" data-id="grow" aria-label="${esc(`${p.name}: see what it takes to expand, ${money(p.cost)}`)}"><span class="hx-card__top"><span class="tx-cap">${esc(p.name)}</span><span class="tx-why">${esc(lockedWord(p))} ›</span></span><span class="hx-card__about">${esc(p.about)}</span></button></li>`;
     if (!b) return `<li><div class="hx-card is-locked"><div class="hx-card__top"><span class="tx-cap">${esc(p.name)}</span><span class="tx-why">${esc(lockedWord(p))}</span></div><p class="hx-card__about">${esc(p.about)}</p></div></li>`;
     return `<li><button class="hx-card" data-action="hall-building" data-id="${esc(b.id)}" aria-label="${esc(`Open ${b.name}`)}"><span class="hx-card__top"><span class="tx-cap">${esc(b.name)}</span><span class="tx-go" aria-hidden="true">Open ›</span></span>
       <span class="hx-faces">${b.who.map((op) => face(op, 'sm')).join('') || '<span class="tx-sub">Nobody sleeps here</span>'}</span>
