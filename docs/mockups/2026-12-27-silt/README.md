@@ -7,4 +7,4 @@ of the Floating Timber Bridge), three kinds of cover (stilt homes, boats under r
 Uncle Po's Yard, the High Water Kitchen). Drawn in `src/ui/tiltSilt.js` to WORLD.md's "scarcity, not neon": only the port surveyors' things are new.
 
 Not finished: jobs already on offer must keep their old map, two tests in `tests/tiltstreet.test.js` still count five districts and expect a van, and
-nothing has been tried in a fight yet.
+no Silt job goes to Uncle Po's Yard or the High Water Kitchen yet (both jobs there have their own place). `in-a-fight.png`: two fights at 390×844.
