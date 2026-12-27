@@ -18,6 +18,7 @@
 import { buildShapes } from './hallBuild.js';
 import { placeSite } from './places.js';
 import { ROOFTOPS } from './rooftops.js';
+import { NINES_YARD } from './nines.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -1450,7 +1451,8 @@ export const MOOD_LOOK = {
 export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN), silt: SILT };
 
 const layouts = (key, plot) => plot.approaches.flatMap((a) => plot.covers.flatMap((c) => plot.targets.map((t) => ({ key, variant: `${a.id}+${c.id}+${t.id}`, site: assemble(plot, a, c, t) }))));
-/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. A rooftop's key is its jobs' district. */
+/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. A rooftop's key is its jobs' district.
+ *  Job maps only: a hall's plot and the Nines' yard (data/nines.js) are fight maps, with no target to reach, and have tests of their own. */
 export const allSites = () => [...Object.entries(SITES).flatMap(([key, base]) => (PLOTS[key] ? layouts(key, PLOTS[key]) : [{ key, variant: 'base', site: base }])),
   ...ROOFTOPS.flatMap((p) => layouts('oldTown', p))];
 
@@ -1481,6 +1483,7 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
     const parts = build.filter((b) => b.piece === 'part').flatMap((b) => hall.parts?.find((x) => x.id === b.id)?.shapes ?? []);
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
+  if (String(templateId).startsWith('exp:') && String(templateId).endsWith(':nines')) return NINES_YARD; // a journey's big fight in the Nines (core/expeditions.js)
   if (placeKind != null) return placeSite(placeKind, jobId, district);
   const roof = ROOFTOPS.find((p) => p.jobs.includes(templateId)), plot = roof ?? PLOTS[district];
   if (!plot) return SITES[district] ?? SITES.generic;

@@ -10,6 +10,7 @@
 // mountJourney keeps one running scene across redraws, and stops it when the page goes.
 
 import { GOALS } from '../data/expeditions.js';
+import { NAMES } from '../config/names.js';
 import { expeditionById, nextFight } from '../core/expeditions.js';
 import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
@@ -51,7 +52,7 @@ export function renderJourney(e, call = '') {
   return `
     <section class="jny ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
       <button class="btn btn--ghost jny__back" data-action="back">← ${esc(backLabel())}</button>
-      <div class="jny__head"><h1>Journey: ${esc(GOALS[e.goal].name.toLowerCase())}</h1><span>${esc(districtName(e.district))}</span></div>
+      <div class="jny__head"><h1>Journey: ${esc(GOALS[e.goal].name.toLowerCase())}</h1><span>${esc(NAMES.places[e.place] ?? districtName(e.district))}</span></div>
       <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} on the road in ${districtName(e.district)}`)}"></div>
       <div class="jny__side">
         <ol class="road jny__days" style="--days:${e.days}" aria-label="Day ${day} of ${e.days}">${strip}</ol>

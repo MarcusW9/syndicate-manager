@@ -1,0 +1,51 @@
+# Plan: the Nines
+
+2026-12-27. The owner liked the mockups (an outside view, a random maze run from the side, gangs on the stairs, neighbours who remember you, and a big fight in the workshops' yard) and asked how it goes into normal play. This is the answer, in steps that each play on their own.
+
+**The idea:** the Nines is somewhere a **journey** can go. Journeys already have up to three runners, small fights they always get past at the price of wounds, a big one that calls you, and a haul they carry home. The Nines adds the place, and later the maze, the gangs and the neighbours.
+
+## Where it is (draft canon, for the owner; not in `WORLD.md` yet)
+
+- **The Nines** (九座, nine towers; Cantonese check pending) is a walled block in Old Town: nine tenements that grew into one another until nobody could say where one stopped. It grew round **Tenement Block 9**, whose iron stairwell is already a landmark.
+- The Brass Anchor Society runs Old Town and calls it theirs. The Silver Fan Circle lends inside it, so its collectors wait on the stairs. That is the trouble; the Anchors never raid.
+- It is Old Town's own thing. The Hulk, a ship in the Silt, is a small place for later and not part of this plan.
+
+## The steps
+
+| Step | What the player gets | Size | State |
+| --- | --- | --- | --- |
+| 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built on `claude/nines-journey`** |
+| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | After the owner has played step 1 and says journeys are worth it |
+| 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | |
+| 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
+| 5. Balance and phones | Fair rewards, smooth on a real phone | Medium | |
+
+### Step 1, the yard
+
+- On a journey's plan, **The Nines** is a sixth place under Where, for all three goals. The code calls it a place (`EXPEDITION_PLACES`), standing in Old Town: the days between and the small fights are Old Town's.
+- The big fight is the Silver Fan with the White Paper Fan, whatever the goal, on the yard's own map (`data/nines.js`), in both fight looks.
+- It is harder than an Old Town journey, so what comes home is worth more. Numbers and how they were measured: `docs/sims/nines-2026-12-27.md`.
+
+### Step 2, the run
+
+- The road's days in the Nines become one run through a maze, seeded from the save and the journey, so it is the same if you look again.
+- `core/` decides the way, the rooms and what happens; `ui/` draws it. The pictures (about 1.3 MB) load only when someone goes in.
+- Every stop has **Turn back**: they come home with what they carry, as on any journey.
+- Left alone, the crew runs it on steady orders. Reduced motion steps from stop to stop.
+
+### Step 3, gangs and neighbours
+
+- One saved number for how the Nines feels about you, shown as three words: had enough of you, don't know you, on your side. It drifts back to the middle, as trust does.
+- Gangs at a stair or a crossing: fight (the small fights journeys have now), pay a toll, or a way round that depends on the neighbours. Social lowers the toll, stealth helps you slip past, medical helps with favours.
+- On your side, two neighbours join the big fight, and they can't be killed. The mockup's hall fights always ended in a win, which is the small-fight rule already.
+
+### Step 4, what it is worth outside
+
+Things you can't get elsewhere, not more cash: uncapped cash trips lifted the tong's margin far too much before (`maxOut` in `data/expeditions.js`).
+
+## For the owner
+
+1. The name and the canon above, and Tenement Block 9 as its first building.
+2. The shop signs: 麵 牙科 五金 玩具 修理 印刷 洗衣, 出口 over the north door, 安 on the shrine, 粥 on the cart. A Cantonese reader should check them.
+3. The plan's words in `EXPEDITION_PLACES` are Claude's draft.
+4. Should the Nines be always open, or come up about once a week as a tip from Auntie Fung? Step 1 leaves it always open.

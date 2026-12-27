@@ -1691,6 +1691,11 @@ function migrate(state) {
     // fight's runner may be one of them (`guest`). Nothing to fill: a job or a fight saved before this has had nobody turn up.
     state.version = 151;
   }
+  if (state.version === 151) {
+    // v152 (2026-12-27; DESIGN.md "The Nines"): a journey may have gone to a place by name (`place`, data/expeditions.js EXPEDITION_PLACES).
+    // Nothing to fill: every journey out before this is on its district's streets.
+    state.version = 152;
+  }
   repairCrewsOut(state);
   return state;
 }
