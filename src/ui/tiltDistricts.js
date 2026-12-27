@@ -12,6 +12,8 @@
 import { R, RR, P, L, C, E, op, times, choose, box } from './tiltdraw.js';
 import { tiles, grid } from './tilt.js';
 import { tallSign, aerial } from './tiltCity.js';
+import { techAt } from './tiltTech.js';
+import { stableTech, floatTech, hayTech, feedTech, boothTech, counterTech, railTech, viewPod, oddsHolo } from './tiltBasinTech.js';
 
 const CYAN = '#5ff5e6', TEAL = '#3de8d8', PINK = '#ff8098', HOT = '#ff3d5f', WARM = '#ffc865', AMBER = '#f2b544', GOLD = '#f2c85a', VIOLET = '#b48cff', PALE = '#dff7ff', LAMP = '#ffe6b0', RED = '#ff5a72', GREEN = '#5fe0a5';
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -212,7 +214,7 @@ const heights = {
 // ---- the Basin
 const TIN = ['#4a6a5c', '#35503f', '#86ab98'], WOOD = ['#7a5238', '#54371f', '#b58455'], HIDES = [['#6a4028', '#2a1a14'], ['#3a2c2a', '#14100f'], ['#8a5c36', '#3a2618'], ['#a8a096', '#5a544c']];
 /** A horse looking out over its half door: neck, head, ear, blaze. */
-const horse = (x, y, [c, m], s = 1) => P(`M${x - 2.4 * s} ${y + 4 * s}L${x - 1.6 * s} ${y - 1.6 * s}L${x - 0.4 * s} ${y - 3.6 * s}l${0.8 * s} ${1 * s}L${x + 3.4 * s} ${y + 1 * s}l${-0.4 * s} ${1.4 * s}L${x + 1.4 * s} ${y + 1.2 * s}L${x + 1.6 * s} ${y + 4 * s}Z`, c) + L(`M${x - 2.2 * s} ${y + 3.6 * s}L${x - 1.6 * s} ${y - 1.4 * s}L${x - 0.6 * s} ${y - 3 * s}`, m, 0.8 * s) + C(x + 0.7 * s, y - 0.8 * s, 0.35 * s, '#0b0d12');
+export const horse = (x, y, [c, m], s = 1) => P(`M${x - 2.4 * s} ${y + 4 * s}L${x - 1.6 * s} ${y - 1.6 * s}L${x - 0.4 * s} ${y - 3.6 * s}l${0.8 * s} ${1 * s}L${x + 3.4 * s} ${y + 1 * s}l${-0.4 * s} ${1.4 * s}L${x + 1.4 * s} ${y + 1.2 * s}L${x + 1.6 * s} ${y + 4 * s}Z`, c) + L(`M${x - 2.2 * s} ${y + 3.6 * s}L${x - 1.6 * s} ${y - 1.4 * s}L${x - 0.6 * s} ${y - 3 * s}`, m, 0.8 * s) + C(x + 0.7 * s, y - 0.8 * s, 0.35 * s, '#0b0d12');
 function stable({ x, y, w, h }, r, store) {
   const b = y + h, z = 17, f = b - z, n = Math.max(1, Math.round(w / 16)), k = w / n; let s = box(x, y, w, h, z, TIN[0], WOOD[1], TIN[2]) + L(times(w / 4, (i) => `M${x + 2 + i * 4} ${y - z}v${h}`), TIN[1], 0.7) + R(x - 1, y - z + h * 0.42, w + 2, 1.6, TIN[2]) + L(times(4, (i) => `M${x} ${f + 4 + i * 3.6}h${w}`), '#41290f', 0.5) + R(x - 1, f - 0.6, w + 2, 2.4, TIN[1]) + R(x - 1, f - 0.6, w + 2, 0.8, TIN[2]);
   for (let i = 0; i < n; i++) { const c = x + (i + 0.5) * k;
@@ -241,6 +243,7 @@ const basin = {
       s += P(`M${x - 9} -52L${x - 40 + d * 60} 4h96L${x + 9} -52Z`, '#ffdf9a', op(0.09)) + P(`M${x - 5} -52L${x - 10 + d * 60} 4h40L${x + 5} -52Z`, '#ffdf9a', op(0.09)) + L(`M${x - 2} -46L${x - 4} 3M${x + 2} -46L${x + 4} 3M${x - 2.4} -36h4.8L${x - 3} -24h6L${x - 3.6} -12h7.2`, '#6b5a4a', 1) + R(x - 11, -57, 22, 9, '#2a211c') + times(10, (i) => R(x - 10 + (i % 5) * 4.2, -56 + Math.floor(i / 5) * 4, 3.4, 3, i % 7 ? '#fff1c4' : '#ffdf9a'));
     s += R(-200, -14, 760, 17, '#33241c') + times(48, (i) => R(-198 + i * 16, -12, 12, 5, i % 3 ? '#5a3a22' : '#8a5a26') + R(-198 + i * 16, -5, 14, 3, ['#7a2c40', '#24605f', '#7a5c22'][Math.floor(i / 3) % 3])) + R(-200, -14, 760, 1, '#c98f50'); // the far rail's boards
     s += R(128, -46, 46, 25, '#59616f') + R(129, -45, 44, 23, '#120e10') + times(4, (j) => L(`M132 ${-40.6 + j * 4.8}h5M140 ${-40.6 + j * 4.8}h${13 + ((j * 5) % 8)}`, j === 1 ? GREEN : AMBER, 1.6) + L(`M163 ${-40.6 + j * 4.8}h6`, j === 1 ? GREEN : PINK, 1.6)) + R(134, -21, 2, 24, '#59616f') + R(166, -21, 2, 24, '#59616f'); // the tote
+    s += viewPod(62, -34, 34, 0.8) + viewPod(258, -36, 34, 0.7, VIOLET); // the viewing pods, over the far side of the course
     return s + R(-200, 1.6, 760, 1.6, '#1c1310');
   },
   ground({ site, r }) {
@@ -252,6 +255,7 @@ const basin = {
     s += P(bend(o, 9).filter((_, i) => i % 3).map(([x, y], i) => `M${x} ${y + (i % 2) * 3}a1 .7 0 0 1 1.8 0l-.5 .5h-.8Z`).join(''), '#553b25');
     for (const [k, c] of [[d - 0.4, 7], [-0.6, 8]]) { const p = bend(o, k), up = bend(o, k, c); s += L(trail(p), '#120e0c', 1.6, op(0.45)) + L(p.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x} ${y}V${r2(y - c)}`).join(''), '#c9c2b0', 1) + L(trail(up), '#f2ecdc', 1.5) + L(trail(bend(o, k, c - 1)), '#8f8878', 0.5); }
     s += R(60, 92, 1.4, 17, '#f2ecdc') + C(60.7, 90, 4, '#c9404a') + C(60.7, 90, 2.4, '#f2ecdc') + E(96, 156, 14, 2.6, '#251f1a') + E(208, 190, 16, 2.6, '#251f1a');
+    if (techAt('basin', Object.values(site.parts).join('-'), { x: 'odds', y: 0 })) s += oddsHolo(66, 12, horse);
     return s;
   },
   wall(site, a, y, w, Z, i) {
@@ -261,16 +265,16 @@ const basin = {
     return i % 2 ? R(x + 1, top + 1, k - 2, 13, '#3a2618') + times(4, (j) => R(x + 2.4 + j * ((k - 3) / 4), top + 2.4, (k - 8) / 4, 10, ['#b8404a', '#3f7f9c', '#c9a04a', '#5f9a6a'][j]) + R(x + 2.4 + j * ((k - 3) / 4), top + 6, (k - 8) / 4, 2, '#f2ecdc')) : C(x + k / 2, top + 6.6, 6, '#d8b060') + C(x + k / 2, top + 6.6, 5, '#f6f0de') + L(`M${x + k / 2} ${top + 6.6}l2.4 -3M${x + k / 2 - 3.4} ${top + 9}a4.4 4.4 0 0 1 6.8 0`, '#8a2436', 0.7) + R(x + 1, top + 14, k - 2, 1.6, '#c98f70'); // the weighing room: the jockeys' silks, and the scale's face
   },
   cover(q, { site, r, light, inside }) {
-    const { x, y, w, h } = q, part = site.parts.cover;
-    if (q.cls === 'sp-stable') { light(x + w / 2, y + h + 3, w * 0.55, 8, AMBER, 0.5); return ['stable', 17, stable(q, r, part === 'feed-stores'), { up: 1, fades: true, shade: 15 }]; }
-    if (q.cls === 'sp-desk') return ['counter', 9, counter(x, y, w, h, ['#8a6244', '#4a3020', '#d0a070'], AMBER), { fades: true }];
+    const { x, y, w, h } = q, part = site.parts.cover, tech = techAt('basin', Object.values(site.parts).join('-'), q);
+    if (q.cls === 'sp-stable') { light(x + w / 2, y + h + 3, w * 0.55, 8, AMBER, 0.5); return ['stable', 17, (tech ? stableTech(q, r, part === 'feed-stores', horse, HIDES) : stable(q, r, part === 'feed-stores')), { up: 1, fades: true, shade: 15 }]; }
+    if (q.cls === 'sp-desk') return ['counter', 9, tech ? counterTech(x, y, w, h) : counter(x, y, w, h, ['#8a6244', '#4a3020', '#d0a070'], AMBER), { fades: true }];
     if (q.cls !== 'sp-cover' || inside) return null;
-    if (part === 'horse-floats' && w >= 34) return ['float', 15, float(q, r), { up: 0, fades: true }];
-    if (w === 18 && h === 16) { light(x + w / 2, y + h + 3, 18, 7, AMBER, 0.6); return ['booth', 24, booth(x, y, w, h), { fades: true, shade: 18 }]; }
-    if (w === 27) return ['feed', 9, feedBin(x, y, w, h), { up: 2, fades: true }];
-    return ['hay', 11, hay(x, y, w, h, r), { fades: true }];
+    if (part === 'horse-floats' && w >= 34) return ['float', 15, tech ? floatTech(q, r, horse, HIDES) : float(q, r), { up: 0, fades: true }];
+    if (w === 18 && h === 16) { light(x + w / 2, y + h + 3, 18, 7, AMBER, 0.6); return ['booth', 24, tech ? boothTech(x, y, w, h) : booth(x, y, w, h), { fades: true, shade: 18 }]; }
+    if (w === 27) return ['feed', 9, tech ? feedTech(x, y, w, h) : feedBin(x, y, w, h), { up: 2, fades: true }];
+    return ['hay', 11, tech ? hayTech(x, y, w, h, r) : hay(x, y, w, h, r), { fades: true }];
   },
-  fence: (x1, x2, y) => { const n = Math.max(1, Math.round((x2 - x1) / 16)); return times(n + 1, (i) => R(r2(Math.min(x1 + (i * (x2 - x1)) / n, x2 - 1.8)), y - 13, 1.8, 13, '#d8d2c0') + R(r2(Math.min(x1 + (i * (x2 - x1)) / n, x2 - 1.8)) + 1.2, y - 13, 0.6, 13, '#8f8878')) + [12, 8, 4].map((k) => R(x1, y - k, x2 - x1, 1.4, '#f2ecdc') + R(x1, y - k + 1.4, x2 - x1, 0.5, '#7a7466')).join(''); },
+  fence: (x1, x2, y, tech = techAt('basin', 'rail', { x: x1 + x2, y })) => { if (tech) return railTech(x1, x2, y); const n = Math.max(1, Math.round((x2 - x1) / 16)); return times(n + 1, (i) => R(r2(Math.min(x1 + (i * (x2 - x1)) / n, x2 - 1.8)), y - 13, 1.8, 13, '#d8d2c0') + R(r2(Math.min(x1 + (i * (x2 - x1)) / n, x2 - 1.8)) + 1.2, y - 13, 0.6, 13, '#8f8878')) + [12, 8, 4].map((k) => R(x1, y - k, x2 - x1, 1.4, '#f2ecdc') + R(x1, y - k + 1.4, x2 - x1, 0.5, '#7a7466')).join(''); },
   stand({ site, of, put, light, perchHere, FEET }) {
     const q = of('sp-stand')[0], { x, y, w, h } = q, z = 44, b = y + h, f = b - z, t = y - z, [px] = site.points.perch, feet = f - 1.4; let s = R(x + 2, f, w - 4, z, '#33231a');
     s += times(3, (j) => { const v = f + 6 + j * 8; return R(x + 2, v, w - 4, 8, ['#2a1c14', '#3a271a', '#4a3322'][j]) + times((w - 8) / 3, (i) => C(x + 5 + i * 3, v + 3 + ((i + j) % 2), 1.1, ['#8a5a3a', '#6a4a52', '#4f6a6a', '#a07a4a'][(i * 7 + j * 3) % 4])) + R(x + 2, v + 6.4, w - 4, 1.2, '#c98f50'); }); // the tiers, and who is still in them
@@ -282,4 +286,7 @@ const basin = {
   },
 };
 
+export { HIDES };
+/** The Basin's older pieces, for the old-and-new sheet (scripts/mock-basin.mjs). */
+export const OLD = { stable, float, hay, feedBin, booth };
 export const DISTRICTS = { nightMarket: market, heights, basin };
