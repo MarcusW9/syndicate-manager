@@ -31,7 +31,7 @@ try {
     await p.reload(); await p.waitForTimeout(400);
     await vis(p, '[data-action="nav"][data-id="tong"]').click();
     await vis(p, '[data-action="tong-tab"][data-id="halls"]').click().catch(() => {});
-    await vis(p, `[data-action="hall-page"][data-id="${HOME_HALL}"]`).click();
+    await vis(p, `.tx-tr[data-action="hall-page"][data-id="${HOME_HALL}"]`).click();
     for (const [i, tab] of ['overview', 'crew', 'build'].entries()) {
       await vis(p, `[data-action="hall-tab"][data-id="${tab}"]`).click();
       await p.waitForTimeout(250);

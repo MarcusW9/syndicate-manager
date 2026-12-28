@@ -6773,11 +6773,28 @@ button.tx-hero__table { cursor: pointer; }
   .tx-lockrow { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 8px 14px; } .tx-lockrow .lmk { grid-row: 1 / 3; } .tx-lockrow .tx-why { grid-column: 2 / -1; text-align: left; }
 }
 .tx-bill { padding: 14px 16px; border: 1px solid #26252b; background: #131217; }
-.tx-bill h2 { margin: 0 0 6px; } .tx-bill h2::after { display: none; }
 .tx-bill p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 7px 0; border-top: 1px solid #222126; color: var(--muted); }
 .tx-bill b { font: 700 1.05rem var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
 .tx-bill .tx-bill__sum { color: var(--text); } .tx-bill .tx-bill__sum b { font-size: 1.25rem; color: #e2b257; }
-.tx-bill .tx-bill__note { padding: 0; border: 0; font-size: 0.86rem; } .tx-bill .tx-bill__note.tx-red { color: #e8766b; }
+
+/* How we stand (2026-12-28, ui/tongstand.js): four lines across, two by two on a tablet or a phone on its side, a list on a phone. */
+.ts { container: ts / inline-size; } .tx--tong .ts .jx-ph__pre { color: #e8e4e6; }
+.ts-lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #26252b; }
+.ts-lines > li { display: grid; background: #131217; }
+.ts-line { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px 10px 13px; border: 0; border-left: 3px solid #3d6f6a; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ts-line:hover, .ts-line:focus-visible { background: rgba(111, 184, 176, 0.07); }
+.ts-line.is-warn { border-left-color: var(--dsp-amber); } .ts-line.is-bad { border-left-color: #e8766b; } .ts-line.is-bad b { color: #ff9a8e; }
+.ts-line__t { flex: 1; min-width: 0; display: grid; gap: 3px; } .ts-line b { font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; } .ts-line small { font-size: 0.82rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.ts-line__go { flex: none; width: 12px; text-align: center; color: var(--dsp-teal); font-size: 1.05rem; }
+.ts .tx-bill { border-width: 1px 0 0; padding: 4px 16px 10px; } .ts .tx-bill p:first-child { border-top: 0; }
+@container ts (max-width: 1000px) { .ts-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ts-lines > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container ts (max-width: 520px) { .ts-lines { grid-template-columns: minmax(0, 1fr); } .ts-line { min-height: 58px; padding: 8px 14px 8px 11px; } }
+@container ts (min-width: 700px) { .ts .tx-bill { display: flex; justify-content: flex-end; gap: 10px 32px; padding: 10px 16px; } .ts .tx-bill p { border: 0; padding: 0; gap: 10px; } }
+@container ts (min-width: 1000.1px) { .ts-lines:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a hall in the list: its own building, small */
+.ts-pic { display: block; width: 128px; height: 96px; object-fit: cover; border: 1px solid #2f2d35; background: #0a0b0e; } .ts-pic.is-raid { border-color: #e8766b; }
+.tx-th--ours, .tx-tbl--ours .tx-tr { grid-template-columns: 128px minmax(0, 1fr) 150px 40px 110px 130px 16px; gap: 16px; }
+@container txl (max-width: 760px) { .tx-tbl--ours .tx-tr { grid-template-columns: 104px minmax(0, 1fr) auto; grid-template-areas: 'm n go' 'r r r'; gap: 8px 12px; } .tx-tbl--ours .ts-pic { grid-area: m; align-self: start; width: 104px; height: 78px; } }
 
 /* A phone: the picture is a strip and the words start under it, however many lines they take; an open message drops it. */
 @media (max-width: 699px) and (min-height: 520.1px) {

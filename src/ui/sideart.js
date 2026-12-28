@@ -263,7 +263,7 @@ function kit3(id, u) {
     let r = R(x + 10, F - 8, bw, 10, '#000', `opacity=".55" filter="url(#${id}-soft)"`);
     // under the lower berth: a bag, a box, slippers, a cup of noodles
     r += R(x + 40, F - 46, 70, 38, '#3b302a', 'rx="10"') + R(x + 40, F - 46, 70, 38, u('fold'), 'rx="10"') + P(`M${x + 52} ${F - 44}q24 -14 46 0`, 'none', 'stroke="#1d1714" stroke-width="3"');
-    r += R(x + 130, F - 40, 56, 32, '#6b5a2a') + R(x + 130, F - 40, 56, 32, u('foldH'), 'opacity=".5"') + R(x + 130, F - 40, 56, 3, '#8a7a4a') + T(x + 138, F - 18, 'FRAGILE', 8, '#3a2f14', 'font-weight="700"');
+    r += R(x + 130, F - 40, 56, 32, '#6b5a2a') + R(x + 130, F - 40, 56, 32, u('foldH'), 'opacity=".5"') + R(x + 130, F - 40, 56, 3, '#8a7a4a') + T(x + 138, F - 18, 'FRAGILE', 8, '#3a2f14');
     r += P(`M${x + 200} ${F - 10}h22v-7h-12zM${x + 226} ${F - 10}h22v-7h-12z`, '#d8dde2') + P(`M${x + 202} ${F - 14}h8M${x + 228} ${F - 14}h8`, 'none', 'stroke="#ff3d5f" stroke-width="2"');
     // the posts and rails, brushed steel
     r += R(x, top, 12, 300, u('metal')) + R(x + bw - 12, top, 12, 300, u('metal')) + R(x, top, bw, 8, u('metalV')) + R(x + 12, F - 202 - 36, bw * 0.46, 5, u('metalV'));

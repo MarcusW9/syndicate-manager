@@ -46,7 +46,7 @@ const shot = async (district, part, name, vp, state) => {
   await p.reload(); await p.waitForTimeout(500);
   const vis = (sel) => p.locator(sel).filter({ visible: true }).first();
   await vis('[data-action="nav"][data-id="tong"]').click();
-  await vis(`[data-action="hall-page"][data-id="${district}"]`).click();
+  await vis(`.tx-tr[data-action="hall-page"][data-id="${district}"]`).click();
   await p.evaluate((id) => document.querySelector(`[data-action="hall-building"][data-id="${id}"]`).click(), part); await p.waitForTimeout(250);
   const r = await p.evaluate(() => {
     const sc = document.querySelector('.sv-scene'), f = sc.getBoundingClientRect();

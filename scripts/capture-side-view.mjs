@@ -69,7 +69,7 @@ const open = async (p, building = 'room', save = state) => {
   await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, save);
   await p.reload(); await p.waitForTimeout(800);
   await vis(p, '[data-action="nav"][data-id="tong"]').click();
-  await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
+  await vis(p, '.tx-tr[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
   await p.evaluate((id) => document.querySelector(`[data-action="hall-building"][data-id="${id}"]`).click(), building); await p.waitForTimeout(500);
 };
 // a room tapped on a small screen (2026-12-27): it fills the frame, and its details (`want`: the first thing to tap there) are on

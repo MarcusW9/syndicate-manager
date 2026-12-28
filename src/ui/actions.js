@@ -273,6 +273,7 @@ export function onClick(e) {
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;
+    case 'roster-open': remember(action, id); goHome('runner'); V.crewFilter = 'all'; V.openRecruitId = null; V.openOperativeId = null; V.leadName = null; break; // Tong › How we stand: everyone (2026-12-28)
     case 'leads-open': remember(action, id); goHome('recruit'); V.openRecruitId = null; V.openOperativeId = null; break;
     case 'book': remember(action, id); V.screen = 'lore'; break;
     // A shortcut to a tab's home from a card elsewhere ("tab:sub"), e.g. Today's crews-out line → City › Map. A link, not a tab choice: Back returns.
@@ -355,7 +356,7 @@ export function onClick(e) {
     }
     // Building up a hall (ui/hallbuild.js, core/hallbuild.js).
     // A hall's page opens on its home tab whichever tab the link was on (ui/nav.js HOMES).
-    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
+    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = t.dataset?.tab ?? 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
     case 'build-hall': V.hallTab = 'build'; if (wideHall()) { V.hallPage = id; V.buildView = { ...newBuildView(id, V.hallInside ?? 'compound'), on: true }; break; } remember(action, id); goHome('hallBuild'); V.hallPage = id; V.hallInside = null; V.openOperativeId = null; V.buildView = { ...newBuildView(id, 'compound'), screen: true }; break;
     case 'build-cell': {
       const [x, y] = id.split(',').map(Number);

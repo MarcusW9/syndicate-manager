@@ -19,14 +19,14 @@ import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
 import { hallMark, raidWhen, hallRaid } from './raidcards.js';
 import { districtArt, districtBackdrop } from './districtArt.js';
-import { billDue } from '../core/week.js';
 import { DISTRICT_CARDS } from '../data/city.js';
 import { unseenGear } from '../core/gear.js';
-import { backroomWages, canOfferSeat, openSeats } from '../core/backroom.js';
+import { canOfferSeat, openSeats } from '../core/backroom.js';
 import { esc, cityName, face, statusChip, infoText, subTabs, gearUi, hallLabel } from './shared.js';
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
 import { renderBackOffice } from './backoffice.js';
+import { renderStand, hallPic } from './tongstand.js';
 import { NAMES } from '../config/names.js';
 
 // --- the hall page's wide layout and art (2026-11-09) ---
@@ -62,8 +62,8 @@ function renderHalls() {
   return `
     <section class="jx-panel tx-halls" aria-label="Our halls">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre">Our halls · </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
-      <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
-      <ul class="tx-tbl">${halls.map((h) => {
+      <div class="tx-th tx-th--ours" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
+      <ul class="tx-tbl tx-tbl--ours">${halls.map((h) => {
         const d = h.district;
         const who = residents(state, d);
         const heat = heatIn(state, d);
@@ -71,7 +71,7 @@ function renderHalls() {
         const live = !!raid && raid.answer !== 'paid' && !raid.done;
         const notes = [hallShut(state, d) ? `<span class="tx-warn">Shut until day ${h.shutUntil}</span>` : '', live ? `<span class="tx-red">Raid ${esc(raidWhen(raid))}</span>` : ''].filter(Boolean);
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d).replace(/^The /, ''))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
-          ${hallMark(h.district, { raid: live })}
+          ${hallPic(d, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
             <span class="tx-sub">${esc(sideOf(d))} · ${floorUsed(h)} of ${floorOf(h)} floor space used${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
@@ -284,7 +284,7 @@ export function renderTong() {
       ${infoText('tong', TONG_EXPLAINER)}
       ${tongRaids()}
       <div class="jx-head">${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury', unseenGear(state).length], ['office', NAMES.backOffice, ready]], tab)}</div>
-      ${tab === 'halls' ? `<div class="jx-cols tx-cols"><div class="tx-main">${body}</div><aside class="jx-side tx-side">${tongBill()}</aside></div>` : `<div class="tx-main">${body}</div>`}
+      <div class="tx-main">${tab === 'halls' ? renderStand() : ''}${body}</div>
     </div>`;
 }
 
@@ -312,17 +312,6 @@ function tongRaids() {
       </button>`).join('');
 }
 
-/** What Sunday takes: the same sum as the top bar's (core/week.js billDue), by what it is for. */
-function tongBill() {
-  const bill = billDue(state);
-  const elders = backroomWages(state);
-  const row = (name, n, cls = '') => `<p class="${cls}"><span>${name}</span><b>${esc(money(n))}</b></p>`;
-  return `<section class="tx-bill" aria-label="Due Sunday">
-        <h2 class="tx-cap">Due Sunday</h2>
-        ${row('Wages', bill.wages - elders)}${elders ? row('Elders', elders) : ''}${row('Rent', bill.rent)}${row('Total', bill.total, 'tx-bill__sum')}
-        <p class="tx-bill__note ${state.cash < bill.total ? 'tx-red' : ''}">${state.cash < bill.total ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
-      </section>`;
-}
 const totalBeds = () => (state.halls ?? []).reduce((n, h) => n + bedsOf(h), 0);
 const residentsTotal = () => (state.halls ?? []).reduce((n, h) => n + residents(state, h.district).length, 0);
 

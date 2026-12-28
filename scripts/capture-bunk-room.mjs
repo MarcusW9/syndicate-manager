@@ -34,7 +34,7 @@ try {
     await p.evaluate(([x, a]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); if (a) localStorage.setItem('syndicate-pref-hallart', '1'); }, [s, art]);
     await p.reload(); await p.waitForTimeout(600);
     await tap(p, '[data-action="nav"][data-id="tong"]');
-    await tap(p, '[data-action="hall-page"][data-id="oldTown"]');
+    await tap(p, '.tx-tr[data-action="hall-page"][data-id="oldTown"]');
     await tap(p, '[data-action="build-hall"][data-id="oldTown"]');
     if (await p.locator('[data-action="hall-building"]').count()) {
       for (const el of await p.locator('[data-action="hall-building"]').all()) { await el.click(); await p.waitForTimeout(300); if ((await p.locator('.bplan').innerHTML()).includes('Bunk') || true) break; }
