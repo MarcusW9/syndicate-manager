@@ -3741,7 +3741,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .scoutbar__track i.is-done { background: var(--accent-2); }
 .scoutbar__track i.is-now { background: var(--accent-2); opacity: 0.45; }
 
-/* Hall page tabs (2026-11-21): Overview · Crew · Build · Grow; the map is only on Build. */
+/* Hall page tabs (2026-11-21): Overview · Crew · Build (Grow until 2026-12-28); the map is only on Build. */
 .hallpage .subtabs { margin: 10px 0 8px; }
 .hallpage__cols.is-single { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
 .hallstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
@@ -5856,7 +5856,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
    A hall's own page as an instrument (2026-12-09; owner's pick B of docs/mockups/2026-12-08-hall-page/, with the switcher and Status).
    On Tong's `.jx.tx` look (`.hx-*`): the head (back, the switcher between our halls, the tabs, a status line); the hall's file (its
    district's street full width, 130px, then six readouts); Status (a compact raid, then the buildings as cards beside the ground
-   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), Grow (Expand and Buy as offers); Build keeps
+   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), no Grow tab since 2026-12-28; Build keeps
    the plan and its tools in a panel. At 1440x900 Status fits the first screen.
    --------------------------------------------------------------------------------------------------------------------------------- */
 .hx .hx-back { min-height: var(--tap); padding: 0 14px 0 0; background: none; border: 0; color: var(--dsp-teal); font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
@@ -5927,11 +5927,12 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hx-out li.is-locked .tx-cap { color: #8a8590; }
 .hx-out .tx-cap { font-size: 0.92rem; }
 .hx-def { margin: 0; padding: 8px 16px 12px; font-size: 0.8rem; color: var(--muted); }
-/* Grow */
-.hx-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
-.hx-offer .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hx-offer__act { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 16px 14px; }
-.hx-offer__act p { margin: 0; font-size: 0.84rem; color: var(--muted); max-width: 46ch; }
+/* Buy, by the rent on Status */
+.hx-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--dsp-hair); }
+.hx-buy p { margin: 0; flex: 1 1 240px; font-size: 0.88rem; color: var(--muted); }
+.hx-buy p b { color: var(--text); } .hx-buy p .tx-amber { color: var(--dsp-amber); }
+.hx-build .bsheet .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+.hx-build .bcard.is-next { padding: 0; opacity: 1; }
 /* Build: the plan and its tools, as before, in a panel */
 .hx .hx-build { max-width: none; padding: 0 0 14px; }
 .hx .hx-build .hallpage__cols { padding: 0 14px; }
@@ -5965,6 +5966,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
   .hx-file > .jx-ph { grid-column: 1 / -1; }
   .hx-file .cx-hero, .hx-file .cx-hero:has(.cx-hero__art) { min-height: 104px; padding-top: 8px; }
   .hx-file .cx-hero h2.nomargin { font-size: 1.15rem; }
+  .hx-buy { grid-column: 1 / -1; }
   .hx-file .cx-hero__side, .hx-file .hx-reads .tx-beds, .hx-file .hx-reads .tx-steps { display: none; }
   .hx-file .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; border-bottom: 0; border-left: 1px solid var(--dsp-hair); }
   .hx-file .hx-reads .cx-read { padding: 6px 10px; border-left: 1px solid var(--dsp-hair); align-content: center; }

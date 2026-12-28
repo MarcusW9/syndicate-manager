@@ -169,7 +169,7 @@ test('an empty room lists what can be built now first, then what can\'t and why;
   s.cash = 12500; // the stash and the lookout, not the den; the cyber doc needs level 3
   const html = buildingPanel(s, 'oldTown', 'flat', { slot: 1 });
   const names = [...html.matchAll(/<li class="hi-opt"><span><span class="tx-cap">([^<]+)/g)].map((m) => m[1]);
-  assert.deepEqual(names, ['Stash', 'Lookout', 'Den', 'Cyber doc']);
+  assert.deepEqual(names, ['Stash', 'Lookout', 'Den', 'Cyber doc', 'Bunks'], 'the two extra bunks too (2026-12-28), here ¥2,500 short');
   assert.equal((html.match(/data-action="room-build"/g) ?? []).length, 2);
   assert.match(html, /Already in this hall: clinic, canteen, work board\./);
   assert.doesNotMatch(html, /already has/);
@@ -200,4 +200,22 @@ test('the main building over a shop: its rooms start on the first floor, and a r
   const over = sideSpots(fl, { district: 'oldTown', part: 'room' }), plain = sideSpots(fl, { district: 'docks', part: 'room' });
   assert.ok(over.kerb.at[1] > over.drop.at[1]); assert.equal(plain.kerb, undefined);
   assert.equal(over.out0.at[1] - plain.out0.at[1], 250, 'the pavement is below the shop');
+});
+
+test('a raid\'s day: the shop under a main building is shut, its people gone; any other day they are there', () => {
+  for (const district of ['oldTown', 'nightMarket', 'basin']) {
+    const fl = [[{ kind: 'spare', bay: 0 }, { kind: 'spare', bay: 1 }]];
+    const open = sideScene(fl, 'sv', { district, part: 'room' }).svg, shut = sideScene(fl, 'sv', { district, part: 'room', shut: true }).svg;
+    assert.notEqual(open, shut, `${district}: the shutter is down`);
+    assert.doesNotMatch(shut, /undefined|NaN/);
+  }
+});
+
+test('the bunks in an empty room say where they go: a new dorm here, or the dorm with space, named', () => {
+  const s = hall();
+  assert.match(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /Bunks<.*once per hall · a new dorm in this room<.*data-action="beds-add"/);
+  s.halls[0].rooms.find((r) => r.part === 'flat' && r.kind === 'dorm').beds = 2;
+  assert.match(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /once per hall · added to the 2-bed dorm in the flat</);
+  s.halls[0].extraBeds = true;
+  assert.doesNotMatch(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /beds-add/);
 });

@@ -101,7 +101,7 @@ export function onClick(e) {
       if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
       return setState(next);
     }
-    case 'beds-add': return setState(addBeds(state, id));
+    case 'beds-add': return setState(addBeds(state, id, V.roomPick?.district === id && V.roomPick.slot !== 'floor' ? V.roomPick : null)); // a new dorm in the room picked
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
     case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
@@ -369,7 +369,7 @@ export function onClick(e) {
       V.buildView = built ? { ...V.buildView, slot: null, picked: built.id, cell: null, part: null, keep: null } : { ...V.buildView, slot: id, picked: null, cell: null, part: null, keep: null };
       break;
     }
-    case 'build-part': V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
+    case 'build-part': V.hallTab = 'build'; V.roomDue = V.screen !== 'hallBuild'; V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
     case 'build-keep': V.buildView = { ...V.buildView, keep: id, part: null, cell: null, picked: null }; break;
     case 'build-piece': V.buildView = { ...V.buildView, piece: id, picked: null, rot: 0 }; break;
     case 'build-tab': V.buildView = { ...V.buildView, tab: id, piece: null, slot: null, picked: null, cell: null }; break;

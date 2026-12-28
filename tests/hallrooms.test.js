@@ -244,3 +244,16 @@ test('the cyber doc: one in the whole tong, level 3; implants cost a quarter les
   assert.equal(s.cash, cash - buyPrice(s, 'reflex'));
   assert.equal(buyPrice(tong(), 'reflex'), priceOf('reflex'), 'no doc, the full price');
 });
+
+test('the two extra bunks start their dorm in the room they were bought in; a small dorm is filled first', () => {
+  let s = createNewGame({ seed: 5, startCrew: 'fresh' });
+  s.cash = 1e6;
+  const h = s.halls[0]; h.level = 2; h.rooms = []; h.floors = {};
+  layBeds(h, 4); syncHalls(s); // one full dorm
+  const at = { part: 'flat', slot: 3 };
+  const next = addBeds(s, 'oldTown', at);
+  assert.deepEqual(dormsOf(hallIn(next, 'oldTown')).map((r) => [r.part, r.slot, r.beds]), [['room', 0, 4], ['flat', 3, 2]]);
+  assert.equal(next.cash, 1e6 - ROOMS.extraCost, 'the same price');
+  s.halls[0].rooms.find((r) => r.kind === 'dorm').beds = 2;
+  assert.deepEqual(dormsOf(hallIn(addBeds(s, 'oldTown', at), 'oldTown')).map((r) => [r.part, r.beds]), [['room', 4]], 'the small dorm takes them');
+});

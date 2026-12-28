@@ -1,4 +1,4 @@
-// Capture (2026-11-21, the hall page in tabs): Old Town's hall at Overview, Crew, Build and Grow with a raid warned and
+// Capture (2026-11-21, the hall page in tabs): Old Town's hall at Overview, Crew and Build with a raid warned and
 // two runners out and due back, at 390x844 (full page), 844x390 and 1440x900. Run: node scripts/capture-hall-tabs.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { followHome } from '../src/core/raids.js';
@@ -32,7 +32,7 @@ try {
     await vis(p, '[data-action="nav"][data-id="tong"]').click();
     await vis(p, '[data-action="tong-tab"][data-id="halls"]').click().catch(() => {});
     await vis(p, `[data-action="hall-page"][data-id="${HOME_HALL}"]`).click();
-    for (const [i, tab] of ['overview', 'crew', 'build', 'grow'].entries()) {
+    for (const [i, tab] of ['overview', 'crew', 'build'].entries()) {
       await vis(p, `[data-action="hall-tab"][data-id="${tab}"]`).click();
       await p.waitForTimeout(250);
       await p.screenshot({ path: `${out}/0${i + 1}-${tag}-${tab}.png`, fullPage: tag !== 'landscape' });

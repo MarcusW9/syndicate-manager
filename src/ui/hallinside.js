@@ -5,7 +5,7 @@
 // since save v117 (core/hallrooms.js); the rules and prices are core/hallbuild.js. Markup only.
 
 import { PIECES, ROOMS, DORM, DORM_TIERS } from '../data/hallBuild.js';
-import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn } from '../core/hallrooms.js';
+import { buildingParts, floorsOf, floorRange, roomAt, slotFloor, roomsIn, dormsOf } from '../core/hallrooms.js';
 import { canBuildRoom, canRemoveRoom, canAddFloor, canAddBeds, canUpgradeDorm, refundOf, hallMap } from '../core/hallbuild.js';
 import { hallIn, residents, sleepersOf } from '../core/halls.js';
 import { isAway } from '../core/crew.js';
@@ -98,10 +98,15 @@ export function buildingPanel(state, district, part, pick) {
     const has = (k) => (hall.rooms ?? []).some((r) => r.kind === k);
     const kinds = ROOM_KINDS().filter((k) => !has(k)).map((k) => ({ k, c: canBuildRoom(state, district, k, part, pick.slot) }));
     const built = ROOM_KINDS().filter(has).map((k) => PIECES[k].name.toLowerCase());
-    const rows = [...kinds.filter((x) => x.c.ok), ...kinds.filter((x) => !x.c.ok)].map(({ k, c }) => {
+    // the hall's two extra bunks, once (2026-12-28; they were on the Grow tab): a small dorm takes them first, else they start one here
+    const bunk = hall.extraBeds ? null : canAddBeds(state, district), small = buildingParts(hall).flatMap((b) => dormsOf(hall).filter((r) => r.part === b.id)).find((r) => r.beds < ROOMS.dormBeds);
+    const bunks = !bunk ? '' : `<li class="hi-opt"><span><span class="tx-cap">Bunks</span><span class="tx-sub hi-eff">+${ROOMS.extraBeds} beds, once per hall · ${small ? `${ROOMS.dormBeds - small.beds < ROOMS.extraBeds ? 'one here, one in' : 'added to'} the ${small.beds}-bed dorm in ${esc((hallMap(district).parts?.find((x) => x.id === small.part)?.name ?? 'this hall').replace(/^The /, 'the '))}` : 'a new dorm in this room'}</span></span>${bunk.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(district)}" aria-label="${esc(`Add ${ROOMS.extraBeds} beds, ${money(ROOMS.extraCost)}`)}">${esc(money(ROOMS.extraCost))}</button>` : why(bunk)}</li>`;
+    const list = [...kinds.filter((x) => x.c.ok), ...kinds.filter((x) => !x.c.ok)].map(({ k, c }) => {
       const p = PIECES[k];
       return `<li class="hi-opt"><span><span class="tx-cap">${esc(p.name)}</span><span class="tx-sub hi-eff">${esc(p.effect ?? p.about)}</span></span>${c.ok ? `<button class="tx-btn" data-action="room-build" data-id="${esc(k)}" aria-label="${esc(`Build ${p.name}, ${money(p.cost)}`)}">${esc(money(p.cost))}</button>` : why(c)}</li>`;
-    }).join('');
+    });
+    const nOk = kinds.filter((x) => x.c.ok).length;
+    const rows = [...list.slice(0, nOk), ...(bunk?.ok ? [bunks] : []), ...list.slice(nOk), ...(bunk && !bunk.ok ? [bunks] : [])].join('');
     return `<p class="tx-intro">Empty · ${esc(where)}. Each hall can have one of each room. A room helps whoever lives in this hall, on days they're home; the cyber doc helps the whole tong.</p>${rows ? `<ul class="hi-opts">${rows}</ul>` : ''}${built.length ? `<p class="tx-intro hi-built">Already in this hall: ${esc(built.join(', '))}.</p>` : ''}`;
   }
   if (room.kind === 'dorm') {

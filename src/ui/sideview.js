@@ -18,6 +18,7 @@ import { isAway } from '../core/crew.js';
 import { PIECES, DORM_TIERS, ROOMS } from '../data/hallBuild.js';
 import { buildingsOf } from './hallbuild.js';
 import { floorName, floorUp } from './hallinside.js';
+import { shopUnder } from './sideskins.js';
 import { money } from '../core/money.js';
 import { sideScene, sideSpots, STAIR_TREADS } from './sideart.js';
 import { figure, buildGeo } from './figure.js';
@@ -184,7 +185,7 @@ const pct = (v, of) => +(v / of * 100).toFixed(3);
 export function renderSideView(state, district, partId, { pick = null } = {}) {
   const life = hallLife(state, district);
   const L = life.lay[partId] ?? { ...sideLayout(state, district, partId), spots: {} };
-  const art = sceneOf(L.floors, { district, part: partId }), up = floorUp(district, partId);
+  const art = sceneOf(L.floors, { district, part: partId, ...(life.raid && shopUnder({ district, part: partId }) ? { shut: true } : {}) }), up = floorUp(district, partId);
   const ops = Object.fromEntries(state.crew.map((o) => [o.id, o]));
   const here = Object.entries(life.at).filter(([, a]) => a.part === partId).map(([id, a]) => ({ op: ops[id], ...a }));
   const labels = art.rooms.map((r) => {

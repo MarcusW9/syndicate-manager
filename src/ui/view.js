@@ -27,7 +27,7 @@ export const V = {
   nameTab: null, // a name's page tab: null (the page's first: Overview from City, Deal from Leads) | 'overview' | 'deal' | 'career' (2026-12-16)
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
-  roomDue: false, // on a small screen, bring the picked room and its details into view after drawing
+  roomDue: false, // on a small screen, bring the picked room (or locked building) and its details into view after drawing
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
   pyramidTableDue: false, // under 900px the divisions sit under the table: a division picked there scrolls up to its table (2026-12-17)
   openMessageId: null,
@@ -50,7 +50,7 @@ export const V = {
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
-  hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
+  hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build'; kept across halls
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   roomPick: null, // the slot picked in that building (ui/hallinside.js): { district, part, slot: number | 'floor' }, or null
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }

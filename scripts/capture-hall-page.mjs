@@ -95,7 +95,7 @@ try {
   await shot(desk, '01-status-raid', []);
   await shot(desk, '02-status', [sw]);
   await shot(desk, '03-crew', [sw, tab('crew')]);
-  await shot(desk, '04-grow', [sw, tab('grow')]);
+  await shot(desk, '04-next', [sw, '.hx [data-action="build-part"]']);
   await shot(desk, '05-build', [sw, tab('build')]);
   await shot(desk, '06-inside', [sw, '[data-action="hall-building"]']);
   await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.sv-room.is-empty']);
@@ -103,12 +103,14 @@ try {
   await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
   await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.sv-room[aria-label^="Dorm"]']); // a dorm picked: its tier, the next one up
   await shot(desk, '07-crew-full', [tab('crew')]);
-  await shot(desk, '08-grow-home', [tab('grow')]);
+  await shot(desk, '08-next-home', ['.hx [data-action="build-part"]']);
   await shot(desk, '09-build-home', [tab('build')]);
   await shot({ width: 1280, height: 720 }, '10-small-desk-status', []);
   await shot(phone, '11-phone-status', [], true);
   await shot(phone, '12-phone-crew', [sw, tab('crew')], true);
   await shot(phone, '13-phone-inside', [sw, '[data-action="hall-building"]'], true);
+  await shot(phone, '14-phone-next', ['.hx [data-action="build-part"]']);
+  await shot(phone, '15-phone-status-calm', [sw], true);
   await shot(land, '21-landscape-status', [sw]);
   await shot(land, '22-landscape-inside', [sw, '[data-action="hall-building"]']);
 } finally { await b.close(); process.kill(-srv.pid); }

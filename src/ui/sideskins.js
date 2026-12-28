@@ -1,6 +1,7 @@
 // A hall's building from the side: the shell each district's hall wears (2026-12-27; drawn in the mockup docs/mockups/2026-12-27-tong-building):
 // the sky, the roof, the outer walls, the cut through them, the rooms' wallpaper and panelling, the street and the sign. ui/sideart.js
-// draws the building and its rooms, and hands each shell its brushes and measures as `k` (`k.part`: which building it is).
+// draws the building and its rooms, and hands each shell its brushes and measures as `k` (`k.part`: which building it is;
+// `k.shut`: a raid's day, the shop shut).
 
 /** The one building of a hall that stands over a shop, as data/sites.js says: the noodle shop, the market's stalls, the tack workshop. */
 export const shopUnder = ({ district, part } = {}) => part === 'room' && !!SKINS[district]?.shop;
@@ -27,7 +28,16 @@ const tall = (k, chars, c, ink, y0 = 330) => { const h = chars.length * 84 + 30,
 const lanterns = (k, x0, x1, y, dip, n, cs) => { let s = k.P(`M${x0} ${y}Q${(x0 + x1) / 2} ${y + dip * 2} ${x1} ${y}`, 'none', 'stroke="#141720" stroke-width="3"'); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, yy = y + 4 * dip * t * (1 - t), c = cs[i % cs.length]; s += glow(k, k.E(x, yy + 14, 24, 26, c), 0.6, 'glowS') + k.E(x, yy + 14, 12, 14, c) + k.R(x - 5, yy, 10, 3, '#2a1a10'); } return s; };
 const shopBase = (k, wall) => { const y = k.GROUND + 8; return k.R(k.L - 26, y, k.Rr - k.L + 52, 226, wall) + k.R(k.L - 26, y, k.Rr - k.L + 52, 16, '#0c0e13'); };
 const road = (k, y, c, lights) => k.R(0, y, k.W, k.H - y, c) + k.R(0, y, k.W, 5, '#4a5264') + lights.map(([x, col, w]) => glow(k, k.R(x, y + 8, w, k.H - y, col), 0.4)).join('');
-const person = (k, x, y, c, h = 118) => k.E(x, y - h + 15, 14, 16, '#c99a78') + k.P(`M${x - 15} ${y - h + 12}q15 -24 30 0v6h-30z`, '#16121a') + k.P(`M${x - 21} ${y - h + 34}h42l5 ${h * 0.4}h-52z`, c) + k.R(x - 16, y - h * 0.38, 13, h * 0.38, '#171a24') + k.R(x + 3, y - h * 0.38, 13, h * 0.38, '#171a24');
+/**
+ * Someone in a shop: a dark shape against its light, built like the runners (ui/figure.js: a big head, about 180 tall) but with no
+ * face or colour, so nobody takes them for one of the tong or tries to tap them. `hair`: 0 cropped, 1 a bun, 2 a cap, 3 long.
+ */
+const person = (k, x, y, hair = 0, left = false) => { const d = '#1b1019', f = left ? -1 : 1, X = (v) => x + f * v;
+  const body = k.P(`M${X(-22)} ${y - 96}Q${x} ${y - 112} ${X(20)} ${y - 96}L${X(25)} ${y - 40}H${X(-26)}z`, d) + k.R(x - 19, y - 44, 16, 40, d) + k.R(x + 3, y - 44, 16, 40, d) + k.E(X(-8), y - 4, 16, 6, d) + k.E(X(16), y - 4, 16, 6, d) + k.P(`M${X(14)} ${y - 90}Q${X(34)} ${y - 74} ${X(36)} ${y - 58}`, 'none', `stroke="${d}" stroke-width="12" stroke-linecap="round"`);
+  const head = k.E(x, y - 136, 32, 35, d) + k.E(X(32), y - 130, 5, 6, d) + ['', k.C(X(-22), y - 170, 13, d), k.P(`M${X(-34)} ${y - 142}Q${X(-30)} ${y - 178} ${X(4)} ${y - 176}Q${X(30)} ${y - 172} ${X(32)} ${y - 150}L${X(50)} ${y - 144}z`, d), k.P(`M${X(-33)} ${y - 144}Q${X(-46)} ${y - 110} ${X(-32)} ${y - 88}L${X(-8)} ${y - 100}z`, d)][hair];
+  return body + head + k.P(`M${X(8)} ${y - 169}Q${X(31)} ${y - 162} ${X(32)} ${y - 134}`, 'none', 'stroke="#ffb870" stroke-width="3" stroke-linecap="round" opacity=".55"'); };
+/** A raid's day: the shop is shut, its steel shutter down, the last of the light under it. */
+const shutter = (k, x, y, w, h, c = '#3a424c') => k.R(x, y, w, h, c) + k.P(Array.from({ length: Math.floor(h / 13) }, (_, i) => `M${x} ${y + 12 + i * 13}h${w}`).join(''), 'none', 'stroke="#000" stroke-opacity=".34" stroke-width="4"') + k.R(x, y, w, 7, '#0c0e13', 'opacity=".7"') + k.R(x + w / 2 - 26, y + h - 20, 52, 7, '#8a96a2', 'rx="3"') + k.R(x, y + h - 3, w, 3, '#ffb35a', 'opacity=".7"');
 
 export const SKINS = {
   oldTown: {
@@ -48,8 +58,9 @@ export const SKINS = {
     shop: (k) => { const y = k.GROUND + 8, b = y + 226; let s = shopBase(k, k.u('tile'));
       s += k.R(150, y + 62, 820, 150, '#2a1712') + k.R(150, y + 62, 820, 150, k.u('warm'), 'opacity=".9"') + k.E(560, y + 130, 520, 130, k.u('warmHot'), 'opacity=".6"');
       s += k.R(180, y + 80, 330, 50, '#8a2a24') + ['雲吞麵', '牛腩', '炸醬'].map((t, i) => k.T(196 + i * 110, y + 114, t, 28, '#ffe28a')).join('');
-      s += k.R(560, y + 150, 390, 14, '#c9a46a') + k.R(560, y + 164, 390, 48, '#7a4a30') + [610, 700].map((x) => k.R(x - 34, y + 118, 68, 32, '#9aa6b0', 'rx="4"') + k.R(x - 38, y + 114, 76, 6, '#d0d8de') + glow(k, k.P(`M${x} ${y + 112}q-22 -26 0 -46`, 'none', 'stroke="#fff" stroke-width="16"'), 0.45)).join('');
-      s += person(k, 800, y + 150, '#e6e0d2', 84) + [[300, '#3d6a8a'], [400, '#8a4a5a']].map(([x, c]) => person(k, x, b - 10, c)).join('') + [230, 480].map((x) => k.R(x - 24, b - 58, 48, 8, '#c9302a') + k.R(x - 18, b - 50, 6, 40, '#8a2420') + k.R(x + 12, b - 50, 6, 40, '#8a2420')).join('');
+      s += person(k, 820, y + 208, 2, true) + k.R(560, y + 150, 390, 14, '#c9a46a') + k.R(560, y + 164, 390, 48, '#7a4a30') + [610, 700].map((x) => k.R(x - 34, y + 118, 68, 32, '#9aa6b0', 'rx="4"') + k.R(x - 38, y + 114, 76, 6, '#d0d8de') + glow(k, k.P(`M${x} ${y + 112}q-22 -26 0 -46`, 'none', 'stroke="#fff" stroke-width="16"'), 0.45)).join('');
+      s += [230, 480].map((x) => k.R(x - 24, b - 58, 48, 8, '#c9302a') + k.R(x - 18, b - 50, 6, 40, '#8a2420') + k.R(x + 12, b - 50, 6, 40, '#8a2420')).join('') + person(k, 330, b - 4, 1) + person(k, 440, b - 4, 0, true);
+      if (k.shut) s += shutter(k, 150, y + 62, 820, 164);
       s += k.R(1010, y + 50, 150, 176, '#28343a') + k.R(1022, y + 62, 126, 164, '#36505a') + k.P(Array.from({ length: 11 }, (_, i) => `M1022 ${y + 74 + i * 14}h126`).join(''), 'none', 'stroke="#22343a" stroke-width="3"') + k.R(1200, y + 60, 150, 166, '#1c1410') + k.R(1212, y + 72, 126, 154, '#5a3a26') + k.T(1236, y + 128, '樓上', 34, '#ffd38a');
       for (let i = 0; i < 22; i++) s += k.P(`M${130 + i * 40} ${y + 16}h40l-6 44q-17 14 -34 0z`, i % 2 ? '#e8dcc6' : '#c9402e');
       return s + road(k, b, '#1c1d2a', [[300, '#ffb35a', 260], [1220, '#ff5a5a', 90]]); },
@@ -86,9 +97,10 @@ export const SKINS = {
     street: (k) => road(k, k.GROUND, '#241432', [[160, '#ff4fa0', 220], [800, '#30c8bc', 220], [1100, '#a060ff', 220]]),
     shop: (k) => { const y = k.GROUND + 8, b = y + 226; let s = shopBase(k, '#2c1638');
       [['#ff4fa0', '烤魷魚'], ['#ffb03a', '糖水'], ['#30c8bc', '生煎包'], ['#a060ff', '奶茶']].forEach(([c, t], i) => { const x = 120 + i * 318;
-        s += k.R(x, y + 66, 286, 160, '#3a1c30') + k.E(x + 143, y + 110, 210, 90, k.u('warmHot'), 'opacity=".75"') + k.R(x, y + 146, 286, 78, c, 'opacity=".85"') + k.R(x, y + 140, 286, 10, '#ffe8c8') + k.T(x + 143, y + 200, t, 42, '#1c0e28', 'text-anchor="middle"') + person(k, x + 210, y + 142, ['#e8e0d0', '#4a7a9a', '#d85a5a', '#e8e0d0'][i], 76) + [30, 76, 122].map((d) => k.R(x + d, y + 118, 34, 22, ['#c9302a', '#f2c86a', '#7ac08a'][(d / 46 | 0) % 3], 'rx="5"')).join('');
+        s += k.R(x, y + 66, 286, 160, '#3a1c30') + k.E(x + 143, y + 110, 210, 90, k.u('warmHot'), 'opacity=".75"') + person(k, x + 206, y + 226, (i * 3 + 2) % 4, i % 2 === 1) + k.R(x, y + 146, 286, 78, c) + k.R(x, y + 140, 286, 10, '#ffe8c8') + k.T(x + 143, y + 200, t, 42, '#1c0e28', 'text-anchor="middle"') + [30, 76, 122].map((d) => k.R(x + d, y + 118, 34, 22, ['#c9302a', '#f2c86a', '#7ac08a'][(d / 46 | 0) % 3], 'rx="5"')).join('');
+        if (k.shut) s += shutter(k, x, y + 66, 286, 160) + k.T(x + 143, y + 176, t, 42, c, 'text-anchor="middle" opacity=".8"');
         for (let j = 0; j < 7; j++) s += k.P(`M${x - 6 + j * 42.5} ${y + 20}h42.5l-4 48q-17 15 -34 0z`, j % 2 ? '#fff0e0' : c); });
-      s += [[380, '#7a4aa0'], [724, '#2a7a80'], [1060, '#a04a5a']].map(([x, c]) => person(k, x, b - 4, c, 128)).join('');
+      if (!k.shut) s += person(k, 392, b - 2, 3, true) + person(k, 728, b - 2, 0) + person(k, 1050, b - 2, 1, true);
       return s + road(k, b, '#241432', [[160, '#ff4fa0', 220], [480, '#ffb03a', 220], [800, '#30c8bc', 220], [1100, '#a060ff', 220]]); },
   },
   basin: {
@@ -111,6 +123,7 @@ export const SKINS = {
       s += k.R(150, y + 40, 760, 186, '#2a1a10') + k.E(530, y + 100, 480, 140, k.u('warmHot'), 'opacity=".65"');
       [230, 400, 570].forEach((x, i) => { s += k.R(x - 5, y + 130, 10, 96, '#8a6a44') + k.P(`M${x - 62} ${y + 96}q22 26 62 20q40 0 58 -34q14 8 6 26q-8 20 -24 26v44q-22 14 -40 0v-40q-46 0 -62 -42z`, ['#8a4a28', '#5a3020', '#a8683a'][i]) + k.P(`M${x - 50} ${y + 104}q40 22 100 -8`, 'none', 'stroke="#e0a868" stroke-width="4"'); });
       s += [690, 740, 790, 840].map((x, i) => k.P(`M${x} ${y + 40}v36q-22 34 0 54q22 -20 0 -54`, 'none', `stroke="${['#c8925a', '#8a4a28'][i % 2]}" stroke-width="8"`) + k.C(x, y + 132, 6, '#f2c84a')).join('') + k.R(660, y + 172, 240, 12, '#c8925a');
+      if (k.shut) s += shutter(k, 150, y + 40, 760, 186, '#4a4438');
       s += k.R(960, y + 50, 180, 176, '#3a5a48') + k.P(`M960 ${y + 50}l180 176M1140 ${y + 50}l-180 176`, 'none', 'stroke="#2a4436" stroke-width="12"') + k.R(960, y + 50, 180, 176, 'none', 'stroke="#2a4436" stroke-width="12"') + k.R(1200, y + 60, 130, 166, '#1c120a') + k.R(1212, y + 72, 106, 154, '#7a5434');
       return s + road(k, b, '#26241c', [[360, '#ffb35a', 400], [1480, '#e8ffd0', 60]]); },
   },

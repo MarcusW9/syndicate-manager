@@ -683,7 +683,7 @@ export function sideSpots(floors, place = {}) {
 /**
  * The building from the side. `floors`: bottom first, each [left, right], a slot `{ kind, beds, n }` (kind a room piece's id,
  * 'dorm' or 'spare'). Returns { w, h, svg, rooms, spots }: `rooms` each slot's box (picture units) with its floor and side;
- * `spots` as sideSpots gives them. `place`: { district, part }, whose shell it is drawn in (ui/sideskins.js; Old Town's without one).
+ * `spots` as sideSpots gives them. `place`: { district, part, shut (a raid's day: the shop shut) }, whose shell it is drawn in (ui/sideskins.js; Old Town's without one).
  */
 export function sideScene(floors, id = 'sv', place = {}) {
   SK = SKINS[place.district] ?? SKINS.oldTown;
@@ -693,7 +693,7 @@ export function sideScene(floors, id = 'sv', place = {}) {
   let s = defs(id, sectionPatterns(id) + SK.defs(id) + tierPatterns(id) + storeys.map((_, k) => `<clipPath id="${id}-cL${k}"><rect x="${left(k)[0]}" y="${left(k)[1]}" width="${left(k)[2]}" height="${RH}"/></clipPath><clipPath id="${id}-cR${k}"><rect x="${right(k)[0]}" y="${right(k)[1]}" width="${right(k)[2]}" height="${RH}"/></clipPath>`).join(''));
   const K3 = kit3(id, u);
   // ---- the district's shell: the sky, the roof, the outer walls (ui/sideskins.js)
-  const kit = { R, P, C, E, T, u, id, W, H, L, Rr, ROOF, TOP, GROUND, seeded, windowGrid, towers, storeys, part: place.part ?? 'room' };
+  const kit = { R, P, C, E, T, u, id, W, H, L, Rr, ROOF, TOP, GROUND, seeded, windowGrid, towers, storeys, part: place.part ?? 'room', shut: !!place.shut };
   s += SK.sky(kit) + SK.roof(kit) + SK.walls(kit);
   // ---- the rooms, storey by storey (top first)
   const rooms = [];
