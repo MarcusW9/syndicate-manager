@@ -1602,7 +1602,13 @@ export function startRound(b, rng) {
   // Run and gun (2026-12-19): until the van is in, the crew bounds, half of them running in the open while the other half covers, the halves
   // taking turns round by round (FIGHT.run). That is where the extra wounds come from.
   if (b.run) for (const r of b.runners) r.close = null; // a run moves on each round: whoever was in close (a counter) comes away with the crew
-  if (b.run && b.stage === 0) standing(b).forEach((r, i) => { if ((i + b.round) % 2 === 0) { r.inOpen = true; r.runSteps = (r.runSteps ?? 0) + 1; } }); // runSteps: the legs they have run (the map's bounding, fightmap.js)
+  if (b.run && b.stage === 0) {
+    const live = b.runners.filter((r) => !r.aboard && !r.withdrawn && !r.dead);
+    // Each leg is run from the place last reached (runAt becomes runFrom), so nobody runs back the way they came (fightmap.js runLayout).
+    for (const r of live) if (r.runAt) { r.runFrom = r.runAt; r.runWas = r.runSteps ?? 0; delete r.runAt; }
+    standing(b).forEach((r, i) => { if ((i + b.round) % 2 === 0) { r.inOpen = true; r.runSteps = (r.runSteps ?? 0) + 1; } }); // runSteps: the legs they have run (the map's bounding, fightmap.js)
+    const lay = b.spots?.van ? layoutFight(b, b.spots, { bound: true }).units : {}; for (const r of live) if (lay[r.id]) r.runAt = lay[r.id].from ?? lay[r.id].at;
+  }
   telegraph(b, rng);
   b.drawn = true;
   for (const e of b.enemies) if (e.knocked === b.round && !e.out && !e.fled && e.cover !== 'open') say('knock', 'knockedRound', { enemy: enemyName(e.kind, e.n, b.inside) }, { enemy: e.n, knocked: true }); // Knocked Back: its cover is a step worse this round
