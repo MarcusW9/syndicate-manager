@@ -5,6 +5,7 @@ import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
+import { lookNow, pickLook } from './lookpreviews.js';
 import { seeAgain, leaveJourney } from './journey.js';
 import { seeStopAgain, leaveRoad } from './jobroad.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
@@ -104,7 +105,7 @@ export function onClick(e) {
     case 'beds-add': return setState(addBeds(state, id, V.roomPick?.district === id && V.roomPick.slot !== 'floor' ? V.roomPick : null)); // a new dorm in the room picked
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
-    case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
+    case 'today-layout': pickLook('today', id); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
     case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
@@ -113,8 +114,8 @@ export function onClick(e) {
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
     case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
-    case 'theme': setPref('theme-red', id === 'red'); break;
-    case 'fight-look': setPref('fight-look', id === 'new'); break; // Save › Look: small people on tilted tower floors (2026-12-22)
+    case 'theme': pickLook('colours', id); break;
+    case 'fight-look': pickLook('fights', id); break; // Save › Look: small people on tilted tower floors (2026-12-22)
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'music-mode': setPref('music-off', id === 'off'); setPref('music-quiet', id === 'quiet'); musicChanged(); break; // Save › Look: music (2026-12-24, ui/music.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
@@ -265,6 +266,10 @@ export function onClick(e) {
     case 'crew-tab': V.crewTab = id; break;
     case 'needs-page': V.needsPage = Math.max(0, (V.needsPage ?? 0) + Number(id)); V.focusNext = { action: 'needs-page', id }; break;
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
+    case 'look-open': V.lookOpen = { kind: id, id: lookNow(id), still: false }; V.focusNext = { action: 'look-show', id: V.lookOpen.id }; break; // Save › Look's bigger pictures (ui/lookpreviews.js)
+    case 'look-show': if (V.lookOpen) V.lookOpen = { ...V.lookOpen, id, still: true }; break;
+    case 'look-close': V.focusNext = { action: 'look-open', id: V.lookOpen?.kind }; V.lookOpen = null; break;
+    case 'look-use': { const kind = V.lookOpen?.kind; if (!kind) break; pickLook(kind, id); if (kind === 'today') V.openMessageId = null; V.lookOpen = null; V.focusNext = { action: 'look-open', id: kind }; break; }
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'scout-key': V.scoutKeyOpen = true; break;
     case 'close-scout-key': V.scoutKeyOpen = false; break;

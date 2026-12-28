@@ -325,7 +325,7 @@ export function tiltedTowerSvg(site) {
     <rect x="${x - 16}" y="${y + 9}" width="32" height="2.4" fill="#4b5d7a"/><text class="sp-label sp-nexttower__label" x="${x}" y="${y - 18}" text-anchor="middle">NEXT TOWER</text></g>`;
 }
 
-/** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors and the streets of the districts drawn so far
+/** The new fight look (2026-12-22, `tilt`: ui/fightlook.js, the standard since 2026-12-28) covers the tower floors and the streets of the districts drawn so far
  *  (ui/tiltStreet.js STREETS); any other site keeps today's map. */
 const onRoof = (site) => site?.look === 'rooftop'; // data/rooftops.js, drawn by ui/tiltRoof.js in a street's layers
 const onStreet = (site) => !site?.inside && !!site?.parts && (STREETS.has(site.look) || onRoof(site));

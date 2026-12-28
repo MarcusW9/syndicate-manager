@@ -48,6 +48,7 @@ export const V = {
   needsPage: 0, // Roster › Leads and Wall: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
+  lookOpen: null, // Save › Look's bigger pictures: { kind, id, still } (ui/lookpreviews.js)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
   hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build'; kept across halls

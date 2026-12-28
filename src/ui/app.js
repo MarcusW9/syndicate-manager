@@ -38,6 +38,7 @@ import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
 import { renderRaidCallSheet } from './raidcards.js';
 import { renderFounding, renderSettings } from './settings.js';
+import { lookSheet } from './lookpreviews.js';
 import { esc, districtName, hallLabel, fillLine, pickLine, face, rootBack, cityName } from './shared.js';
 import { NAMES } from '../config/names.js';
 import { renderInbox, renderDesk, workWaiting } from './today.js';
@@ -86,6 +87,7 @@ export function mountApp(el, initialState) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
     if (e.key === 'Escape' && V.scoutKeyOpen) { V.scoutKeyOpen = false; render(); return; }
+    if (e.key === 'Escape' && V.lookOpen) { V.focusNext = { action: 'look-open', id: V.lookOpen.kind }; V.lookOpen = null; render(); return; }
     if (e.key === 'Escape' && V.cashOpen) { V.cashOpen = false; V.focusNext = { action: 'cash-today' }; render(); return; }
     if (e.key === 'Escape' && V.pickSlot) { V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; render(); }
     else if (e.key === 'Escape' && V.screen === 'city' && V.cityTab === 'map' && V.cityDistrict && !state.activeMission) { V.cityDistrict = null; render(); }
@@ -223,6 +225,7 @@ export function render() {
     ${renderBuzz()}
     ${renderRaidCallSheet()}
     ${cashSheet()}
+    ${V.lookOpen && V.screen === 'settings' ? lookSheet(V.lookOpen) : ''}
     ${scoutKeySheet(V.scoutKeyOpen)}
   `;
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });

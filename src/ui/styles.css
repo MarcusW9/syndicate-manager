@@ -6904,3 +6904,25 @@ button.tx-hero__table { cursor: pointer; }
 .is-spotted > .jrd__beam { animation: jrd-beam 1.7s ease-in-out; }
 @keyframes jrd-beam { 0% { opacity: 0; transform: translateX(90%); } 30% { opacity: 1; } 60% { opacity: 1; transform: translateX(-10%); } 100% { opacity: 0; transform: translateX(-90%); } }
 @media (prefers-reduced-motion: reduce) { .is-spotted > .jrd__beam { animation: none; } }
+
+/* Save › Look, seen before it is picked (2026-12-27, ui/lookpreviews.js): a picture on each choice, and a sheet that flips between them bigger. */
+.lookpick, .looksheet__tabs { grid-template-columns: 1fr 1fr; }
+.lookpick--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lookpic { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #0b0d11; border: 1px solid var(--line); }
+.lookpick .seg { align-content: start; padding: 6px 6px 10px; }
+.lookpick .seg .lookpic { max-width: 240px; margin-bottom: 6px; }
+.lookpick .seg.is-on .lookpic { border-color: var(--accent-2); }
+.looksheet { max-height: 94dvh; }
+.looksheet.is-still { animation: none; }
+.looksheet__body { display: grid; gap: 12px; }
+.looksheet .lookpic { width: auto; max-width: 100%; height: min(54dvh, 600px); margin: 0 auto; }
+.looksheet__tabs .seg { min-height: 48px; padding: 6px 8px; align-content: center; text-align: center; }
+.looksheet__says { margin: 10px 0; min-height: 2.9em; }
+.looksheet__side .btn { width: 100%; }
+@media (min-width: 640px) { .lookpick { max-width: 560px; } .looksheet__body { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; } .looksheet .lookpic { height: min(66dvh, 600px); } }
+@media (min-width: 640px) { .sheet.looksheet > * { max-width: 760px; } .looksheet__tabs { grid-template-columns: 1fr; } }
+@media (max-height: 480px) { .lookpick .seg .lookpic { max-width: 130px; } .looksheet__tabs { gap: 5px; } .looksheet__tabs .seg { min-height: 44px; padding: 3px 10px; } .looksheet__says { margin: 6px 0; min-height: 0; } .looksheet .lookpic { height: 72dvh; } }
+
+/* Said under the map when small people were too much for this device (2026-12-28, ui/fightlook.js). */
+.watch__slow { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--warn); background: #16181f; font-size: 0.9rem; }
+.watch__slow[hidden] { display: none; }
