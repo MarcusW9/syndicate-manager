@@ -203,7 +203,7 @@ Peak (Szeto).
 
 OTHER TONGS (2026-11-08): peers, not gangs; registered associations that compete for
 work and runners and never raid a hall. Styles: loud (animal or weapon + Hand/Fist), quiet
-(weather or hour + Society), corporate (initials + Holdings/Partners), street (a canon
+(weather or hour + Society), corporate (an office thing + Holdings/Partners), street (a canon
 place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. The Brass
 Anchor Society stands beside the ladder, not on it; on the first Monday of each month its
 elders rank the city's runners on ability, recent form and fame. It is only their opinion,

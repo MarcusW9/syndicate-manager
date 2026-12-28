@@ -31,7 +31,7 @@ const DAYS_PER_SEASON = 364;
 const absWeek = (day) => Math.floor((day - 1) / 7);
 const isSeasonEnd = (day) => (day - 1) % DAYS_PER_SEASON === DAYS_PER_SEASON - 1; // the Sunday before a new season
 const takenNames = (state, r) => new Set([...r.cards.map((c) => c.name), ...(state.crew ?? []).map((o) => o.name)]);
-const slug = (name) => name.toLowerCase().replace(/&/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const slug = (name) => name.replace(/^\w+ \w+(?= )/, (first) => NAMING.corporate.ids[first] ?? first).toLowerCase().replace(/&/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 
 function shuffle(rng, list) {
   const a = [...list];
