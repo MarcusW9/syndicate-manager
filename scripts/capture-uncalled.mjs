@@ -56,7 +56,7 @@ try {
   p.on('pageerror', (e) => console.error('page error', e.message));
   const load = async (st) => {
     await p.goto(`http://localhost:${port}/`);
-    await p.evaluate(([x, look]) => { localStorage.clear(); if (look) localStorage.setItem('syndicate-pref-fight-look', '1'); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, [st, newLook]);
+    await p.evaluate(([x, look]) => { localStorage.clear(); localStorage.setItem('syndicate-pref-fight-look', look ? '1' : '0'); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, [st, newLook]);
     await p.reload(); await p.waitForTimeout(2500);
   };
   const has = async (sel) => (await p.locator(sel).filter({ visible: true }).count()) > 0;
