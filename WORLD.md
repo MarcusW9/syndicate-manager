@@ -464,7 +464,7 @@ The Silt is being taken slowly, on paper first: weekly survey drones, a reclamat
 
 #### Places
 
-- **Uncle Po's Yard:** battery packs stacked above the high-water mark. Kids are told not to touch anything blue.
+- **Uncle Po's Yard:** battery packs stacked above the high-water mark. Kids are told not to touch anything blue. Salvaged packs are washed in his rinse tank before anyone opens them.
 - **The Pump House:** the closest thing to a civic centre. Someone is always repairing it.
 - **Herons:** fishing droids the water families build from crane legs, oil drums and downed survey drones.
 - **High Water Kitchen:** a communal kitchen built higher than everything around it. When the tide or a storm cuts the streets, people eat there.
