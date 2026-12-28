@@ -422,6 +422,7 @@ function sync(state, { animate, seen = 0 }) {
   // Before the first step: the brief, until the run starts.
   if (!items.length) { if (!feed.childElementCount) feed.innerHTML = `<p class="wf-brief">${ui.esc(ui.brief(state))}</p>`; }
   else feed.querySelector('.wf-brief')?.remove();
+  const landing = new Set(); // whose wound is part of a scene still to play: it shows when it happens there
   for (const item of fresh) {
     const node = document.createElement('div');
     node.innerHTML = itemHtml(ui, item, animate);
@@ -434,12 +435,19 @@ function sync(state, { animate, seen = 0 }) {
       const plan = live.plan;
       const host = el.querySelector('.watch__map');
       const cue = item.cue?.standby ? { ...item.cue, standbyOp: opsOf(state, [item.cue.standby])[0] } : item.cue;
+      const acted = duel && plan.acts(cue); // on a tower floor of small people they act it out, with the dice over whoever rolls (ui/runscenes.js)
+      if (acted) {
+        if (cue.hurt) landing.add(cue.actor);
+        const over = () => { if (cue.hurt) plan.hurt(cue.actor, cue.hurt); };
+        live.chain = live.chain.then(async () => { if (!(await plan.act(cue, duel))) { await playDuel(host, duel, ui.esc, () => speed); await plan.play(cue); } }).then(over, over);
+        continue;
+      }
       if (duel) live.chain = live.chain.then(() => playDuel(host, duel, ui.esc, () => speed)).catch(() => {});
       if (item.type === 'phase') live.zone = item.zone;
       live.chain = live.chain.then(() => (item.type === 'phase' ? plan.enter(item.zone) : item.type === 'card' || (item.type === 'note' && item.cue) ? plan.play(cue) : null)).catch(() => {});
     }
   }
-  for (const e of am.events ?? []) if (e.injury) live.plan.hurt(e.injury.id, e.injury.severity);
+  for (const e of am.events ?? []) if (e.injury && !landing.has(e.injury.id)) live.plan.hurt(e.injury.id, e.injury.severity);
   live.plan.posts(guardPosts(am)); // the guards still ahead, on their posts
   if (fresh.length && follow) autoScroll(feed.lastElementChild, animate && speed === 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   else if (fresh.length) {
@@ -570,7 +578,7 @@ function schedule(state, ms) {
  *  decisions are never skipped: when the run waits for the player there is no timer, and a tap on a spot keeps its own action. */
 function skipWait(me, e) {
   if (live !== me || e.target.closest('[data-action], button, a')) return;
-  skipDuel(me.el.querySelector('.watch__map'));
+  skipDuel(me.el.querySelector('.watch__map')); me.plan.skip();
   if (!me.timer || !me.fire) return;
   clearTimeout(me.timer);
   me.timer = null;

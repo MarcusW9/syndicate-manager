@@ -15,7 +15,7 @@ import { rollNeed } from '../core/squad.js';
 /** What the die must show (2026-12-10): the plan's own number (core/squad.js rollNeed), so the plan's
  *  "needs 7 or more on the die" and the live roll agree. need is the total the roll had to reach. */
 export const dieNeed = (value, need) => rollNeed(value, need - 10);
-const needWords = (n) => (n >= 20 ? 'a 20' : `${n} or more`);
+export const needWords = (n) => (n >= 20 ? 'a 20' : `${n} or more`);
 
 /** The dice behind a line, shown on tap: the die first, the sum after (feed, report). */
 export function rollDetailText(r) {
@@ -74,12 +74,15 @@ export function duelFor(item, ops, seed = '') {
   return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger };
 }
 
+/** The roll in words, for a screen reader (the face-off here and the tag of ui/runscenes.js). */
+export const duelLabel = (d) => `${d.me.handle} against ${d.foe.name}: ${d.stat ? statLabel(d.stat) : 'Roll'} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'made it' : 'missed'}`;
+
 /** The face-off's markup (its parts animate by class; .is-win / .is-lose land the result). */
 export function duelHtml(d, esc) {
   const foeArt = d.foe.op ? portrait(d.foe.op, { size: 64 }) : `<svg class="duel__glyph" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">${GLYPH[d.foe.glyph] ?? GLYPH.crisis}</svg>`;
   const statName = d.stat ? statLabel(d.stat) : 'Roll';
   return `
-    <div class="duel ${d.danger ? 'duel--danger' : ''}" role="status" aria-label="${esc(`${d.me.handle} against ${d.foe.name}: ${statName} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'made it' : 'missed'}`)}">
+    <div class="duel ${d.danger ? 'duel--danger' : ''}" role="status" aria-label="${esc(duelLabel(d))}">
       <div class="duel__side duel__side--me"><span class="duel__face">${portrait(d.me, { size: 64 })}</span><b>${esc(d.me.handle)}</b></div>
       <div class="duel__mid">
         <span class="duel__stat">${esc(statName)} roll</span>
