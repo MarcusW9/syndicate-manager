@@ -60,7 +60,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message + (e.stack ? `\n${e.stack.split('\n').slice(0, 4).join('\n')}` : '')));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
     await page.goto(`http://localhost:${port}/`);
-    await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); if (on) localStorage.setItem('syndicate-pref-fight-look', '1'); }, [JSON.stringify(s), !old]);
+    await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'); }, [JSON.stringify(s), !old]);
     await page.reload();
     const seen = { tilt: 0, fight: 0, walk: 0, bodies: 0, noBody: new Set(), acts: new Set(), cut: new Map() };
     const snap = (tag) => page.locator('.watch__map').first().screenshot({ path: join(shots, `${name}-${tag}.png`), timeout: 3000 }).catch(() => {});

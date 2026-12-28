@@ -116,7 +116,7 @@ await page.addInitScript(([state, watch, look]) => {
   localStorage.setItem('syndicate-active-slot', '1');
   localStorage.setItem('syndicate-slot-1', state);
   localStorage.setItem('syndicate-pref-fight-watch', watch ? '1' : '0');
-  if (look) localStorage.setItem('syndicate-pref-fight-look', '1');
+  localStorage.setItem('syndicate-pref-fight-look', look ? '1' : '0');
 }, [JSON.stringify(save), pace === 'watch', newLook]);
 if (special || knots || effect) await page.addInitScript((p) => { window.__stagePreview = p; }, { ...(effect ? { effect } : {}), ...(special ? { special } : {}), ...(knots ? { knots: knots === 'none' ? [] : knots.split(',') } : {}) });
 if (sound) await page.addInitScript(() => {

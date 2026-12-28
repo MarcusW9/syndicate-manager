@@ -6879,3 +6879,7 @@ button.tx-hero__table { cursor: pointer; }
 @media (min-width: 640px) { .lookpick { max-width: 560px; } .looksheet__body { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; } .looksheet .lookpic { height: min(66dvh, 600px); } }
 @media (min-width: 640px) { .sheet.looksheet > * { max-width: 760px; } .looksheet__tabs { grid-template-columns: 1fr; } }
 @media (max-height: 480px) { .lookpick .seg .lookpic { max-width: 130px; } .looksheet__tabs { gap: 5px; } .looksheet__tabs .seg { min-height: 44px; padding: 3px 10px; } .looksheet__says { margin: 6px 0; min-height: 0; } .looksheet .lookpic { height: 72dvh; } }
+
+/* Said under the map when small people were too much for this device (2026-12-28, ui/fightlook.js). */
+.watch__slow { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--warn); background: #16181f; font-size: 0.9rem; }
+.watch__slow[hidden] { display: none; }

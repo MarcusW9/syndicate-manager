@@ -60,7 +60,7 @@ let bad = 0;
 async function open(save, look, size) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, ...(calm ? { reducedMotion: 'reduce' } : {}) }), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://localhost:${port}/`);
-  await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); if (on) localStorage.setItem('syndicate-pref-fight-look', '1'); }, [save, look === 'new']);
+  await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'); }, [save, look === 'new']);
   return { ctx, page, errors };
 }
 const watch = async (page) => { const b = page.locator('[data-action="fs-pace"][data-id="watch"]').first(); if (await b.isVisible().catch(() => false)) await b.click(); };

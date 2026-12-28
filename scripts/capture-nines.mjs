@@ -24,7 +24,7 @@ async function open(viewport, state, look = false) {
   const c = await b.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true }), p = await c.newPage();
   p.on('pageerror', (e) => console.log('page error:', e.message));
   await p.goto('http://localhost:5193/');
-  await p.evaluate(([x, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); if (on) localStorage.setItem('syndicate-pref-fight-look', '1'); }, [state, look ? 'on' : '']);
+  await p.evaluate(([x, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'); }, [state, look ? 'on' : '']);
   await p.reload(); await p.waitForTimeout(700);
   return p;
 }

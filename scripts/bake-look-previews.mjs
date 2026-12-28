@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const OUT = new URL('../src/ui/art/look/', import.meta.url).pathname, root = new URL('..', import.meta.url).pathname, [W, H] = LOOK_SIZE;
 mkdirSync(OUT, { recursive: true });
-const PREFS = { colours: { cyan: {}, red: { 'theme-red': 1 } }, today: { dispatch: {}, desk: { 'today-desk': 1 }, classic: { 'today-classic': 1 } }, fights: { old: {}, new: { 'fight-look': 1 } } };
+const PREFS = { colours: { cyan: {}, red: { 'theme-red': 1 } }, today: { dispatch: {}, desk: { 'today-desk': 1 }, classic: { 'today-classic': 1 } }, fights: { old: { 'fight-look': 0 }, new: { 'fight-look': 1 } } };
 const start = createNewGame({ seed: 5, startCrew: 'fresh' });
 const out = sendExpedition(start, { goal: 'cash', district: 'docks', crewIds: start.crew.slice(0, 3).map((o) => o.id) });
 let fight = out; while (!expeditionById(fight, out.expeditions.active[0].id).waiting) fight = advanceDay(fight);
@@ -23,7 +23,7 @@ try {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 }), p = await c.newPage();
     const nav = async (sel) => { await p.evaluate((q) => document.querySelector(q).click(), sel); await p.waitForTimeout(400); };
     await p.goto('http://localhost:5194/');
-    await p.evaluate(([x, prefs]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); for (const k in prefs) localStorage.setItem(`syndicate-pref-${k}`, '1'); }, [fight, PREFS[kind][id]]);
+    await p.evaluate(([x, prefs]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); for (const k in prefs) localStorage.setItem(`syndicate-pref-${k}`, String(prefs[k])); }, [fight, PREFS[kind][id]]);
     await p.reload(); await p.waitForTimeout(1500);
     let clip = { x: 0, y: 82, width: 390, height: 487.5 };
     if (kind === 'colours') { // a journey's plan: headings, a picked choice and lines together

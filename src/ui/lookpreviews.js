@@ -3,6 +3,7 @@
 // The pictures are the game itself, taken by scripts/bake-look-previews.mjs (src/ui/art/look/look-<kind>-<id>.webp): run it when a look changes.
 import { esc } from './shared.js';
 import { keyBtn } from './keybtn.js';
+import { fightLook, pickFight } from './fightlook.js';
 import { getPref, setPref } from '../save/save.js';
 
 let PICS = {};
@@ -18,19 +19,19 @@ export const LOOKS = {
     ['desk', 'The desk', 'Cards and a log', 'The same as cards, with a news log.'],
     ['classic', 'Classic inbox', 'Every message', 'Every message in one list, as mail.']] },
   fights: { title: 'Fights', action: 'fight-look', options: [
-    ['old', 'Portraits', 'Standard', 'Round portraits on a flat map.'],
-    ['new', 'Small people', 'New fight look', 'Small people act out every move, on a map seen from a slight tilt.']] },
+    ['new', 'Small people', 'Standard', 'Small people act out every move, on a map seen from a slight tilt.'],
+    ['old', 'Portraits', 'Easier on a slow phone', 'Round portraits on a flat map. Easier for a slow phone to draw.']] },
 };
 /** Which choice of a look is on, and picking one: device preferences (save.js getPref), not part of the save. */
 export const lookNow = (kind) => ({
   colours: () => (getPref('theme-red') ? 'red' : 'cyan'),
   today: () => (getPref('today-classic') ? 'classic' : getPref('today-desk') ? 'desk' : 'dispatch'),
-  fights: () => (getPref('fight-look') ? 'new' : 'old'),
+  fights: () => fightLook(),
 })[kind]?.();
 export function pickLook(kind, id) {
   if (kind === 'colours') setPref('theme-red', id === 'red');
   if (kind === 'today') { setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); }
-  if (kind === 'fights') setPref('fight-look', id === 'new');
+  if (kind === 'fights') pickFight(id);
 }
 export const LOOK_SIZE = [480, 600]; // every picture's size
 const pic = (kind, id, alt = '') => `<img class="lookpic" src="${PICS[`./art/look/look-${kind}-${id}.webp`] ?? ''}" width="${LOOK_SIZE[0]}" height="${LOOK_SIZE[1]}" alt="${esc(alt)}" decoding="async">`;

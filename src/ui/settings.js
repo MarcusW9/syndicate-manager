@@ -16,6 +16,7 @@ import { STATS } from '../core/development.js';
 import { soundMode } from './sound.js';
 import { musicMode } from './music.js';
 import { lookChoices } from './lookpreviews.js';
+import { deviceSlow, fightLook, pickedFight } from './fightlook.js';
 
 // --- founders ------------------------------------------------------------
 const FOUNDER_TILTS = ['-1.2deg', '0.8deg', '-0.6deg', '1deg', '-0.9deg', '0.5deg'];
@@ -181,8 +182,9 @@ export function renderSettings() {
         ${lookChoices('today')}
       </div>
       <div class="riskcard">
-        <p>Fights: <strong>${getPref('fight-look') ? 'small people (new fight look)' : 'portraits'}</strong></p>
-        <p class="muted small">The new fight look shows small people in place of the round portraits, on a map seen from a slight tilt. It covers most places: the streets of the five districts, rooftops, inside the towers and the Nines. Anywhere else keeps the portraits. It is still being built. This only changes how fights look, and is kept on this device, not in the save.</p>
+        <p>Fights: <strong>${fightLook() === 'new' ? 'small people' : 'portraits'}</strong></p>
+        ${!pickedFight() && deviceSlow() ? '<p class="small">Fights were stuttering on this device, so they use portraits. Pick Small people to have them back.</p>' : ''}
+        <p class="muted small">Small people act out the fight on a tilted map. Portraits are easier to draw, so the game switches to them by itself if fights stutter on this device. If you pick one here, it stays. A few places only have portraits. This only changes how fights look, and is kept on this device, not in the save.</p>
         ${lookChoices('fights')}
       </div>
       <div class="riskcard">
