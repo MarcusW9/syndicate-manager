@@ -532,7 +532,7 @@ Owner's lore, 2026-11-08. Lantern Bay has other tongs: peers, not gangs. Each is
 - **Four styles, four ways to be named.** All names are invented; none has a digit, and none echoes a real society.
   - *Loud:* an animal or a weapon + Hand or Fist (Black Heron Hand, Cleaver Fist, Jade Mantis Hand).
   - *Quiet:* weather or an hour + Society (Third Mist Society, Late Rain Society, Grey Hour Society).
-  - *Corporate:* initials + Holdings or Partners (K&W Partners, MT Holdings), never the initials of a canon firm.
+  - *Corporate:* something from an office + Holdings or Partners (Long Ledger Partners, Ninth Stamp Holdings), never initials: any two letters belong to a real firm somewhere.
   - *Street:* a canon place + Lot, Row or Court (Basin Lot, Gantry Gate Row, Lower Arcade Court). Places come from this file only.
 - **Where they sit.** Each is based in one of the five open districts. None is based in the Silt, and no name uses a Silt place.
 - **Not a rival: the Brass Anchor Society.** The oldest name anyone measures against. It sits beside the ladder, not on it; no tong ranks above it and none is ever compared with it. The Word mentions it rarely and respectfully, except once a month, when the list goes up (below).
@@ -1292,7 +1292,7 @@ Peak (Szeto).
 
 OTHER TONGS (2026-11-08): peers, not gangs; registered associations that compete for
 work and runners and never raid a hall. Styles: loud (animal or weapon + Hand/Fist), quiet
-(weather or hour + Society), corporate (initials + Holdings/Partners), street (a canon
+(weather or hour + Society), corporate (an office thing + Holdings/Partners), street (a canon
 place + Lot/Row/Court). Invented names only, no digits, none based in the Silt. The Brass
 Anchor Society stands beside the ladder, not on it; on the first Monday of each month its
 elders rank the city's runners on ability, recent form and fame. It is only their opinion,
