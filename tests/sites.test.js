@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { SITES, PLOTS, MAPS, allSites, pickSite, targetsFor } from '../src/data/sites.js';
+import { SITES, PLOTS, MAPS, mapsFor, allSites, pickSite, targetsFor } from '../src/data/sites.js';
 import { ROOFTOPS } from '../src/data/rooftops.js';
 import { MISSIONS } from '../src/data/missions.js';
 import { DISTRICTS } from '../src/data/districts.js';
@@ -182,12 +182,12 @@ test('a job\'s own target is always its place; every other job in the district g
         const m = MISSIONS.find((x) => x.id === job);
         assert.ok(m, `${t.id}: ${job} is a real job`);
         assert.equal(m.district, district, `${t.id}: ${job} is a ${district} job`);
-        for (let n = 1; n <= 30; n++) assert.equal(pickSite(district, `job-${n}`, job).parts.target, t.id, `${job} always gets ${t.id}`);
+        for (let n = 1; n <= 30; n++) assert.equal(pickSite(district, `job-${n}${plot.since ? mapsFor(district) : ''}`, job).parts.target, t.id, `${job} always gets ${t.id}`);
       }
     }
     for (const m of MISSIONS.filter((x) => x.district === district && !ROOFTOPS.some((r) => r.jobs.includes(x.id)) && !plot.targets.some((t) => t.jobs?.includes(x.id)))) {
       const usual = new Set(targetsFor(plot, m.id).map((t) => t.id));
-      for (let n = 1; n <= 30; n++) assert.ok(usual.has(pickSite(district, `job-${n}`, m.id).parts.target), `${m.id} gets a usual target`);
+      for (let n = 1; n <= 30; n++) assert.ok(usual.has(pickSite(district, `job-${n}${plot.since ? mapsFor(district) : ''}`, m.id).parts.target), `${m.id} gets a usual target`);
     }
   }
 });
@@ -251,10 +251,41 @@ test('work offered with the letter b keeps its map too', () => {
   }
 });
 
+// And for work offered from 2026-12-26 to 27 (the letter c), taken from the code before the Silt was drawn as parts: its one map stays the one map it had.
+const BEFORE_D = {
+  docks: 'd108283143f657ae',
+  oldTown: '99bae0e5f4df223b',
+  nightMarket: '27cb861f0c28bb0b',
+  heights: '0c3ccef4aa373fa0',
+  basin: '8d44964dd9494391',
+  silt: '8d392a965e342b5a',
+};
+test('work offered with the letter c keeps its map, and in the Silt so does all work from before the letter d', () => {
+  for (const [d, was] of Object.entries(BEFORE_D)) for (const letter of d === 'silt' ? ['', 'b', 'c'] : ['c']) {
+    const h = createHash('sha256');
+    for (let n = 1; n <= 150; n++) {
+      h.update(mapOf(pickSite(d, `job-${n}${letter}`))); h.update(mapOf(pickSite(d, `job-${n}${letter}:stop2`)));
+      for (let i = 1; i <= 5; i++) h.update(mapOf(pickSite(d, `x${n}${letter}-${i}`, `exp:${d}`)));
+    }
+    assert.equal(h.digest('hex').slice(0, 16), was, `${d}: a ${letter || 'bare'} id's map moved`);
+  }
+});
+
+test('only Silt work says d: every other district keeps the ids it had, and the rolls seeded by them', () => {
+  for (const d of [...Object.keys(PLOTS), 'nowhere', undefined]) assert.equal(mapsFor(d), d === 'silt' ? 'd' : 'c', d);
+});
+
+test('each Silt job ends at its own place, by every way in and past every kind of cover', () => {
+  for (const [job, target] of [['above_the_waterline', 'pump-house'], ['before_the_survey', 'survey-pad']]) {
+    const seen = new Set(); for (let n = 1; n <= 200; n++) { const { parts } = pickSite('silt', `job-${n}${mapsFor('silt')}`, job); assert.equal(parts.target, target); seen.add(`${parts.approach}+${parts.cover}`); }
+    assert.equal(seen.size, 9, job);
+  }
+});
+
 test('new work gets every layout of its district, none of them much more than the rest', () => {
   for (const [d, plot] of Object.entries(PLOTS)) {
     const all = plot.approaches.length * plot.covers.length * targetsFor(plot, null).length, seen = {}, N = all * 60;
-    for (let n = 1; n <= N; n++) { const v = Object.values(pickSite(d, `job-${n}${MAPS}`).parts).join('+'); seen[v] = (seen[v] ?? 0) + 1; }
+    for (let n = 1; n <= N; n++) { const v = Object.values(pickSite(d, `job-${n}${mapsFor(d)}`).parts).join('+'); seen[v] = (seen[v] ?? 0) + 1; }
     assert.equal(Object.keys(seen).length, all, `${d}: every layout comes up`);
     assert.ok(Math.max(...Object.values(seen)) < 60 * 1.7, `${d}: ${JSON.stringify(seen)}`);
     assert.ok(all >= ({ docks: 72, oldTown: 36 }[d] ?? 0), `${d} has ${all} layouts`);

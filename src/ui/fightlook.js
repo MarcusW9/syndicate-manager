@@ -6,7 +6,7 @@
 import { getPref, setPref } from '../save/save.js';
 
 /** Slow is under `fps` frames a second for `windows` stretches of `span` ms in a row, after `skip` ms for the map to settle. Measured 2026-12-28
- *  on the Nines' fight at 390x844, 3x: people 39 a second on a processor slowed 4 times and 16 at 8 times; portraits 51 and 29. A phone saving
+ *  on a journey's big fight in a yard map at 390x844, 3x: people 39 a second on a processor slowed 4 times and 16 at 8 times; portraits 51 and 29. A phone saving
  *  its battery runs at 30, so 30 has to pass. */
 export const SLOW = { fps: 24, span: 4000, windows: 2, skip: 2000, gap: 1000 };
 

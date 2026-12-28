@@ -1,5 +1,5 @@
 // Each open district's page (City › Districts), at 390x844, 844x390, 360x740 and 1280x800.
-// Run: npm run bake, then node scripts/capture-districts.mjs <out dir>
+// Run: npm run bake, then node scripts/capture-districts.mjs <out dir> [silt]   (a district named: only that one, opened)
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -13,6 +13,7 @@ const URL_ = 'http://localhost:5196/';
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5196', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ok, no) => { srv.stdout.on('data', (d) => String(d).includes('Local') && ok()); srv.on('exit', no); });
 const state = createNewGame({ seed: 21, startCrew: 'fresh' });
+const just = process.argv[3] ? [process.argv[3]] : null; if (just?.[0] === 'silt') state.siltProgress = 'filters';
 const b = await chromium.launch();
 
 async function run(name, width, height, only = ['docks', 'oldTown', 'nightMarket', 'heights', 'basin']) {
@@ -22,7 +23,7 @@ async function run(name, width, height, only = ['docks', 'oldTown', 'nightMarket
   await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
   await p.reload();
   const tap = async (s) => { const e = p.locator(s).filter({ visible: true }).first(); await e.waitFor({ timeout: 8000 }); await e.click(); await p.waitForTimeout(150); };
-  for (const d of only) {
+  for (const d of just ?? only) {
     await tap('[data-action="nav"][data-id="ops"], [data-action="nav"][data-id="city"]');
     await tap('[data-action="city-tab"][data-id="districts"]');
     await tap(`[data-action="district-open"][data-id="${d}"]`);

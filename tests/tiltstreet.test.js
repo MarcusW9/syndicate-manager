@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { allSites, SITES, siteHeight } from '../src/data/sites.js';
+import { allSites, mapsFor, pickSite, SITES, siteHeight } from '../src/data/sites.js';
 import { hashRng } from '../src/core/rng.js';
 import { COVER } from '../src/core/fightspots.js';
 import { stageSpots, stageNeed } from '../src/core/fightmap.js';
@@ -20,8 +20,8 @@ const ALL = allSites().filter((a) => STREETS.has(a.site.look) && a.site.parts).m
 const near = (a, b) => Math.abs(a - b) <= 0.01;
 const rects = (site) => site.shapes.filter((s) => s.t === 'rect' || s.t === 'row').flatMap((s) => rectsOf(s).map((r) => ({ cls: s.cls, x: r.x, y: r.y, w: r.w, h: r.h })));
 
-test('every layout of the five open districts is here', () => {
-  assert.equal(ALL.length, 168 + 24 + 36 + 27); // the Docks and Old Town, the Night Market, Glass Heights, the Basin (2026-12-26)
+test('every layout of the six districts drawn so far is here', () => {
+  assert.equal(ALL.length, 168 + 24 + 36 + 27 + 36); // the Docks and Old Town, the Night Market, Glass Heights, the Basin (2026-12-26), the Silt (2026-12-28)
   for (const { site } of ALL) assert.ok(canTilt(site));
 });
 
@@ -64,7 +64,7 @@ test('nobody on a fight spot is hidden by a thing that does not fade, in any par
 test('traffic keeps off the pavement and out of the harbour, and no one stands on it: the near lane is past every fight spot', () => {
   for (const { where, site, map } of ALL) {
     const cars = map.things.filter((q) => q.kind === 'car' || q.kind === 'van'), water = rects(site).find((r) => r.cls === 'sp-water');
-    assert.equal(cars.filter((q) => q.kind === 'van').length, 1, where);
+    const boat = site.look === 'silt'; assert.equal(cars.filter((q) => q.kind === 'van').length, boat ? 0 : 1, where); assert.equal(map.things.filter((q) => q.kind === 'boat').length, boat ? 1 : 0, `${where}: the crew comes to the Silt by boat`);
     assert.equal(cars.filter((q) => q.kind === 'car').length, site.props.filter((p) => p.kind === 'car').length, `${where}: every car has a place`);
     for (const c of cars) assert.ok(c.x + c.w > 24 && c.x < 336 && (!water || c.x + c.w <= water.x), `${where}: ${c.kind} at ${c.x}`);
     for (const a of cars) for (const b of cars) assert.ok(a === b || a.x + a.w <= b.x || b.x + b.w <= a.x, `${where}: one through the other`);
@@ -146,4 +146,23 @@ test('the Night Market and Glass Heights mix their newer pieces with the old', (
     assert.ok(share > 0.4 && share < 0.6, `${key} ${share}`);
     assert.ok(own.every((k) => k.includes(true) && k.includes(false)), `${key}: every layout has both`);
   }
+});
+
+test('two Silt jobs on one layout look different and play the same, and the fishing droids stand in the water (2026-12-28)', () => {
+  const by = new Map(); for (let n = 1; n <= 80; n++) { const site = pickSite('silt', `job-${n}${mapsFor('silt')}`, 'above_the_waterline'), k = Object.values(site.parts).join('+'); by.set(k, [...(by.get(k) ?? []), site]); }
+  const places = (m) => m.things.filter((q) => q.cover || q.kind === 'block' || q.kind === 'wall').map(({ x, y, w, h }) => [x, y, w, h]);
+  let two = 0, droids = 0;
+  for (const [k, sites] of by) {
+    const maps = sites.map((s) => tiltStreet(s)), pics = maps.map((m) => m.ground + m.things.map((q) => q.svg).join(''));
+    assert.equal(new Set(pics).size, pics.length, `${k}: no two jobs alike`);
+    for (const m of maps) assert.deepEqual(places(m), places(maps[0]), `${k}: the cover does not move`);
+    for (const s of sites) assert.deepEqual(stageSpots(s, 'target', stageNeed(4)), stageSpots(sites[0], 'target', stageNeed(4)), `${k}: nor do the fight spots`);
+    if (sites.length > 1) two++;
+  }
+  assert.ok(two >= 6);
+  for (const site of [...by.values()].flat()) {
+    const water = rects(site).filter((r) => r.cls === 'sp-water');
+    for (const [, x, y] of tiltStreet(site).ground.matchAll(/class="sl-heron" transform="translate\(([\d.]+) ([\d.]+)\)/g)) { droids++; assert.ok(water.some((w) => +x > w.x && +x < w.x + w.w && +y > w.y && +y < w.y + w.h), `a heron at ${x},${y}`); }
+  }
+  assert.ok(droids > 5, `${droids} droids`);
 });

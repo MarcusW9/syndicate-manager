@@ -466,6 +466,7 @@ The Silt is being taken slowly, on paper first: weekly survey drones, a reclamat
 
 - **Uncle Po's Yard:** battery packs stacked above the high-water mark. Kids are told not to touch anything blue.
 - **The Pump House:** the closest thing to a civic centre. Someone is always repairing it.
+- **Herons:** fishing droids the water families build from crane legs, oil drums and downed survey drones.
 - **High Water Kitchen:** a communal kitchen built higher than everything around it. When the tide or a storm cuts the streets, people eat there.
 - **The Tide Steps:** concrete remains of the pre-1994 pier, marked with old typhoon waterlines. Boats tie up there when the roads go under.
 - **The Tin Clinic:** basic medicine for infections and flood injuries, run by one exhausted nurse who used to be a paramedic. Not Doc Siu.
