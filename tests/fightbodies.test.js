@@ -68,10 +68,10 @@ test('the camera on a tilted floor takes in the heights, and the sniper\'s windo
   }
 });
 
-test('the setting is a preference on the device, off until it is asked for', () => {
+test('the look of a fight is a preference on the device, and nothing in it is random', () => { // which look is the standard: tests/fightlook.test.js (2026-12-28)
   const read = (f) => readFileSync(new URL(`../src/ui/${f}.js`, import.meta.url), 'utf8');
-  assert.match(read('watch'), /tilt: getPref\('fight-look'\)/);
-  assert.match(read('settings'), /data-action="fight-look"/);
+  assert.equal(read('watch').match(/tilt: lookOfJob\(am\.jobId\) === 'new'/g).length, 2);
+  assert.match(read('settings'), /lookChoices\('fights'\)/);
   assert.match(read('actions'), /case 'fight-look'/);
   for (const f of ['fightbodies', 'fightrig', 'fightwear', 'tilt']) assert.doesNotMatch(read(f), /Math\.random/, f);
 });
