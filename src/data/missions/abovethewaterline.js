@@ -1,6 +1,6 @@
 // Above the Waterline: the Ferryman wants replacement filters carried from the Tide Steps to the Pump House
 // in the Silt, dry, as the mud roads give way to water routes. The tide is scene wording, never a clock.
-// Owner's outline (2026-11-19).
+// Owner's outline (2026-11-19). The first one ends at the Pump House; later ones also at the High Water Kitchen or Uncle Po's Yard (`endings`, 2026-12-28).
 
 /** @type {import('../../core/types.js').MissionTemplate} */
 export const ABOVE_THE_WATERLINE = {
@@ -29,7 +29,7 @@ export const ABOVE_THE_WATERLINE = {
       text: 'The handcart route is already taking water. The crates will not stay dry on the cart, and the mud road is going under.',
       choices: [
         { id: 'punt_the_load', label: '{driver} takes the load across by punt', kind: 'push', stat: 'piloting', difficulty: 12, requires: { kind: 'role', value: 'driver' },
-          success: '{driver} poles the punt along the drowned road and ties up at the Pump House steps with the crates dry.',
+          success: '{driver} poles the punt along the drowned road and ties up at {goal} with the crates dry.',
           failure: '{driver} grounds the punt on a submerged cart, and the crew wades the last stretch with the crates on their shoulders.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{driver} took the load across the flooded road by punt.', failure: '{driver} grounded the punt and the crew carried the crates the last stretch. Pay -15%.' } },
@@ -70,7 +70,7 @@ export const ABOVE_THE_WATERLINE = {
       id: 'wrong_coupling',
       situations: ['street-tech'],
       after: 2, order: 0,
-      text: 'One filter’s coupling does not match the fitting the pump people expected. The operator at the Pump House says it might still work.',
+      text: 'One filter’s coupling does not match the fitting the pump people expected. The operator at {goal} says it might still work.',
       choices: [
         { id: 'check_the_fit', label: '{op} checks the thread and the seal against the old part', kind: 'push', stat: 'tech', difficulty: 13,
           success: '{op} measures the thread, finds it is a half-turn off and says so before anyone fits it.',
@@ -114,7 +114,7 @@ export const ABOVE_THE_WATERLINE = {
       id: 'slack_water',
       situations: ['weather', 'escape'],
       after: 2, order: 2, // on the mud road, before the crew reach the Pump House
-      text: 'The tide is turning, and the last stretch to the Pump House goes under in minutes. {ferryman} calls from the deck that the gap will not wait.',
+      text: 'The tide is turning, and the last stretch to {goal} goes under in minutes. {ferryman} calls from the deck that the gap will not wait.',
       focusRole: 'driver',
       choices: [
         { id: 'run_the_gap', label: '{driver} runs the last stretch while the water is slack', kind: 'push', stat: 'piloting', difficulty: 13, requires: { kind: 'role', value: 'driver' },
@@ -136,13 +136,13 @@ export const ABOVE_THE_WATERLINE = {
       id: 'po_pack',
       situations: ['crowd', 'law'],
       after: 3, order: 1,
-      text: 'Uncle Po’s yard runner waves from the stacks. "Take a charged pack back for Po when you go. It is the price of the filters he is not charging for."',
+      text: 'Uncle Po’s yard runner waves from the stacks. "{packs}"',
       choices: [
-        { id: 'carry_the_pack', label: '{op} agrees to carry Po’s pack back', kind: 'push', stat: 'combat', difficulty: 11,
+        { id: 'carry_the_pack', label: '{op} agrees to carry Po’s pack', kind: 'push', stat: 'combat', difficulty: 11,
           success: '{op} shoulders the pack and carries it above the mud line without a spark.',
           failure: 'The pack shifts against {op}’s ribs, and the terminals give a sharp shock.',
           failureInjury: 'light',
-          report: { success: '{op} carried Po’s pack back above the mud line.', failure: '{op} was shocked by Po’s pack.' } },
+          report: { success: '{op} carried Po’s pack above the mud line.', failure: '{op} was shocked by Po’s pack.' } },
         { id: 'owe_po', label: 'Tell Po’s runner the crew owes a favour and leaves the pack', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { payCut: 0.1 },
           success: 'Po’s runner nods. A favour is a favour, and the crew will carry the next one for free.',
           failure: '', failureInjury: 'none',
@@ -155,4 +155,26 @@ export const ABOVE_THE_WATERLINE = {
     },
   ],
   heat: 0,
+  // By the map's target (data/sites.js SILT_PLOT). The pump people do the fitting wherever the filters go, so the call-ins hold for all three.
+  endings: {
+    'pump-house': { words: { goal: 'the Pump House', packs: 'Take a charged pack back for Po when you go. It is the price of the filters he is not charging for.' } },
+    'high-water-kitchen': {
+      brief: '{ferryman} stays on the deck of his boat. "Filters for the High Water Kitchen. Keep them dry. They cost more than the boat. The pump people are there tonight, so let them say whether they fit."',
+      beats: {
+        2: 'The mud road to the kitchen is already a brown stream, and people are wading up it with their own bowls.',
+        3: 'At the High Water Kitchen the big pots are on, and someone moves a bench so the crates can stay off the floor.',
+        4: 'The pump people read the filter tags, nod once and start fitting, while the cook fills a pot to see how the water runs. {ferryman} watches from the deck. "{ferryman:approve}"',
+      },
+      words: { goal: 'the High Water Kitchen', packs: 'Take a charged pack back for Po when you go. It is the price of the filters he is not charging for.' },
+    },
+    'battery-shed': {
+      brief: '{ferryman} stays on the deck of his boat. "Filters for Uncle Po’s rinse tank. Keep them dry. They cost more than the boat. The pump people will meet you at the yard, so let them say whether they fit."',
+      beats: {
+        2: 'The mud road to the yard is already a brown stream, and the lights on Po’s stacks are the only way to tell where it goes.',
+        3: 'At Uncle Po’s Yard the packs are stacked above the high-water mark, and someone on the ladder calls down which ones not to touch.',
+        4: 'The pump people read the filter tags, nod once and start fitting, and Po’s yard runner writes the filters down as a debt. {ferryman} watches from the deck. "{ferryman:approve}"',
+      },
+      words: { goal: 'Uncle Po’s Yard', packs: 'Drop a charged pack at the High Water Kitchen when you go. It is the price of the filters Po is not charging for.' },
+    },
+  },
 };

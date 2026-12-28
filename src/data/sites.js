@@ -1470,7 +1470,7 @@ const SILT_PLOT = {
       labels: [{ x: 48, y: 22, text: 'SURVEY PAD', hi: true }],
     },
     {
-      id: 'battery-shed', aria: 'Uncle Po\'s battery shed', rifle: SILT_RIFLE, name: 'Uncle Po\'s Yard',
+      id: 'battery-shed', also: { above_the_waterline: 5 }, aria: 'Uncle Po\'s battery shed', rifle: SILT_RIFLE, name: 'Uncle Po\'s Yard',
       point: [40, 81], path: [[130, 118], [85, 118], [85, 94], [40, 81]], view: [0, 30, 180, 120], post: [63, 64],
       shapes: [
         { t: 'rect', cls: 'sp-building', x: 12, y: 50, w: 78, h: 60 }, { t: 'rect', cls: 'sp-door', x: 79, y: 108, w: 12, h: 5 },
@@ -1480,7 +1480,7 @@ const SILT_PLOT = {
       labels: [{ x: 14, y: 44, text: 'UNCLE PO\'S YARD', hi: true }],
     },
     {
-      id: 'high-water-kitchen', aria: 'the High Water Kitchen', rifle: SILT_RIFLE, name: 'the High Water Kitchen',
+      id: 'high-water-kitchen', also: { above_the_waterline: 5 }, aria: 'the High Water Kitchen', rifle: SILT_RIFLE, name: 'the High Water Kitchen',
       point: [58, 66], path: [[130, 118], [112, 94], [58, 66]], view: [0, 10, 180, 120], post: [40, 80],
       shapes: [
         { t: 'rect', cls: 'sp-building', x: 22, y: 36, w: 86, h: 72 }, { t: 'rect', cls: 'sp-door', x: 106, y: 88, w: 5, h: 12 },
@@ -1517,9 +1517,9 @@ export function assemble(plot, approach, cover, target) {
   };
 }
 
-/** The targets a job can get in a plot: its own if it has one, else the district's usual ones. */
-export const targetsFor = (plot, templateId) => {
-  const own = plot.targets.filter((t) => t.jobs?.includes(templateId));
+/** The targets a job can get in a plot: its own if it has one, else the district's usual ones. `also`: a usual target a job can end at too, from that batch on (MAPS). */
+export const targetsFor = (plot, templateId, batch = Infinity) => {
+  const own = plot.targets.filter((t) => t.jobs?.includes(templateId) || t.also?.[templateId] <= batch);
   return own.length ? own : plot.targets.filter((t) => !t.jobs);
 };
 
@@ -1595,12 +1595,16 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
  * Work offered since 2026-12-25 says so in its id (`MAPS`: job-12b, a journey's fight x3b-2), so new map parts never move the map of a job
  * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in:
  * b is batch 2 (2026-12-25), c is batch 3 (2026-12-26, the Docks). An id sees its own batch and every one before it.
- * d is batch 4 (2026-12-28, the Silt drawn as parts: `since` on its plot, so older work there keeps the one map it had; only Silt work says d, `mapsFor`).
+ * d is batch 4 (2026-12-28, the Silt drawn as parts: `since` on its plot, so older work there keeps the one map it had; only Silt work says d, `mapsFor`);
+ * e is batch 5 (2026-12-28, more places for a Silt job to end: `also` on a target).
  */
 export const MAPS = 'c';
 /** The letter for work in a district: its own plot's batch where that is newer, so no other district's ids (nor the rolls seeded by them) change. */
-export const mapsFor = (district) => { const since = PLOTS[district]?.since ?? 1; return since > MAPS.charCodeAt(0) - 96 ? String.fromCharCode(96 + since) : MAPS; };
-const NEW_MAPS = /^(?:job-\d+|x\d+)([b-d])(?=[-:]|$)/;
+export const mapsFor = (district, { lead = false } = {}) => {
+  const plot = PLOTS[district], late = [plot?.since ?? 1, ...(lead ? [] : (plot?.targets ?? []).flatMap((t) => Object.values(t.also ?? {})))]; // a story's first job (lead) ends where its story says
+  return String.fromCharCode(96 + Math.max(MAPS.charCodeAt(0) - 96, ...late));
+};
+const NEW_MAPS = /^(?:job-\d+|x\d+)([b-e])(?=[-:]|$)/;
 const batchOf = (jobId) => { const m = NEW_MAPS.exec(String(jobId)); return m ? m[1].charCodeAt(0) - 96 : 1; };
 
 /**
@@ -1629,6 +1633,6 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   // Everything offered since the 2026-12-25 maps is stirred too, and it sees the parts added up to its own batch (`added`): work already on offer keeps its place.
   const batch = batchOf(jobId), stirred = roof || road || batch > 1;
   const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
-  const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
+  const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId, batch), 't'));
   return plot.since ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
 }

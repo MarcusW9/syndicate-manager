@@ -73,7 +73,7 @@ try {
   const SAVES = { quiet, busy, planned, elders };
   // name, save, tab ('' is Today), what to tap once there
   const VIEWS = [['today-quiet', 'quiet', ''], ['today-raid', 'busy', ''], ['today-short-bill', 'elders', '', '[data-action="week-bills"]'], ['today-open', 'busy', '', '.dsp-urgent [data-action="open-message"]'], ['today-news', 'quiet', '', '[data-action="desk-news-all"]'],
-    ['tong-halls', 'busy', 'halls'], ['tong-elders-bill', 'elders', 'halls'], ['tong-planned', 'planned', 'halls'], ['tong-armoury', 'quiet', 'armoury'], ['tong-table', 'elders', 'office'], ['tong-rename', 'quiet', 'halls', '[data-action="tong-rename"]']];
+    ['tong-halls', 'busy', 'halls'], ['tong-elders-bill', 'elders', 'halls', '.ts [data-action="week-bills"]'], ['tong-planned', 'planned', 'halls'], ['tong-armoury', 'quiet', 'armoury'], ['tong-table', 'elders', 'office'], ['tong-rename', 'quiet', 'halls', '[data-action="tong-rename"]']];
   const SIZES = [['tablet', 1210, 834], ['desktop', 1440, 900], ['portrait', 834, 1194], ['landscape', 844, 390], ['phone', 390, 844], ['small', 360, 700]];
   const only = process.argv[3]?.split(',');
   const all = SIZES.filter(([n]) => !only || only.includes(n)).flatMap((z) => VIEWS.map((v) => [z, v]));
@@ -91,7 +91,7 @@ try {
       const wide = document.documentElement.scrollWidth - innerWidth;
       const seen = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height; };
       const low = [...document.querySelectorAll('.dsp-sky button, .dsp-needs button, .tx--tong button')].filter((e) => seen(e) && !e.classList.contains('infobtn') && e.getBoundingClientRect().height < 43.5).map((e) => `${e.className} ${Math.round(e.getBoundingClientRect().height)}`);
-      const cut = [...document.querySelectorAll('.dsp-sky p, .dsp-sky span, .tx-hero p, .tx-hero h1, .tx-hero span, .tx-lockrow *, .tx-bill *')].filter((e) => seen(e) && !e.closest('[class*="__art"]') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className);
+      const cut = [...document.querySelectorAll('.dsp-sky p, .dsp-sky span, .tx-hero p, .tx-hero h1, .tx-hero span, .tx-lockrow *, .tx-bill *, .ts *')].filter((e) => seen(e) && !e.closest('[class*="__art"]') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className);
       return [wide > 0 ? `${wide}px too wide` : '', low.length ? `under 44px: ${[...new Set(low)].join('; ')}` : '', cut.length ? `off the edge: ${cut.join('; ')}` : ''].filter(Boolean).join(' | ');
     });
     await p.screenshot({ path: `${here}${tag}-${name}.png` });

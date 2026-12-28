@@ -15,6 +15,7 @@ import { state, V } from './view.js';
 import { STATS } from '../core/development.js';
 import { soundMode } from './sound.js';
 import { musicMode } from './music.js';
+import { FONTS, oflText } from './fontLicences.js';
 import { lookChoices } from './lookpreviews.js';
 import { deviceSlow, fightLook, pickedFight } from './fightlook.js';
 
@@ -205,6 +206,8 @@ export function renderSettings() {
       <h2>Credits</h2>
       <div class="riskcard credits">
         <p class="small">Sound effects: <a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">"Oculus Audio Pack 01"</a> by Oculus VR, LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mixed into this game's own sounds. The guns, the rest of the effects and the music were made for this game.</p>
+        <p class="small">Fonts: ${FONTS.map((f) => `<strong>${esc(f.name)}</strong>${f.note ? ` (${esc(f.note)})` : ''}, ${esc(f.copyright)}`).join('<br>')}</p>
+        <details class="credits__licence"><summary>Read the font licence</summary><pre>${esc(oflText())}</pre></details>
       </div>
 
       <p class="muted small">Playing: ${esc(DIFFICULTIES[state.difficulty]?.name ?? state.difficulty)} · Save format v${state.version} · ${SLOT_COUNT} slots</p>
