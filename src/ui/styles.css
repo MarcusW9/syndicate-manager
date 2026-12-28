@@ -3741,7 +3741,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .scoutbar__track i.is-done { background: var(--accent-2); }
 .scoutbar__track i.is-now { background: var(--accent-2); opacity: 0.45; }
 
-/* Hall page tabs (2026-11-21): Overview · Crew · Build · Grow; the map is only on Build. */
+/* Hall page tabs (2026-11-21): Overview · Crew · Build (Grow until 2026-12-28); the map is only on Build. */
 .hallpage .subtabs { margin: 10px 0 8px; }
 .hallpage__cols.is-single { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
 .hallstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
@@ -5856,7 +5856,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
    A hall's own page as an instrument (2026-12-09; owner's pick B of docs/mockups/2026-12-08-hall-page/, with the switcher and Status).
    On Tong's `.jx.tx` look (`.hx-*`): the head (back, the switcher between our halls, the tabs, a status line); the hall's file (its
    district's street full width, 130px, then six readouts); Status (a compact raid, then the buildings as cards beside the ground
-   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), Grow (Expand and Buy as offers); Build keeps
+   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), no Grow tab since 2026-12-28; Build keeps
    the plan and its tools in a panel. At 1440x900 Status fits the first screen.
    --------------------------------------------------------------------------------------------------------------------------------- */
 .hx .hx-back { min-height: var(--tap); padding: 0 14px 0 0; background: none; border: 0; color: var(--dsp-teal); font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
@@ -5910,6 +5910,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .hx-card::before { content: ''; position: absolute; left: 12px; right: 26px; top: 0; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.35) 0 1px, transparent 1px 8px); }
 button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 55%, transparent); }
 .hx-card.is-locked { cursor: default; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), #141317; border-style: dashed; }
+.hx-card.is-locked.is-next { cursor: pointer; }
 .hx-card.is-locked .tx-cap { color: #8a8590; }
 .hx-cards > li:has(.is-free) { align-self: start; }
 .hx-card.is-free { cursor: default; border-style: dashed; place-items: center; min-height: 64px; color: #6a6470; background: #141317; }
@@ -5926,11 +5927,12 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hx-out li.is-locked .tx-cap { color: #8a8590; }
 .hx-out .tx-cap { font-size: 0.92rem; }
 .hx-def { margin: 0; padding: 8px 16px 12px; font-size: 0.8rem; color: var(--muted); }
-/* Grow */
-.hx-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
-.hx-offer .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hx-offer__act { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 16px 14px; }
-.hx-offer__act p { margin: 0; font-size: 0.84rem; color: var(--muted); max-width: 46ch; }
+/* Buy, by the rent on Status */
+.hx-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--dsp-hair); }
+.hx-buy p { margin: 0; flex: 1 1 240px; font-size: 0.88rem; color: var(--muted); }
+.hx-buy p b { color: var(--text); } .hx-buy p .tx-amber { color: var(--dsp-amber); }
+.hx-build .bsheet .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+.hx-build .bcard.is-next { padding: 0; opacity: 1; }
 /* Build: the plan and its tools, as before, in a panel */
 .hx .hx-build { max-width: none; padding: 0 0 14px; }
 .hx .hx-build .hallpage__cols { padding: 0 14px; }
@@ -5964,6 +5966,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
   .hx-file > .jx-ph { grid-column: 1 / -1; }
   .hx-file .cx-hero, .hx-file .cx-hero:has(.cx-hero__art) { min-height: 104px; padding-top: 8px; }
   .hx-file .cx-hero h2.nomargin { font-size: 1.15rem; }
+  .hx-buy { grid-column: 1 / -1; }
   .hx-file .cx-hero__side, .hx-file .hx-reads .tx-beds, .hx-file .hx-reads .tx-steps { display: none; }
   .hx-file .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; border-bottom: 0; border-left: 1px solid var(--dsp-hair); }
   .hx-file .hx-reads .cx-read { padding: 6px 10px; border-left: 1px solid var(--dsp-hair); align-content: center; }
@@ -6302,7 +6305,7 @@ button.rband__h:disabled { cursor: default; }
 /* ---- A building from the side, with its people (2026-12-10; ui/sideview.js, ui/sideart.js, ui/figure.js, ui/figrig.js) ----
    The picture is 1560 units wide; --u is one unit (the scene is a size container). A person is a 0×0 box at their feet (or, lying,
    at their face on the pillow) with the figure's 120 × 210 drawing around it; .pf-hit is the tap target (44px at least). On a
-   phone the scene is drawn about twice the screen's width and scrolls sideways, so the people stay big enough to read. */
+   phone the whole building fits the width, and a tap moves into one room ("One room, close up" below). */
 .sv-wrap { position: relative; margin: 8px 0 6px; }
 .sv-wrap > .sv-scene { margin: 0 auto; }
 .sv-scene { position: relative; width: 100%; aspect-ratio: var(--ar); container-type: inline-size; --u: calc(100cqw / 1560); overflow: hidden; background: #07090d; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
@@ -6343,12 +6346,12 @@ button.rband__h:disabled { cursor: default; }
 .pf-hit { position: absolute; left: 0; top: calc(var(--ft) * var(--u)); transform: translateX(-50%); width: max(44px, calc(70 * var(--u))); height: max(44px, calc(-1 * var(--ft) * var(--u))); padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; }
 .pf.is-lie .pf-hit { top: calc(-50 * var(--u)); left: calc(-30 * var(--u)); transform: none; width: max(44px, calc(210 * var(--u))); height: max(44px, calc(70 * var(--u))); }
 .pf.is-lie.is-left .pf-hit { left: calc(-180 * var(--u)); }
-.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; width: max-content; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
 .pf-card[hidden] { display: none; }
 .pf.is-lie .pf-card { bottom: calc(60 * var(--u) + 10px); }
-.pf-card__t { display: grid; line-height: 1.2; }
+.pf-card__t { display: grid; line-height: 1.2; min-width: 0; }
 .pf-card__t b { font: 700 0.9rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
-.pf-card__t small { color: var(--muted); font-size: 0.76rem; }
+.pf-card__t small { color: var(--muted); font-size: 0.76rem; white-space: normal; }
 .pf.is-hurt .pf-card__t small { color: #ff8aa0; }
 .pf-z { position: absolute; left: calc(14 * var(--u)); top: calc(-64 * var(--u)); color: #9fc3d6; font: 700 max(9px, calc(26 * var(--u))) var(--display); font-style: normal; animation: pf-z 3.2s ease-in-out infinite; pointer-events: none; }
 .pf-z + .pf-z { left: calc(34 * var(--u)); top: calc(-90 * var(--u)); font-size: max(7px, calc(18 * var(--u))); animation-delay: 1.6s; }
@@ -6363,10 +6366,33 @@ button.rband__h:disabled { cursor: default; }
 .sv-who__b small { color: var(--muted); }
 .sv-who .is-hurt small { color: #ff8aa0; }
 .sv-who .is-away { opacity: 0.6; }
-@media (max-width: 699px) {
-  .sv-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .sv-scene { width: 190%; }
+/* One room, close up (2026-12-27): on a phone, either way up, the whole building shows and each room is one button with a short name;
+   a tap moves into the room, with its details right under it (beside it on its side). The people are tapped once in a room. */
+.sv-out { display: none; }
+.hx-bph { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
+.hi-built { margin-top: 4px; }
+@media (max-width: 699px) { .hx-bph .jx-ph__pre { display: none; } }
+@media (min-width: 700px) and (max-width: 1099px) {
+  .hx .hx-build.is-side .hallpage__cols { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 16px; align-items: start; }
+  .hx-build.is-side .hallpage__side > h2:first-child { margin-top: 8px; }
 }
+@media (max-width: 699px), (max-height: 520px) {
+  .sv-room { left: var(--rx) !important; top: var(--ry) !important; width: var(--rw); height: var(--rh); min-height: 44px; margin: 0; padding: 0; text-align: left; font-size: 0; }
+  .sv-room::before { display: none; }
+  .sv-room::after { content: attr(data-short); position: absolute; left: 0; top: 0; padding: 1px 6px 2px; font-size: 12px; line-height: 1.3; letter-spacing: 0.06em; color: #e6f2f0; background: rgba(9, 11, 15, 0.86); }
+  .sv-room.is-empty::after { color: #17100a; background: #f2d541; }
+  .sv-room:focus-visible { outline-offset: -2px; }
+  .sv-fl { display: none; }
+  .sv-wrap:not(.is-in) .pf-hit, .sv-wrap.is-in .is-else .pf-hit, .sv-wrap.is-in .sv-room, .sv-wrap.is-in .sv-pick { visibility: hidden; }
+  .sv-wrap.is-in { display: flow-root; overflow: hidden; overflow: clip; aspect-ratio: 660 / 380; min-height: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+  .sv-wrap.is-in > .sv-scene { width: var(--zw); max-width: none; margin: var(--zt) 0 0 var(--zl); clip-path: none; transform-origin: 0 0; }
+  .sv-wrap.is-in.is-moving > .sv-scene { animation: sv-in 0.32s ease-out; }
+  .sv-out { display: block; position: absolute; z-index: 6; left: 0; top: 0; min-height: 44px; padding: 0 14px; border: 0; background: rgba(9, 11, 15, 0.9); color: var(--accent-2); font: 700 0.86rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  .sv-out:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; }
+  .sv-key__who, .sv-wrap.is-in + .sv-key { display: none; }
+}
+@keyframes sv-in { from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); } }
+@media (prefers-reduced-motion: reduce) { .sv-wrap.is-in.is-moving > .sv-scene { animation: none; } }
 
 /* Save › Credits (2026-12-11): the credit's links in the skin's cyan, not the browser's blue and purple. */
 .credits a, .credits a:visited { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
@@ -6751,11 +6777,28 @@ button.tx-hero__table { cursor: pointer; }
   .tx-lockrow { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 8px 14px; } .tx-lockrow .lmk { grid-row: 1 / 3; } .tx-lockrow .tx-why { grid-column: 2 / -1; text-align: left; }
 }
 .tx-bill { padding: 14px 16px; border: 1px solid #26252b; background: #131217; }
-.tx-bill h2 { margin: 0 0 6px; } .tx-bill h2::after { display: none; }
 .tx-bill p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 7px 0; border-top: 1px solid #222126; color: var(--muted); }
 .tx-bill b { font: 700 1.05rem var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
 .tx-bill .tx-bill__sum { color: var(--text); } .tx-bill .tx-bill__sum b { font-size: 1.25rem; color: #e2b257; }
-.tx-bill .tx-bill__note { padding: 0; border: 0; font-size: 0.86rem; } .tx-bill .tx-bill__note.tx-red { color: #e8766b; }
+
+/* How we stand (2026-12-28, ui/tongstand.js): four lines across, two by two on a tablet or a phone on its side, a list on a phone. */
+.ts { container: ts / inline-size; } .tx--tong .ts .jx-ph__pre { color: #e8e4e6; }
+.ts-lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #26252b; }
+.ts-lines > li { display: grid; background: #131217; }
+.ts-line { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px 10px 13px; border: 0; border-left: 3px solid #3d6f6a; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ts-line:hover, .ts-line:focus-visible { background: rgba(111, 184, 176, 0.07); }
+.ts-line.is-warn { border-left-color: var(--dsp-amber); } .ts-line.is-bad { border-left-color: #e8766b; } .ts-line.is-bad b { color: #ff9a8e; }
+.ts-line__t { flex: 1; min-width: 0; display: grid; gap: 3px; } .ts-line b { font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; } .ts-line small { font-size: 0.82rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.ts-line__go { flex: none; width: 12px; text-align: center; color: var(--dsp-teal); font-size: 1.05rem; }
+.ts .tx-bill { border-width: 1px 0 0; padding: 4px 16px 10px; } .ts .tx-bill p:first-child { border-top: 0; }
+@container ts (max-width: 1000px) { .ts-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ts-lines > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container ts (max-width: 520px) { .ts-lines { grid-template-columns: minmax(0, 1fr); } .ts-line { min-height: 58px; padding: 8px 14px 8px 11px; } }
+@container ts (min-width: 700px) { .ts .tx-bill { display: flex; justify-content: flex-end; gap: 10px 32px; padding: 10px 16px; } .ts .tx-bill p { border: 0; padding: 0; gap: 10px; } }
+@container ts (min-width: 1000.1px) { .ts-lines:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a hall in the list: its own building, small */
+.ts-pic { display: block; width: 128px; height: 96px; object-fit: cover; border: 1px solid #2f2d35; background: #0a0b0e; } .ts-pic.is-raid { border-color: #e8766b; }
+.tx-th--ours, .tx-tbl--ours .tx-tr { grid-template-columns: 128px minmax(0, 1fr) 150px 40px 110px 130px 16px; gap: 16px; }
+@container txl (max-width: 760px) { .tx-tbl--ours .tx-tr { grid-template-columns: 104px minmax(0, 1fr) auto; grid-template-areas: 'm n go' 'r r r'; gap: 8px 12px; } .tx-tbl--ours .ts-pic { grid-area: m; align-self: start; width: 104px; height: 78px; } }
 
 /* A phone: the picture is a strip and the words start under it, however many lines they take; an open message drops it. */
 @media (max-width: 699px) and (min-height: 520.1px) {

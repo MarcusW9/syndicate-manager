@@ -8,11 +8,10 @@ import { rankOf } from '../core/tong.js';
 import { pyramidOn, ourPlace, ordinal } from '../core/pyramid.js';
 import { TONG_RANKS, TONG_EXPLAINER } from '../data/tong.js';
 import { hallBuildLine, buildingsOf, planSvg, buildGrid, compoundOverlay, raidWaysFor, planKey, buildSheet, buildPalette, defenceLine } from './hallbuild.js';
-import { hallMap, partAt, floorUsed, floorOf, canAddBeds } from '../core/hallbuild.js';
+import { hallMap, partAt, floorUsed, floorOf } from '../core/hallbuild.js';
 import { buildingPanel } from './hallinside.js';
 import { renderSideView, floorButton } from './sideview.js';
 import { hasCompoundArt } from './compoundArt.js';
-import { ROOMS } from '../data/hallBuild.js';
 import { siteHeight } from '../data/sites.js';
 import { PIECES } from '../data/hallBuild.js';
 import { availability } from '../core/crew.js';
@@ -20,14 +19,14 @@ import { money } from '../core/money.js';
 import { renderArmoury } from './gear.js';
 import { hallMark, raidWhen, hallRaid } from './raidcards.js';
 import { districtArt, districtBackdrop } from './districtArt.js';
-import { billDue } from '../core/week.js';
 import { DISTRICT_CARDS } from '../data/city.js';
 import { unseenGear } from '../core/gear.js';
-import { backroomWages, canOfferSeat, openSeats } from '../core/backroom.js';
+import { canOfferSeat, openSeats } from '../core/backroom.js';
 import { esc, cityName, face, statusChip, infoText, subTabs, gearUi, hallLabel } from './shared.js';
 import { state, backLabel, openInfo, V } from './view.js';
 import { tongNameOf, TONG_NAME_MAX } from '../core/tongname.js';
 import { renderBackOffice } from './backoffice.js';
+import { renderStand, hallPic } from './tongstand.js';
 import { NAMES } from '../config/names.js';
 
 // --- the hall page's wide layout and art (2026-11-09) ---
@@ -63,8 +62,8 @@ function renderHalls() {
   return `
     <section class="jx-panel tx-halls" aria-label="Our halls">
       <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre">Our halls · </span>${halls.length} of ${halls.length + sites.length} districts</h2></div>
-      <div class="tx-th" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
-      <ul class="tx-tbl">${halls.map((h) => {
+      <div class="tx-th tx-th--ours" aria-hidden="true"><span></span><span>Hall · built</span><span>Beds</span><span>Lv</span><span>Rent</span><span>Heat</span><span></span></div>
+      <ul class="tx-tbl tx-tbl--ours">${halls.map((h) => {
         const d = h.district;
         const who = residents(state, d);
         const heat = heatIn(state, d);
@@ -72,7 +71,7 @@ function renderHalls() {
         const live = !!raid && raid.answer !== 'paid' && !raid.done;
         const notes = [hallShut(state, d) ? `<span class="tx-warn">Shut until day ${h.shutUntil}</span>` : '', live ? `<span class="tx-red">Raid ${esc(raidWhen(raid))}</span>` : ''].filter(Boolean);
         return `<li><button class="tx-tr ${live ? 'is-raid' : ''}" data-action="hall-page" data-id="${esc(d)}" aria-label="The ${esc(cityName(d).replace(/^The /, ''))} hall: ${who.length} of ${bedsOf(h)} beds, level ${h.level}${heat ? `, heat ${heat} of 10` : ''}${live ? ', a raid is coming' : ''}">
-          ${hallMark(h.district, { raid: live })}
+          ${hallPic(d, { raid: live })}
           <span class="tx-tr__name"><span class="tx-cap">${esc(cityName(d))}${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span>
             <span class="tx-sub">${esc(sideOf(d))} · ${floorUsed(h)} of ${floorOf(h)} floor space used${notes.length ? ` · ${notes.join(' · ')}` : ''}</span>
             <span class="tx-chips">${builtChips(h, defenceCut(state, d))}</span></span>
@@ -141,7 +140,7 @@ export function renderHallPage(d) {
   // Inside a building (2026-12-10, owner: "You go with yours"): the building from the side with its people (ui/sideview.js); a
   // tap on a room picks it as main's building board did, and the side column says what it is and what can be built.
   const sv = bld ? renderSideView(state, d, bld.id, { pick: pick && pick !== 'floor' ? pick.slot : null }) : null;
-  const planBox = bld ? `${sv.scene}<p class="sv-key small muted"><span>Tap a room to build or fit it out · tap someone for their card</span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
+  const planBox = bld ? `${sv.scene}<p class="sv-key small muted"><span>Tap a room to build or fit it out<span class="sv-key__who"> · tap someone for their card</span></span></p>` : `<div class="bplan hallpage__plan">${planSvg(state, d, { compound: true })}${view
     ? buildGrid(state, view, esc, art)
     : `<svg class="bgrid" viewBox="${vb}">${compoundOverlay(state, d, { esc, art, tap: true })}${raidWaysFor(state, d)}</svg>`}</div>`;
   const buildNote = bld ? ''
@@ -155,7 +154,8 @@ export function renderHallPage(d) {
   // The buildings as cards: name, who sleeps there, the rooms built. Locked ones say when they open.
   const cards = `<h2>Buildings</h2><ul class="bcards">${(site.parts ?? []).filter((p) => p.inside).map((p) => {
     const b = buildings.find((y) => y.id === p.id);
-    if (!b) return `<li class="bcard is-locked"><strong>${esc(p.name)}</strong> <span class="muted small">${x?.part === p.id ? `next · ${money(p.cost)}` : `opens at level ${p.lvl}`}</span><p class="small muted">${esc(p.about)}</p></li>`;
+    if (!b && x?.part === p.id) return `<li class="bcard is-locked is-next"><button class="bcard__main" data-action="build-part" data-id="${esc(p.id)}"><span class="bcard__top"><strong>${esc(p.name)}</strong><span class="bcard__go">Next · ${esc(money(p.cost))} ›</span></span><span class="small muted">${esc(p.about)}</span></button></li>`;
+    if (!b) return `<li class="bcard is-locked"><strong>${esc(p.name)}</strong> <span class="muted small">opens at level ${p.lvl}</span><p class="small muted">${esc(p.about)}</p></li>`;
     return `<li class="bcard"><button class="bcard__main" data-action="hall-building" data-id="${esc(b.id)}" aria-label="${esc(`Open ${b.name}`)}">
       <span class="bcard__top"><strong>${esc(b.name)}</strong><span class="bcard__go">Open ›</span></span>
       <span class="bcard__faces">${b.who.map((op) => face(op, 'sm')).join('') || '<span class="muted small">Nobody sleeps here</span>'}</span>
@@ -169,8 +169,8 @@ export function renderHallPage(d) {
   // Inside a building (on Build): back to the compound, the building's name and who sleeps there.
   const buildHead = bld ? `<div class="jx-ph hx-bph"><button class="hx-bph__back" data-action="hall-compound" aria-label="Back to the compound">‹ Compound</button><h2 class="jx-ph__t"><i class="jx-light jx-light--new" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Building // </span>${esc(bld.name)}</h2><span class="jx-ph__r"><span class="hx-bph__beds"><b>${bld.who.length}/${bld.beds}</b> ${bld.beds === 1 ? 'bed' : 'beds'}</span>${floorButton(state, d, bld.id)}</span></div>` : '';
   // B of docs/mockups/2026-12-08-hall-page/ (owner, 2026-12-09: "Yes add the switcher and rename the tab, then build B"): Tong's
-  // instrument look. The head: back, the switcher between our halls, the four tabs (Status, was Overview), a status line. On Status,
-  // Crew and Grow the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.
+  // instrument look. The head: back, the switcher between our halls, the three tabs (Status, was Overview), a status line. On Status
+  // and Crew the hall's file leads (its district's street, full width, and six readouts); Build keeps the plan and its tools.
   const tab = bld || view ? 'build' : HALL_TABS.some(([k]) => k === V.hallTab) ? V.hallTab : 'overview';
   const name = `The ${cityName(d).replace(/^The /, '')} hall`;
   const card = DISTRICT_CARDS[d] ?? {};
@@ -189,7 +189,7 @@ export function renderHallPage(d) {
       <div class="jx-ph"><p class="jx-ph__t"><i class="jx-light" aria-hidden="true"></i><span class="jx-ph__pre" aria-hidden="true">Hall // </span><b>${esc((card.side ?? '').split(',')[0])}</b></p><span class="jx-ph__r">${d === HOME_HALL ? '<span class="tx-home">Home</span>' : ''}${h.owned ? '<span class="tx-home tx-home--ours">Ours</span>' : ''}</span></div>
       <div class="cx-hero">${street ? `<div class="cx-hero__art" aria-hidden="true">${street}</div>` : ''}<h2 class="nomargin">${esc(name)} <span class="muted">${esc(card.chinese ?? '')}</span></h2>
         <p class="muted small cx-hero__side">${esc(HALL_SITES[d]?.place ?? '')} · ${floorUsed(h)} of ${floorOf(h)} floor space used</p></div>
-      <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${bedsOf(h)} ${bedBar(who.length, bedsOf(h))}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : esc(money(h.rent)), 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div></section>`;
+      <div class="cx-reads hx-reads">${read('Beds', `${who.length}/${bedsOf(h)} ${bedBar(who.length, bedsOf(h))}`)}${read('Home', home)}${read('Hurt', hurt, hurt ? 'is-bad' : '')}${read('Defences', nDef)}${read('Rent', h.owned ? 'none' : esc(money(h.rent)), 'is-amber')}${read('Heat', `${heat} ${heatSteps(heat)}`)}</div>${tab === 'overview' && price != null ? `<div class="hx-buy"><p><b>Buy the place</b> for <b class="tx-amber">${esc(money(price))}</b>: no more rent, and expanding adds none. It pays for itself in ${Math.ceil(price / Math.max(1, h.rent))} weeks.</p>${price > state.cash ? `<span class="tx-why">▲ ${esc(money(price - state.cash))} short</span>` : `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`}</div>` : ''}</section>`;
   const panel = (pre, t, body, r = '', cls = '') => `<section class="jx-panel ${cls}"><div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">${pre} // </span>${t}</h2>${r ? `<span class="jx-ph__r">${r}</span>` : ''}</div><div class="hx-body">${body}</div></section>`;
   const inside = (site.parts ?? []).filter((p) => p.inside);
   const lockedWord = (p) => (x?.part === p.id ? `Next · ${money(p.cost)}` : `Opens at level ${p.lvl}`);
@@ -197,6 +197,7 @@ export function renderHallPage(d) {
   // Status: a raid first, then the buildings (each opens on Build) beside the ground outside.
   const bCards = `<ul class="hx-cards">${inside.map((p) => {
     const b = buildings.find((y) => y.id === p.id);
+    if (!b && x?.part === p.id) return `<li><button class="hx-card is-locked is-next" data-action="build-part" data-id="${esc(p.id)}" aria-label="${esc(`${p.name}: see what it takes to expand, ${money(p.cost)}`)}"><span class="hx-card__top"><span class="tx-cap">${esc(p.name)}</span><span class="tx-why">${esc(lockedWord(p))} ›</span></span><span class="hx-card__about">${esc(p.about)}</span></button></li>`;
     if (!b) return `<li><div class="hx-card is-locked"><div class="hx-card__top"><span class="tx-cap">${esc(p.name)}</span><span class="tx-why">${esc(lockedWord(p))}</span></div><p class="hx-card__about">${esc(p.about)}</p></div></li>`;
     return `<li><button class="hx-card" data-action="hall-building" data-id="${esc(b.id)}" aria-label="${esc(`Open ${b.name}`)}"><span class="hx-card__top"><span class="tx-cap">${esc(b.name)}</span><span class="tx-go" aria-hidden="true">Open ›</span></span>
       <span class="hx-faces">${b.who.map((op) => face(op, 'sm')).join('') || '<span class="tx-sub">Nobody sleeps here</span>'}</span>
@@ -205,7 +206,7 @@ export function renderHallPage(d) {
   const outShort = `<ul class="hx-out">${(site.parts ?? []).filter((p) => !p.inside).map((p) => {
     const held = p.lvl <= h.level;
     const n = (h.build ?? []).filter((b) => PIECES[b.piece]?.kind === 'defence' && partAt(site, b.x, b.y)?.id === p.id).length;
-    return `<li class="${held ? '' : 'is-locked'}"><span class="tx-cap">${esc(p.name)}</span>${held ? `<span><b class="tx-num">${n}</b> <small class="hx-st">${n === 1 ? 'defence' : 'defences'}</small></span>` : `<span class="tx-why">${esc(lockedWord(p))}</span>`}</li>`;
+    return `<li class="${held ? '' : 'is-locked'}"><span class="tx-cap">${esc(p.name)}</span>${held ? `<span><b class="tx-num">${n}</b> <small class="hx-st">${n === 1 ? 'defence' : 'defences'}</small></span>` : x?.part === p.id ? `<button class="tx-btn" data-action="build-part" data-id="${esc(p.id)}" aria-label="${esc(`${p.name}: see what it takes to expand, ${money(p.cost)}`)}">${esc(lockedWord(p))} ›</button>` : `<span class="tx-why">${esc(lockedWord(p))}</span>`}</li>`;
   }).join('')}</ul><p class="hx-def bdef">${defenceLine(state, d)}</p>`;
   const raidPanel = live || (raid && raid.answer === 'paid' && !raid.done) ? hallRaid(raid, { threat: raidThreat(state, d, raid), cut: defenceCut(state, d), posts: postsPanel(d, raid) }) : '';
   const statusTab = `${raidPanel}<div class="hx-pair hx-fill">${panel('Buildings', `${buildings.length} of ${inside.length} open`, bCards)}${panel('Outside', `${nDef} ${nDef === 1 ? 'defence' : 'defences'}`, outShort)}</div>`;
@@ -218,34 +219,26 @@ export function renderHallPage(d) {
       <ul class="hx-out hx-movers">${movers.map((op) => `<li><span class="hx-who">${face(op, 'sm')}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(op.tier ?? '')} ${esc(op.role)} · from ${esc(cityName(op.hall ?? HOME_HALL))}</span></span></span>
         <button class="tx-btn" data-action="move-hall" data-id="${esc(`${op.id}|${d}`)}" aria-label="${esc(`Move ${op.handle} in`)}">Move in</button></li>`).join('')}</ul>`) : '';
   const crewTab = `<div class="hx-pair hx-fill">${panel('Who sleeps here', `${who.length} of ${bedsOf(h)} beds`, `<ul class="hx-cards">${crewCards}</ul>`)}${moveIn}</div>`;
-  // Grow: Expand and Buy as two offers with their numbers, or what is missing.
-  const offer = (pre, t, nums, note, button, short) => panel(pre, esc(t), `<div class="tx-nums">${nums.map(([l, v, c]) => `<span><small class="tx-lbl">${esc(l)}</small><b class="${c}">${esc(v)}</b></span>`).join('')}</div>
-      <div class="hx-offer__act"><p>${note}</p>${short > 0 ? `<span class="tx-why">▲ ${esc(money(short))} short</span>` : button}</div>`, '', 'hx-offer');
-  const growTab = `<div class="hx-offers">${x
-    ? offer('Expand', x.partName ? `take ${x.partName.replace(/^The /, 'the ')}` : `+${x.beds} beds`, [['Beds', `+${x.beds}`, ''], ['Costs', money(x.cost), 'tx-amber'], ['Rent', x.rentIncrease ? `+${money(x.rentIncrease)}/wk` : 'no change', x.rentIncrease ? 'tx-amber' : '']],
-      esc(site.parts?.find((p) => p.id === x.part)?.about ?? ''), x.full ? `<span class="tx-why">▲ ${esc(x.full)}</span>` : `<button class="tx-btn" data-action="expand-hall" data-id="${esc(d)}">Expand · ${esc(money(x.cost))}</button>`, x.full ? 0 : x.cost - state.cash)
-    : panel('Expand', 'the whole block is ours', '<p class="tx-intro">Nothing left to take here.</p>')}
-    ${h.extraBeds ? '' : (() => { const c = canAddBeds(state, d); return offer('Bunks', 'two more beds', [['Beds', `+${ROOMS.extraBeds}`, ''], ['Costs', money(ROOMS.extraCost), 'tx-amber'], ['Rent', 'no change', '']],
-      'Two more bunks: they bring a small dorm up to four beds, or start a new dorm in an empty room. Once per hall.', c.ok ? `<button class="tx-btn" data-action="beds-add" data-id="${esc(d)}">Bunks · ${esc(money(ROOMS.extraCost))}</button>` : `<span class="tx-why">▲ ${esc(c.reason)}</span>`, 0); })()}
-    ${price == null ? '' : offer('Buy', 'the place', [['Costs', money(price), 'tx-amber'], ['Rent after', 'none', ''], ['Pays back', `${Math.ceil(price / Math.max(1, h.rent))} wks`, '']],
-      'Ours for good: no more rent, and nobody can put us out.', `<button class="tx-btn" data-action="buy-hall" data-id="${esc(d)}">Buy · ${esc(money(price))}</button>`, price - state.cash)}</div>
-    <p class="tx-intro">In hand: <b>${esc(money(state.cash))}</b></p>`;
-  const buildMap = bld ? planBox : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${buildNote}${cards}`;
+  // A locked building picked on the compound (or from Status): what taking it costs and brings, beside the plan, or right under it on
+  // a narrow screen. Grow's offers live where they belong since 2026-12-28: this is Expand, the bunks are in an empty room's list
+  // (ui/hallinside.js), and Buy is by the rent on Status.
+  const sheet = !bld && !view && mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : '';
+  const buildMap = bld ? planBox : `${planBox}${planKey(state, d, { building: !!view, compound: true })}${wide ? '' : sheet}${buildNote}${cards}`;
   const roomTitle = pick === 'floor' ? 'Add a floor' : pick ? 'This room' : 'The building';
   const buildSide = `${bld ? `<h2>${roomTitle}</h2>${buildingPanel(state, d, bld.id, pick)}<h2>Who's where <span class="muted small">${sv.here} in this building · ${bld.who.length}/${bld.beds} beds</span></h2>${sv.who}${movein}` : postsPanel(d, raid)}
         ${view
     ? `<h2>Build defences <span class="muted small">floor ${floorUsed(h)}/${floorOf(h)}</span></h2>${buildSheet(state, view, ui)}${buildPalette(state, view, ui)}`
-    : `${!bld && mine && V.buildView.part ? buildSheet(state, V.buildView, ui) : ''}`}
+    : wide ? sheet : ''}
         ${bld || view ? '' : `<h2>Defences <span class="muted small">${nDef} ${nDef === 1 ? 'piece' : 'pieces'}</span></h2>
         <p class="small bdef">${defenceLine(state, d)}</p><h2>Outside</h2><ul class="secs">${outside}</ul>`}`;
   // Build: the plan and its tools as before (inside a building, or building defences in place, too).
   const buildTab = `<section class="jx-panel hallpage hx-build hx-fill ${wide ? 'is-wide' : ''} ${bld ? 'is-inside is-side' : ''} ${view && !bld ? 'is-building' : ''}">
       ${bld ? buildHead : `<div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Plan // </span>the compound</h2><span class="jx-ph__r">floor ${floorUsed(h)}/${floorOf(h)}</span></div>`}
       <div class="hallpage__cols is-build"><div class="hallpage__map">${buildMap}</div><div class="hallpage__side">${buildSide}</div></div></section>`;
-  return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : tab === 'grow' ? growTab : statusTab}`}</div></div>`;
+  return `<div class="jx tx hx hx-hallpage">${head}<div class="hx-main">${tab === 'build' ? buildTab : `${file}${tab === 'crew' ? crewTab : statusTab}`}</div></div>`;
 }
 
-const HALL_TABS = [['overview', 'Status'], ['crew', 'Crew'], ['build', 'Build'], ['grow', 'Grow']];
+const HALL_TABS = [['overview', 'Status'], ['crew', 'Crew'], ['build', 'Build']];
 
 /**
  * Who stands where if the raid comes by the front gate (2026-11-12): one row per post built on the hall, with
@@ -291,7 +284,7 @@ export function renderTong() {
       ${infoText('tong', TONG_EXPLAINER)}
       ${tongRaids()}
       <div class="jx-head">${subTabs('Tong sections', 'tong-tab', [['halls', 'Halls'], ['armoury', 'Armoury', unseenGear(state).length], ['office', NAMES.backOffice, ready]], tab)}</div>
-      ${tab === 'halls' ? `<div class="jx-cols tx-cols"><div class="tx-main">${body}</div><aside class="jx-side tx-side">${tongBill()}</aside></div>` : `<div class="tx-main">${body}</div>`}
+      <div class="tx-main">${tab === 'halls' ? renderStand() : ''}${body}</div>
     </div>`;
 }
 
@@ -319,17 +312,6 @@ function tongRaids() {
       </button>`).join('');
 }
 
-/** What Sunday takes: the same sum as the top bar's (core/week.js billDue), by what it is for. */
-function tongBill() {
-  const bill = billDue(state);
-  const elders = backroomWages(state);
-  const row = (name, n, cls = '') => `<p class="${cls}"><span>${name}</span><b>${esc(money(n))}</b></p>`;
-  return `<section class="tx-bill" aria-label="Due Sunday">
-        <h2 class="tx-cap">Due Sunday</h2>
-        ${row('Wages', bill.wages - elders)}${elders ? row('Elders', elders) : ''}${row('Rent', bill.rent)}${row('Total', bill.total, 'tx-bill__sum')}
-        <p class="tx-bill__note ${state.cash < bill.total ? 'tx-red' : ''}">${state.cash < bill.total ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
-      </section>`;
-}
 const totalBeds = () => (state.halls ?? []).reduce((n, h) => n + bedsOf(h), 0);
 const residentsTotal = () => (state.halls ?? []).reduce((n, h) => n + residents(state, h.district).length, 0);
 
@@ -346,13 +328,13 @@ export function fitHall(rootEl) {
   const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;
   box.classList.toggle('is-fit', fits);
   box.style.setProperty('--hx-top', `${Math.max(84, Math.round(top))}px`);
-  // a building from the side (2026-12-10): as wide as the column lets the whole building show at once, never under 560px
+  // a building from the side (2026-12-10): as wide as the column lets the whole building show at once, never under 500px
   const side = box.querySelector('.hx-build .sv-scene');
   if (side) {
     if (!fits) { side.style.maxWidth = ''; return; }
     const col = side.closest('.hallpage__map'), ar = side.offsetWidth / Math.max(1, side.offsetHeight);
     const room = col.clientHeight - (side.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop) - (col.querySelector('.sv-key')?.offsetHeight ?? 0) - 16;
-    side.style.maxWidth = `${Math.max(560, Math.floor(room * ar))}px`;
+    side.style.maxWidth = `${Math.max(500, Math.floor(room * ar))}px`;
     return;
   }
   const plan = box.querySelector('.hx-build .hallpage__plan');
