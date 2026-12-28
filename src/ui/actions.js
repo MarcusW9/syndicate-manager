@@ -3,6 +3,8 @@
 import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
 import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
+import { ninesOf, setWatch } from '../core/nines.js';
+import { WATCH } from '../data/ninesWatch.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { lookNow, pickLook } from './lookpreviews.js';
@@ -516,6 +518,18 @@ export function onClick(e) {
     case 'post-remove': if (V.sidePlan) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
     case 'take-post': {
       const next = takeContract(state, V.sidePlan.postId, V.sidePlan.crew);
+      V.sidePlan = null;
+      nav.clear();
+      V.screen = 'jobs'; V.jobsTab = 'side';
+      return setState(next);
+    }
+    // Keeping order in the Nines (core/nines.js, 2026-12-28): the page starts with whoever is there, so taking one off brings them home.
+    case 'nines-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { nines: true, crew: [...ninesOf(state).crewIds] }; break;
+    case 'nines-add': if (V.sidePlan?.nines && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < WATCH.slots) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
+    case 'nines-remove': if (V.sidePlan?.nines) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
+    case 'nines-set': {
+      const next = setWatch(state, V.sidePlan.crew);
+      if (next === state) break;
       V.sidePlan = null;
       nav.clear();
       V.screen = 'jobs'; V.jobsTab = 'side';

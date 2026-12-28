@@ -1,0 +1,46 @@
+// Capture (2026-12-28, core/nines.js, ui/ninesWatch.js): keeping order in the Nines at 390x844 (-phone) and 844x390 (-side): the card with nobody there,
+// the page with two picked, the card after nine days with its log open, Today's line, the first message, the warning, and Journeys while there is trouble.
+// Taps through it all as a player would and prints anything wrong. Run: node scripts/capture-nines-watch.mjs <out dir>
+import { createNewGame } from '../src/core/state.js';
+import { advanceDay } from '../src/core/time.js';
+import { availability } from '../src/core/crew.js';
+import { setWatch, troubleUntil } from '../src/core/nines.js';
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+
+const [out] = process.argv.slice(2); mkdirSync(out, { recursive: true });
+let start = createNewGame({ seed: 5, startCrew: 'fresh' }); while (start.day < 8) start = advanceDay(start);
+let on = setWatch(start, start.crew.filter((o) => availability(start, o).ok).slice(0, 2).map((o) => o.id));
+for (let i = 0; i < 9 || troubleUntil(on) == null; i++) on = advanceDay(on);
+const root = new URL('..', import.meta.url).pathname, bad = [];
+const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5196', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
+const b = await chromium.launch();
+try {
+  for (let i = 0; i < 40; i++) { if (await fetch('http://localhost:5196/').then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
+  await Promise.all([[390, 844, 'phone'], [844, 390, 'side'], [360, 740, 'small']].map(async ([width, height, name]) => {
+    const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true })).newPage(), say = (m) => bad.push(`${name}: ${m}`);
+    p.on('pageerror', (e) => say(e.message));
+    const load = async (s) => { await p.goto('http://localhost:5196/'); await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, s); await p.reload(); await p.waitForTimeout(700); };
+    const tap = async (sel) => { await p.locator(sel).filter({ visible: true }).first().click(); await p.waitForTimeout(250); };
+    const shot = async (n) => {
+      if (name !== 'small') await p.screenshot({ path: `${out}/${n}-${name}.png` });
+      const f = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('[data-action^="nines"]')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()) }));
+      if (f.wide > 0 || f.small.length) say(`${n} ${JSON.stringify(f)}`);
+    };
+    const side = async () => { await tap('[data-action="nav"][data-id="jobs"]'); await tap('[data-action="jobs-tab"][data-id="side"]'); };
+    await load(start); await side(); await shot('60-nobody');
+    await tap('[data-action="nines-open"]'); await tap('[data-action="nines-add"]:not([disabled])'); await tap('[data-action="nines-add"]:not([disabled])'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('61-pick');
+    await tap('[data-action="nines-set"]'); if (!(await p.locator('text=Change who is there').count())) say('sending did not put them there');
+    await load(on); await side(); await p.evaluate(() => document.querySelector('.ninescard details')?.setAttribute('open', '')); await shot('62-there');
+    await tap('[data-action="nines-open"]'); for (let i = 0; i < 2; i++) await tap('[data-action="nines-remove"]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('63-bring-home');
+    await tap('[data-action="back"]'); await tap('[data-action="jobs-tab"][data-id="expeditions"]'); await shot('64-trouble');
+    for (const [n, s, re] of [['65-first-message', start, 'nines-open'], ['66-warning', on, 'nines-trouble']]) {
+      const m = s.inbox.find((x) => x.id.startsWith(re)); if (!m) { say(`no ${re}`); continue; }
+      await load({ ...s, inbox: [m, ...s.inbox.filter((x) => x !== m)] });
+      if (n === '66-warning') await shot('67-today');
+      await p.evaluate((id) => { const t = document.querySelector(`[data-action="open-message"][data-id="${id}"]`); t?.click(); }, m.id); await p.waitForTimeout(400); await shot(n);
+    }
+  }));
+} finally { await b.close(); try { process.kill(-srv.pid); } catch { /* already gone */ } }
+console.log(bad.length ? bad.join('\n') : 'All sizes fine');

@@ -15,6 +15,7 @@
 | Step | What the player gets | Size | State |
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built on `claude/nines-journey`** |
+| 1b. Keep order | One or two runners stay in the Nines on their own; the journey opens about once a week | Small | **Built on `claude/nines-journey`** |
 | 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | After the owner has played step 1 and says journeys are worth it |
 | 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
@@ -25,6 +26,14 @@
 - On a journey's plan, **The Nines** is a sixth place under Where, for all three goals. The code calls it a place (`EXPEDITION_PLACES`), standing in Old Town: the days between and the small fights are Old Town's.
 - The big fight is the Silver Fan with the White Paper Fan, whatever the goal, on the yard's own map (`data/nines.js`), in both fight looks.
 - It is harder than an Old Town journey, so what comes home is worth more. Numbers and how they were measured: `docs/sims/nines-2026-12-27.md`.
+
+### Keep order (owner, 2026-12-28; built after step 1)
+
+- **The story:** the Silver Fan's collectors wait on the stairs and charge everyone who passes. If the Brass Anchor fights them openly it is a war, so Auntie Fung asks a small tong. The neighbours ask us in, and the place becomes partly ours to look after. The question left hanging: the Silver Fan calls what it does "keeping order" too.
+- **The idle side:** one or two runners stay as long as the player likes, from Jobs › Side. Slow training, about their wages, an odd piece of gear, light wounds at most, no calls. Game days only: nothing happens while the app is closed.
+- **The busy side:** about once a week the Silver Fan pushes back, and the journey of step 1 can go there then. Our people there hear of it first (five days to send a crew, three otherwise).
+- **Later, with step 3:** keeping the stairs clear should count with the neighbours, and so should giving the collectors' cash back.
+- Numbers: `docs/sims/nines-watch-2026-12-28.md`.
 
 ### Step 2, the run
 
@@ -48,4 +57,4 @@ Things you can't get elsewhere, not more cash: uncapped cash trips lifted the to
 1. The name and the canon above, and Tenement Block 9 as its first building.
 2. The shop signs: 麵 牙科 五金 玩具 修理 印刷 洗衣, 出口 over the north door, 安 on the shrine, 粥 on the cart. A Cantonese reader should check them.
 3. The plan's words in `EXPEDITION_PLACES` are Claude's draft.
-4. Should the Nines be always open, or come up about once a week as a tip from Auntie Fung? Step 1 leaves it always open.
+4. Settled 2026-12-28: the journey opens about once a week, and keeping order is always open.

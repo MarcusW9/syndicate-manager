@@ -23,10 +23,13 @@ import { resolveDecision } from '../src/core/decisions.js';
 import { autoRun } from '../src/core/autorun.js';
 import { EXPEDITION } from '../src/data/expeditions.js';
 import { sendExpedition } from '../src/core/expeditions.js';
+import { setWatch, ninesOf } from '../src/core/nines.js';
+import { sellPrice } from '../src/core/gear.js';
 
 const EXTRA = (process.argv[5] ?? '').split(',');
 const POSTS = EXTRA.includes('posts');
 const EXPEDITIONS = EXTRA.includes('expeditions');
+const NINES = EXTRA.includes('nines'); // from week 2, the two free runners with the lowest wages keep order in the Nines (core/nines.js); what they find is counted at its selling price
 if (process.env.OUT) EXPEDITION.maxOut = Number(process.env.OUT); // OUT=1: one journey out at a time; CASH=200: the sum a runner a day
 if (process.env.CASH) EXPEDITION.cashPerPersonDay = Number(process.env.CASH);
 const POST_PAY = Number(process.env.POST_PAY ?? 1); // POST_PAY=0.8 scales every district's slot pay (to compare)
@@ -75,6 +78,7 @@ function run(size, seed) {
         s = takeContract(s, o.id, free.slice(0, Math.min(o.slots, 2)).map((op) => op.id));
       }
     }
+    if (NINES && ninesOf(s).crewIds.length < 2) s = setWatch(s, [...ninesOf(s).crewIds, ...s.crew.filter((op) => availability(s, op).ok).sort((a, b) => a.wage - b.wage).map((op) => op.id)].slice(0, 2));
     if (EXPEDITIONS) {
       for (let free = s.crew.filter((op) => availability(s, op).ok); free.length >= 2; free = s.crew.filter((op) => availability(s, op).ok)) {
         const next = sendExpedition(s, { goal: 'cash', district: 'docks', crewIds: free.slice(0, 2).map((op) => op.id) });
@@ -89,6 +93,7 @@ function run(size, seed) {
     const billToday = calendar(s.day + 1).weekday === 'Sun';
     s = advanceDay(s);
     if (s.activeMission?.raid && !s.activeMission.done) s = M.closeMission(autoRun(s, 'steady')); // a raid that knocked: the crew holds the hall on its own
+    for (const it of s.stash ?? []) if (it.from === 'the Nines' && !it.counted) { it.counted = true; w.gross += sellPrice(it); }
     // A journey's fight calls stay unanswered: they fight it on their own the next day.
     if (EXPEDITIONS) {
       for (const r of s.inbox.filter((m) => m.timeline?.expedition && m.day === s.day)) { w.trips++; if (r.timeline.expedition.outcome === 'met') w.met++; }

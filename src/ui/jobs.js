@@ -19,6 +19,7 @@ import { jobRead, readKey, keptRead } from '../core/squad.js';
 import { canWork, ask, hurry, NOW, LATER } from './boardwork.js';
 import { intelFor, SIDE_TRUST, sideReward, sideTaskById, sideOdds, sidePitch, sideCost } from '../core/sidetasks.js';
 import { ROLL_STATS } from '../core/development.js';
+import { renderNinesCard, renderNinesPlan } from './ninesWatch.js';
 import { contractsOf, contractOdds, slotTotal, postsOut, kindOf, CONTRACT } from '../core/contracts.js';
 import { clientRival } from '../core/rivals.js';
 import { renderExpeditions, renderExpeditionPlan } from './expeditions.js';
@@ -309,7 +310,7 @@ export function renderJobs(tab = V.jobsTab) {
       </div></div>`;
   }
   const body = {
-    side: () => renderPosts() + renderSideBoard(),
+    side: () => renderNinesCard() + renderPosts() + renderSideBoard(),
     expeditions: () => renderExpeditions(),
     clients: () => renderClientList(),
   }[which]();
@@ -447,6 +448,7 @@ function renderPostPlan() {
 /** Planning a side task: who goes, how likely it goes well, what it gives and costs. */
 export function renderSidePlan() {
   if (V.sidePlan.postId) return renderPostPlan();
+  if (V.sidePlan.nines) return renderNinesPlan();
   if (V.sidePlan.expGoal) return renderExpeditionPlan();
   const t = sideTaskById(V.sidePlan.taskId);
   if (!t || !(state.sideBoard ?? []).includes(t.id)) { V.sidePlan = null; return renderJobs(); }

@@ -37,7 +37,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
   heatNoticeDay: null, heatWatched: false /*or a district*/, rumour: null, reputation: 0, jobGates: false,
   weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
   crew, stash: [], inbox: [welcome], memorial: [], jobs: [], jobSeq: 0, rngCounter: 0, activeMission: null,
-  awayJobs: [], sideBoard: [], sideOut: [], intel: {}, contracts: { offers: [], active: [], seq: 0 } /*security posts, v84*/, expeditions: { active: [], seq: 0 } /*v87*/, recruits: [], freelancers: [], recruitSeq: 0,
+  awayJobs: [], sideBoard: [], sideOut: [], intel: {}, contracts: { offers: [], active: [], seq: 0 } /*security posts, v84*/, expeditions: { active: [], seq: 0 } /*v87*/, nines: { open: false, crewIds: [], log: [], grew: [], owed: 0, trouble: null } /*v153*/, recruits: [], freelancers: [], recruitSeq: 0,
   rosterCap: 8 /*all halls' beds*/, halls: [] /*{district, beds, rent, level, opened, owned (v44), shutUntil?, build: [{id, piece, x, y, rot, day}]}; home hall set at start*/, hallOffers: [], openings: {} /*each district's opening favour (core/halls.js), v43*/, heists: {} /*heists taken on (core/heists.js), v47*/, rivals: null /*the other tongs { tongs, cards, word, seq } (core/rivals.js), v51*/,
   raids: [] /*raids on the halls: police v40, gangs v41 (raid.by)*/, grudges: { redLanterns: 0, silverFan: 0 } /*v41*/,
   clients: {}, founding: null }
@@ -181,8 +181,9 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 152 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 153 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v153 (2026-12-28): `state.nines` `{ open, crewIds, log, grew, owed, trouble: null | { until } }` (`core/nines.js`): who keeps order in the Nines, and the days a journey can go there. An older save gets an empty one, and Auntie Fung asks the next day.
 - v152 (2026-12-27): the Nines. A journey (`state.expeditions.active[]`) may hold `place` (`'nines'`), and so may its report's `timeline.expedition`; absent on a district's streets. Nothing to fill.
 - v151 (2026-12-25): a runner nobody sent for. A job may hold `uncalled` (`[{ id, how, partner }]`), and a fight's runner `guest: true`. Both absent otherwise; nothing to fill.
 - v150 (2026-12-25): playing hurt. `condition.patched` on a runner in the last ten days of a serious wound (absent otherwise); a job in progress or away holds `patched` and `patchedDown` (ids sent patched up, and those of them who went down in a fight), `[]` in old saves, and `downed` once anyone goes down. Wounds already healing keep their days.

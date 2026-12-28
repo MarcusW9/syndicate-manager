@@ -17,7 +17,8 @@ import { tiltNines } from '../src/ui/tiltNines.js';
 import { FEET } from '../src/ui/tilt.js';
 import { sitePlanSvg, canTilt } from '../src/ui/siteplan.js';
 
-const fresh = (seed) => createNewGame({ seed, startCrew: 'fresh' });
+// The Silver Fan is pushing back: a journey can go there only then (core/nines.js, 2026-12-28; tests/nineswatch.test.js holds when that is).
+const fresh = (seed) => { const s = createNewGame({ seed, startCrew: 'fresh' }); s.nines.trouble = { until: 7 }; return s; };
 const THERE = { district: 'oldTown', place: 'nines' };
 const call = (s) => s.inbox.find((m) => m.kind === 'expedition' && !m.resolved);
 

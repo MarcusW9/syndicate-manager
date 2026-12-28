@@ -111,7 +111,7 @@ export function hallLife(state, district) {
   const who = residents(state, district).filter((op) => !op.freelance);
   const home = [];
   for (const op of who) {
-    if (isAway(state, op)) out0.push({ op, where: `Out · back day ${op.condition.awayUntil}` });
+    if (isAway(state, op)) out0.push({ op, where: state.nines?.crewIds.includes(op.id) ? 'Out · in the Nines' : `Out · back day ${op.condition.awayUntil}` });
     else home.push(op);
   }
   // the badly hurt first, the worst first: the Clinic's bed, else their own bunk

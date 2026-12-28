@@ -36,6 +36,7 @@ export const EXPEDITION_PLACES = {
   nines: {
     district: 'oldTown', forces: ['silverFan', 'hired'], boss: true, last: [4, 4, 4], cash: 1.25, premium: 0.5, veteran: 0.45,
     pitch: 'A walled block in Old Town, nine towers grown into one. The Silver Fan collects there, and the White Paper Fan comes for the big fight.',
+    quiet: 'The Nines is quiet right now, so you can\'t send a crew there yet. The Silver Fan pushes back about once a week, and you will get a message when it does.',
     more: { weapon: 'A Premium weapon is likelier here.', cash: 'The sum is a quarter bigger here.', recruit: 'Someone experienced is likelier here.' },
   },
 };

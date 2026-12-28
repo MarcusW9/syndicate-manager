@@ -50,6 +50,7 @@ import { generateRecruit, LEAD_DAYS } from './recruits.js';
 import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
 import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays } from './advlog.js';
 import { copyState } from './copy.js';
+import { troubleUntil, answerTrouble } from './nines.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
 /** Where a journey is, mid-sentence: the place it went to by name (`e.place`), or its district. */
@@ -176,6 +177,7 @@ export function canSend(state, goal, district, crewIds, place = null) {
   if (!GOALS[goal]) return { ok: false, reason: 'Pick a goal' };
   if (!EXPEDITION_DISTRICTS.includes(district)) return { ok: false, reason: 'Pick a district' };
   if (place && EXPEDITION_PLACES[place]?.district !== district) return { ok: false, reason: 'Pick a district' };
+  if (place === 'nines' && troubleUntil(state) == null) return { ok: false, reason: 'The Nines is quiet' };
   if (expeditionsOf(state).active.length >= EXPEDITION.maxOut) return { ok: false, reason: `${EXPEDITION.maxOut} already out` };
   if (!crewIds.length) return { ok: false, reason: 'Pick who goes' };
   if (crewIds.length > EXPEDITION.maxCrew) return { ok: false, reason: `At most ${EXPEDITION.maxCrew}` };
@@ -203,6 +205,7 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null }) 
   if (goal === 'recruit') prize.recruit = generateRecruit(state, { quality: rng() < (there?.veteran ?? 0.25) ? 'veteran' : 'pro' });
   const e = { id, goal, district, ...(there ? { place } : {}), crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, district), log: [], finds: [], grew: [], waiting: false, fights: planFights(state, { id, goal, district, place, size: crewIds.length }), edge: 0, haul: { cash: 0, items: [] } };
   ex.active.push(e);
+  if (place === 'nines') answerTrouble(state); // one crew for each time the Silver Fan pushes back (core/nines.js)
   for (const opId of crewIds) state.crew.find((o) => o.id === opId).condition.awayUntil = e.endDay;
   const crew = crewOf(state, e);
   state.inbox.unshift({
