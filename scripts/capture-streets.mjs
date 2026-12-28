@@ -15,7 +15,7 @@ const { makeItem } = await import('../src/core/gear.js');
 const M = await import('../src/core/mission.js');
 const { autoStep } = await import('../src/core/autorun.js');
 const { runSite, runPlace } = await import('../src/core/multimap.js');
-const { allSites, MAPS } = await import('../src/data/sites.js');
+const { allSites, mapsFor } = await import('../src/data/sites.js');
 const { moodFor } = await import('../src/ui/sitemood.js');
 const { cityFor } = await import('../src/ui/tiltCity.js');
 const { STREETS } = await import('../src/ui/tiltStreet.js');
@@ -35,7 +35,7 @@ function saveIn({ job, variant }) {
   let other = null, met = 0;
   for (let seed = 1; seed < 900; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
-    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `job-${seed}${MAPS}`;
+    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `job-${seed}${mapsFor(templateById(job).district)}`;
     const place = { jobId: s.jobs[0].id, templateId: job }, p = Object.values(runSite(place, templateById(job)).parts ?? {}).join('+');
     if (p !== variant || (mood && moodFor(runPlace(place, templateById(job)).key) !== mood) || (city && cityFor(runPlace(place, templateById(job)).key, templateById(job).district) !== city)) continue;
     if (++met > 40 && other) return other;

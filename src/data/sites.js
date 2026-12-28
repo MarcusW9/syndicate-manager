@@ -1368,7 +1368,10 @@ const siltRail = (left, right) => [
 const PACK = '#2b3f4a', HULL = '#4a3a28', TIN = '#4a4640';
 const SILT_PLOT = {
   name: 'the Silt',
-  props: [],
+  props: [
+    { kind: 'drone', x: 334, y: 16 }, { kind: 'dish', x: 20, y: 14 }, { kind: 'dish', x: 344, y: 126 }, { kind: 'junction', x: 344, y: 170 },
+  ],
+  since: 4, // the batch it came in (MAPS)
   look: 'silt', light: '#d9c27a',
   aria: 'Site plan of the Silt at low water, with overwatch on the old pier\'s watch platform',
   perch: [160, 30], hub: [130, 118],
@@ -1592,9 +1595,12 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
  * Work offered since 2026-12-25 says so in its id (`MAPS`: job-12b, a journey's fight x3b-2), so new map parts never move the map of a job
  * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in:
  * b is batch 2 (2026-12-25), c is batch 3 (2026-12-26, the Docks). An id sees its own batch and every one before it.
+ * d is batch 4 (2026-12-28, the Silt drawn as parts: `since` on its plot, so older work there keeps the one map it had; only Silt work says d, `mapsFor`).
  */
 export const MAPS = 'c';
-const NEW_MAPS = /^(?:job-\d+|x\d+)([bc])(?=[-:]|$)/;
+/** The letter for work in a district: its own plot's batch where that is newer, so no other district's ids (nor the rolls seeded by them) change. */
+export const mapsFor = (district) => { const since = PLOTS[district]?.since ?? 1; return since > MAPS.charCodeAt(0) - 96 ? String.fromCharCode(96 + since) : MAPS; };
+const NEW_MAPS = /^(?:job-\d+|x\d+)([b-d])(?=[-:]|$)/;
 const batchOf = (jobId) => { const m = NEW_MAPS.exec(String(jobId)); return m ? m[1].charCodeAt(0) - 96 : 1; };
 
 /**
@@ -1614,7 +1620,7 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   }
   if (placeKind != null) return placeSite(placeKind, jobId, district);
   const roof = ROOFTOPS.find((p) => p.jobs.includes(templateId)), plot = roof ?? PLOTS[district];
-  if (!plot) return SITES[district] ?? SITES.generic;
+  if (!plot || (plot.since ?? 1) > batchOf(jobId)) return SITES[district] ?? SITES.generic;
   // The hash's low bits move together from one salt to the next, so some of a street's layouts never come up (their maps are as they are);
   // the roofs stir it once more first, and every layout does.
   // So do a journey's fights (2026-12-24, core/expeditions.js planFights: ids like x3-2), or a street would have two maps for five fights.
@@ -1623,5 +1629,6 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   // Everything offered since the 2026-12-25 maps is stirred too, and it sees the parts added up to its own batch (`added`): work already on offer keeps its place.
   const batch = batchOf(jobId), stirred = roof || road || batch > 1;
   const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
-  return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
+  const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
+  return plot.since ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
 }

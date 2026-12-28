@@ -354,7 +354,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city: a
   // ---- put together: back to front, the light over the ground, the night into the paint
   all.sort((a, b) => a.base - b.base || a.x - b.x);
   let shade = ''; for (const q of all) if (q.shade) shade += cast(q.x, q.y, q.w, q.h, q.shade);
-  const night = mood === 'night', rain = mood === 'rain', M = MOOD_LOOK[district] ?? MOOD_LOOK.generic, paint = (s) => (rain ? dusk(s, M.night, 0.4, M.tint, 0.1) : night ? dusk(s, '#0a1024', 0.42) : s);
+  const night = mood === 'night', rain = mood === 'rain', M = MOOD_LOOK[district] ?? MOOD_LOOK.generic, paint = (s) => (rain ? dusk(s, M.night, 0.4, M.tint, 0.1) : night ? dusk(s, '#0a1024', D?.dusk ?? 0.42) : s);
   const flat = paint(tidy(g + P(shade, '#020306', `${op(night || rain ? 0.6 : 0.45)} class="tm-shade"`))) + passing(look) + lightsOver(pools, `${look}-${id}-${mood}`, night || rain) + (rain ? wet(pools, kerb, edge) : '') + (water && (night || rain) ? shimmer(water, M.water) : '');
   const bare = ({ svg, shade: s, ...q }) => q; // eslint-disable-line no-unused-vars
   const things = all.map((q) => ({ ...bare(q), svg: paint(tidy(q.svg)) })), area = [0, -66, 360, H + 66 + 18];

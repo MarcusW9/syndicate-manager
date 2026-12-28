@@ -11,7 +11,9 @@ no Silt job goes to Uncle Po's Yard or the High Water Kitchen yet (both jobs the
 
 ## Round 2 (owner: "random generation to some degree", "cyberpunk touches", dinghies, droids that fish; and a district picture)
 
-- `maps-round-2.png`: the first four are one layout dressed for four jobs. `site.dress` (a number from the job, not wired up yet) seeds the tide channels, pools,
+- `maps-round-2.png`: the first four are one layout dressed for four jobs. `site.dress` (a number from the job) seeds the tide channels, pools,
   what lies on the far bank, what is on the creek, which boat brought the crew, the homes, and which boats and droids are up for repair. Cover stays where it was.
-- New, all salvage: herons (droids that fish, standing only in the water), hover dinghies, a droid on a repair bench. Not in WORLD.md yet: ask before adding.
-- `district-picture.png`: `src/ui/siltArt.js`, 720 x 360 like the others, not hooked up to the City screen yet.
+- New, all salvage: herons (droids that fish, standing only in the water), hover dinghies, a droid on a repair bench. The owner agreed to them; `WORLD.md` has the herons.
+- `district-picture.png`: `src/ui/siltArt.js`, 720 x 360 like the others: the first version.
+- `district-picture-2.png`: after the owner's "more polish": light lying on the water in broken strokes, people at the kitchen, a boat coming in, washing, reeds, worn tin and rust.
+- `maps-final.png`: the maps as they shipped: a lighter night, nothing lying under the rope fence or in a pool.

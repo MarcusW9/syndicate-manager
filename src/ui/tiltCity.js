@@ -119,7 +119,7 @@ const LANES = {
 LANES.rooftop = LANES.oldTown; LANES.nightMarket = LANES.oldTown;
 LANES.heights = [['parcel', -26, 24, 6], ['police', -44, 21, 13, true], ['parcel', -36, 30, 2, true], ['taxi', -54, 26, 19]];
 LANES.basin = [['taxi', -30, 24, 5, true], ['parcel', -42, 28, 12], ['police', -56, 22, 9], ['minibus', -48, 33, 21, true]];
-LANES.silt = [['lifter', -58, 44, 12], ['parcel', -36, 34, 3, true]]; // the port's lighters and its survey drone: nobody else flies over
+LANES.silt = [['lifter', -58, 44, 12], ['parcel', -36, 34, 3, true], ['lifter', -44, 52, 30, true], ['parcel', -26, 38, 20]]; // the port's lighters and its survey drones: nobody else flies over
 /** What flies past beyond the far edge, and the shadow one of them drags over the street. The first two of LANES fly in a fight too, the rest only on the walk. Moved by styles.css `tm-fly`. */
 export function sky(city, look, to, r) {
   const at = r() * 40, fly = ([kind, y, secs, late, left], i) => `<g class="tm-fly${left ? ' tm-fly--left' : ''}${i > 1 ? ' tm-fly--walk' : ''}" style="animation-duration:${secs}s;animation-delay:-${Math.round((at + late) % secs)}s"><g transform="translate(0 ${y})${left ? ' scale(-1 1)' : ''}">${FLY[kind]()}</g></g>`;
