@@ -182,7 +182,8 @@ test('a job\'s own target is always its place; every other job in the district g
         const m = MISSIONS.find((x) => x.id === job);
         assert.ok(m, `${t.id}: ${job} is a real job`);
         assert.equal(m.district, district, `${t.id}: ${job} is a ${district} job`);
-        for (let n = 1; n <= 30; n++) assert.equal(pickSite(district, `job-${n}${plot.since ? mapsFor(district) : ''}`, job).parts.target, t.id, `${job} always gets ${t.id}`);
+        const own = [t.id, ...plot.targets.filter((x) => x.also?.[job]).map((x) => x.id)]; // its own, and the ones it can end at too
+        for (let n = 1; n <= 30; n++) assert.ok(own.includes(pickSite(district, `job-${n}${plot.since ? mapsFor(district) : ''}`, job).parts.target), `${job} always gets ${own}`);
       }
     }
     for (const m of MISSIONS.filter((x) => x.district === district && !ROOFTOPS.some((r) => r.jobs.includes(x.id)) && !plot.targets.some((t) => t.jobs?.includes(x.id)))) {
@@ -271,14 +272,17 @@ test('work offered with the letter c keeps its map, and in the Silt so does all 
   }
 });
 
-test('only Silt work says d: every other district keeps the ids it had, and the rolls seeded by them', () => {
-  for (const d of [...Object.keys(PLOTS), 'nowhere', undefined]) assert.equal(mapsFor(d), d === 'silt' ? 'd' : 'c', d);
+test('only Silt work has its own letter: every other district keeps the ids it had, and the rolls seeded by them', () => {
+  for (const d of [...Object.keys(PLOTS), 'nowhere', undefined]) assert.equal(mapsFor(d), d === 'silt' ? 'e' : 'c', d);
+  assert.equal(mapsFor('silt', { lead: true }), 'd'); assert.equal(mapsFor('docks', { lead: true }), 'c');
 });
 
-test('each Silt job ends at its own place, by every way in and past every kind of cover', () => {
-  for (const [job, target] of [['above_the_waterline', 'pump-house'], ['before_the_survey', 'survey-pad']]) {
-    const seen = new Set(); for (let n = 1; n <= 200; n++) { const { parts } = pickSite('silt', `job-${n}${mapsFor('silt')}`, job); assert.equal(parts.target, target); seen.add(`${parts.approach}+${parts.cover}`); }
-    assert.equal(seen.size, 9, job);
+test('each Silt job ends at its own places, by every way in and past every kind of cover; the d jobs keep the one they had', () => {
+  const FILTERS = 'above_the_waterline', all = ['pump-house', 'battery-shed', 'high-water-kitchen'];
+  for (const [job, letter, ends] of [[FILTERS, 'e', all], [FILTERS, 'd', ['pump-house']], ['before_the_survey', 'e', ['survey-pad']], ['before_the_survey', 'd', ['survey-pad']]]) {
+    const seen = {}; for (let n = 1; n <= 600; n++) { const { parts } = pickSite('silt', `job-${n}${letter}`, job); (seen[parts.target] ??= new Set()).add(`${parts.approach}+${parts.cover}`); }
+    assert.deepEqual(Object.keys(seen).sort(), [...ends].sort(), `${job} ${letter}`);
+    for (const [t, ways] of Object.entries(seen)) assert.equal(ways.size, 9, `${job} ${letter} ${t}`);
   }
 });
 
