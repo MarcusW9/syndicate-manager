@@ -1691,6 +1691,11 @@ function migrate(state) {
     // fight's runner may be one of them (`guest`). Nothing to fill: a job or a fight saved before this has had nobody turn up.
     state.version = 151;
   }
+  if (state.version === 151) {
+    // v152 (2026-12-28; DESIGN.md "Nobody runs back on a run and gun"): a runner in a fight may hold `runFrom`, `runWas` and `runAt` (the places
+    // they reached on the run to the van). Nothing to fill: a run saved before this is placed the old way until its next round.
+    state.version = 152;
+  }
   repairCrewsOut(state);
   return state;
 }

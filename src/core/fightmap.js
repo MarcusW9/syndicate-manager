@@ -309,20 +309,25 @@ function runLayout(b, spots, units) {
   const legs = Math.ceil((b.goal?.vanRound ?? 3) / 2) + 1;
   const held = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
   const free = spots.crew.filter((x) => !(x.pane && paneBroken(b, x.at))).map((x) => x.at).filter((p) => held.every((q) => len(sub(p, q)) >= NEAR)); // their own side's cover: the guards' spots are in among them
-  const used = [];
-  for (const r of [...b.runners].sort((x, y) => x.seat - y.seat)) {
+  const atPane = (r) => !!r.glass && r.cover === 'open'; // shot out from behind a pane: drawn at it until they take cover again
+  const used = b.runners.filter((r) => (atPane(r) || (!r.runSteps && !r.runFrom)) && !r.carriedBy && !r.dead && ['up', 'hunker', 'down'].includes(units[r.id]?.stance)).map((r) => units[r.id].at); // nobody runs onto someone who has not set off
+  const left = (steps) => 1 - Math.min(0.9, steps / legs); // the share of the way still to go after so many legs
+  const still = (r) => !!r.runAt || (!!r.runFrom && r.runWas === (r.runSteps ?? 0)); // already placed this round, covering it, or down: they choose first, then whoever is nearest the van
+  for (const r of [...b.runners].sort((x, y) => still(y) - still(x) || (x.runFrom && y.runFrom ? dv(x.runFrom) - dv(y.runFrom) : 0) || x.seat - y.seat)) {
     const u = units[r.id];
-    if (!u || !r.runSteps || !['up', 'hunker', 'boarding', 'down'].includes(u.stance)) continue; // the downed lie where they fell
-    const start = u.from ?? u.at;
-    const p = Math.min(0.9, r.runSteps / legs);
+    if (!u || r.carriedBy || atPane(r) || (!r.runSteps && !r.runFrom) || !['up', 'hunker', 'boarding', 'down'].includes(u.stance)) continue; // the downed lie where they fell; the carried take no spot
+    // From where they had got to (runFrom, and runAt once this round has placed them, 2026-12-28), not from where the round would stand them; a fight saved mid-run before that has none.
+    const start = r.runFrom ?? u.from ?? u.at;
+    const p = 1 - left(r.runSteps ?? 0) / (r.runFrom ? left(r.runWas) : 1);
     const mark = [start[0] + (van[0] - start[0]) * p, start[1] + (van[1] - start[1]) * p];
     const want = dv(start) * (1 - p);
-    const pick = free.filter((q) => used.every((w) => len(sub(q, w)) >= NEAR))
+    const open = free.filter((q) => used.every((w) => len(sub(q, w)) >= NEAR)), on = open.filter((q) => dv(q) <= dv(start)); // never back the way they came
+    const pick = on.find((q) => r.runAt && len(sub(q, r.runAt)) < 1) ?? (on.length ? on : open)
       .map((q) => ({ q, cost: Math.abs(dv(q) - want) + RUN_SNAP * len(sub(q, mark)) }))
       .sort((x, y) => x.cost - y.cost)[0]?.q;
     if (!pick) continue;
     used.push(pick);
-    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover === 'open' ? null : u.cover, run: true };
+    units[r.id] = u.stance === 'boarding' ? { ...u, at: round([pick[0] + (van[0] - pick[0]) * 0.5, pick[1] + (van[1] - pick[1]) * 0.5]), from: pick } : { ...u, at: pick, mark: u.cover === 'open' ? null : u.cover, run: !!r.runSteps };
   }
   for (const r of b.runners.filter((x) => x.carriedBy && !x.dead)) {
     const c = units[r.carriedBy];
