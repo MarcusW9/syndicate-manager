@@ -5,7 +5,7 @@
 // code it never runs). Pure strings, no DOM.
 
 /** The districts that have a picture (the keys of ui/districtScenes.js SCENES). */
-export const ART_KEYS = Object.freeze(['docks', 'oldTown', 'nightMarket', 'heights', 'basin']);
+export const ART_KEYS = Object.freeze(['docks', 'oldTown', 'nightMarket', 'heights', 'basin', 'silt']);
 
 // Baked pictures (DESIGN.md, 2026-12-02; scripts/bake-art.mjs): CI and the deploy draw each picture once and save it as
 // WebP at two widths in ui/art/baked/ (not committed). When they are there, the game shows the image (about 45 ms on a

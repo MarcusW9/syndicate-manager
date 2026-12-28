@@ -3,7 +3,7 @@
 // An offer is a mission template plus variations: a client, pay +/-25%,
 // threat +/-1, and sometimes a hidden twist (usually hinted on the board).
 
-import { MAPS } from '../data/sites.js';
+import { mapsFor } from '../data/sites.js';
 import { fixerJobs } from './seats.js';
 import { raidTemplate } from '../data/raids.js';
 import { postTemplate } from '../data/contracts.js';
@@ -166,7 +166,7 @@ const weighted = (rng, items) => {
 
 /** Add an offer. With no rng, it's a plain offer: no variation, no twist (used for the opening board). */
 export function addOffer(state, templateId, { rng = null, clientId = null } = {}) {
-  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1), id = `job-${n}${MAPS}`; // MAPS: which maps it may be fought on (data/sites.js)
+  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1), id = `job-${n}${mapsFor(templateById(templateId)?.district)}`; // mapsFor: which maps it may be fought on (data/sites.js)
   const tpl = templateById(templateId);
   const client = clientId ?? CLIENTS.find((c) => c.jobs.includes(templateId))?.id ?? null;
   let payMult = 1, threatDelta = 0, twist = null, hinted = false;

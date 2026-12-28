@@ -157,8 +157,9 @@ const mast = (x, b) => L(`M${x} ${b}v-20M${x - 3} ${b - 16}h6M${x - 2} ${b - 12}
 /** The overwatch's body goes here (ui/fightbodies.js), their feet at (x, feet): it draws them 5 lower than a body on the ground. */
 export const perchHere = (x, feet) => `<g class="tm-perch" transform="translate(${x} ${feet - FEET - 5})"></g>`;
 
-export function tiltStreet(site, { mood = 'plain', district = site.look, city = 'low' } = {}) {
-  const look = site.look, D = DISTRICTS[look], K = D?.K ?? LOOK[look], id = Object.values(site.parts ?? {}).join('-'), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
+export function tiltStreet(site, { mood = 'plain', district = site.look, city: around = 'low' } = {}) {
+  const look = site.look, D = DISTRICTS[look], city = D?.low ? 'low' : around, // the Silt: no towers out on the flats
+     K = D?.K ?? LOOK[look], id = Object.values(site.parts ?? {}).join('-') + (D?.dress && site.dress ? `-${site.dress}` : ''), r = hashRng('street', look, id), H = siteHeight(site), T = TALL;
   const all = [], pools = [], solid = rects(site), of = (...cls) => solid.filter((q) => cls.includes(q.cls)), lines = site.shapes.filter((s) => s.t === 'line' || s.t === 'poly'), props = site.props ?? [];
   /** A sign at the foot of a building hangs on its near wall. */
   const onWall = (q, s) => (D ? within(q, s.x, s.y, 4) && Math.abs(q.y + q.h - s.y) < 16 : within(q, s.x, s.y) && q.y + q.h - s.y < 16);
@@ -167,7 +168,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   /** Stands a thing on its footprint. up: how far it rises above z. low: the lowest it is drawn, for what hangs in the air. shade: the height its shadow is cast from. */
   const put = (kind, q, z, svg, { up = 0, fades = z + up > 12, through = false, shade = z, low, cover = false } = {}) => { all.push({ id: `${kind}${n++}`, kind, x: q.x, y: q.y, w: q.w, h: q.h, z, base: q.y + q.h, top: q.y - z - up, fades, through, flat: false, shade, svg, ...(low == null ? {} : { low }), ...(z > 20 ? { soon: 3 } : {}), ...(cover ? { cover: true } : {}) }); };
   const light = (x, y, rx, ry, c, o) => pools.push([x, y, rx, ry, c, o]);
-  const water = of('sp-water')[0], edge = water ? water.x : 560, blocks = of('sp-block'), houses = of('sp-building', 'sp-tower'), rooms = of('sp-room'), steps = site.shapes.filter((s) => s.cls === 'sp-step');
+  const water = D ? null : of('sp-water')[0], edge = water ? water.x : 560, blocks = of('sp-block'), houses = of('sp-building', 'sp-tower'), rooms = of('sp-room'), steps = site.shapes.filter((s) => s.cls === 'sp-step');
   const legs = [site.paths.in, site.paths.inside, site.paths.target].flatMap((p) => p.slice(1).map((b, i) => { const a = p[i]; return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }));
 
   // ---- the ground, out past the edge of the map, and what is beyond it
@@ -353,7 +354,7 @@ export function tiltStreet(site, { mood = 'plain', district = site.look, city = 
   // ---- put together: back to front, the light over the ground, the night into the paint
   all.sort((a, b) => a.base - b.base || a.x - b.x);
   let shade = ''; for (const q of all) if (q.shade) shade += cast(q.x, q.y, q.w, q.h, q.shade);
-  const night = mood === 'night', rain = mood === 'rain', M = MOOD_LOOK[district] ?? MOOD_LOOK.generic, paint = (s) => (rain ? dusk(s, M.night, 0.4, M.tint, 0.1) : night ? dusk(s, '#0a1024', 0.42) : s);
+  const night = mood === 'night', rain = mood === 'rain', M = MOOD_LOOK[district] ?? MOOD_LOOK.generic, paint = (s) => (rain ? dusk(s, M.night, 0.4, M.tint, 0.1) : night ? dusk(s, '#0a1024', D?.dusk ?? 0.42) : s);
   const flat = paint(tidy(g + P(shade, '#020306', `${op(night || rain ? 0.6 : 0.45)} class="tm-shade"`))) + passing(look) + lightsOver(pools, `${look}-${id}-${mood}`, night || rain) + (rain ? wet(pools, kerb, edge) : '') + (water && (night || rain) ? shimmer(water, M.water) : '');
   const bare = ({ svg, shade: s, ...q }) => q; // eslint-disable-line no-unused-vars
   const things = all.map((q) => ({ ...bare(q), svg: paint(tidy(q.svg)) })), area = [0, -66, 360, H + 66 + 18];

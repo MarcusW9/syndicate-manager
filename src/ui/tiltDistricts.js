@@ -16,6 +16,7 @@ import { TECH, techAt } from './tiltTech.js';
 import * as MT from './tiltMarketTech.js';
 import * as HT from './tiltHeightsTech.js';
 import { stableTech, floatTech, hayTech, feedTech, boothTech, counterTech, railTech, viewPod, oddsHolo } from './tiltBasinTech.js';
+import { silt } from './tiltSilt.js';
 
 const CYAN = '#5ff5e6', TEAL = '#3de8d8', PINK = '#ff8098', HOT = '#ff3d5f', WARM = '#ffc865', AMBER = '#f2b544', GOLD = '#f2c85a', VIOLET = '#b48cff', PALE = '#dff7ff', LAMP = '#ffe6b0', RED = '#ff5a72', GREEN = '#5fe0a5';
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -292,4 +293,4 @@ const basin = {
 export { HIDES };
 /** The Basin's older pieces, for the old-and-new sheet (scripts/mock-basin.mjs). */
 export const OLD = { stable, float, hay, feedBin, booth, openStall, eating, gas, boxes, trike, mahjong, counter, garden, pod, dronePad, queue, whiteDesk, sofa, cases, medBed };
-export const DISTRICTS = { nightMarket: market, heights, basin };
+export const DISTRICTS = { nightMarket: market, heights, basin, silt };
