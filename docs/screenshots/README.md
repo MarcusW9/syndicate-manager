@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | Fonts in the credits | (this change) | The full set (seed 21), plus Save › Credits at 390×844 and 844×390 (`80`) and with the font licence open (`81`). | [2026-12-28-font-credits](2026-12-28-font-credits/) |
 | 2026-12-28 | The Silt, drawn properly | (this change) | The full set (seed 21), plus the Silt's page with its picture at 390×844, 844×390, 360×740 and 1280×800 (`node scripts/capture-districts.mjs <dir> silt`; `80`) and two of its new maps in a fight at 390×844 and 844×390 (`silt-*`). | [2026-12-28-the-silt](2026-12-28-the-silt/) |
 | 2026-12-27 | Newer things at the Night Market and Glass Heights | (this change) | The full set (seed 21), plus `node scripts/capture-streets.mjs <dir> --scale 1 --looks new --only <layout>` at 390×844 and 844×390: two Night Market layouts (`50`–`53`) and two in Glass Heights (`54`–`57`), old and new pieces mixed. | [2026-12-27-market-heights-newer-things](2026-12-27-market-heights-newer-things/) |
 | 2026-12-27 | Newer things at the Basin | (this change) | The full set (seed 21), plus `node scripts/capture-streets.mjs <dir> --scale 1 --looks new --only <layout>` at 390×844 and 844×390: three Basin layouts with old and new pieces mixed (`50`–`55`). | [2026-12-27-basin-newer-things](2026-12-27-basin-newer-things/) |
