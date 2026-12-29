@@ -42,3 +42,11 @@ test('the same moment on the same floor is staged the same, and a way goes round
   const plan = planOf(site, floors[0].tilt), g = stageScene(site, floors[0].tilt, 'patrol', here, 3, 's');
   for (const p of g.crew) { const way = wayTo(plan, here, p); assert.deepEqual([way[0], way.at(-1)], [here, p]); }
 });
+
+test('people walk at one steady pace: a step is never longer than asked, and ends exactly where they are going', async () => {
+  const { stepTo, WALK, CATCH_UP } = await import('../src/ui/fightbodies.js');
+  let at = [0, 0], n = 0; const to = [60, -45], most = CATCH_UP * 0.04;
+  while (far(at, to) > 0 && n++ < 200) { const next = stepTo(at, to, most); assert.ok(far(at, next) <= most + 1e-9); at = next; }
+  assert.deepEqual(at, to); assert.equal(n, Math.ceil(75 / most));
+  assert.ok(CATCH_UP < WALK * 1.5, 'falling back into line is no dash');
+});

@@ -20,6 +20,11 @@ export const SIZE = 0.74;
 const S = 0.178 * SIZE;
 /** How far apart two people walking in file are, in map units. */
 export const FILE_GAP = 13;
+/** How fast people go when nobody is fighting, in map units a second: one steady jog, however far it is (owner, 2026-12-29: "run around really quick and slow down occasionally"). CATCH_UP: whoever is out of line comes back into it a little quicker. */
+export const WALK = 80;
+export const CATCH_UP = 105;
+/** One step of `most` at the furthest from a to b. */
+export const stepTo = (a, b, most) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return d <= most ? [...b] : [a[0] + ((b[0] - a[0]) * most) / d, a[1] + ((b[1] - a[1]) * most) / d]; };
 const DEG = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const inner = (s) => s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>'));
@@ -50,9 +55,10 @@ export const hides = (q, x, feet) => feet < q.base && (q.low == null || feet - 2
 /**
  * Bind the bodies to a tilted map. things: ui/tilt.js tiltSite's, in the order they are drawn in `.tm-stand`. op(id): a runner, or null.
  * team(): the ids walking with the crew. perch: the id of whoever is at the next tower's window, or null. walked(): the points walked so far.
+ * pace(): the watch's speed (1 normal, lower faster), for the walk.
  * pits: [{ x, y, w, h }] nobody is thrown into (the drop between two roofs). reduced(): hold every pose.
  */
-export function createBodies(svg, { things, op, team, perch = null, pits = [], walked, reduced }) {
+export function createBodies(svg, { things, op, team, perch = null, pits = [], walked, reduced, pace = () => 1 }) {
   const tokens = svg.querySelector('.sp-tokens'), stand = svg.querySelector('.tm-stand'), windowed = svg.querySelector('.tm-perch');
   const nodes = [...stand.children], tall = things.map((q, i) => ({ q, g: nodes[i], hid: false })).filter((x) => x.q.fades);
   const all = new Map(), fallen = [], later = [];
@@ -321,6 +327,12 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     u.sx += ((u.want ?? 0) - u.sx) * ease; u.sy += ((u.high ?? 0) - u.sy) * ease;
     follow(u);
   }
+  /** Back into line at a jog from wherever they are, never in a dash; put somewhere else altogether (a new map, a long way off), they are simply there. */
+  function fallIn(u, dt) {
+    const to = [u.at[0] + u.want, u.at[1] + u.high], from = u.stood ?? to, far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const q = still() || far > 170 ? to : stepTo(from, to, (CATCH_UP / Math.max(0.05, pace())) * dt);
+    u.sx = q[0] - u.at[0]; u.sy = q[1] - u.at[1]; follow(u);
+  }
   // Out of a fight the game walks the crew as a tight knot, which bodies would turn into a heap: they go in file instead, back along the way the
   // first of them came. Whoever went down in the fight is carried.
   function file(dt, ease) {
@@ -333,7 +345,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const lame = crew.filter((u) => u.carry || u.g.classList.contains('is-down')), able = crew.filter((u) => !lame.includes(u));
     fileSpots(trail, able.length || crew.length).forEach((q, i) => { const u = (able.length ? able : crew)[i]; u.want = q[0] - u.at[0]; u.high = q[1] - u.at[1]; });
     lame.forEach((u, i) => { u.by = able.length ? able[i % able.length] : null; });
-    for (const u of crew) if (!u.by) { u.foe = null; if (!played.get(u.id)?.way) shift(u, ease); }
+    for (const u of crew) if (!u.by) { u.foe = null; if (!played.get(u.id)?.way) fallIn(u, dt); }
   }
   /** Whoever the crew meets on a street, out of a fight (siteplan.js spawn): they turn to the nearest of them; a guard close by has their gun up. */
   function meet() {
@@ -381,7 +393,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     if (fight) apart(dt, ease); else { file(dt, ease); meet(); playParts(); }
     for (const u of all.values()) if (u.by) shoulder(u);
     for (const u of all.values()) {
-      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = !fight && played.get(u.id)?.way ? u.sy - old.get(u)[1] : 0, dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
+      u.stood = [u.at[0] + u.sx, u.at[1] + u.sy];
+      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = fight ? 0 : u.sy - old.get(u)[1], dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
       u.way = Math.hypot(dx, rise) > 0.05 ? Math.atan2(rise, dx) : null;
       u.v += (v - u.v) * Math.min(1, dt * 18);
       const struck = u.g.classList.contains('is-struck');

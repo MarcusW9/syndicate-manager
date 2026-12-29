@@ -431,6 +431,7 @@ function sync(state, { animate, seen = 0 }) {
     // One person's roll gets a face-off over the map first (ui/duel.js, playtest 2026-11-07).
     const duel = animate ? duelFor(item, (id) => opsOf(state, id ? [id] : [])[0], am.jobId) : null;
     if (duel) wait += DUEL_MS;
+    if (animate && item.type === 'phase') wait += Math.max(0, live.plan.walkMs(item.zone) - PACE.phase); // a long way on a map of small people takes longer than the line
     if (animate) {
       const plan = live.plan;
       const host = el.querySelector('.watch__map');
