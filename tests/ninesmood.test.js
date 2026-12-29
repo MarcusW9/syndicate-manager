@@ -8,8 +8,10 @@ import { advanceDay } from '../src/core/time.js';
 import { sendExpedition, expeditionById, edgeOf, nextFight, EXPEDITION_RESOLVER } from '../src/core/expeditions.js';
 import { copyState } from '../src/core/copy.js';
 import { chooseTurn, crossingAhead } from '../src/core/ninesMaze.js';
-import { answerMeeting, choicesFor, drifted, feel, helpersFor, meetingAhead, moodWord, neighbour, tollOf, wordOf } from '../src/core/ninesMood.js';
+import { answerMeeting, choicesFor, drifted, feel, helpersFor, meetingAhead, moodWord, neighbour, shopTalk, tollOf, wordOf } from '../src/core/ninesMood.js';
 import { MOOD, GANG, HELPERS, NEIGHBOURS } from '../src/data/ninesMood.js';
+import { BAYS } from '../src/data/ninesMaze.js';
+import { SHOP_TALK, TALK, TALK_MAX } from '../src/data/ninesTalk.js';
 import { runFight } from '../src/core/runfight.js';
 import { GOAL_ORDER } from '../src/data/expeditions.js';
 import * as S from '../src/save/save.js';
@@ -150,4 +152,18 @@ test('on the page: who is waiting, what to do about them, and one more tap to le
   app.click('journey-meet', 'x1|pay'); assert.equal(pressed(), 0);
   app.click('journey-turn', `x1|${crossingAhead(s, trip(s)).options.find((o) => o.id !== meetingAhead(s, trip(s)).where).id}`);
   assert.doesNotMatch(app.html(), /journey-meet/);
+});
+
+test('shop talk: every shop with people has words, short enough to read at a run, and a place says the same each time', () => {
+  for (const b of BAYS.filter((x) => x.who)) assert.ok(SHOP_TALK[b.id]?.stranger && SHOP_TALK[b.id]?.side, `${b.id} has nothing to say`);
+  for (const id of Object.keys(SHOP_TALK)) assert.ok(BAYS.some((b) => b.id === id && b.who), `${id} is no shop`);
+  const all = [...Object.values(SHOP_TALK).flatMap((x) => [x.stranger, x.side]), ...Object.values(TALK).flat()];
+  for (const t of all) assert.ok(t.length <= TALK_MAX, `too long: ${t}`);
+  assert.equal(new Set(all).size, all.length, 'no line twice');
+  const e = { id: 'x1' }; let spoke = 0;
+  for (let bay = 0; bay < 40; bay++) for (const word of ['stranger', 'side', 'against']) {
+    const t = shopTalk(7, e, bay, 1, 'barber', word); assert.equal(shopTalk(7, e, bay, 1, 'barber', word), t);
+    if (t) { spoke += 1; assert.ok(TALK[word].includes(t) || t === SHOP_TALK.barber[word]); }
+  }
+  assert.ok(spoke > 80, `mostly somebody speaks (${spoke} of 120)`);
 });

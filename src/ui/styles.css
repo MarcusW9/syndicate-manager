@@ -6884,6 +6884,10 @@ button.tx-hero__table { cursor: pointer; }
 .nz__shade { width: 76px; height: 32px; border-radius: 50%; background: #0009; } .nz__at { width: 240px; height: 240px; }
 .nz > .jny__say { top: auto; bottom: 20%; }
 .nz__where { position: absolute; left: 0; top: 0; z-index: 3; padding: 7px 12px; background: #0a0c0fd9; font: 700 1.125rem/1.1 var(--display, inherit); }
+.nz__talk { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(220px, 60%); padding: 6px 10px; background: #0a0c0fe6; border-bottom: 2px solid var(--muted); font-size: 0.875rem; line-height: 1.25; text-align: center; text-wrap: balance; pointer-events: none; }
+.nz__talk::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top-color: var(--muted); }
+.nz__talk.is-side { border-color: var(--accent-2); } .nz__talk.is-side::after { border-top-color: var(--accent-2); }
+.nz__talk.is-against { border-color: var(--danger); } .nz__talk.is-against::after { border-top-color: var(--danger); }
 .nz__far { position: absolute; right: 8px; bottom: 8px; z-index: 7; min-height: var(--tap); }
 .jny__turn { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__turn p { margin: 0 0 8px; } .jny__turn small { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--muted); } .jny__turn > div { display: flex; gap: 8px; } .jny__turn .btn { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px; line-height: 1.15; white-space: normal; }
 .jny__turn .btn small { margin-top: 2px; font-size: 0.8125rem; }

@@ -7,6 +7,7 @@
 // does the favour, takes the back way if the neighbours show them one, and otherwise fights. They never pay unasked.
 
 import { MOOD, GANG, FAVOUR, HELPERS, NEIGHBOURS } from '../data/ninesMood.js';
+import { SHOP_TALK, TALK } from '../data/ninesTalk.js';
 import { STAT_INFO } from '../data/stats.js';
 import { crewRoll, isPatched } from './crew.js';
 import { inMaze, crossingOn } from './ninesMaze.js';
@@ -32,6 +33,17 @@ const fit = (state, e) => e.crewIds.map((id) => state.crew.find((o) => o.id === 
 const rollOn = (crew, stat) => crewRoll(crew, stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district: 'oldTown' } });
 export const favourRoll = (crew) => rollOn(crew, FAVOUR.stat);
 export const slipRoll = (crew) => rollOn(crew, 'stealth');
+
+/**
+ * What somebody says as the crew comes by, or null. `room`: the shop's id; a wall or a crossing has no words of its own, so whoever stands there says one of
+ * anybody's. The same for a place each time it is looked at, and never the same words from one of anybody's in two bays running.
+ */
+export function shopTalk(seed, e, bay, floor, room, word) {
+  const roll = (k) => hashRng('nines-talk', seed, e.id, k, bay, floor)(), own = SHOP_TALK[room]?.[word];
+  if (roll('any') < 0.2) return null;
+  if (own && roll('own') < 0.75) return own;
+  return TALK[word][(Math.floor(hashRng('nines-talk', seed, e.id)() * 100) + bay) % TALK[word].length];
+}
 
 /** Whoever has something for them on a day: { kind: 'gang'|'favour', where: the turning they are down or null, met }, or null. */
 export function meetingOn(seed, e, day) {
