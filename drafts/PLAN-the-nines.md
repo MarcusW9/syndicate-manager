@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built, in the game (2026-12-29)** |
 | 1b. Keep order | One or two runners stay in the Nines on their own | Small | **Built, in the game (2026-12-29)** |
-| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | After the owner has played step 1 and says journeys are worth it |
+| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Built 2026-12-29, not merged yet** |
 | 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
 | 5. Balance and phones | Fair rewards, smooth on a real phone | Medium | |
@@ -36,6 +36,8 @@
 - Numbers: `docs/sims/nines-watch-2026-12-28.md`.
 
 ### Step 2, the run
+
+As built: a stretch a day, a crossing on some days whose turning the player may pick (it changes only what they pass, until step 3), small fights where the day stops, the way out over the roofs after a win.
 
 - The road's days in the Nines become one run through a maze, seeded from the save and the journey, so it is the same if you look again.
 - `core/` decides the way, the rooms and what happens; `ui/` draws it. The pictures (about 1.3 MB) load only when someone goes in.

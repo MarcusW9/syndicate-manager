@@ -1712,6 +1712,11 @@ function migrate(state) {
     state.inbox = state.inbox.filter((m) => !m.id.startsWith('nines-trouble-'));
     state.version = 154;
   }
+  if (state.version === 154) {
+    // v155 (2026-12-29; DESIGN.md "The way through the Nines"): a journey there may hold `turns` ({ day: 'on' | 'up' | 'down' }), the ways the player
+    // said to take (core/ninesMaze.js). Absent until they do, so nothing to fill; a journey already there gets its maze from the seed.
+    state.version = 155;
+  }
   repairCrewsOut(state);
   return state;
 }

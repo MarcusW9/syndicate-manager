@@ -15,8 +15,11 @@ import { expeditionById, nextFight } from '../core/expeditions.js';
 import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { money } from '../core/money.js';
+import { inMaze, crossingAhead } from '../core/ninesMaze.js';
 import { streetOf } from './journeyStreet.js';
 import { streetStage, crewStrip, calm, armed, person, CASUAL } from './streetStage.js';
+import { LYING, PUNCH, SOUND, playRounds } from './journeyFight.js';
+import { playMaze } from './ninesMaze.js';
 import { esc, districtName } from './shared.js';
 import { state, backLabel } from './view.js';
 
@@ -49,18 +52,20 @@ export function renderJourney(e, call = '') {
     const n = f ? f.waves.reduce((k, w) => k + w.length, 0) : '';
     return f?.replay ? `<li class="${cls}"><button data-action="journey-again" data-id="${esc(e.id)}|${d}" aria-label="Day ${d}: see the fight">${n}</button></li>` : `<li class="${cls}">${n}</li>`;
   }).join('');
+  const turn = show ? null : crossingAhead(state, e);
+  const crossing = !turn ? '' : `<div class="jny__turn"><p><b>A crossing.</b> Which way tomorrow?</p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}</button>`).join('')}</div><small>It only changes what they run past. ${turn.chosen ? 'Tap your pick again to leave it to them.' : 'If you don’t pick, they will.'}</small></div>`;
   return `
-    <section class="jny ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
+    <section class="jny${inMaze(e) ? ' is-maze' : ''} ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
       <button class="btn btn--ghost jny__back" data-action="back">← ${esc(backLabel())}</button>
       <div class="jny__head"><h1>Journey: ${esc(GOALS[e.goal].name.toLowerCase())}</h1><span>${esc(NAMES.places[e.place] ?? districtName(e.district))}</span></div>
-      <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} on the road in ${districtName(e.district)}`)}"></div>
+      <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} ${inMaze(e) ? `on the way through ${NAMES.places[e.place]}` : `on the road in ${districtName(e.district)}`}`)}"></div>
       <div class="jny__side">
         <ol class="road jny__days" style="--days:${e.days}" aria-label="Day ${day} of ${e.days}">${strip}</ol>
         <p class="jny__facts"><span>${day ? `Day ${day} of ${e.days}` : 'Leaving today'}</span><span class="jny__late">${carry ? `Carrying ${esc(carry)}` : 'Carrying nothing yet'}</span></p>
         ${crewStrip(crewOf(e))}
       </div>
       <div class="jny__log">
-        ${call}
+        ${call}${crossing}
         ${days.map((l, i) => `<p class="is-${l.mark} ${i >= lateFrom ? 'jny__later' : ''}"><b>Day ${l.day}${l.word ? ` · ${esc(l.word)}` : ''}</b> ${esc(l.text)}</p>`).reverse().join('') || '<p class="muted">They set out today. The first line comes in tomorrow.</p>'}
         ${e.waiting ? '' : `<button class="linkbtn" data-action="exp-pull" data-id="${esc(e.id)}">Bring them home with what they are carrying</button>`}
       </div>
@@ -77,14 +82,15 @@ export function mountJourney(root) {
   const show = playing(e);
   const key = JSON.stringify([e.id, state.day, e.waiting, show?.day ?? 0, crewOf(e).map((o) => [o.id, o.condition.injury])]);
   const box = page.querySelector('.jny__stage');
-  if (scene?.key !== key) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = play(e, show, key, run); }
+  if (scene?.key !== key) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = inMaze(e) ? maze(e, show, key) : play(e, show, key, run); }
   scene.page = page;
   box.replaceWith(scene.box); scene.box.setAttribute('aria-label', box.getAttribute('aria-label'));
 }
 
-const LYING = { d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 };
-const PUNCH = [[0, { armN: 20, armNe: 120, rr: -4 }, 1100], [0.09, { armN: 88, armNe: 2, rr: 16, legN: 54, legNk: 50, legF: -38, legFk: 6, armF: 50, armFe: 100 }, 1900]];
-const SOUND = { shotgun: 'sniper', rifle: 'sniper', assault: 'assault', liner: 'beam', bow: 'bowLoose' };
+/** The small fight has been seen: today's won't start again by itself. */
+function seen(e, f) { watched.add(`${e.id}|${f.day}`); if (again?.id === e.id) again = null; scene?.page?.classList.remove('is-playing'); }
+/** In the Nines, the way through it instead of a street (ui/ninesMaze.js). */
+const maze = (e, show, key) => playMaze(e, { show, key, again: again?.id === e.id, over: (f) => seen(e, f), gone: (it) => { if (scene === it) scene = null; } });
 
 function play(e, show, key, run0) {
   const street = streetOf(state.seed, e.id, e.district);
@@ -129,37 +135,18 @@ function play(e, show, key, run0) {
   }
 
   function fight(f) {
-    const { foes: them, rounds } = f.replay; const all = rounds.reduce((n, r) => n + r.length, 0); const gap = Math.max(0.17, Math.min(0.42, 8 / Math.max(1, all)));
-    const at = new Map(); const come = (r) => them.forEach(([kind, round], n) => { if (round === r && !at.has(n)) at.set(n, addFoe(kind, n)); });
     // Whoever is too badly hurt to stand in it keeps back.
     for (const c of crew) { if (ours.includes(c)) aim(c); else c.slot = 20; }
-    runTo = 0; come(1);
-    let t = 1.3;
-    rounds.forEach((acts, r) => {
-      if (r) { after(t, () => come(r + 1)); if (them.some(([, n]) => n === r + 1)) t += 0.7; }
-      for (const [w, a, b, how] of acts) {
-        after(t, () => {
-          if (w === 'c') attack(ours[a], at.get(b), how, false);
-          else if (w === 'e') attack(at.get(a), ours[b], how, true);
-          else if (w === 'o' && at.get(a)) drop(at.get(a));
-          else if (w === 'f' && at.get(a)) { const x = at.get(a); x.fled = true; x.face = 1; x.base = null; }
-          else if (w === 'd' && ours[a]) drop(ours[a]);
-          else if (w === 'u' && ours[a]) { ours[a].out = false; ours[a].el.classList.remove('is-shut'); aim(ours[a]); }
-        });
-        t += gap;
-      }
-      t += 0.25;
-    });
-    after(t + 0.4, () => finish(f));
+    runTo = 0;
+    after(playRounds(f.replay, ours, { after, attack, drop, aim, from: 1.3, add: addFoe, flee: (x) => { x.fled = true; x.face = 1; x.base = null; } }), () => finish(f));
   }
   /** The fight is over: up they get, the log says so, and on they run. */
   function finish(f) {
-    waits = []; $('.jny__skip')?.remove(); watched.add(`${e.id}|${f.day}`); if (again?.id === e.id) again = null;
+    waits = []; $('.jny__skip')?.remove(); seen(e, f);
     for (const x of foes) if (!x.out) { if (f.through) x.stay = true; else { x.fled = true; x.face = 1; x.base = null; } }
     const [c1, c2] = [crew.filter((c) => !c.out), crew.filter((c) => c.out)];
     for (const c of [...c1, ...c2]) { c.out = false; c.dash = null; c.base = null; c.clip = null; c.limp = c.tired; c.slot = slots[c.i]; c.el.classList.remove('is-shut'); }
     say(f.through ? 'Got through' : 'Fight won', f.through ? '#f2d541' : '#3de8d8'); hear(f.through ? 'lose' : 'win', crew[0] ?? { x: 0 }, false);
-    scene?.page?.classList.remove('is-playing');
     after(1.1, () => { runTo = !nextFight(e) ? -1 : 1; if (runTo < 0) for (const c of crew) { c.face = -1; c.slot = BACK[c.i]; } });
   }
   if (show && !still) { fight(show); $('.jny__skip').addEventListener('click', () => { for (const x of foes) if (!x.out) x.stay = false; finish(show); }); }
