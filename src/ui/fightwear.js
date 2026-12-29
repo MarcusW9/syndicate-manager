@@ -38,6 +38,7 @@ export const MACHINE = {
   policeDrone: { size: 19, hover: 9, art: mach('policeDrone') },
   houndDrone: { size: 24, hover: 0, side: -1, art: () => houndMapMarker(24) },
   swarmDrone: { size: 24, hover: 8, bodies: [4, 6], art: () => HOVER_DRONE },
+  scanDrone: { size: 24, hover: 9, bodies: [1, 1], art: () => HOVER_DRONE }, // one on its own, scanning a floor (ui/runscenes.js)
 };
 /** A machine's portrait without its backdrop. */
 export const bareMachine = (svg) => svg.replace(/<rect x="0" y="0" width="64" height="64"[^>]*\/>/g, '').replace(/ (width|height)="SIZE"| class="art portrait"/g, '');
