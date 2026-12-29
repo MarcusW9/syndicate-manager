@@ -163,7 +163,8 @@ export const TOWER_HOME_ROOMS = ['bedroom', 'dining', 'bedroom', 'kitchen', 'bed
 /**
  * The jobs played on a tower floor (core/towerfloor.js insideFloorFor). { [templateId]: { tower | towers, floors: [lowest, highest] | floor } }:
  * `tower` names the building; without it, one of `towers` (default: every tower) is picked from the job's id. `floors` is a range picked
- * from the job's id; `floor` a floor the brief names. `room`: the target's kind in TOWER_ROOMS (default the server room; 2026-12-20). `home`: the
+ * from the job's id; `floor` a floor the brief names, and `layouts` how many ways that floor can be laid out in each tower, picked from the
+ * job's id (2026-12-29: without it the same job met the same four floors for ever). `room`: the target's kind in TOWER_ROOMS (default the server room; 2026-12-20). `home`: the
  * floor is a home (a penthouse: sofas, rugs, a dining table, bedrooms; no desks), not an office (2026-12-20).
  * Slice 2 (2026-12-19): Relay Courier, the pilot, in the core tower. Slice 4 (2026-12-19, the owner's list): Glass Heights jobs whose
  * target is plausibly a server room up a tower. Run and gun stays outside (its van would be a lift: unsettled). 2026-12-20: Penthouse Heist and
@@ -176,8 +177,8 @@ export const INSIDE_FIGHTS = {
   data_scrub: { floors: [8, 60] }, // a Veridian-Apex lab's open terminal among the racks
   keep_one_copy: { floors: [8, 60] }, // the records office ("her pass still opens both floors")
   still_clocked_in: { floors: [8, 60] }, // the access records ("the records room is two floors above")
-  a_clean_record: { floor: 42, room: 'records' }, // the private ward "on the forty-second floor", its records room
-  penthouse: { floor: 71, room: 'study', home: true }, // the vault "71 floors up", behind the scroll painting in the study; a home, not an office
+  a_clean_record: { floor: 42, layouts: 24, room: 'records' }, // the private ward "on the forty-second floor", its records room
+  penthouse: { floor: 71, layouts: 24, room: 'study', home: true }, // the vault "71 floors up", behind the scroll painting in the study; a home, not an office
 };
 
 /**

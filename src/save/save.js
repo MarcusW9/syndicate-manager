@@ -1712,6 +1712,11 @@ function migrate(state) {
     state.inbox = state.inbox.filter((m) => !m.id.startsWith('nines-trouble-'));
     state.version = 154;
   }
+  if (state.version === 154) {
+    // v155 (2026-12-29; DESIGN.md "More floors for the two jobs with a named one"): a job on a floor its brief names holds which layout of it
+    // (`am.insideFloor.plan`). Nothing to fill: a floor already made has none and is laid out as it was.
+    state.version = 155;
+  }
   repairCrewsOut(state);
   return state;
 }

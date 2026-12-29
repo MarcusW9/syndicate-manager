@@ -82,10 +82,34 @@ export function lastOf(way, len) {
 
 const hash = (s) => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 
+/** The point `d` along a way. */
+export function along(way, d) {
+  let left = Math.max(0, d);
+  for (let i = 1; i < way.length; i++) { const L = dist(way[i - 1], way[i]); if (left <= L && L) { const k = left / L; return [way[i - 1][0] + (way[i][0] - way[i - 1][0]) * k, way[i - 1][1] + (way[i][1] - way[i - 1][1]) * k]; } left -= L; }
+  return way.at(-1);
+}
+/**
+ * Where on the walk to the target each of its moments happens (2026-12-29): spread along the way, a little different on every job, and never
+ * further back than the one before. A lock at the end of the walk is the target's own door. moments: [{ step, incident }] in order; salt: the
+ * job's id. Gives { [step]: distance along the way }.
+ */
+export function stopsOn(way, moments, salt = '') {
+  const all = lengthOf(way), n = moments.length, out = {};
+  moments.forEach((m, i) => { out[m.step] = i === n - 1 && m.incident === 'lock' ? all : all * (0.24 + (0.72 * (i + ((hash(`${salt}|${m.step}|stop`) >>> 4) % 100) / 130)) / n); });
+  return out;
+}
+/** Where a guard waits for the moment at stops[step]: further along the walk, past its end, or by another door, clear of every place the crew
+ *  stops before they meet; failing that the place furthest from those. */
+export function postFor(site, stops, step) {
+  const way = site.paths.inside, stop = stops[step], met = Object.keys(stops).filter((s) => +s <= +step).map((s) => along(way, stops[s])), gap = (p) => Math.min(...met.map((q) => dist(p, q)));
+  const list = [...[stop + 80, stop + 66].filter((d) => d <= lengthOf(way) - 8).map((d) => along(way, d)), site.posts.inside, site.posts.target, ...(site.fight?.entrances ?? []), ...(site.rooms ?? []).filter((r) => r.id !== site.fight?.target).map((r) => r.door)].filter(Boolean);
+  return list.find((p) => gap(p) >= 62) ?? list.sort((a, b) => gap(b) - gap(a))[0];
+}
+
 /** Free places near `here`, at least `apart` from each other and from `taken`, the best score first. score(point, steps away): higher is better, null is no. */
-function pick(plan, field, n, score, { apart = 12, taken = [], reach = 64 } = {}) {
+function pick(plan, field, n, score, { apart = 12, taken = [], reach = 64, vary = null } = {}) { // vary: a moment's own number, so places about as good are not always the same one
   const list = [];
-  for (let i = 0; i < plan.free.length; i++) if (field.far[i] <= reach) { const p = plan.at(i), s = score(p, field.far[i]); if (s != null) list.push([s, p]); }
+  for (let i = 0; i < plan.free.length; i++) if (field.far[i] <= reach) { const p = plan.at(i), s = score(p, field.far[i]); if (s != null) list.push([vary == null ? s : s + ((Math.imul((i + 1) ^ vary, 2654435761) >>> 0) % 100) * 0.14, p]); }
   const out = [];
   for (const [, p] of list.sort((a, b) => b[0] - a[0])) { if (out.length >= n) break; if ([...out, ...taken].every((q) => dist(p, q) >= apart)) out.push(p); }
   return out;
@@ -103,7 +127,7 @@ export const besideSpot = (plan, at, from, gap = 14) => pick(plan, plan.field(at
 export function stageScene(site, tilt, scene, here, n, salt = '', from = null) {
   const plan = planOf(site, tilt), field = plan.field(here), k = hash(salt), others = n - 1, cell = plan.at(plan.cell(here)), own = dist(cell, here) < 4 ? here : cell; // own: where they are, off anything they'd stand in
   const ends = () => { // where someone could come from: the floor's own ways in, else anywhere far enough
-    const doors = site.inside ? [...(site.fight?.entrances ?? []), ...(site.fight?.helpDoor ? [site.fight.helpDoor] : [])] : [];
+    const doors = site.inside ? [...(site.fight?.entrances ?? []), ...(site.fight?.helpDoor ? [site.fight.helpDoor] : []), ...(site.rooms ?? []).filter((r) => r.id !== site.fight?.target).map((r) => r.door).filter(Boolean)] : []; // the lifts, the stairs, or out of one of the rooms
     const far = doors.filter((p) => { const i = plan.cell(p); return i >= 0 && field.far[i] > 60 && field.far[i] < 1e9; });
     if (far.length) return far[k % far.length];
     const list = []; for (let i = 0; i < plan.free.length; i++) if (field.far[i] > 80 && field.far[i] < 130) list.push(i);
@@ -121,17 +145,25 @@ export function stageScene(site, tilt, scene, here, n, salt = '', from = null) {
   /** Where they stand to be seen: the middle of the crew, or the nearest place clear of the furniture in front and of a doorway. */
   const stand = (reach = 30) => pick(plan, field, 1, (p, d) => (plan.lost(p) ? 0 : 40) + (plan.door(p)[1] < 10 ? 0 : 20) - d, { reach })[0] ?? own;
   if (scene === 'patrol' || scene === 'drone') {
-    const foe = comes(scene === 'drone' ? 62 : 78, 34), spots = hideSpots(plan, field, foe.stop, n);
-    while (spots.length < n) spots.push([here[0] - 6 + spots.length * 6, here[1]]);
+    const foe = comes(scene === 'drone' ? 62 : 78, 34), spots = hideSpots(plan, field, foe.stop, n, { vary: k });
+    if (spots.length < n) spots.push(...pick(plan, field, n - spots.length, (p, d) => (dist(p, foe.stop) < 16 ? null : -d), { apart: 9, taken: spots, reach: 95 })); // a tight place: wherever there is room
+    while (spots.length < n) spots.push([own[0] - 6 + spots.length * 6, own[1]]);
     // Whoever rolls is the one nearest the light: the last to be out of sight.
     spots.sort((a, b) => dist(a, foe.stop) - dist(b, foe.stop));
+    // Passed by: on across the floor by another way when there is one clear of everyone hiding, else back the way it came.
+    const start = plan.field(foe.stop), ways = scene === 'patrol' && k % 3 ? [...(site.fight?.entrances ?? []), ...(site.rooms ?? []).map((r) => r.door)].filter(Boolean).map((p) => wayTo(plan, foe.stop, p, start)) : [];
+    const on = ways.filter((w) => lengthOf(w) > 60 && dist(along(w, 40), along([...foe.way].reverse(), 40)) > 26 && [10, 20, 30, 40, 50, 60, 70, 80].every((d) => spots.every((s) => dist(along(w, d), s) > 15)));
+    if (on.length) { const w = on[(k >>> 5) % on.length], end = Math.min(95, lengthOf(w)); let left = end; foe.leave = [w[0]]; for (let i = 1; i < w.length && left > 0; i++) { const d = dist(w[i - 1], w[i]); foe.leave.push(d <= left ? w[i] : along(w, end)); left -= d; } }
     return { actor: spots[0], crew: spots.slice(1), foe, focus: [...spots, foe.stop] };
   }
+  /** A tight place: whoever has no place yet stands wherever there is room, off the furniture. */
+  const fill = (crew, actor, off = null) => { for (const [apart, clear] of [[9, 16], [6, 9], [5, 0]]) if (crew.length < others) crew.push(...pick(plan, field, others - crew.length, (p, d) => (off && dist(p, off) < clear ? null : -d), { apart, taken: [actor, ...crew], reach: 95 })); };
   if (scene === 'camera') {
     const [at] = pick(plan, field, 1, (p) => { const d = dist(p, here); if (d < 40 || d > 72 || !plan.clear(p, here)) return null; const on = plan.solid.some((q) => q.z >= 14 && p[0] > q.x - 1 && p[0] < q.x + q.w + 1 && p[1] - q.y - q.h > 0 && p[1] - q.y - q.h < 7); return (on ? 40 : 0) - Math.abs(d - 54) + ((k >> 3) % 7) * (p[0] > here[0] ? 1 : -1); }, { reach: 110 });
     const eye = at ?? [here[0] + 50, here[1] - 8], wall = plan.solid.filter((q) => q.z >= 14 && eye[0] > q.x - 1 && eye[0] < q.x + q.w + 1 && eye[1] - q.y - q.h > 0 && eye[1] - q.y - q.h < 7).sort((a, b) => b.z - a.z)[0];
     const [actor = own] = pick(plan, field, 1, (p) => (dist(p, eye) < 34 || !plan.clear(eye, p) ? null : (plan.lost(p) ? 0 : 30) - Math.abs(dist(p, eye) - 42)), { reach: 30 });
-    const crew = pick(plan, field, others, (p, d) => (dist(p, eye) < dist(actor, eye) + 5 ? null : (plan.lost(p) ? 0 : 20) - d), { apart: 14, taken: [actor], reach: 60 });
+    const crew = pick(plan, field, others, (p, d) => (dist(p, eye) < dist(actor, eye) + 5 ? null : (plan.lost(p) ? 0 : 20) - d), { apart: 14, taken: [actor], reach: 60, vary: k });
+    fill(crew, actor, eye);
     return { actor, crew, eye: { at: eye, z: wall ? Math.min(26, wall.z) : 0 }, focus: [eye, actor, ...crew] };
   }
   if (scene === 'work') {
@@ -141,11 +173,13 @@ export function stageScene(site, tilt, scene, here, n, salt = '', from = null) {
     const beside = thing && pick(plan, field, 1, (p) => { const dx = Math.max(thing.x - p[0], 0, p[0] - thing.x - thing.w), dy = Math.max(thing.y - p[1], 0, p[1] - thing.y - thing.h), d = Math.hypot(dx, dy); return d > 9 ? null : 30 - d + (p[1] > thing.y + thing.h * 0.6 ? 12 : 0) - (plan.lost(p) ? 25 : 0); }, { reach: 80 })[0];
     // A lock is on the nearest door: they kneel at it, on the side they come from.
     const [door, off] = lock ? plan.door(here) : [null, 1e9], at = door && off < 60 ? pick(plan, field, 1, (p, d) => (dist(p, door) < 5 || dist(p, door) > 14 ? null : (plan.lost(p) ? 0 : 20) - d * 0.3 - dist(p, door)), { reach: 80 })[0] : null;
-    const actor = beside ?? at ?? stand(), crew = pick(plan, field, others, (p, d) => (plan.lost(p) ? 0 : 30) - d - Math.abs(dist(p, actor) - 24), { apart: 14, taken: [actor], reach: 60 });
+    const actor = beside ?? at ?? stand(), crew = pick(plan, field, others, (p, d) => (plan.lost(p) ? 0 : 30) - d - Math.abs(dist(p, actor) - 24), { apart: 14, taken: [actor], reach: 60, vary: k });
+    fill(crew, actor);
     return { actor, crew, thing: beside ? mid : at ? door : null, focus: [actor, ...crew] };
   }
   // Face to face: one person comes up to them (a guard, someone to talk to), or two come running.
   const foe = comes(scene === 'rush' ? 80 : scene === 'talk' ? 46 : 40, 14), actor = stand(), stop = besideSpot(plan, actor, foe.stop);
-  const crew = pick(plan, field, others, (p, d) => (dist(p, stop) < 20 ? null : (plan.lost(p) ? 0 : 30) - Math.abs(dist(p, actor) - 20)), { apart: 14, taken: [actor, stop], reach: 60 });
+  const crew = pick(plan, field, others, (p, d) => (dist(p, stop) < 20 ? null : (plan.lost(p) ? 0 : 30) - Math.abs(dist(p, actor) - 20)), { apart: 14, taken: [actor, stop], reach: 60, vary: k });
+  fill(crew, actor, stop);
   return { actor, crew, foe: { way: [...foe.way.slice(0, -1), stop], stop }, focus: [actor, stop, ...crew] };
 }

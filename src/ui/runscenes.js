@@ -5,7 +5,8 @@
 // Picture only. The roll, the rescue and the wound are already in the feed card when a scene starts (core/feed.js cue); the scene is chosen
 // and placed by ui/runplaces.js, and nothing here is read back. It never blocks: Faster shortens it, a tap on the map ends it, and reduced
 // motion puts everyone straight in their places and only shows the tag.
-import { SCENE_OF, stageScene, planOf, wayTo, besideSpot } from './runplaces.js';
+import { SCENE_OF, stageScene, planOf, wayTo, besideSpot, lengthOf } from './runplaces.js';
+import { WALK } from './fightbodies.js';
 import { duelLabel, needWords } from './duel.js';
 import { statLabel } from '../data/stats.js';
 
@@ -90,25 +91,28 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
   const rest = (me, ms) => (reduced() ? Promise.resolve() : hold(me, ms));
   const secs = (ms) => Math.max(0.05, (ms * speed()) / 1000);
 
-  /** Play a card's cue. duel: ui/duel.js duelFor's, the roll. from: the post of the officer who is coming, if they had one. */
-  async function play(cue, duel, from = null) {
+  /** Play a card's cue. duel: ui/duel.js duelFor's, the roll. from: the post of the officer who is coming, if they had one. own: the job and the
+   *  moment's step, so the same words on the same floor are not staged the same on every job. */
+  async function play(cue, duel, from = null, own = '') {
     const me = now = { skip: false }, id = cue.actor, foes = [], scene = SCENE_OF[cue.incident], c = CAST[cue.incident] ?? null, all = crew();
     if (!bodies.spot(id)) return false;
     const key = `rs-${++ids}`, mine = [];
-    const walk = (who, way, ms) => bodies.walk(who, way, secs(ms));
+    // One steady pace for everyone (rush: whoever comes running), so a walk takes as long as the way is. Gives how long, in ms at normal speed.
+    const walk = (who, way, rush = 1) => { const ms = (lengthOf(way) / (WALK * rush)) * 1000; bodies.walk(who, way, me.skip ? 0.01 : secs(ms)); return ms; };
+    let arrive = 0; // when the last of them is in place
     try {
       if (!scene || !all.includes(id)) { // a crisis the crew settled, or someone who isn't walking with them: the roll where they stand
         const at = bodies.spot(id).at; lit(key, `<circle cx="${at[0]}" cy="${at[1] - 6}" r="24"/>`);
         await roll(duel, id, me); await rest(me, 700); return true;
       }
-      const cast = [id, ...all.filter((x) => x !== id)], mid = here(), salt = `${cue.incident}|${duel.headline}`;
+      const cast = [id, ...all.filter((x) => x !== id)], mid = here(), salt = `${cue.incident}|${duel.headline}|${own}`;
       const g = stageScene(site, tilt, scene, mid, cast.length, salt, from), plan = planOf(site, tilt);
       const spots = [g.actor, ...g.crew], thing = g.thing ?? g.eye?.at ?? null, danger = g.foe?.stop ?? thing;
       const light = [...spots, ...(thing ? [thing] : [])].map(([x, y]) => `<circle cx="${x}" cy="${y - 7}" r="21"/>`).join('') + (g.foe ? `<polyline points="${g.foe.way.map(([x, y]) => `${x},${y - 7}`).join(' ')}" fill="none" stroke="#000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>` : '');
       lit(key, light); frame([...g.focus, ...(g.foe && scene !== 'rush' ? [g.foe.way[0]] : [])]);
 
       // Everyone to their places.
-      cast.forEach((who, i) => { const p = bodies.spot(who); if (!p || !spots[i]) return; walk(who, wayTo(plan, p.at, spots[i]), 760); });
+      cast.forEach((who, i) => { const p = bodies.spot(who); if (!p || !spots[i]) return; arrive = Math.max(arrive, walk(who, wayTo(plan, p.at, spots[i]))); });
       const hides = scene === 'patrol' || scene === 'drone';
       cast.forEach((who, i) => {
         if (hides) bodies.act(who, 'hide', danger);
@@ -120,7 +124,8 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       if (c) for (let i = 0; i < c.n; i++) {
         const off = i ? 12 : 0, way = g.foe.way.map(([x, y], k, w) => (i && k === w.length - 1 ? besideSpot(plan, [x, y], w[0], off) : [x, y])), f = spawn(way[0], c.kind === 'passer' ? 'sp-npc' : 'sp-enemy', c.kind), fid = f.dataset.met;
         foes.push({ f, id: fid, way }); bodies.act(fid, c.act ?? null, c.act === 'torch' ? null : g.actor);
-        setTimeout(() => { if (now === me && !me.skip) walk(fid, way, 1000); else walk(fid, way, 1); }, i && !reduced() ? 260 * speed() : 0);
+        const late = i ? 200 : 0, rush = scene === 'rush' ? 1.25 : 1; arrive = Math.max(arrive, late + (lengthOf(way) / (WALK * rush)) * 1000);
+        if (late && !reduced()) { bodies.walk(fid, [way[0]], 0.01); setTimeout(() => walk(fid, way, rush), late * speed()); } else walk(fid, way, rush);
         if (c.act === 'torch' || c.kind === 'scanDrone') { const l = lamp(held(fid), { len: 44, half: c.kind === 'scanDrone' ? 0.42 : 0.3, tone: c.kind === 'scanDrone' ? 'cold' : '' }); mine.push(l); beam ??= l; }
       }
       if (g.eye) {
@@ -129,19 +134,19 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
         over.append(prop);
         const l = lamp(() => ({ at: g.eye.at, a: angle(g.eye.at, g.actor) }), { len: Math.hypot(g.actor[0] - x, g.actor[1] - y) + 8, half: 0.24, tone: 'cold' }); l.swing = 0.75; mine.push(l); beam = l;
       }
-      await rest(me, 760);
+      await rest(me, Math.max(500, Math.min(1500, arrive - 300))); // the dice turn as the last of them gets there
 
       await roll(duel, id, me);
 
       // How it went.
       const main = foes[0], drop = (x) => { bodies.act(x.id, null); x.down = true; x.f.classList.add('is-dead'); };
       if (cue.success) {
-        if (hides) { // it passes: back the way it came
-          await rest(me, 260); for (const x of foes) walk(x.id, [...x.way].reverse(), 1300);
+        if (hides) { // it passes: on by another way (g.foe.leave), or back the way it came
+          await rest(me, 260); foes.forEach((x, i) => walk(x.id, g.foe.leave && !i ? g.foe.leave : g.foe.leave ? [x.way.at(-1), ...g.foe.leave.slice(1)] : [...x.way].reverse()));
           await rest(me, 1000);
         } else if (scene === 'camera') { beam.held = true; beam.tone('off'); prop.classList.add('is-looped'); await rest(me, 200); cast.forEach((who) => bodies.act(who, null)); await rest(me, 900); }
         else if (scene === 'work') { await rest(me, 260); bodies.act(id, null, thing); await rest(me, 800); }
-        else if (scene === 'talk') { for (const x of foes) { if (cue.incident === 'hold') bodies.act(x.id, 'hands', g.actor); else setTimeout(() => { if (now === me) walk(x.id, [...x.way].reverse(), 1000); }, reduced() ? 0 : 260 * speed()); } await rest(me, 1050); }
+        else if (scene === 'talk') { for (const x of foes) { if (cue.incident === 'hold') bodies.act(x.id, 'hands', g.actor); else setTimeout(() => { if (now === me) walk(x.id, [...x.way].reverse()); }, reduced() ? 0 : 260 * speed()); } await rest(me, 1050); }
         else { // a fight one of them wins before it starts
           bodies.swing(id, main.f.dataset.met); await rest(me, 180); drop(main);
           if (foes[1]) { await rest(me, 220); bodies.swing(id, foes[1].id); await rest(me, 180); drop(foes[1]); }
@@ -159,14 +164,14 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       cast.forEach((who) => { if (who !== id || !['work', 'camera'].includes(scene)) bodies.act(who, null, danger, main && c.kind !== 'passer' ? main.id : null); });
       if (!foes.length) { const t = el('text', { class: 'rs-spot rs-spot--thing', x: thing?.[0] ?? g.actor[0], y: (thing?.[1] ?? g.actor[1]) - (g.eye ? (g.eye.z || 20) + 10 : 24) }); t.textContent = '!'; over.append(t); foul.push(t); }
       const fights = cue.danger && main, face = fights && c.kind !== 'scanDrone';
-      if (hides && face) { const to = besideSpot(plan, g.actor, g.foe.stop, 13); walk(main.id, wayTo(plan, g.foe.stop, to), 420); await rest(me, 460); } else await rest(me, 420);
+      if (hides && face) { const to = besideSpot(plan, g.actor, g.foe.stop, 13); await rest(me, walk(main.id, wayTo(plan, g.foe.stop, to), 1.25)); } else await rest(me, 420);
       if (tag) tag.high = true; // clear of the ! beside them
       const target = main ? bodies.spot(main.id)?.at ?? g.foe.stop : thing ?? g.actor;
       if (cue.save) {
         if (cue.save.via === 'overwatch') await (cue.save.kit === 'drone' ? drone(target, cue.save.success) : shot(target, cue.save.success));
         else if (cue.save.by && bodies.spot(cue.save.by) && all.includes(cue.save.by)) {
           const by = cue.save.by, p = bodies.spot(by), to = besideSpot(plan, target, p.at, 12);
-          walk(by, wayTo(plan, p.at, to), 420); await rest(me, 430); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
+          await rest(me, walk(by, wayTo(plan, p.at, to), 1.25)); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
         }
         if (cue.save.success) { if (main && c.kind !== 'passer') drop(main); foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); await rest(me, 420); }
       }
