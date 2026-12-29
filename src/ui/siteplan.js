@@ -14,6 +14,7 @@ import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
 import { FEET, tiltSite } from './tilt.js';
+import { tiltNines } from './tiltNines.js';
 import { STREETS, tiltStreet } from './tiltStreet.js';
 import { tiltRoof } from './tiltRoof.js';
 import { createBodies, hides, WALK } from './fightbodies.js';
@@ -190,7 +191,7 @@ export function fightSpan(site, ar, wide = false) {
   if (!ground || wide) return ground;
   if (!(ar > 1)) return site.fight.hold ?? ground;
   const room = site.rooms?.find((q) => q.id === site.fight.target);
-  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : ground;
+  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : site.fight.hold ?? ground;
 }
 
 /** The floor tag (phase 5 slice 3): which floor the fight is on and the room it is round, "FLOOR 24 · SERVER ROOM" (worded in the
@@ -221,7 +222,7 @@ const darkMask = (id, H, holes) => {
 /** The fight's dark (inside the .sp-darkwrap group): its ground lit, a little light at each way in and the help's door. */
 function darkInner(site, H) {
   const g = site?.inside ? site.fight?.ground : null;
-  if (!g) return '';
+  if (!g || site.fight.lit) return '';
   const doors = [...(site.fight.entrances ?? []), ...(site.fight.helpDoor ? [site.fight.helpDoor] : [])];
   return darkMask(`sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H,
     `<rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}`);
@@ -336,7 +337,7 @@ const tilted = new WeakMap(); // one site object, one drawing a mood
 const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
   const by = tilted.get(site), key = `${mood}|${district}|${city}`;
-  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : tiltSite(site));
+  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : site.look === 'nines' ? tiltNines() : tiltSite(site));
   return by.get(key);
 };
 

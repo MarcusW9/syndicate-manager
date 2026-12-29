@@ -83,6 +83,7 @@ export function upcoming(state, horizon = HORIZON_DAYS) {
   const reporting = new Set();
   const held = new Set([
     ...awayJobs(state).flatMap((j) => j.allIds),
+    ...(state.nines?.crewIds ?? []), // no day back (core/nines.js)
     ...contractsOf(state).active.filter((c) => !c.ended && c.endDay <= state.day).flatMap((c) => c.crewIds),
   ]);
   for (const j of [...awayJobs(state), ...sideTasksOut(state)]) {

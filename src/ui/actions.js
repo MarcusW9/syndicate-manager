@@ -3,12 +3,14 @@
 import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
 import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
+import { ninesOf, setWatch } from '../core/nines.js';
+import { WATCH } from '../data/ninesWatch.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { lookNow, pickLook } from './lookpreviews.js';
 import { seeAgain, leaveJourney } from './journey.js';
 import { seeStopAgain, leaveRoad } from './jobroad.js';
-import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
+import { EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
 import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, moveToHall } from '../core/halls.js';
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
@@ -529,15 +531,27 @@ export function onClick(e) {
       V.screen = 'jobs'; V.jobsTab = 'side';
       return setState(next);
     }
+    // Keeping order in the Nines (core/nines.js, 2026-12-28): the page starts with whoever is there, so taking one off brings them home.
+    case 'nines-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { nines: true, crew: [...ninesOf(state).crewIds] }; break;
+    case 'nines-add': if (V.sidePlan?.nines && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < WATCH.slots) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
+    case 'nines-remove': if (V.sidePlan?.nines) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
+    case 'nines-set': {
+      const next = setWatch(state, V.sidePlan.crew);
+      if (next === state) break;
+      V.sidePlan = null;
+      nav.clear();
+      V.screen = 'jobs'; V.jobsTab = 'side';
+      return setState(next);
+    }
     case 'pull-post': return setState(pullOff(state, id));
     // Expeditions (core/expeditions.js, slice 2): planned on the side plan's home too.
     case 'exp-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: id, district: EXPEDITION_DISTRICTS[0], crew: [] }; break;
-    case 'exp-district': if (V.sidePlan?.expGoal && EXPEDITION_DISTRICTS.includes(id)) V.sidePlan.district = id; break;
+    case 'exp-district': if (V.sidePlan?.expGoal && (EXPEDITION_DISTRICTS.includes(id) || EXPEDITION_PLACES[id])) { V.sidePlan.place = EXPEDITION_PLACES[id] ? id : null; V.sidePlan.district = EXPEDITION_PLACES[id]?.district ?? id; } break;
     case 'exp-add': if (V.sidePlan?.expGoal && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < EXPEDITION.maxCrew) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
     case 'exp-remove': if (V.sidePlan?.expGoal) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
     case 'exp-send': {
       const p = V.sidePlan;
-      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, crewIds: p.crew });
+      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, place: p.place ?? null, crewIds: p.crew });
       if (next === state) break;
       V.sidePlan = null;
       nav.clear();
