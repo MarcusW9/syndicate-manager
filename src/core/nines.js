@@ -5,12 +5,11 @@
 // someone who was fit. They grow a little, as on a security post. It never calls, never stops by itself and never needs an answer; the pay
 // comes on Sunday with the posts'. What it costs is the runners: they can't be sent on anything else until they are brought home.
 //
-// Trouble: about once a week the Silver Fan pushes back, and only then can a journey go there (core/expeditions.js canSend). Our own people
-// hear of it sooner than Auntie Fung does, so the way in stays open longer. Sending a crew answers it.
+// It is open from the first day, as the journey there is (data/expeditions.js EXPEDITION_PLACES; owner, 2026-12-29). Auntie Fung's message only points it out.
 //
-// `state.nines` = { open, crewIds, log, grew, owed, trouble: null | { until } }. Randomness: hashRng from the seed and the day.
+// `state.nines` = { asked, crewIds, log, grew, owed }. Randomness: hashRng from the seed and the day.
 
-import { WATCH, TROUBLE, WATCH_LINES, WATCH_MAIL } from '../data/ninesWatch.js';
+import { WATCH, WATCH_LINES, WATCH_MAIL } from '../data/ninesWatch.js';
 import { hashRng, d20, pick } from './rng.js';
 import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
@@ -23,19 +22,12 @@ import { typeAt } from './loot.js';
 import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
 
-export const newNines = () => ({ open: false, crewIds: [], log: [], grew: [], owed: 0, trouble: null });
+export const newNines = () => ({ asked: false, crewIds: [], log: [], grew: [], owed: 0 });
 export const ninesOf = (state) => state.nines ?? newNines();
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 /** A piece of gear, mid-sentence: "a pistol", "some reflex wiring". */
 const thing = (item) => { const n = itemName(item).toLowerCase(); return `${/wiring$/.test(n) ? 'some' : /^[aeiou]/.test(n) ? 'an' : 'a'} ${n}`; };
 const crewThere = (state) => ninesOf(state).crewIds.map((id) => state.crew.find((o) => o.id === id)).filter((o) => o && o.condition.injury !== 'dead');
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-/** The day's name in full, for a deadline. */
-export const weekday = (day) => WEEKDAYS[(day - 1) % 7];
-
-/** Is the Silver Fan pushing back in the Nines today? The last day it lasts, or null. */
-export const troubleUntil = (state) => { const t = ninesOf(state).trouble; return t && t.until >= state.day ? t.until : null; };
-
 /** Can this runner be there tomorrow: free now, or there already. */
 export const canWatch = (state, op) => !!op && !op.freelance && (ninesOf(state).crewIds.includes(op.id) || availability(state, op).ok);
 
@@ -52,7 +44,7 @@ const rollOn = (crew, stat) => crewRoll(crew, stat, { recommended: 1, job: { sid
 /** Who keeps order from now on: anyone left out comes home today, anyone new goes. An empty list brings everyone home. Returns a new state. */
 export function setWatch(prev, crewIds) {
   const now = ninesOf(prev);
-  if (!now.open || crewIds.length > WATCH.slots || new Set(crewIds).size !== crewIds.length) return prev;
+  if (crewIds.length > WATCH.slots || new Set(crewIds).size !== crewIds.length) return prev;
   if (!crewIds.every((id) => canWatch(prev, prev.crew.find((o) => o.id === id)))) return prev;
   if (crewIds.length === now.crewIds.length && crewIds.every((id) => now.crewIds.includes(id))) return prev;
   const state = copyState(prev);
@@ -66,32 +58,17 @@ export function setWatch(prev, crewIds) {
 /** Out for as long as they are there: always a day past tomorrow, so nothing takes them for home overnight. */
 function hold(state) { for (const op of crewThere(state)) op.condition.awayUntil = state.day + 2; }
 
-/** Daily (time.js, after posts): Auntie Fung's first ask, the week's trouble, then the day of whoever is there. Mutates. */
+/** Daily (time.js, after posts): Auntie Fung's one message, then the day of whoever is there. Mutates. */
 export function tickNines(state) {
   const n = (state.nines ??= newNines());
-  if (n.trouble && n.trouble.until < state.day) n.trouble = null;
-  if (!n.open) {
-    if (state.day < WATCH.opens) return;
-    n.open = true;
-    mail(state, 'open', WATCH_MAIL.open, {});
-  }
+  if (!n.asked && state.day >= WATCH.asks) { n.asked = true; if (!n.crewIds.length) ask(state); } // no need once somebody is there
   n.crewIds = crewThere(state).map((o) => o.id);
   const crew = crewThere(state);
   if (crew.length) playDay(state, n, crew);
-  startTrouble(state, n, crew);
 }
 
-function startTrouble(state, n, crew) {
-  const monday = state.day - ((state.day - 1) % 7);
-  if (state.day !== monday + TROUBLE.from + Math.floor(hashRng(state.seed, 'nines-trouble', monday)() * TROUBLE.spread)) return;
-  if ((state.expeditions?.active ?? []).some((e) => e.place === 'nines')) return; // a crew is there for it already
-  const until = state.day + (crew.length ? TROUBLE.daysWatched : TROUBLE.days) - 1;
-  n.trouble = { until };
-  mail(state, 'trouble', crew.length ? WATCH_MAIL.ours : WATCH_MAIL.fung, { who: crew[0]?.handle, day: weekday(until) }, until);
-}
-
-function mail(state, id, m, vars, expiresDay = null) {
-  state.inbox.unshift({ id: `nines-${id}-${state.day}`, type: 'job', kind: 'nines', day: state.day, subject: m.subject, body: fill(m.body, vars), payload: { tab: id === 'open' ? 'side' : 'expeditions' }, ...(expiresDay ? { expiresDay } : {}), blocking: false, read: false });
+function ask(state) {
+  state.inbox.unshift({ id: `nines-ask-${state.day}`, type: 'job', kind: 'nines', day: state.day, subject: WATCH_MAIL.subject, body: WATCH_MAIL.body, payload: { tab: 'side' }, blocking: false, read: false });
 }
 
 function playDay(state, n, crew) {
@@ -124,9 +101,6 @@ function playDay(state, n, crew) {
   n.owed += pay;
   write('good', WATCH_LINES.good, {}, ` +${money(pay)}.`);
 }
-
-/** A journey has gone to face the trouble: it is answered. Mutates. */
-export function answerTrouble(state) { if (state.nines) state.nines.trouble = null; }
 
 /** Sunday, with the posts (time.js settleWeek): what the good days earned, and who grew. Returns { total, lines }. Mutates. */
 export function payNines(state) {

@@ -3,7 +3,7 @@
 // The day lines are what the runners there send back, one a day. {who} is whoever led that day, {item} what they were given.
 export const WATCH = {
   slots: 2,
-  opens: 8, // the day Auntie Fung first asks: the second Monday of a new game
+  asks: 8, // the day Auntie Fung points it out, if nobody is there yet: the second Monday of a new game
   stats: ['cool', 'combat', 'social'], // one a day, in turn: what the day's roll is on, and what it teaches
   difficulty: 6, // side-task level, as Old Town's security posts
   xpPerDay: 1, // for each runner there, as on a post
@@ -11,9 +11,6 @@ export const WATCH = {
   pay: 50, // for each runner, on a day that goes well; a bad day pays nothing
   findChance: 0.04, // a good day somebody gives them a Standard piece
 };
-
-/** The Silver Fan pushes back about once a week, which is when a journey can go there: from the Tuesday to the Friday, for this many days. */
-export const TROUBLE = { from: 1, spread: 4, days: 3, daysWatched: 5 }; // `daysWatched`: our own people there hear of it sooner
 
 export const WATCH_LINES = {
   good: [
@@ -38,18 +35,8 @@ export const WATCH_LINES = {
   ],
 };
 
-/** The messages: Auntie Fung's first ask, and the warning when the Silver Fan pushes back, from our own people or from her. */
+/** Auntie Fung's one message. */
 export const WATCH_MAIL = {
-  open: {
-    subject: 'Auntie Fung: the Nines needs somebody on the stairs',
-    body: 'Auntie Fung pours the tea first. The Silver Fan\'s loan collectors wait on the stairs of the Nines, a walled block in Old Town, and charge everyone who passes. If her Brass Anchor steps in, it starts a war. A small tong like yours is only neighbours helping out. Leave one or two runners there to keep the stairs clear.',
-  },
-  ours: {
-    subject: 'Trouble in the Nines',
-    body: '{who} heard it on the stairs: the White Paper Fan, one of the Silver Fan\'s bosses, is coming to the Nines in person. You have until {day} to send a crew to fight the Silver Fan off. Go to Jobs › Journeys, pick any journey, then pick the Nines under Where.',
-  },
-  fung: {
-    subject: 'Auntie Fung: trouble in the Nines',
-    body: 'Auntie Fung sends word: the White Paper Fan, one of the Silver Fan\'s bosses, is coming to the Nines in person to collect. You have until {day} to send a crew to fight the Silver Fan off. Go to Jobs › Journeys, pick any journey, then pick the Nines under Where.',
-  },
+  subject: 'Auntie Fung: the Nines needs somebody on the stairs',
+  body: 'Auntie Fung pours the tea first. The Silver Fan\'s loan collectors wait on the stairs of the Nines, a walled block in Old Town, and charge everyone who passes. If her Brass Anchor steps in, it starts a war. A small tong like yours is only neighbours helping out. Leave one or two runners there to keep the stairs clear.',
 };

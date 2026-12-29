@@ -26,7 +26,6 @@ for (const part of PARTS) {
     const n = { met: 0, failed: 0 }; let hurt = 0; let deaths = 0; let haul = 0; let through = 0; let last = 0; let level = 0;
     for (let seed = 1; seed <= SEEDS; seed++) {
       let s = createNewGame({ seed, startCrew: 'fresh' });
-      s.nines.trouble = { until: 7 }; // the Nines can only be picked while the Silver Fan pushes back (core/nines.js)
       if (s.pyramid) s.pyramid.division = Number(division);
       if (crew === 'seasoned') for (const op of s.crew) { for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(20, op.stats[k] + 4); arm(s, op.id, 'pistol:verified', 'vest:verified'); }
       level = raidLevel(s);

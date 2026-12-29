@@ -1698,10 +1698,17 @@ function migrate(state) {
     state.version = 152;
   }
   if (state.version === 152) {
-    // v153 (2026-12-28; DESIGN.md "Keeping order in the Nines"): who is there, their log and pay, and the trouble (core/nines.js). Nobody is there yet;
+    // v153 (2026-12-28; DESIGN.md "Keeping order in the Nines"): who is there, their log and pay (core/nines.js). Nobody is there yet;
     // Auntie Fung asks on the next day's tick. A crew already on a journey there carries on.
     state.nines ??= newNines();
     state.version = 153;
+  }
+  if (state.version === 153) {
+    // v154 (2026-12-29; DESIGN.md "The Nines is always open"): no more waiting for trouble, so its days and its warnings go; `open` is now `asked`.
+    const { open, trouble, ...kept } = state.nines ?? newNines();
+    state.nines = { ...newNines(), ...kept, ...(open == null ? {} : { asked: open }) };
+    state.inbox = state.inbox.filter((m) => !m.id.startsWith('nines-trouble-'));
+    state.version = 154;
   }
   repairCrewsOut(state);
   return state;

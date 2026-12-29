@@ -11,8 +11,6 @@ import { esc, infoButton, infoText, face, statName, districtName, statusChip, ri
 import { state, backLabel, V } from './view.js';
 import { NAMES } from '../config/names.js';
 import { outRows, tripRow } from './outrows.js';
-import { troubleUntil } from '../core/nines.js';
-import { troubleLine } from './ninesWatch.js';
 
 const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 
@@ -23,7 +21,6 @@ export function renderExpeditions() {
       <h2>Journeys</h2>
       <div class="infoline"><p class="muted small">Send runners after something the tong wants, and fight for it on the way.</p>${infoButton('expeditions', 'About journeys')}</div>
       ${infoText('expeditions', `Up to ${EXPEDITION.maxCrew} runners go to one district for a week or more, after a weapon, cash or a recruit. There is a fight every other day. The small ones happen on the street and they always get through, but they can be hurt, and the wounds stay with them. The last one is the big one, and what you came for is behind it. They call you before it, so you can go in and watch, let them fight it, or bring them home. If you bring them home, they keep everything they picked up. If they are driven off, they lose half of it. Nobody pays for a journey, and it earns no fame.`)}
-      ${troubleLine()}
       ${outRows(out.map(tripRow), 'Out on a journey')}
       <ul class="list list--cols sidelist">
         ${GOAL_ORDER.map((id) => {
@@ -67,7 +64,7 @@ export function renderExpeditionPlan() {
         ${EXPEDITION_DISTRICTS.map((d) => `<button class="seg ${!there && p.district === d ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(d)}" aria-pressed="${!there && p.district === d}">${esc(districtName(d))}</button>`).join('')}
         ${Object.keys(EXPEDITION_PLACES).map((id) => `<button class="seg ${p.place === id ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(id)}" aria-pressed="${p.place === id}">${esc(NAMES.places[id])}</button>`).join('')}
       </div>
-      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>${p.place === 'nines' && troubleUntil(state) == null ? `<p class="ninestrouble">${esc(there.quiet)}</p>` : ''}` : ''}
+      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>` : ''}
       ${odds ? `<h2>The road</h2>
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? foeCount(f) : ''}</li>`; }).join('')}

@@ -1,7 +1,7 @@
 // Jobs › Side: keeping order in the Nines (2026-12-28, core/nines.js): the card with who is there and what they sent back, and the page where
 // the player picks who stays. The page is on the side plan's home (V.sidePlan.nines) and looks like a post's (ui/jobs.js renderPostPlan).
 import { keyBtn } from './keybtn.js';
-import { ninesOf, watchOdds, canWatch, troubleUntil, weekday } from '../core/nines.js';
+import { ninesOf, watchOdds, canWatch } from '../core/nines.js';
 import { WATCH } from '../data/ninesWatch.js';
 import { availability } from '../core/crew.js';
 import { money } from '../core/money.js';
@@ -12,15 +12,14 @@ import { logDetails } from './today.js';
 const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
-/** The card on Jobs › Side, once Auntie Fung has asked. */
+/** The card on Jobs › Side. */
 export function renderNinesCard() {
   const n = ninesOf(state);
-  if (!n.open) return '';
   const there = ops(n.crewIds), last = n.log.at(-1);
   return `
       <h2>The Nines</h2>
       <div class="infoline"><p class="muted small">Keep runners here to clear the Silver Fan's loan collectors off the stairs.</p>${infoButton('nines', 'About the Nines')}</div>
-      ${infoText('nines', `Runners here handle things on their own until you bring them home. About once a week the Silver Fan sends a boss, and you can send a crew on a journey to fight them. With runners here, you get more days to send it.`)}
+      ${infoText('nines', `Runners here handle things on their own until you bring them home. To take on the Silver Fan itself, send a crew on a journey to the Nines.`)}
       <div class="postsout ninescard"><div class="ctpost">
         <div class="ctpost__top"><strong>${there.length ? esc(there.map((o) => o.handle).join(' and ')) : 'Nobody is there'}</strong><span class="ctpost__faces">${there.map((o) => face(o, 'sm')).join('')}</span></div>
         ${there.length ? `<p class="small muted">Until you bring them home · ${money(n.owed)} so far this week</p>
@@ -73,10 +72,4 @@ export function renderNinesPlan() {
       </div>
       ${keyBtn(label, 'data-action="nines-set"', { disabled: same(V.sidePlan.crew, now) })}
     </div>`;
-}
-
-/** Jobs › Journeys while the Silver Fan pushes back: that the Nines can be picked, and until when. */
-export function troubleLine() {
-  const until = troubleUntil(state);
-  return until == null ? '' : `<p class="ninestrouble"><strong>Trouble in the Nines.</strong> The White Paper Fan, one of the Silver Fan's bosses, is coming in person. You have until ${esc(weekday(until))} to send a crew: pick the Nines under Where on any journey.</p>`;
 }

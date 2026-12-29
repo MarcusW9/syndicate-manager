@@ -144,7 +144,7 @@ export function advanceDay(prev) {
 
   returnSideTasks(state); // side tasks whose crew is back today resolve
   tickContracts(state); // runners on a post play their day; a hit post calls in (core/contracts.js)
-  tickNines(state); // whoever keeps order in the Nines plays their day; the week's trouble there (core/nines.js)
+  tickNines(state); // whoever keeps order in the Nines plays their day (core/nines.js)
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
   tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)

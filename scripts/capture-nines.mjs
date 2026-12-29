@@ -11,7 +11,6 @@ import { mkdirSync } from 'node:fs';
 const [out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const start = createNewGame({ seed: 5, startCrew: 'fresh' });
-start.nines.trouble = { until: 7 }; // a journey goes there only while the Silver Fan pushes back (core/nines.js)
 let s = sendExpedition(start, { goal: 'cash', district: 'oldTown', place: 'nines', crewIds: start.crew.slice(0, 3).map((o) => o.id) });
 const id = s.expeditions.active[0].id;
 while (!expeditionById(s, id).waiting) s = advanceDay(s);
