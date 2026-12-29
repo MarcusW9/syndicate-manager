@@ -8,6 +8,7 @@ import { createNewGame } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendExpedition, expeditionsOut } from '../src/core/expeditions.js';
 import { GOALS } from '../src/data/expeditions.js';
+import { crossingAhead } from '../src/core/ninesMaze.js';
 
 function out(seed, days) {
   let s = createNewGame({ seed, startCrew: 'fresh' });
@@ -46,4 +47,20 @@ test('brought home from it, their report opens, and Back does not lead to a jour
   assert.ok(!app.html().includes('jny__stage'));
   app.click('back');
   assert.ok(!app.html().includes('jny__stage'));
+});
+
+test('in the Nines: a crossing is a choice on the page, said once and taken back by saying it again', async () => {
+  let s = createNewGame({ seed: 5, startCrew: 'fresh' });
+  s = sendExpedition(s, { goal: 'recruit', district: 'oldTown', place: 'nines', crewIds: s.crew.slice(0, 3).map((o) => o.id) });
+  const id = expeditionsOut(s)[0].id, trip = (x) => x.expeditions.active[0];
+  while (!crossingAhead(s, trip(s)) || trip(s).fights.some((f) => f.day === s.day - trip(s).startDay)) s = advanceDay(s);
+  const { app } = await open(s), options = crossingAhead(s, trip(s)).options;
+  assert.match(app.html(), /jny is-maze/);
+  for (const o of options) assert.ok(app.html().includes(o.label), o.label);
+  const pressed = () => (app.html().match(/data-action="journey-turn"[^>]*aria-pressed="true"/g) ?? []).length;
+  assert.equal(pressed(), 0);
+  app.click('journey-turn', `${id}|${options[1].id}`);
+  assert.equal(pressed(), 1);
+  app.click('journey-turn', `${id}|${options[1].id}`);
+  assert.equal(pressed(), 0);
 });
