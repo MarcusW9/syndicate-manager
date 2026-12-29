@@ -9,10 +9,25 @@ import { SCENE_OF, stageScene, planOf, wayTo, besideSpot, lengthOf } from './run
 import { WALK } from './fightbodies.js';
 import { duelLabel, needWords } from './duel.js';
 import { statLabel } from '../data/stats.js';
+import { GANGS } from '../data/gangs.js';
+import { OPPOSITION, SITE_ENEMIES } from '../data/fights.js';
+import { resolveOpposition } from '../core/fight.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, html = '') => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (html) n.innerHTML = html; return n; };
-/** Who the crew meets in each scene: a uniform of ui/fightwear.js (or a machine), how many, and what they carry. */
+/**
+ * Who stands guard on a job's street (2026-12-29), as uniforms of ui/fightwear.js in the order they turn up: the job's own force (its
+ * `opposition`, the one this offer drew), else the gang the job is against where that gang fights there, else the district's own mix. The same
+ * people its fights bring (core/fight.js), so whoever finds the crew is who they then fight. tpl: the job's template; id: the offer's.
+ */
+export function foesOf(tpl, id = null) {
+  const force = OPPOSITION[resolveOpposition(tpl?.opposition ?? null, tpl?.id, id)], site = SITE_ENEMIES[tpl?.district] ?? SITE_ENEMIES.docks;
+  if (force) return [force.grunt];
+  const gang = GANGS[tpl?.against]?.kind;
+  return gang && site.includes(gang) ? [gang] : [...new Set(site)];
+}
+/** Who the crew meets in each scene: a uniform of ui/fightwear.js (or a machine), how many, and what they carry. 'corp' is a tower's corporate
+ *  security; on a street the job's own people stand in for them (foesOf). */
 const CAST = {
   patrol: { kind: 'corp', n: 1, act: 'torch' }, response: { kind: 'corp', n: 2, act: 'torch' }, sweep: { kind: 'scanDrone', n: 1 },
   guard: { kind: 'corp', n: 1 }, backup: { kind: 'corp', n: 2 }, breakout: { kind: 'corp', n: 2 },
@@ -24,9 +39,11 @@ let ids = 0;
 /**
  * Bind the scenes to a map. Everything they need of it is handed over by ui/siteplan.js: bodies (ui/fightbodies.js), crew() the ids walking,
  * here() the middle of them, spawn(at, cls, kind) a token whose body is of that kind, lit(key, svg) a hole in the dark, frame(points)
- * and wide() for the camera, shot/drone the overwatch's own, hurt(id, severity), pulse(at, ms), speed(), reduced().
+ * and wide() for the camera, shot/drone the overwatch's own, hurt(id, severity), pulse(at, ms), speed(), reduced(),
+ * foes: who guards a street (foesOf); none on a tower floor.
  */
-export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, lit, frame, wide, shot, drone, hurt, pulse, speed, reduced }) {
+export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, lit, frame, wide, shot, drone, hurt, pulse, speed, reduced, foes: guards = null }) {
+  const street = !site.inside, kindOf = (c, i) => (c.kind === 'corp' && guards?.length ? guards[i % guards.length] : c.kind);
   const under = el('g', { class: 'rs-lights', 'aria-hidden': 'true' }), over = el('g', { class: 'rs-props', 'aria-hidden': 'true' }), defs = el('defs');
   svg.insertBefore(under, svg.querySelector('.tm-stand')); svg.insertBefore(over, svg.querySelector('.tm-stand').nextSibling); svg.append(defs);
   const host = () => svg.closest('.watch__map') ?? svg.parentElement;
@@ -109,7 +126,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       const g = stageScene(site, tilt, scene, mid, cast.length, salt, from), plan = planOf(site, tilt);
       const spots = [g.actor, ...g.crew], thing = g.thing ?? g.eye?.at ?? null, danger = g.foe?.stop ?? thing;
       const light = [...spots, ...(thing ? [thing] : [])].map(([x, y]) => `<circle cx="${x}" cy="${y - 7}" r="21"/>`).join('') + (g.foe ? `<polyline points="${g.foe.way.map(([x, y]) => `${x},${y - 7}`).join(' ')}" fill="none" stroke="#000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>` : '');
-      lit(key, light); frame([...g.focus, ...(g.foe && scene !== 'rush' ? [g.foe.way[0]] : [])]);
+      lit(key, light); frame([...g.focus, ...(g.foe && scene !== 'rush' && !street ? [g.foe.way[0]] : [])]); // on a street they come into the picture
 
       // Everyone to their places.
       cast.forEach((who, i) => { const p = bodies.spot(who); if (!p || !spots[i]) return; arrive = Math.max(arrive, walk(who, wayTo(plan, p.at, spots[i]))); });
@@ -122,11 +139,15 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       });
       let beam = null, prop = null;
       if (c) for (let i = 0; i < c.n; i++) {
-        const off = i ? 12 : 0, way = g.foe.way.map(([x, y], k, w) => (i && k === w.length - 1 ? besideSpot(plan, [x, y], w[0], off) : [x, y])), f = spawn(way[0], c.kind === 'passer' ? 'sp-npc' : 'sp-enemy', c.kind), fid = f.dataset.met;
+        const off = i ? 12 : 0, way = g.foe.way.map(([x, y], k, w) => (i && k === w.length - 1 ? besideSpot(plan, [x, y], w[0], off) : [x, y])), f = spawn(way[0], c.kind === 'passer' ? 'sp-npc' : 'sp-enemy', kindOf(c, i)), fid = f.dataset.met;
         foes.push({ f, id: fid, way }); bodies.act(fid, c.act ?? null, c.act === 'torch' ? null : g.actor);
         const late = i ? 200 : 0, rush = scene === 'rush' ? 1.25 : 1; arrive = Math.max(arrive, late + (lengthOf(way) / (WALK * rush)) * 1000);
         if (late && !reduced()) { bodies.walk(fid, [way[0]], 0.01); setTimeout(() => walk(fid, way, rush), late * speed()); } else walk(fid, way, rush);
         if (c.act === 'torch' || c.kind === 'scanDrone') { const l = lamp(held(fid), { len: 44, half: c.kind === 'scanDrone' ? 0.42 : 0.3, tone: c.kind === 'scanDrone' ? 'cold' : '' }); mine.push(l); beam ??= l; }
+      }
+      if (g.lock) { // a street's lock: a reader on the post, the frame or the wall they kneel at
+        prop = el('g', { class: 'rs-lock', transform: `translate(${g.lock[0]} ${g.lock[1] - 10})` }, `${g.post ? '<ellipse class="rs-cam__foot" cy="10" rx="3" ry="1.3"/><path class="rs-cam__arm" d="M0 10V0"/>' : ''}<rect class="rs-lock__box" x="-2" y="-3" width="4" height="6"/><circle class="rs-lock__led" cy="-1.2" r="1"/>`);
+        over.append(prop);
       }
       if (g.eye) {
         const [x, y] = g.eye.at, z = g.eye.z || 20, wall = !!g.eye.z, s = Math.sign(g.actor[0] - x) || 1;
@@ -145,7 +166,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
           await rest(me, 260); foes.forEach((x, i) => walk(x.id, g.foe.leave && !i ? g.foe.leave : g.foe.leave ? [x.way.at(-1), ...g.foe.leave.slice(1)] : [...x.way].reverse()));
           await rest(me, 1000);
         } else if (scene === 'camera') { beam.held = true; beam.tone('off'); prop.classList.add('is-looped'); await rest(me, 200); cast.forEach((who) => bodies.act(who, null)); await rest(me, 900); }
-        else if (scene === 'work') { await rest(me, 260); bodies.act(id, null, thing); await rest(me, 800); }
+        else if (scene === 'work') { await rest(me, 260); bodies.act(id, null, thing); prop?.classList.add('is-open'); await rest(me, 800); }
         else if (scene === 'talk') { for (const x of foes) { if (cue.incident === 'hold') bodies.act(x.id, 'hands', g.actor); else setTimeout(() => { if (now === me) walk(x.id, [...x.way].reverse()); }, reduced() ? 0 : 260 * speed()); } await rest(me, 1050); }
         else { // a fight one of them wins before it starts
           bodies.swing(id, main.f.dataset.met); await rest(me, 180); drop(main);

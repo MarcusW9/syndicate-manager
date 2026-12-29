@@ -6685,6 +6685,8 @@ button.rband__h:disabled { cursor: default; }
 .siteplan--street .sp-enemy .sp-hp { translate: 0 2px; }
 /* A run's moments acted out on a floor (2026-12-28, ui/runscenes.js): torches, the camera on the wall, and the dice as a tag over whoever rolls. */
 .rs-lights, .rs-props { pointer-events: none; } .siteplan.is-fight :is(.rs-lights, .rs-props) { display: none; }
+.rs-dusk { fill: #04060c; opacity: 0; transition: opacity 0.35s; pointer-events: none; } .rs-dusk.is-on { opacity: 0.42; } .siteplan.is-fight .rs-dusk { opacity: 0; }
+.rs-lock__box { fill: #c4cad3; stroke: #0b0d11; stroke-width: 0.6; } .rs-lock__led { fill: var(--danger); } .rs-lock.is-open .rs-lock__led { fill: var(--accent-2); }
 .rs-beam { color: #ffe3a0; } .rs-beam--cold { color: #7fe6ff; } .rs-beam--bad { color: #ff4d5e; } .rs-beam--off { color: #4b5d7a; }
 .rs-beam stop { stop-color: currentColor; transition: stop-color 0.2s; }
 .rs-cam__arm { stroke: #8995aa; stroke-width: 1.4; } .rs-cam__foot { fill: #343c4b; } .rs-cam__box { fill: #c4cad3; stroke: #0b0d11; stroke-width: 0.6; } .rs-cam__lens { fill: #0b0d11; }
@@ -6698,7 +6700,7 @@ button.rband__h:disabled { cursor: default; }
 .rs-tag.is-win { border-top-color: var(--accent-2); } .rs-tag.is-win .rs-tag__row > * { color: var(--accent-2); }
 .rs-tag.is-lose { border-top-color: var(--danger); } .rs-tag.is-lose .rs-tag__row > * { color: #ff8a98; }
 .rs-tag.is-out { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-beam stop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-dusk, .rs-beam stop { transition: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }
