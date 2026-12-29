@@ -10,7 +10,7 @@ import { figure } from './figure.js';
 import { gearArt } from './art.js';
 import { Fighter } from './fightrig.js';
 import { WEAR, SMG, SHIELD, MACHINE, bareMachine } from './fightwear.js';
-import { kitOf, slungArt, DECK_HELD, KIT_HELD, DRONE, STREET_PIECE } from './fightkit.js';
+import { kitOf, lookOf, slungArt, DECK_HELD, KIT_HELD, DRONE, STREET_PIECE } from './fightkit.js';
 import { createActs, KNEE, DUCK } from './fightacts.js';
 import { FEET, TILT } from './tilt.js';
 import { paint } from './tiltdraw.js';
@@ -103,7 +103,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       const own = who ? w && gearArt(w, { carrier: who, bare: true, detail: false }) : kind === 'drone' ? gearArt({ type: 'assault' }, { bare: true, detail: false }) : null;
       const hold = w?.type === 'bow' || w?.type === 'pistol' ? w.type : 'long', fig = figure(person, { id: `fb${n}-${Math.round(time * 1000)}`, build: 'sd', style: 'cool', kit: wear?.armour ? 'armour' : 'street' }).replace('<svg ', '<svg x="-60" y="-200" width="120" height="210" ');
       const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : piece ? STREET_PIECE : SMG, own ? hold : piece ? 'pistol' : 'long');
-      u.w = w?.type ?? (piece ? 'pistol' : 'smg'); if (kit) dress(u, kit, own); f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
+      u.w = w?.type ?? (piece ? 'pistol' : 'smg'); if (kit) dress(u, kit, own, who); f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
       u.bare = kind === 'passer'; if (u.bare) f.w.gun.style.display = 'none'; // staff, a passer-by: nothing in their hands
       if (wear?.shield) f.j.root.g.append(el('g', '', SHIELD));
     }
@@ -116,16 +116,21 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
 
   // ---- what a runner carries (ui/fightkit.js): their tool in their hands until there is a fight, their weapon then; the other one is on their
   // back or hip meanwhile. Whoever has no weapon walks with empty hands and pulls a small gun, or puts their fists up, when it comes to it.
-  function dress(u, kit, own) {
-    const f = u.f, root = f.j.root.g, put = (html, before) => { if (!html) return null; const g = el('g', 'fk', html); root.insertBefore(g, before); return g; }, k = u.kit = { fists: kit.fists, tool: f.kind === 'nun' && kit.tool === 'deck' ? null : kit.tool, piece: !kit.weapon, hold: f.hold, mode: 'gun' };
+  function dress(u, kit, own, who) {
+    const f = u.f, root = f.j.root.g, put = (html, before) => { if (!html) return null; const g = el('g', 'fk', html); root.insertBefore(g, before); return g; }, k = u.kit = { fists: kit.fists, tool: f.kind === 'nun' && kit.tool === 'deck' ? (kit.medkit ? 'medkit' : null) : kit.tool, medkit: kit.medkit, piece: !kit.weapon, hold: f.hold, mode: 'gun' };
     const first = root.firstChild; put(kit.back, first);
     k.deckBack = put(kit.deck, first); k.kitHip = put(kit.kit, f.j.armN.g); put(kit.front, f.j.armN.g);
     if (own && k.tool && !['pistol', 'nunchaku'].includes(kit.weapon.type)) k.slung = put(slungArt(paint(inner(own))), first);
     if (f.w.gun) { k.arms = el('g', 'fk-gun'); if (f.hold !== 'bow') k.arms.setAttribute('transform', `scale(${GRIP})`); k.arms.append(...f.w.gun.childNodes); f.w.gun.append(k.arms); if (k.tool === 'deck') { k.deck = el('g', 'fk', DECK_HELD); f.w.gun.append(k.deck); } }
-    if (k.tool === 'medkit') { k.bag = el('g', 'fk', KIT_HELD); f.j.armNe.g.append(k.bag); }
+    if (kit.medkit) { k.bag = el('g', 'fk', KIT_HELD); f.j.armNe.g.append(k.bag); }
     if (kit.drone) { k.drone = el('g', 'fk fk-drone', DRONE); u.el.append(k.drone); }
-    wield(u, 'gun', true);
+    const look = lookOf(who), on = (host, html) => { if (!html) return null; const g = el('g', 'fk', html); host.append(g); return g; }, face = f.j.head.g.querySelector('.pf-face').parentNode;
+    on(face, look.face); k.up = on(face, look.up); k.down = on(face, look.down); on(f.j.armNe.g, look.wrist); on(f.j.armN.g, look.upper); put(look.spine, f.j.armN.g);
+    if (k.bag) f.j.armNe.g.append(k.bag);
+    wield(u, 'gun', true); goggles(u, false);
   }
+  /** A tech's goggles: over the eyes while they work, up on the forehead otherwise. */
+  function goggles(u, down) { const k = u.kit; if (!k.up || k.eyes === down) return; k.eyes = down; k.up.style.display = down ? 'none' : ''; k.down.style.display = down ? '' : 'none'; }
   /** mode: 'gun' (their weapon, or fists), 'deck', 'medkit', or 'free' (nothing in their hands). */
   function wield(u, mode, first = false) {
     const k = u.kit; if (k.mode === mode && !first) return; k.mode = mode;
@@ -137,14 +142,15 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
   function hands(u, lying) {
     const k = u.kit; if (!k) return;
     const act = actOf(u), drawn = fighting() || u.perch || u.armed > time || !!played.get(u.id)?.foe;
-    wield(u, lying ? 'free' : drawn ? 'gun' : k.tool === 'deck' ? (act && act !== 'work' && act !== 'hide' ? 'free' : 'deck') : k.tool ?? (k.piece ? 'free' : 'gun'));
+    wield(u, lying ? 'free' : drawn ? 'gun' : k.tool === 'deck' && act === 'work' ? 'deck' : k.medkit ? 'medkit' : k.piece ? 'free' : 'gun');
+    goggles(u, act === 'work' && !lying);
     if (k.drone) { const t = still() ? 0 : time + u.off; k.drone.style.display = lying ? 'none' : ''; k.drone.setAttribute('transform', `translate(${(-44 + 3 * Math.sin(t * 1.3)).toFixed(1)} ${(-158 + 5 * Math.sin(t * 2.4)).toFixed(1)}) rotate(${(u.f.run * 10).toFixed(1)})`); }
   }
   /** The arms that go with it, over whatever the legs do; null where their weapon has them. */
   function carrying(u) {
     const k = u.kit, act = actOf(u), f = u.f; if (!k || k.mode === 'gun' || f.kind === 'nun') return null;
     const b = Math.sin((time + u.off) * 5.2), s = f.run ? Math.sin(f.phase) : 0;
-    if (k.mode === 'deck') return act === 'hide' ? { gx: 6, gy: 27, ga: -4 } : { gx: 9 + (f.run ? 0 : b * 0.4), gy: 27 + b * 0.5, ga: -6, head: act === 'work' ? 12 : 5 };
+    if (k.mode === 'deck') return { gx: 9 + (f.run ? 0 : b * 0.4), gy: 27 + b * 0.5, ga: -6, head: 12 };
     if (act && act !== 'hide') return null;
     const free = act === 'hide' ? { armN: 44, armNe: 74, armF: 36, armFe: 80 } : f.run ? { armN: 8 - 42 * s, armNe: 72, armF: 8 + 42 * s, armFe: 72 } : { armN: 6 + 2 * b, armNe: 14, armF: -4, armFe: 16 };
     return { ...FREE, ...free, ...(k.mode === 'medkit' ? { armN: f.run ? 6 - 14 * s : 5, armNe: f.run ? 10 : 6 } : {}) };

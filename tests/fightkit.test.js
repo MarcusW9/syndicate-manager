@@ -2,7 +2,7 @@
 // looks different from the rest. Picture only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kitOf } from '../src/ui/fightkit.js';
+import { kitOf, lookOf } from '../src/ui/fightkit.js';
 import { createNewGame } from '../src/core/state.js';
 import { loadoutOf } from '../src/core/gear.js';
 import { fightsClose } from '../src/core/fight.js';
@@ -23,7 +23,7 @@ test('every tool and the vest show, each in its own way', () => {
   assert.equal(new Set(looks.map(([, k]) => k)).size, looks.length);
 });
 
-test('a hacker walks with the deck in hand, a medic with the bag, and with both the deck comes first', () => {
+test('a hacker works with the deck, a medic carries the bag, and with both the deck comes first', () => {
   assert.equal(kitOf(runner('deck', 'pistol')).tool, 'deck');
   assert.equal(kitOf(runner('medkit')).tool, 'medkit');
   assert.equal(kitOf(runner('medkit', 'deck')).tool, 'deck');
@@ -33,4 +33,20 @@ test('a hacker walks with the deck in hand, a medic with the bag, and with both 
 test('with no weapon they put up their fists only when that is how they fight', () => {
   for (const op of state.crew) assert.equal(kitOf({ ...op, gear: loadoutOf(state, []) }).fists, fightsClose({ ...op, gear: loadoutOf(state, []) }), op.handle);
   assert.equal(kitOf(runner('nunchaku')).fists, false);
+});
+
+test('a tech looks like one with no gear at all, and nobody else does', () => {
+  for (const op of state.crew) {
+    const l = lookOf({ ...op, gear: loadoutOf(state, []) }), tech = op.role === 'tech';
+    assert.equal(!!l.wrist, tech, op.handle);
+    assert.equal(!!(l.face || (l.up && l.down)), tech, op.handle);
+  }
+});
+
+test('an implant shows on whoever has it, tech or not', () => {
+  for (const op of state.crew) {
+    const wear = (...t) => lookOf({ ...op, gear: loadoutOf(state, t) }), none = wear();
+    assert.notEqual(wear('cortex').face, none.face, op.handle);
+    assert.ok(wear('reflex').spine && !none.spine, op.handle);
+  }
 });
