@@ -7,6 +7,7 @@
 // motion puts everyone straight in their places and only shows the tag.
 import { SCENE_OF, stageScene, planOf, wayTo, besideSpot, lengthOf } from './runplaces.js';
 import { WALK } from './fightbodies.js';
+import { portrait } from './art.js';
 import { duelLabel, needWords } from './duel.js';
 import { statLabel } from '../data/stats.js';
 import { GANGS } from '../data/gangs.js';
@@ -84,7 +85,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
     const p = bodies.spot(tag.id), m = svg.getScreenCTM?.(), box = host()?.getBoundingClientRect(); if (!p || !m || !box) return;
     const x = p.at[0] * m.a + m.e - box.left, head = (p.at[1] - (tag.high ? 36 : 27)) * m.d + m.f - box.top, feet = (p.at[1] + 10) * m.d + m.f - box.top, w = tag.node.offsetWidth, h = tag.node.offsetHeight;
     const top = Math.max(0, ...[...host().querySelectorAll('.watch__phase, .watch__alert, .watch__floortag')].map((n) => n.getBoundingClientRect()).filter((b) => b.height > 0).map((b) => b.bottom - box.top)); // clear of the pills over the map's top
-    const y = head - h >= top + 4 ? head - h : Math.min(feet, box.height - h - 6);
+    const y = head - h >= top + 4 ? head - h : Math.min(feet, box.height - h - 6 - (card?.offsetHeight ?? 0));
     tag.node.style.transform = `translate(${Math.round(Math.max(6, Math.min(box.width - w - 6, x - w / 2)))}px, ${Math.round(y)}px)`;
   }
   /** The roll over the runner's head: what it needs, the die turning, then the number and how it went. */
@@ -101,8 +102,24 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
     die.textContent = String(d.die); node.classList.add('is-landed', d.success ? 'is-win' : 'is-lose'); put();
     if (reduced()) await hold(me, 1000);
   }
-  /** A miss that a teammate or overwatch turned around: the tag keeps the miss and says who saved it. */
-  const saved = (d) => { if (!tag || !d?.saver) return; const n = document.createElement('span'); n.className = 'rs-tag__saved'; n.textContent = `Saved by ${d.saver}`; tag.node.append(n); tag.node.classList.replace('is-lose', 'is-saved'); tag.node.setAttribute('aria-label', `${duelLabel(d)}, saved by ${d.saver}`); put(); };
+  /** A miss someone turned around (owner, 2026-12-29: "make it more obvious that he missed but he was saved"): their face and name slide in
+   *  along the bottom of the map while they come, and the tag keeps the miss, edged in amber. */
+  let card = null;
+  function rescue(d, via) {
+    const box = host(); if (!box || !d?.saver) return;
+    const node = document.createElement('div'), words = document.createElement('div'), by = document.createElement('span'), name = document.createElement('b'), face = document.createElement('span');
+    node.className = 'rs-save'; node.setAttribute('role', 'status'); face.className = 'rs-save__face'; face.innerHTML = portrait(d.saver, { size: 64 });
+    by.textContent = via === 'overwatch' ? 'Saved from overwatch by' : 'Saved by'; name.textContent = d.saver.handle; words.append(by, name); node.append(face, words);
+    box.querySelector('.rs-save')?.remove(); box.append(node); card = node;
+    tag?.node.classList.add('is-saved'); put();
+  }
+  const uncard = () => { const n = card; card = null; if (!n) return; n.classList.add('is-out'); setTimeout(() => n.remove(), reduced() ? 0 : 220); };
+  /** The hit that saves them: a burst, and the map jolts. */
+  function impact(at) {
+    const b = el('g', { class: 'rs-burst', transform: `translate(${at[0]} ${at[1] - 9})` }, '<path d="M0-19 3-6 13-13 7-2 20 0 7 3 12 13 3 7 0 19-3 7-13 13-7 3-20 0-7-2-12-13-3-6Z"/>'); over.append(b); setTimeout(() => b.remove(), 380);
+    const box = host(); if (!box || reduced()) return;
+    box.classList.remove('rs-jolt'); void box.offsetWidth; box.classList.add('rs-jolt'); setTimeout(() => box.classList.remove('rs-jolt'), 380);
+  }
   const untag = () => { const t = tag; tag = null; if (!t) return; t.node.classList.add('is-out'); setTimeout(() => t.node.remove(), reduced() ? 0 : 200); };
 
   // ---- time: in short slices, so a tap ends it. rest: something is moving (nothing to wait for with reduced motion); hold: something to read.
@@ -191,12 +208,19 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       if (tag) tag.high = true; // clear of the ! beside them
       const target = main ? bodies.spot(main.id)?.at ?? g.foe.stop : thing ?? g.actor;
       if (cue.save) {
+        const won = cue.save.success;
+        if (won) { // the miss lands first: they are caught out, a beat to see it, then help comes
+          if (face) { bodies.swing(main.id, id); await rest(me, 170); bodies.hit(id, target); }
+          await hold(me, 450); rescue(duel, cue.save.via);
+        }
         if (cue.save.via === 'overwatch') await (cue.save.kit === 'drone' ? drone(target, cue.save.success) : shot(target, cue.save.success));
         else if (cue.save.by && bodies.spot(cue.save.by) && all.includes(cue.save.by)) {
           const by = cue.save.by, p = bodies.spot(by), to = besideSpot(plan, target, p.at, 12);
-          await rest(me, walk(by, wayTo(plan, p.at, to), 1.25)); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
+          const way = wayTo(plan, p.at, to);
+          if (won && !reduced()) { const dash = el('polyline', { class: 'rs-dash', pathLength: 1, points: way.map(([x, y]) => `${x},${y - 6}`).join(' ') }); over.append(dash); }
+          await rest(me, Math.max(won ? 320 : 0, walk(by, way, won ? 2.6 : 1.25))); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
         }
-        if (cue.save.success) { if (main && c.kind !== 'passer') drop(main); foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); saved(duel); await hold(me, 1100); }
+        if (cue.save.success) { if (main && c.kind !== 'passer') { impact(target); drop(main); } foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); await hold(me, 1300); }
       }
       if (!cue.save?.success) {
         if (face) { bodies.swing(main.id, id); await rest(me, 170); bodies.hit(id, target); }
@@ -208,7 +232,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       if (reduced()) await hold(me, 200);
       return true;
     } finally {
-      untag(); mine.forEach((l) => l.off()); over.replaceChildren(); lit(key, null); tok(id)?.classList.remove('is-cornered');
+      untag(); uncard(); mine.forEach((l) => l.off()); over.replaceChildren(); lit(key, null); tok(id)?.classList.remove('is-cornered');
       for (const x of foes) { if (!x.down) x.f.classList.add('is-gone'); setTimeout(() => { x.f.remove(); bodies.forget(x.id); }, x.down && !me.skip ? 500 : 320); }
       bodies.scatter(all); if (scene) wide();
       if (now === me) now = null;

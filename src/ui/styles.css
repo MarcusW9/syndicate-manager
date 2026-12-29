@@ -6699,9 +6699,22 @@ button.rband__h:disabled { cursor: default; }
 .rs-tag.is-landed .rs-tag__end { display: inline; }
 .rs-tag.is-win { border-top-color: var(--accent-2); } .rs-tag.is-win .rs-tag__row > * { color: var(--accent-2); }
 .rs-tag.is-lose { border-top-color: var(--danger); } .rs-tag.is-lose .rs-tag__row > * { color: #ff8a98; }
-.rs-tag__saved { color: var(--warn); font-weight: 700; font-size: 0.95rem; } .rs-tag.is-saved { border-top-color: var(--warn); } .rs-tag.is-saved .rs-tag__row > * { color: #ff8a98; }
+.rs-tag.is-lose.is-landed { animation: rs-miss 0.36s ease-out; } .rs-tag.is-lose.is-landed .rs-tag__end { margin-left: 4px; padding: 0 7px; background: var(--danger); color: #14060a; }
+.rs-tag.is-saved { border-top-color: var(--warn); }
+@keyframes rs-miss { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 45% { translate: 5px 0; } 70% { translate: -3px 0; } }
+/* A miss someone turned around: who saved them, along the bottom of the map; the way they came, and the hit. */
+.rs-save { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: flex-end; gap: 12px; height: 62px; padding-left: 14px; background: linear-gradient(90deg, #f5b942 0 62%, rgba(245, 185, 66, 0.2)); color: #17120a; font-family: var(--display); clip-path: polygon(0 10px, 100% 0, 100% 100%, 0 100%); pointer-events: none; animation: rs-save-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both; transition: opacity 0.2s; }
+.rs-save.is-out { opacity: 0; } .rs-save__face { width: 54px; height: 52px; overflow: hidden; flex: none; } .rs-save__face svg { display: block; width: 54px; height: 54px; }
+.rs-save div { align-self: center; display: grid; line-height: 1; padding-top: 6px; } .rs-save div span { font-weight: 700; font-size: 0.85rem; } .rs-save b { font-weight: 700; font-size: 1.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
+@keyframes rs-save-in { from { transform: translateX(-100%); } }
+.rs-dash { fill: none; stroke: var(--warn); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; opacity: 0; animation: rs-dash 0.6s ease-out; }
+@keyframes rs-dash { 0% { stroke-dashoffset: 1; opacity: 0.75; } 55% { stroke-dashoffset: 0; opacity: 0.6; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.rs-burst path { fill: #fff3cf; stroke: var(--warn); stroke-width: 1.6; animation: rs-burst 0.36s ease-out both; }
+@keyframes rs-burst { 0% { transform: scale(0.25); } 35% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.rs-jolt .siteplan { animation: rs-jolt 0.34s ease-out; }
+@keyframes rs-jolt { 0%, 100% { translate: 0 0; } 15% { translate: -7px 3px; } 40% { translate: 6px -3px; } 70% { translate: -3px 1px; } }
 .rs-tag.is-out { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-dusk, .rs-beam stop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-dusk, .rs-beam stop, .rs-save { transition: none; } .rs-tag.is-lose.is-landed, .rs-save { animation: none; } .rs-burst { display: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }

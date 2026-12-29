@@ -33,8 +33,8 @@ try {
     const plan = bindSitePlan(document.querySelector('.siteplan'), { team, site, zone, overwatch: { op: createNewGame({ seed: 3, startCrew: 'fresh' }).crew[3] ?? null, kit: 'rifle' }, speed: () => 1, foes: INSIDE_FIGHTS[job] ? null : foesOf(tpl, id) });
     plan.posts([{ step: 9, zone: 'target', guards: 2 }]);
     window.scene = { ms: 0, play(id, ok, x) {
-      const cue = { incident: id, zone: 'inside', danger: !!INCIDENTS[id].danger, success: ok, actor: team[0].id, save: x === 'crew' ? { via: 'crew', by: team[1].id, success: true } : x === 'rifle' ? { via: 'overwatch', kit: 'rifle', success: true } : null, hurt: x === 'hurt' ? 'light' : x === 'serious' ? 'serious' : null };
-      const duel = duelFor({ type: 'card', kind: 'incident', cue, results: [{ headline: `${id}${ok}`, roll: { die: ok ? 15 : 4, value: 7, need: 18, stat: INCIDENTS[id].stat ?? 'stealth' } }] }, (i) => team.find((o) => o.id === i), 'job');
+      const cue = { incident: id, zone: 'inside', danger: !!INCIDENTS[id].danger, success: ok, actor: team[0].id, save: x === 'crew' ? { via: 'crew', by: team[1].id, success: true } : x === 'rifle' ? { via: 'overwatch', by: 'ow', kit: 'rifle', success: true } : null, hurt: x === 'hurt' ? 'light' : x === 'serious' ? 'serious' : null };
+      const duel = duelFor({ type: 'card', kind: 'incident', cue, results: [{ headline: `${id}${ok}`, roll: { die: ok ? 15 : 4, value: 7, need: 18, stat: INCIDENTS[id].stat ?? 'stealth' } }] }, (i) => (i === 'ow' ? { ...team[2], id: 'ow' } : team.find((o) => o.id === i)), 'job');
       this.ms = 0; const t = performance.now(); plan.act(cue, duel).then((done) => { this.ms = done ? performance.now() - t : -1; }, (e) => { console.error(e.stack); this.ms = -1; });
     } };
   }, [job, floor, zone, mood]);
@@ -43,7 +43,7 @@ try {
   for (const m of moments) {
     const [id, ok, x] = m.split(':'), name = `${floors.length > 1 ? `${floor}-` : ''}${id}-${ok === '1' ? 'made' : 'missed'}`, t0 = Date.now();
     await page.evaluate(([id, ok, x]) => window.scene.play(id, ok, x), [id, ok === '1', x]);
-    for (const [k, ms] of [['a', 700], ['b', 1650], ['c', 2500]]) { await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await map.screenshot({ path: join(dir, `${name}-${k}.png`) }); }
+    for (const [k, ms] of [['a', 700], ['b', 1650], ['c', 2500], ...(x === 'crew' || x === 'rifle' ? [['d', 3000], ['e', 3400], ['f', 3900]] : [])]) { await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await map.screenshot({ path: join(dir, `${name}-${k}.png`) }); }
     await page.waitForFunction(() => window.scene.ms, null, { timeout: 8000 }); await page.waitForTimeout(650);
     const { ms, left } = await page.evaluate(() => ({ ms: window.scene.ms, left: document.querySelectorAll('.rs-tag, .rs-props > *, .rs-lights > :nth-child(n+2), [data-met]:not(.sp-enemy--post)').length }));
     if (ms < 0 || left) bad++;
