@@ -69,7 +69,13 @@ function journeyHome(next) {
 // --- events ------------------------------------------------------------
 export function onClick(e) {
   const t = e.target.closest('[data-action]');
-  if (!t || t.disabled) return;
+  // The opened bill closes on the next tap anywhere outside it.
+  const billWasOpen = V.billPop;
+  if (!t || t.disabled) {
+    if (billWasOpen && !e.target.closest('.billpop')) { V.billPop = false; render(); }
+    return;
+  }
+  V.billPop = false;
   const { action, id } = t.dataset;
   // A perk on a report's loot line opens on its own tap: it doesn't count as the tap that ends the play-in.
   if (action === 'skip-report' && e.target.closest('.perk')) return;
@@ -107,7 +113,8 @@ export function onClick(e) {
     case 'build-done': V.buildView = null; break;
     case 'today-layout': pickLook('today', id); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
-    case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
+    case 'week-bills': V.billsOpen = !V.billsOpen; break; // Tong's bills line: a tap shows wages and rent
+    case 'bill-pop': V.billPop = !billWasOpen; if (!V.billPop) V.focusNext = { action: 'bill-pop' }; break; // the top bar's date (2026-12-29)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
     case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;

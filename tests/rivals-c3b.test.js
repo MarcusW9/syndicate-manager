@@ -8,6 +8,7 @@ import { advanceDay } from '../src/core/time.js';
 import { weeklyRivals, rivalView } from '../src/core/rivals.js';
 import { sendScout, scoutLevel, findCard, readFor, signCard, dossierOf, SCOUT_DAYS, scoutProgress } from '../src/core/dossier.js';
 import { sideTasksOut } from '../src/core/sidetasks.js';
+import { addOffer } from '../src/core/jobs.js';
 import { availability } from '../src/core/crew.js';
 import * as tongsUi from '../src/ui/tongs.js';
 import { renderTongs, renderLeadName, leadNames } from '../src/ui/tongs.js';
@@ -218,4 +219,29 @@ test('a scout trip under way shows the day of the trip, on the name page and in 
   t.day += 1;
   assert.equal(scoutProgress(t, id).day, 2);
   assert.match(renderLeadName(t, id), /Day 2 of 2/);
+});
+
+// Owner, 2026-12-28: "why does the better look at the other runner lead to open job board".
+test('word of a scout is Scouting, and its key opens the one they watched, never the job board', async () => {
+  const { renderMessage } = await import('../src/ui/messages.js');
+  const view = await import('../src/ui/view.js');
+  let s = withOffer(3);
+  const card = findCard(s, s.rivals.offer.cardId);
+  s = sendScout(s, card.id, s.crew[0].id);
+  const sent = s.inbox.find((m) => m.id.startsWith('scout-sent-'));
+  s = advanceDay(advanceDay(s));
+  const back = s.inbox.find((m) => m.id.startsWith('scout-back-'));
+  assert.equal(sent.type, 'scouting'); assert.equal(back.type, 'scouting');
+  view.setGame(s);
+  s.jobs = []; addOffer(s, 'clinic'); // a job on the board, so the old key would have shown
+  for (const m of [back, { ...back, type: 'job' }]) { // an older save's message is filed as a job
+    const html = renderMessage(m);
+    assert.match(html, new RegExp(`reader__key" data-action="lead-name" data-id="${card.id}"[^>]*>See ${card.name}`));
+    assert.doesNotMatch(html, /Open the job board/);
+  }
+  assert.doesNotMatch(renderMessage(sent), /reader__key/, 'nothing to see while they are out');
+  const tong = s.rivals.tongs.find((t) => t.status === 'active');
+  assert.match(renderMessage({ ...back, id: `watch-back-${tong.id}-${s.day}` }), new RegExp(`data-action="tong-page" data-id="${tong.id}"`), 'a watched tong opens its page');
+  s.rivals.cards = s.rivals.cards.filter((c) => c.id !== card.id); s.rivals.offer = null;
+  assert.doesNotMatch(renderMessage(back), /reader__key/, 'no key once they have gone');
 });

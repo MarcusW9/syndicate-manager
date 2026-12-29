@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | Today without the banner | (this change) | The full set (seed 21), plus `node scripts/capture-today-tong.mjs <dir>` (`80`): Today on a quiet day, Sunday's bills opened from the date, and a scouting message, on a tablet, a phone and a phone on its side. | [2026-12-29-today-no-banner](2026-12-29-today-no-banner/) |
 | 2026-12-28 | Tong opens with how we stand | (this change) | The full set (seed 21), plus `node scripts/capture-today-tong.mjs <dir>` (`80`): Tong with a raid coming on a desktop, a tablet, a phone and a phone on its side, and the bills line open. | [2026-12-28-tong-stand](2026-12-28-tong-stand/) |
 | 2026-12-28 | Three hall tabs, and shops that shut for a raid | (this change) | The full set (seed 21), plus `node scripts/capture-hall-page.mjs <dir>` and `capture-hall-shells.mjs <dir>` (`80`): Status with Buy under the rent, the next building's sheet on a phone and a desktop, the shops with their silhouettes, and shut on a raid's day. | [2026-12-28-hall-three-tabs](2026-12-28-hall-three-tabs/) |
 | 2026-12-27 | Every hall's building looks like its district | (this change) | The full set (seed 21), plus `node scripts/capture-hall-shells.mjs <dir>` (`80`): the main building of each hall at 1440×900 and 390×844, and a raid's day in Old Town. | [2026-12-27-hall-shells](2026-12-27-hall-shells/) |

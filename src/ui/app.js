@@ -9,6 +9,7 @@ import { whenCompoundsLoad } from './compoundArt.js';
 import { hallIn } from '../core/halls.js';
 import { openRaids } from '../core/raids.js';
 import { billDue } from '../core/week.js';
+import { backroomWages } from '../core/backroom.js';
 import { RAID } from '../data/raids.js';
 import { PARTNER } from '../data/partner.js';
 import { animateMap } from './citymap.js';
@@ -88,6 +89,7 @@ export function mountApp(el, initialState) {
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
     if (e.key === 'Escape' && V.scoutKeyOpen) { V.scoutKeyOpen = false; render(); return; }
     if (e.key === 'Escape' && V.lookOpen) { V.focusNext = { action: 'look-open', id: V.lookOpen.kind }; V.lookOpen = null; render(); return; }
+    if (e.key === 'Escape' && V.billPop) { V.billPop = false; V.focusNext = { action: 'bill-pop' }; render(); return; }
     if (e.key === 'Escape' && V.cashOpen) { V.cashOpen = false; V.focusNext = { action: 'cash-today' }; render(); return; }
     if (e.key === 'Escape' && V.pickSlot) { V.focusNext = { action: 'pick-slot', id: V.pickSlot }; V.pickSlot = null; render(); }
     else if (e.key === 'Escape' && V.screen === 'city' && V.cityTab === 'map' && V.cityDistrict && !state.activeMission) { V.cityDistrict = null; render(); }
@@ -291,16 +293,30 @@ function renderWhen() {
   const toBills = 6 - today;
   const due = money(billDue(state).total); // always in view: what Sunday will cost (core/week.js)
   const bills = toBills === 0 ? 'bills paid today' : `${due} due Sun`;
-  // The week's days left the top bar (owner, 2026-12-16: "takes up visual attention but I don't use it often"); they are a row on
-  // Today only. The bar keeps the seven blocks and the bills note (what Sunday will cost) on every other tab.
-  // Today draws the week and its bills right under the bar (2026-12-22), so there the bar keeps only the date.
-  const own = V.screen === 'inbox' && dispatchOn() && !state.activeMission && !state.founding;
+  // The seven blocks and the bills note, the same on every tab (2026-12-29: Today's banner, which drew the week again, is gone; the
+  // week's seven named days left the bar on 2026-12-16: "takes up visual attention but I don't use it often").
   const cells = Array.from({ length: 7 }, (_, i) =>
     `<span class="week__day ${i < today ? 'is-done' : i === today ? 'is-today' : ''} ${i === 6 ? 'is-bills' : ''}"></span>`).join('');
-  return `<div class="topbar__when">
-      <div class="topbar__date">${esc(topbarDate(state.day))}</div>
-      ${own ? '' : `<div class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</div>
-      <div class="week__note">${bills}</div>`}
+  const inside = `<span class="topbar__date">${esc(topbarDate(state.day))}</span>
+      <span class="week" role="img" aria-label="Day ${today + 1} of 7 this week">${cells}</span>
+      <span class="week__note">${bills}</span>`;
+  // A tap on the date opens what Sunday takes. Not on Sunday (paid), in a job on screen (it updates in place) or before the tong is founded.
+  if (toBills === 0 || state.activeMission || state.founding) return `<div class="topbar__when">${inside}</div>`;
+  const short = state.cash < billDue(state).total;
+  return `<div class="topbar__whenbox">
+      <button class="topbar__when topbar__when--btn ${short ? 'is-short' : ''}" data-action="bill-pop" aria-expanded="${V.billPop}">${inside}</button>
+      ${V.billPop ? billsPop() : ''}
+    </div>`;
+}
+
+/** Sunday's bills under the date: wages, the elders' pay if any, rent, the total, and whether the cash covers it. */
+function billsPop() {
+  const bill = billDue(state), elders = backroomWages(state), short = bill.total - state.cash;
+  const row = (name, n, cls = '') => `<p class="${cls}"><span>${name}</span><span>${esc(money(n))}</span></p>`;
+  return `<div class="billpop" role="note">
+      <p class="billpop__h">Sunday's bills</p>
+      ${row('Wages', bill.wages - elders)}${elders ? row('Elders', elders) : ''}${row('Rent', bill.rent)}${row('Total', bill.total, 'billpop__sum')}
+      <p class="billpop__note ${short > 0 ? 'is-short' : ''}">${short > 0 ? `${esc(money(short))} short.` : 'Covered by the cash on hand.'}</p>
     </div>`;
 }
 
