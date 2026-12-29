@@ -9,7 +9,7 @@ import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contract
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { chooseTurn } from '../core/ninesMaze.js';
 import { lookNow, pickLook } from './lookpreviews.js';
-import { seeAgain, leaveJourney } from './journey.js';
+import { seeAgain, leaveJourney, toYard } from './journey.js';
 import { seeStopAgain, leaveRoad } from './jobroad.js';
 import { EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
 import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, moveToHall } from '../core/halls.js';
@@ -58,6 +58,8 @@ import { learnSkill } from '../core/levelup.js';
 import { previewSound } from './sound.js';
 import { musicChanged } from './music.js';
 
+/** A journey's own screen (ui/journey.js). */
+function openJourney(id) { goHome('journey'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.road = null; V.journey = id; }
 /** On a journey's or a long job's own screen when it ends: their report opens in its place. */
 function journeyHome(next) {
   if (V.screen !== 'jobs') return next;
@@ -233,7 +235,15 @@ export function onClick(e) {
       if (view) { restoreView(view); V.focusNext = view.via; V.scrollDue = view.scrollY; } else toRoot();
       break;
     }
-    case 'decide': setState(journeyHome(resolveDecision(state, id, t.dataset.option))); return watchDuel(id); // a fight on a roof plays at once (ui/roofduel.js); nothing for any other message
+    case 'decide': {
+      const trip = t.dataset.option === 'auto' && state.inbox.find((m) => m.id === id && m.kind === 'expedition')?.payload.expeditionId, next = resolveDecision(state, id, t.dataset.option);
+      if (trip && toYard(state, next, trip)) { // the big fight in the Nines plays on the journey's page, wherever it was answered
+        if (V.screen !== 'jobs' || V.journey !== trip) { remember(action, id); leaveJourney(); openJourney(trip); }
+        V.scrollDue = 0; return setState(next);
+      }
+      setState(journeyHome(next)); return watchDuel(id); // a fight on a roof plays at once (ui/roofduel.js); nothing for any other message
+    }
+    case 'journey-report': return setState(journeyHome({ ...state })); // beaten in the Nines, and seen: what came of it
     case 'duel-watch': return watchDuel(id);
     case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
@@ -561,7 +571,7 @@ export function onClick(e) {
     }
     case 'exp-pull': return setState(journeyHome(pullOutExpedition(state, id)));
     // A journey's own screen (ui/journey.js, 2026-12-25), from its row, its news or the last fight; a small fight's day plays it again.
-    case 'journey-open': remember(action, id); leaveJourney(); goHome('journey'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.road = null; V.journey = id; break;
+    case 'journey-open': remember(action, id); leaveJourney(); openJourney(id); break;
     // A long job's days on the street (ui/jobroad.js, 2026-12-26), from its row; a stop's day plays it again.
     case 'road-open': remember(action, id); leaveRoad(); goHome('road'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = null; V.road = id; break;
     case 'road-again': seeStopAgain(...id.split('|')); V.scrollDue = 0; break;
