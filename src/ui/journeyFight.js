@@ -8,10 +8,10 @@ export const SOUND = { shotgun: 'sniper', rifle: 'sniper', assault: 'assault', l
 /**
  * Sets the whole fight going, and says when it is over (seconds from now). ours: the bodies of `replay.crew`, null for anyone gone since.
  * after(seconds, fn); attack(a, b, how, theirs) with how 0 missed, 1 hit, 2 down; drop(body); aim(body); add(kind, n): one of them comes on;
- * flee(body); from: when the first shot is.
+ * flee(body); from: when the first shot is; long: about how many seconds the shots take, if they are not too many.
  */
-export function playRounds({ foes, rounds }, ours, { after, attack, drop, aim, add, flee, from }) {
-  const all = rounds.reduce((n, r) => n + r.length, 0), gap = Math.max(0.17, Math.min(0.42, 8 / Math.max(1, all)));
+export function playRounds({ foes, rounds }, ours, { after, attack, drop, aim, add, flee, from, long = 8 }) {
+  const all = rounds.reduce((n, r) => n + r.length, 0), gap = Math.max(0.17, Math.min(0.42, long / Math.max(1, all)));
   const at = new Map(), come = (r) => foes.forEach(([kind, round], n) => { if (round === r && !at.has(n)) at.set(n, add(kind, n)); });
   come(1);
   let t = from;
