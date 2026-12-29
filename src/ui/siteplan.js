@@ -14,9 +14,12 @@ import { createStage } from './fightstage.js';
 import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
 import { FEET, tiltSite } from './tilt.js';
+import { tiltNines } from './tiltNines.js';
 import { STREETS, tiltStreet } from './tiltStreet.js';
 import { tiltRoof } from './tiltRoof.js';
 import { createBodies, hides } from './fightbodies.js';
+import { createScenes } from './runscenes.js';
+import { planOf } from './runplaces.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -188,7 +191,7 @@ export function fightSpan(site, ar, wide = false) {
   if (!ground || wide) return ground;
   if (!(ar > 1)) return site.fight.hold ?? ground;
   const room = site.rooms?.find((q) => q.id === site.fight.target);
-  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : ground;
+  return room ? { x: room.x, y: room.y, w: room.w, h: room.h } : site.fight.hold ?? ground;
 }
 
 /** The floor tag (phase 5 slice 3): which floor the fight is on and the room it is round, "FLOOR 24 · SERVER ROOM" (worded in the
@@ -219,7 +222,7 @@ const darkMask = (id, H, holes) => {
 /** The fight's dark (inside the .sp-darkwrap group): its ground lit, a little light at each way in and the help's door. */
 function darkInner(site, H) {
   const g = site?.inside ? site.fight?.ground : null;
-  if (!g) return '';
+  if (!g || site.fight.lit) return '';
   const doors = [...(site.fight.entrances ?? []), ...(site.fight.helpDoor ? [site.fight.helpDoor] : [])];
   return darkMask(`sp-lit-${site.tower ?? 'floor'}-${site.floor ?? 0}`, H,
     `<rect x="${g.x + 2}" y="${g.y + 2}" width="${g.w - 4}" height="${g.h - 4}"/>${doors.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="13" opacity="0.7"/>`).join('')}`);
@@ -325,7 +328,7 @@ export function tiltedTowerSvg(site) {
     <rect x="${x - 16}" y="${y + 9}" width="32" height="2.4" fill="#4b5d7a"/><text class="sp-label sp-nexttower__label" x="${x}" y="${y - 18}" text-anchor="middle">NEXT TOWER</text></g>`;
 }
 
-/** The new fight look (2026-12-22, `tilt`: Save › Look, off by default) covers the tower floors and the streets of the districts drawn so far
+/** The new fight look (2026-12-22, `tilt`: ui/fightlook.js, the standard since 2026-12-28) covers the tower floors and the streets of the districts drawn so far
  *  (ui/tiltStreet.js STREETS); any other site keeps today's map. */
 const onRoof = (site) => site?.look === 'rooftop'; // data/rooftops.js, drawn by ui/tiltRoof.js in a street's layers
 const onStreet = (site) => !site?.inside && !!site?.parts && (STREETS.has(site.look) || onRoof(site));
@@ -334,7 +337,7 @@ const tilted = new WeakMap(); // one site object, one drawing a mood
 const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
   const by = tilted.get(site), key = `${mood}|${district}|${city}`;
-  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : tiltSite(site));
+  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : site.look === 'nines' ? tiltNines() : tiltSite(site));
   return by.get(key);
 };
 
@@ -524,13 +527,15 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const fullReach = darkwrap ? walkReach(site, walkRoute(site).at(-1)) + 1 : 0;
   let reach = !darkwrap ? 0 : ['target', 'out'].includes(zone) ? fullReach : walkReach(site, here);
   let shownReach = -1; let shownFight = null; let tween = 0;
+  const holes = new Map(); let litNow = 0, drawnLit = 0; // what a scene lights beyond the walk (ui/runscenes.js)
+  const lit = (key, svgText) => { if (svgText) holes.set(key, svgText); else if (!holes.delete(key)) return; litNow++; drawDark(); };
   const drawDark = (r = reach) => {
     if (!darkwrap) return;
     const fight = svg.classList.contains('is-fight');
-    if (fight === shownFight && (fight || Math.abs(r - shownReach) < 0.5)) return;
-    shownFight = fight; shownReach = r;
+    if (litNow === drawnLit && fight === shownFight && (fight || Math.abs(r - shownReach) < 0.5)) return;
+    shownFight = fight; shownReach = r; drawnLit = litNow;
     if (tilt) svg.insertBefore(darkwrap, svg.querySelector(fight ? '.sp-nexttower, .sp-alarm' : '.sp-cmd')); // in a fight the dark is on the floor; on the walk it is over the walls too
-    darkwrap.innerHTML = fight ? tilt?.dark ?? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H, !!tilt);
+    darkwrap.innerHTML = fight ? tilt?.dark ?? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H, !!tilt).replace('</g></mask>', `${[...holes.values()].join('')}</g></mask>`);
   };
   const walkTo = (pt) => {
     if (!darkwrap) return;
@@ -595,7 +600,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   const flash = async (at, tone = 'hit') => { const c = el('circle', { class: `sp-flash sp-flash--${tone}`, cx: at[0], cy: at[1], r: 5 }); fx.append(c); await wait(450); c.remove(); };
   const ring = async (at, ok) => { const c = el('circle', { class: `sp-ring ${ok ? 'sp-ring--ok' : 'sp-ring--bad'}`, cx: at[0], cy: at[1], r: 9 }); fx.append(c); await wait(700); c.remove(); };
   let met = 0;
-  const spawn = (at, cls, mark) => { const g = el('g', { class: cls }); if (street && /sp-(enemy|npc)/.test(cls)) { g.dataset.met = `m:${++met}`; g.append(el('text', { class: 'sp-met', y: -21 }, mark)); place(g, at); tokens.append(g); return g; } g.append(el('circle', { r: 6 }), el('text', {}, mark)); place(g, at); fx.append(g); return g; };
+  const spawn = (at, cls, mark, { kind = null, act = null } = {}) => { const g = el('g', { class: cls }); if (kind) g.dataset.kind = kind; if (act) g.dataset.act = act; if (tilt && /sp-(enemy|npc)/.test(cls)) { g.dataset.met = `m:${++met}`; if (mark) g.append(el('text', { class: 'sp-met', y: -21 }, mark)); place(g, at); tokens.append(g); return g; } g.append(el('circle', { r: 6 }), el('text', {}, mark)); place(g, at); fx.append(g); return g; };
   const pulse = async (at, ms = 1600) => { alarm.setAttribute('cx', at[0]); alarm.setAttribute('cy', at[1]); alarm.classList.add('is-on'); await wait(ms); alarm.classList.remove('is-on'); };
 
   async function shot(to, hit, victim = null) {
@@ -668,13 +673,13 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       if (box) panTo(box, 0);
     }).observe(svg);
   }
-  /** The fight camera's box for these points (frameFight), as the map is drawn. wide: the whole ground (the walk, a run to the lift). */
-  function frameOn(list, { close = false, wide = runOn, perch = false, bars = false } = {}) {
+  /** The fight camera's box for these points (frameFight), as the map is drawn. wide: the whole ground (the walk, a run to the lift). tight: a run's moment (ui/runscenes.js), as near as it goes, the sniper's window or not. */
+  function frameOn(list, { close = false, wide = runOn, perch = false, bars = false, tight = false } = {}) {
     const ar = svg.clientWidth > 0 && svg.clientHeight > 0 ? svg.clientWidth / svg.clientHeight : 1.5;
     framed = { list, close, perch, bars };
     const bar = bars && !close && svg.clientHeight > 0 ? Math.min(0.2, LETTERBOX / svg.clientHeight) : 0;
     const top = close ? 0 : Math.max(hudTop(), bar);
-    const box = frameFight(list, ar, H, { close, ground: fightSpan(site, ar, wide), top, bottom: bar, keep: perch || (tilt && !close && !bars && !wide && overwatch?.op) ? perchBox(site, !!tilt) : null, ...(tilt ? { area: tilt.box, back: wide ? 1 : TILT_BACK } : {}) }); // wide: the whole ground is far enough back
+    const box = frameFight(list, ar, H, { close, ground: tight ? null : fightSpan(site, ar, wide), top, bottom: bar, keep: perch || (tilt && !close && !bars && !wide && !tight && overwatch?.op) ? perchBox(site, !!tilt) : null, ...(tilt ? { area: tilt.box, back: wide || tight ? 1 : TILT_BACK } : {}) }); // wide: the whole ground is far enough back
     if (box && (ground || street) && !close) relabel(list, [box[0], box[1] + box[3] * top, box[2], box[3] * (1 - top - bar)]);
     return box;
   }
@@ -910,6 +915,14 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // Guards on their posts: the guards the run will meet (core/battle.js guardPosts), waiting in their
   // zone with how many there are, until the crew comes to them. One token per incident, keyed by its
   // step in the queue; a post whose moment has come fades out (the incident or the fight takes over).
+  // On a floor of small people the run's moments are acted out where the crew stands (ui/runscenes.js), and whoever waits on a post has a torch.
+  const scenes = tilt && site.inside && ground ? createScenes(svg, {
+    site, tilt, bodies, tok, lit, shot, drone, pulse, speed, reduced, hurt: (id, severity) => markHurt(tok(id), severity),
+    crew: () => team.map((o) => o.id).filter((id) => bodies.spot(id) && !tok(id)?.classList.contains('is-down')), here: () => here,
+    spawn: (at, cls, kind) => spawn(at, cls, '', { kind }),
+    frame: (points) => { const box = frameOn(points.flatMap(([x, y]) => [[x, y], [x, y - 22]]), { tight: true }); framed = null; if (box) panTo(box, 500); }, wide: () => panTo(zoneNow, 500),
+  }) : null;
+  const postLights = new Map(); let lastPost = null;
   const postNodes = new Map();
   function setPosts(list) {
     const want = new Set(list.map((p) => p.step));
@@ -918,13 +931,16 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       node.classList.add('is-gone');
       setTimeout(() => node.remove(), 600);
       postNodes.delete(step);
+      if (scenes) { postLights.get(step)?.(); postLights.delete(step); lastPost = node.rsAt; }
     }
     const nth = {};
     for (const p of list) {
       const i = (nth[p.zone] = (nth[p.zone] ?? -1) + 1);
       const spot = site.posts?.[p.zone];
       if (!spot || postNodes.has(p.step)) continue;
-      const node = spawn([spot[0] + i * (street ? 18 : 15), spot[1] - (street ? 9 : 0)], 'sp-enemy sp-enemy--post', String(p.guards));
+      const plan = scenes ? planOf(site, tilt) : null, want = [spot[0] + i * (tilt ? 18 : 15), spot[1] - (street ? 9 : 0)], at = plan ? plan.at(plan.cell(want)) : want; // on a floor, never in the furniture
+      const node = spawn(at, 'sp-enemy sp-enemy--post', String(p.guards), scenes ? { kind: 'corp', act: 'torch' } : {});
+      if (scenes) { node.rsAt = at; postLights.set(p.step, scenes.post(node.dataset.met, at)); }
       node.setAttribute('aria-hidden', 'true');
       postNodes.set(p.step, node);
     }
@@ -959,6 +975,11 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       if (here === ZONE_END[zone]) return; // already there (all aboard after a fight out to the van)
       for (const pt of path.slice(1)) { moveGroup(pt); await wait(420); }
     },
+    /** Is this card's roll acted out here, with the dice over the runner, instead of the face-off? */
+    acts: (cue) => !!scenes && !!(cue?.incident || cue?.crisis) && !!tok(cue.actor),
+    /** Act it out. False when it can't be (whoever rolled is being carried): the face-off then, as everywhere else. */
+    async act(cue, duel) { const from = lastPost; lastPost = null; return scenes.play(cue, duel, from); },
+    skip: () => scenes?.skip() ?? false,
     /** Play one feed card's moment (core/feed.js cue). */
     async play(cue) {
       if (!cue) return;
@@ -969,7 +990,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const me = cue.actor ? posOf(cue.actor) : here;
       const id = cue.incident;
       let foe = null; let npc = null; let torch = null;
-      const by = street ? 17 : 8; // small people need room to stand face to face
+      const by = tilt ? 17 : 8; // small people need room to stand face to face
       if (['guard', 'backup', 'hold', 'response', 'blown'].includes(id)) { foe = spawn(near(me), 'sp-enemy', '!'); await wait(80); place(foe, near(me, by, -5)); }
       else if (id === 'patrol') {
         const g = near(me, 30, -20);

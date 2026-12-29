@@ -7,6 +7,7 @@ import { levelUpOpen } from '../src/core/levelup.js';
 import { ART, faceOf, portrait } from '../src/ui/art.js';
 import { takeSeat } from '../src/core/backroom.js';
 import { followHome } from '../src/core/raids.js';
+import { cardNames } from '../src/core/rivals.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -70,10 +71,13 @@ const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', String(PORT), '--s
 await new Promise((r) => setTimeout(r, 4000));
 const br = await chromium.launch();
 try {
+  quiet.recruits = [{ ...quiet.recruits[0], handle: 'Bruiser', expiresDay: quiet.day + 4 }];
+  const free = cardNames(quiet)[0]; // someone back from watching a name
+  quiet.inbox.unshift({ id: `scout-back-${free.id}-${quiet.day}`, type: 'scouting', day: quiet.day, subject: `Padlock is back: a better look at ${free.name}`, body: `Padlock came back with a better look at ${free.name}. It is on their page now.`, blocking: false, read: false });
   const SAVES = { quiet, busy, planned, elders };
   // name, save, tab ('' is Today), what to tap once there
-  const VIEWS = [['today-quiet', 'quiet', ''], ['today-raid', 'busy', ''], ['today-short-bill', 'elders', '', '[data-action="week-bills"]'], ['today-open', 'busy', '', '.dsp-urgent [data-action="open-message"]'], ['today-news', 'quiet', '', '[data-action="desk-news-all"]'],
-    ['tong-halls', 'busy', 'halls'], ['tong-elders-bill', 'elders', 'halls'], ['tong-planned', 'planned', 'halls'], ['tong-armoury', 'quiet', 'armoury'], ['tong-table', 'elders', 'office'], ['tong-rename', 'quiet', 'halls', '[data-action="tong-rename"]']];
+  const VIEWS = [['today-quiet', 'quiet', ''], ['today-raid', 'busy', ''], ['today-short-bill', 'elders', '', '[data-action="bill-pop"]'], ['today-scouting', 'quiet', '', '[data-id^="scout-back-"]'], ['today-open', 'busy', '', '.dsp-urgent [data-action="open-message"]'], ['today-news', 'quiet', '', '[data-action="desk-news-all"]'],
+    ['tong-halls', 'busy', 'halls'], ['tong-elders-bill', 'elders', 'halls', '.ts [data-action="week-bills"]'], ['tong-planned', 'planned', 'halls'], ['tong-armoury', 'quiet', 'armoury'], ['tong-table', 'elders', 'office'], ['tong-rename', 'quiet', 'halls', '[data-action="tong-rename"]']];
   const SIZES = [['tablet', 1210, 834], ['desktop', 1440, 900], ['portrait', 834, 1194], ['landscape', 844, 390], ['phone', 390, 844], ['small', 360, 700]];
   const only = process.argv[3]?.split(',');
   const all = SIZES.filter(([n]) => !only || only.includes(n)).flatMap((z) => VIEWS.map((v) => [z, v]));
@@ -82,7 +86,7 @@ try {
     p.setDefaultTimeout(8000); p.on('pageerror', (e) => console.log('PAGE ERROR', tag, name, e.message.slice(0, 300)));
     await p.emulateMedia({ reducedMotion: 'reduce' });
     await p.addInitScript((x) => { localStorage.clear(); localStorage.setItem('syndicate-pref-nav-slim', '1'); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, SAVES[save]);
-    await p.goto(`http://localhost:${PORT}/`); await p.waitForSelector('.dsp-sky__art > *', { state: 'attached' });
+    await p.goto(`http://localhost:${PORT}/`); await p.waitForSelector('.dispatch');
     const go = async (x) => { await p.locator(x).filter({ visible: true }).first().click(); await p.waitForTimeout(200); };
     if (tab) { await go('[data-action="nav"][data-id="tong"]'); await go(`[data-action="tong-tab"][data-id="${tab}"]`); }
     if (tap) await go(tap);
@@ -90,8 +94,8 @@ try {
     const bad = await p.evaluate(() => {
       const wide = document.documentElement.scrollWidth - innerWidth;
       const seen = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height; };
-      const low = [...document.querySelectorAll('.dsp-sky button, .dsp-needs button, .tx--tong button')].filter((e) => seen(e) && !e.classList.contains('infobtn') && e.getBoundingClientRect().height < 43.5).map((e) => `${e.className} ${Math.round(e.getBoundingClientRect().height)}`);
-      const cut = [...document.querySelectorAll('.dsp-sky p, .dsp-sky span, .tx-hero p, .tx-hero h1, .tx-hero span, .tx-lockrow *, .tx-bill *')].filter((e) => seen(e) && !e.closest('[class*="__art"]') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className);
+      const low = [...document.querySelectorAll('.topbar__when--btn, .dsp-needs button, .tx--tong button')].filter((e) => seen(e) && !e.classList.contains('infobtn') && e.getBoundingClientRect().height < 43.5).map((e) => `${e.className} ${Math.round(e.getBoundingClientRect().height)}`);
+      const cut = [...document.querySelectorAll('.topbar__whenbox *, .tx-hero p, .tx-hero h1, .tx-hero span, .tx-lockrow *, .tx-bill *, .ts *')].filter((e) => seen(e) && !e.closest('[class*="__art"]') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className);
       return [wide > 0 ? `${wide}px too wide` : '', low.length ? `under 44px: ${[...new Set(low)].join('; ')}` : '', cut.length ? `off the edge: ${cut.join('; ')}` : ''].filter(Boolean).join(' | ');
     });
     await p.screenshot({ path: `${here}${tag}-${name}.png` });

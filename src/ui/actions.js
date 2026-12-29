@@ -3,17 +3,20 @@
 import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
 import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
+import { ninesOf, setWatch } from '../core/nines.js';
+import { WATCH } from '../data/ninesWatch.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
+import { lookNow, pickLook } from './lookpreviews.js';
 import { seeAgain, leaveJourney } from './journey.js';
 import { seeStopAgain, leaveRoad } from './jobroad.js';
-import { EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
+import { EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
 import { nextHallExpansion, expandHall, openHall, hallIn, buyPrice, buyHall, moveToHall } from '../core/halls.js';
 import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from '../core/raids.js';
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
 import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, canAddFloor, hallMap, addBeds, upgradeDorm } from '../core/hallbuild.js';
-import { floorName } from './hallinside.js';
+import { floorName, floorUp } from './hallinside.js';
 import { PIECES, ROOMS } from '../data/hallBuild.js';
 import { floorsOf } from '../core/hallrooms.js';
 import { isBlocked, advanceDay } from '../core/time.js';
@@ -68,7 +71,13 @@ function journeyHome(next) {
 // --- events ------------------------------------------------------------
 export function onClick(e) {
   const t = e.target.closest('[data-action]');
-  if (!t || t.disabled) return;
+  // The opened bill closes on the next tap anywhere outside it.
+  const billWasOpen = V.billPop;
+  if (!t || t.disabled) {
+    if (billWasOpen && !e.target.closest('.billpop')) { V.billPop = false; render(); }
+    return;
+  }
+  V.billPop = false;
   const { action, id } = t.dataset;
   // A perk on a report's loot line opens on its own tap: it doesn't count as the tap that ends the play-in.
   if (action === 'skip-report' && e.target.closest('.perk')) return;
@@ -83,7 +92,7 @@ export function onClick(e) {
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
     // A building's rooms (save v117; ui/hallinside.js, core/hallbuild.js buildRoom).
-    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
+    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; V.roomDue = !!V.roomPick; break; }
     case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
     case 'room-remove': {
       const p = V.roomPick; const r = hallIn(state, p?.district)?.rooms?.find((x) => x.id === id);
@@ -96,25 +105,26 @@ export function onClick(e) {
       const d = V.hallPage, h = hallIn(state, d);
       if (!h || !canAddFloor(state, d, id).ok) break;
       const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
-      if (!confirm(`Add a ${floorName(floorsOf(h, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      if (!confirm(`Add a ${floorName(floorsOf(h, id) + floorUp(d, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
       const next = addFloor(state, d, id);
       if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
       return setState(next);
     }
-    case 'beds-add': return setState(addBeds(state, id));
+    case 'beds-add': return setState(addBeds(state, id, V.roomPick?.district === id && V.roomPick.slot !== 'floor' ? V.roomPick : null)); // a new dorm in the room picked
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
-    case 'today-layout': setPref('today-classic', id === 'classic'); setPref('today-desk', id === 'desk'); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
+    case 'today-layout': pickLook('today', id); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
     case 'feed-go': V.feedSlide = Number(id); V.feedPaused = true; break; // the dispatcher's feed: a dot picks a slide and holds it
-    case 'week-bills': V.billsOpen = !V.billsOpen; break; // Today's week: tap the bills for wages and rent (2026-11-30)
+    case 'week-bills': V.billsOpen = !V.billsOpen; break; // Tong's bills line: a tap shows wages and rent
+    case 'bill-pop': V.billPop = !billWasOpen; if (!V.billPop) V.focusNext = { action: 'bill-pop' }; break; // the top bar's date (2026-12-29)
     case 'feed-pause': V.feedPaused = !V.feedPaused; break;
     case 'report-page': V.reportPage = Number(id) === 1 ? 1 : 0; break; // a report's two pages, The crew and The numbers (2026-11-29)
     case 'desk-news-all': V.deskAllNews = !V.deskAllNews; V.newsFilter = 'all'; V.newsUnread = false; break;
     case 'news-filter': V.newsFilter = id; break; // Today's All news: one kind of update (2026-11-30)
     case 'news-unread': V.newsUnread = !V.newsUnread; break; // ...and only the unread ones, with any kind (2026-12-09)
     case 'desk-week-day': V.deskWeekDay = V.deskWeekDay === Number(id) ? null : Number(id); break;
-    case 'theme': setPref('theme-red', id === 'red'); break;
-    case 'fight-look': setPref('fight-look', id === 'new'); break; // Save › Look: small people on tilted tower floors (2026-12-22)
+    case 'theme': pickLook('colours', id); break;
+    case 'fight-look': pickLook('fights', id); break; // Save › Look: small people on tilted tower floors (2026-12-22)
     case 'sound-mode': setPref('sound-off', id === 'off'); setPref('sound-big', id === 'big'); if (id !== 'off') previewSound(id === 'big' ? 'crit' : 'pistol'); break; // Save › Look: fight sound (2026-12-11, ui/sound.js)
     case 'music-mode': setPref('music-off', id === 'off'); setPref('music-quiet', id === 'quiet'); musicChanged(); break; // Save › Look: music (2026-12-24, ui/music.js)
     case 'nav-fold': setPref('nav-slim', !getPref('nav-slim')); break; // the desktop rail: words or icons (2026-11-30)
@@ -265,6 +275,10 @@ export function onClick(e) {
     case 'crew-tab': V.crewTab = id; break;
     case 'needs-page': V.needsPage = Math.max(0, (V.needsPage ?? 0) + Number(id)); V.focusNext = { action: 'needs-page', id }; break;
     case 'crew-filter': V.crewFilter = id; V.focusNext = { action: 'crew-filter', id }; break;
+    case 'look-open': V.lookOpen = { kind: id, id: lookNow(id), still: false }; V.focusNext = { action: 'look-show', id: V.lookOpen.id }; break; // Save › Look's bigger pictures (ui/lookpreviews.js)
+    case 'look-show': if (V.lookOpen) V.lookOpen = { ...V.lookOpen, id, still: true }; break;
+    case 'look-close': V.focusNext = { action: 'look-open', id: V.lookOpen?.kind }; V.lookOpen = null; break;
+    case 'look-use': { const kind = V.lookOpen?.kind; if (!kind) break; pickLook(kind, id); if (kind === 'today') V.openMessageId = null; V.lookOpen = null; V.focusNext = { action: 'look-open', id: kind }; break; }
     case 'cash-today': V.cashOpen = !V.cashOpen; if (!V.cashOpen) V.focusNext = { action: 'cash-today' }; break;
     case 'scout-key': V.scoutKeyOpen = true; break;
     case 'close-scout-key': V.scoutKeyOpen = false; break;
@@ -273,6 +287,7 @@ export function onClick(e) {
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;
+    case 'roster-open': remember(action, id); goHome('runner'); V.crewFilter = 'all'; V.openRecruitId = null; V.openOperativeId = null; V.leadName = null; break; // Tong › How we stand: everyone (2026-12-28)
     case 'leads-open': remember(action, id); goHome('recruit'); V.openRecruitId = null; V.openOperativeId = null; break;
     case 'book': remember(action, id); V.screen = 'lore'; break;
     // A shortcut to a tab's home from a card elsewhere ("tab:sub"), e.g. Today's crews-out line → City › Map. A link, not a tab choice: Back returns.
@@ -355,7 +370,7 @@ export function onClick(e) {
     }
     // Building up a hall (ui/hallbuild.js, core/hallbuild.js).
     // A hall's page opens on its home tab whichever tab the link was on (ui/nav.js HOMES).
-    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
+    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = t.dataset?.tab ?? 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
     case 'build-hall': V.hallTab = 'build'; if (wideHall()) { V.hallPage = id; V.buildView = { ...newBuildView(id, V.hallInside ?? 'compound'), on: true }; break; } remember(action, id); goHome('hallBuild'); V.hallPage = id; V.hallInside = null; V.openOperativeId = null; V.buildView = { ...newBuildView(id, 'compound'), screen: true }; break;
     case 'build-cell': {
       const [x, y] = id.split(',').map(Number);
@@ -369,7 +384,7 @@ export function onClick(e) {
       V.buildView = built ? { ...V.buildView, slot: null, picked: built.id, cell: null, part: null, keep: null } : { ...V.buildView, slot: id, picked: null, cell: null, part: null, keep: null };
       break;
     }
-    case 'build-part': V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
+    case 'build-part': V.hallTab = 'build'; V.roomDue = V.screen !== 'hallBuild'; V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
     case 'build-keep': V.buildView = { ...V.buildView, keep: id, part: null, cell: null, picked: null }; break;
     case 'build-piece': V.buildView = { ...V.buildView, piece: id, picked: null, rot: 0 }; break;
     case 'build-tab': V.buildView = { ...V.buildView, tab: id, piece: null, slot: null, picked: null, cell: null }; break;
@@ -516,15 +531,27 @@ export function onClick(e) {
       V.screen = 'jobs'; V.jobsTab = 'side';
       return setState(next);
     }
+    // Keeping order in the Nines (core/nines.js, 2026-12-28): the page starts with whoever is there, so taking one off brings them home.
+    case 'nines-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { nines: true, crew: [...ninesOf(state).crewIds] }; break;
+    case 'nines-add': if (V.sidePlan?.nines && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < WATCH.slots) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
+    case 'nines-remove': if (V.sidePlan?.nines) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
+    case 'nines-set': {
+      const next = setWatch(state, V.sidePlan.crew);
+      if (next === state) break;
+      V.sidePlan = null;
+      nav.clear();
+      V.screen = 'jobs'; V.jobsTab = 'side';
+      return setState(next);
+    }
     case 'pull-post': return setState(pullOff(state, id));
     // Expeditions (core/expeditions.js, slice 2): planned on the side plan's home too.
     case 'exp-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: id, district: EXPEDITION_DISTRICTS[0], crew: [] }; break;
-    case 'exp-district': if (V.sidePlan?.expGoal && EXPEDITION_DISTRICTS.includes(id)) V.sidePlan.district = id; break;
+    case 'exp-district': if (V.sidePlan?.expGoal && (EXPEDITION_DISTRICTS.includes(id) || EXPEDITION_PLACES[id])) { V.sidePlan.place = EXPEDITION_PLACES[id] ? id : null; V.sidePlan.district = EXPEDITION_PLACES[id]?.district ?? id; } break;
     case 'exp-add': if (V.sidePlan?.expGoal && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < EXPEDITION.maxCrew) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
     case 'exp-remove': if (V.sidePlan?.expGoal) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
     case 'exp-send': {
       const p = V.sidePlan;
-      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, crewIds: p.crew });
+      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, place: p.place ?? null, crewIds: p.crew });
       if (next === state) break;
       V.sidePlan = null;
       nav.clear();

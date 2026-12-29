@@ -24,7 +24,7 @@
 // crew sets out, and a fight draws from the run's stream as posts' fights do.
 
 import { trainerRate } from './seats.js';
-import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, ROAD, expeditionTemplate } from '../data/expeditions.js';
+import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES, ROAD, expeditionTemplate } from '../data/expeditions.js';
 import ROAD_LINES from '../data/advlog/road.js';
 import { NAMES } from '../config/names.js';
 import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
@@ -37,7 +37,7 @@ import { nextRng } from './random.js';
 import { FIGHT } from '../data/fights.js';
 import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
-import { MAPS, pickSite } from '../data/sites.js';
+import { mapsFor, pickSite } from '../data/sites.js';
 import { stageSpots, stageNeed } from './fightmap.js';
 import { attackStat, buildFight, fightDiff, fightOdds, runnerOf, startRound } from './fight.js';
 import { raidLevel } from './raids.js';
@@ -52,6 +52,8 @@ import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays } from './
 import { copyState } from './copy.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
+/** Where a journey is, mid-sentence: the place it went to by name (`e.place`), or its district. */
+const whereText = (e) => NAMES.placesInText?.[e?.place] ?? districtText(e?.district ?? 'docks');
 const names = (ops) => (ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle}` : ops[0]?.handle ?? 'The crew');
 const between = (rng, [lo, hi]) => Math.round((lo + rng() * (hi - lo)) / 50) * 50;
 const weightedKey = (r, table) => { let acc = 0; for (const [k, w] of Object.entries(table)) { acc += w; if (r < acc) return k; } return Object.keys(table).at(-1); };
@@ -90,11 +92,12 @@ function extraFor(e) {
  * later fights and the last come in waves, sized to how many runners go (`size`); each has a map of its own (`key` is what data/sites.js pickSite draws it from, and no two
  * fights of a journey share one while the district has another). Pure: the plan screen reads the journey it would send.
  */
-export function planFights(state, { id, goal, district, size = EXPEDITION.maxCrew }) {
+export function planFights(state, { id, goal, district, place = null, size = EXPEDITION.maxCrew }) {
   const g = GOALS[goal];
-  const forces = ROAD.byDistrict[district] ?? ROAD.byDistrict.docks;
+  const there = EXPEDITION_PLACES[place];
+  const boss = g.boss || there?.boss;
+  const forces = there?.forces ?? ROAD.byDistrict[district] ?? ROAD.byDistrict.docks;
   const lv = ROAD.byLevel[raidLevel(state)];
-  const tpl = expeditionTemplate(district, goal).id;
   const turn = hashRng(state.seed, 'journey', id)() < 0.5 ? 0 : 1;
   const seen = new Set();
   return g.fights.map((day, i) => {
@@ -102,17 +105,17 @@ export function planFights(state, { id, goal, district, size = EXPEDITION.maxCre
     // The last fight is always the district's own force (the first listed); the ones before take turns.
     const force = last ? forces[0] : forces[(i + turn) % forces.length];
     const f = ROAD.forces[force];
-    const sizes = last ? (g.boss && f.boss ? ROAD.sizes.boss : g.light ? ROAD.sizes.light : ROAD.sizes.last) : i >= 2 ? ROAD.sizes.later : ROAD.sizes.first;
+    const sizes = last ? (there?.last ?? (boss && f.boss ? ROAD.sizes.boss : g.light ? ROAD.sizes.light : ROAD.sizes.last)) : i >= 2 ? ROAD.sizes.later : ROAD.sizes.first;
     const waves = sizes.map((n, w) => {
       const kinds = Array(Math.max(w === 0 ? 2 : 1, n - (EXPEDITION.maxCrew - size)) + (w === 0 ? lv.extra : 0)).fill(f.grunt);
       if (last && w === 0) kinds[0] = f.lead;
-      if (last && g.boss && w === sizes.length - 1) kinds.unshift(f.boss ?? f.lead); // hired help has no boss: one more who leads
+      if (last && boss && w === sizes.length - 1) kinds.unshift(f.boss ?? f.lead); // hired help has no boss: one more who leads
       return kinds;
     });
     let key = '';
     for (let n = 0; n < 12; n++) {
-      key = `${id}${MAPS}-${i + 1}${n ? `-${n}` : ''}`;
-      const map = JSON.stringify(pickSite(district, key, tpl).shapes);
+      key = `${id}${mapsFor(district)}-${i + 1}${n ? `-${n}` : ''}`;
+      const map = JSON.stringify(pickSite(district, key, expeditionTemplate(district, goal, last ? place : null).id).shapes);
       if (!seen.has(map)) { seen.add(map); break; }
     }
     return { day, key, force, waves, last, done: false };
@@ -130,10 +133,10 @@ function foesOf(fight, edge = 0, level = 1) {
 export const foeCount = (fight, edge = 0) => foesOf(fight, edge).left.reduce((n, w) => n + w.kinds.length, 0);
 
 /** The fight itself, built on its own map (watched or read ahead). */
-function fightOf(state, { goal, district }, fight, edge, crew, rng, watched) {
+function fightOf(state, { goal, district, place }, fight, edge, crew, rng, watched) {
   const level = raidLevel(state);
   const { threat } = ROAD.byLevel[level];
-  const site = pickSite(district, fight.key, expeditionTemplate(district, goal).id);
+  const site = pickSite(district, fight.key, expeditionTemplate(district, goal, fight.last ? place : null).id);
   const b = buildFight({ type: 'holdYard', diff: fightDiff(Math.round(rollTarget({ threat }))), threat, site: district, job: null, crew, approach: 'loud', risk: 'steady', watched, foes: foesOf(fight, edge, level), nobodyDies: state.difficulty === 'story' }, rng);
   b.spots = stageSpots(site, 'target', stageNeed(crew.length));
   return { b, site, threat };
@@ -156,10 +159,10 @@ export function fightRead(state, trip, fight, edge, crewIds) {
 }
 
 /** The read before sending: the fights ahead, and the big one's risk for this crew as they are today. Null with nobody picked. */
-export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTRICTS[0]) {
+export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTRICTS[0], place = null) {
   const crew = crewIds.filter((id) => state.crew.some((o) => o.id === id));
   if (!GOALS[goal] || !crew.length) return null;
-  const trip = { id: `x${expeditionsOf(state).seq + 1}`, goal, district, size: crew.length };
+  const trip = { id: `x${expeditionsOf(state).seq + 1}`, goal, district, place, size: crew.length };
   const fights = planFights(state, trip);
   const reads = GOALS[goal].stats.map((stat) => {
     const r = crewRoll(crew.map((id) => state.crew.find((o) => o.id === id)), stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district } });
@@ -169,9 +172,10 @@ export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTR
 }
 
 /** Can this crew go? Everyone free, one to EXPEDITION.maxCrew, no freelancers. */
-export function canSend(state, goal, district, crewIds) {
+export function canSend(state, goal, district, crewIds, place = null) {
   if (!GOALS[goal]) return { ok: false, reason: 'Pick a goal' };
   if (!EXPEDITION_DISTRICTS.includes(district)) return { ok: false, reason: 'Pick a district' };
+  if (place && EXPEDITION_PLACES[place]?.district !== district) return { ok: false, reason: 'Pick a district' };
   if (expeditionsOf(state).active.length >= EXPEDITION.maxOut) return { ok: false, reason: `${EXPEDITION.maxOut} already out` };
   if (!crewIds.length) return { ok: false, reason: 'Pick who goes' };
   if (crewIds.length > EXPEDITION.maxCrew) return { ok: false, reason: `At most ${EXPEDITION.maxCrew}` };
@@ -185,26 +189,26 @@ export function canSend(state, goal, district, crewIds) {
 }
 
 /** Send a crew on an expedition. They're away for the goal's days; the prize is settled now (what they'll be after). */
-export function sendExpedition(prev, { goal, district, crewIds }) {
-  if (!canSend(prev, goal, district, crewIds).ok) return prev;
+export function sendExpedition(prev, { goal, district, crewIds, place = null }) {
+  if (!canSend(prev, goal, district, crewIds, place).ok) return prev;
   const state = copyState(prev);
   const ex = (state.expeditions ??= { active: [], seq: 0 });
   ex.seq += 1;
   const g = GOALS[goal];
   const id = `x${ex.seq}`;
   const rng = hashRng(state.seed, 'expedition', id, state.day);
-  const prize = {};
-  if (goal === 'weapon') prize.item = makeItem(state, weightedKey(rng(), EXPEDITION.prizeTypes), weightedKey(rng(), EXPEDITION.prizeTiers));
-  if (goal === 'cash') prize.cash = EXPEDITION.cashPerPersonDay * g.days * crewIds.length;
-  if (goal === 'recruit') prize.recruit = generateRecruit(state, { quality: rng() < 0.25 ? 'veteran' : 'pro' });
-  const e = { id, goal, district, crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, district), log: [], finds: [], grew: [], waiting: false, fights: planFights(state, { id, goal, district, size: crewIds.length }), edge: 0, haul: { cash: 0, items: [] } };
+  const prize = {}, there = EXPEDITION_PLACES[place];
+  if (goal === 'weapon') prize.item = makeItem(state, weightedKey(rng(), EXPEDITION.prizeTypes), weightedKey(rng(), there ? { custom: 1 - there.premium, premium: there.premium } : EXPEDITION.prizeTiers));
+  if (goal === 'cash') prize.cash = Math.round((EXPEDITION.cashPerPersonDay * g.days * crewIds.length * (there?.cash ?? 1)) / 50) * 50;
+  if (goal === 'recruit') prize.recruit = generateRecruit(state, { quality: rng() < (there?.veteran ?? 0.25) ? 'veteran' : 'pro' });
+  const e = { id, goal, district, ...(there ? { place } : {}), crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, district), log: [], finds: [], grew: [], waiting: false, fights: planFights(state, { id, goal, district, place, size: crewIds.length }), edge: 0, haul: { cash: 0, items: [] } };
   ex.active.push(e);
   for (const opId of crewIds) state.crew.find((o) => o.id === opId).condition.awayUntil = e.endDay;
   const crew = crewOf(state, e);
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} They will be in ${districtText(district)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Journeys.`,
+    body: `${g.pitch} They will be in ${whereText(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Journeys.`,
     blocking: false, read: true,
   });
   return state;
@@ -364,7 +368,7 @@ function streetFight(state, e, d, crew, fight) {
   if (!how?.fight) return;
   state.inbox.unshift({ // news, read already: the street has the rest
     id: `exp-street-${e.id}-${d}`, type: 'job', day: state.day, kind: 'journey-fight',
-    subject: `${how.won ? 'A small fight won' : 'They got through a small fight'} in ${districtText(e.district)}`,
+    subject: `${how.won ? 'A small fight won' : 'They got through a small fight'} in ${whereText(e)}`,
     body: how.text, payload: { expeditionId: e.id }, blocking: false, read: true,
   });
 }
@@ -449,9 +453,9 @@ export function EXPEDITION_RESOLVER(state, msg, optionId) {
 
 /** The next fight (engine 2, holdYard: rout them) on its own map in the district. Mutates the (cloned) state. */
 export function startExpeditionFight(state, e, { auto = false, street = false } = {}) {
-  const tpl = expeditionTemplate(e.district, e.goal);
   const crew = ableOf(crewOf(state, e));
   const fight = nextFight(e);
+  const tpl = expeditionTemplate(e.district, e.goal, fight.last ? e.place : null);
   const { b, threat } = fightOf(state, e, fight, e.edge, crew, nextRng(state), !auto);
   b.auto = auto;
   b.startLines = [...startRound(b, nextRng(state))];
@@ -508,7 +512,7 @@ export function finishExpeditionFight(state) {
   recordFight(state, am, { deaths }); // the fight counters only: no fame, standing or active week (as posts)
   for (const op of deaths) {
     state.crew = state.crew.filter((o) => o.id !== op.id);
-    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on a journey in ${districtText(e?.district ?? 'docks')}`, record: recordSummary(op), page: pageCopy(op) });
+    state.memorial.push({ id: op.id, name: op.name, handle: op.handle, role: op.role, color: op.color, age: op.age, marks: op.marks ?? [], day: state.day, cause: `Died on a journey in ${whereText(e)}`, record: recordSummary(op), page: pageCopy(op) });
   }
   if (deaths.length) for (const op of state.crew) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));
@@ -628,21 +632,21 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   const word = { met: 'got it', partial: 'part of it', failed: 'came back without it' }[outcome];
   for (const op of crew) {
     if (!op.condition.missing) op.condition.awayUntil = Math.min(op.condition.awayUntil ?? state.day, state.day); // home today
-    op.history.push(`Day ${state.day}: went after ${g.name.toLowerCase()} in ${districtText(e.district)} (${word})`);
+    op.history.push(`Day ${state.day}: went after ${g.name.toLowerCase()} in ${whereText(e)} (${word})`);
   }
   const ex = expeditionsOf(state);
   ex.active = ex.active.filter((x) => x !== e);
   state.expeditions = ex;
   state.inbox.unshift({
     id: `exp-${e.id}-${state.day}`, type: 'report', day: state.day,
-    subject: `${g.name}, ${districtText(e.district)}: ${word}`,
+    subject: `${g.name}, ${whereText(e)}: ${word}`,
     body: [...e.log.map((l) => l.text), ...results.map((r) => r.text)].join(' '),
     back: { crewIds: [...e.crewIds], pay: 0, away: true, expedition: true },
     timeline: {
       result: outcome === 'met' ? 'completed' : 'setback',
       steps: [], outcome: results,
       days: markDays(e.log, 'trip'),
-      expedition: { goal: e.goal, district: e.district, outcome },
+      expedition: { goal: e.goal, district: e.district, ...(e.place ? { place: e.place } : {}), outcome },
     },
     blocking: false, read: false,
   });
@@ -661,7 +665,7 @@ export function pullOutExpedition(prev, id) {
 /** Crews on a journey, for Jobs › Journeys, City and Today: [{ id, goal, name, district, crewIds, day, days, endDay, log, waiting }]. */
 export function expeditionsOut(state) {
   return expeditionsOf(state).active.map((e) => ({
-    id: e.id, goal: e.goal, name: GOALS[e.goal].name, district: e.district, crewIds: e.crewIds,
+    id: e.id, goal: e.goal, name: GOALS[e.goal].name, district: e.district, place: e.place ?? null, crewIds: e.crewIds,
     day: Math.min(e.days, Math.max(0, state.day - e.startDay)), days: e.days, endDay: e.endDay, returnDay: e.endDay,
     log: e.log, waiting: e.waiting, progress: fightsBehind(e), need: e.fights.length, fightDays: e.fights.map((f) => f.day), haul: e.haul,
   }));

@@ -43,7 +43,7 @@ await new Promise((res) => setTimeout(res, 4000));
 const b = await chromium.launch();
 const load = async (p, st) => { await p.goto('http://localhost:5197/'); await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, st); await p.reload(); await p.waitForTimeout(500); };
 const tap = (p, sel) => p.locator(sel).filter({ visible: true }).first().click();
-const page = async (p) => { await tap(p, '[data-action="nav"][data-id="tong"]'); await p.waitForTimeout(300); await tap(p, '[data-action="hall-page"][data-id="nightMarket"]'); await p.waitForTimeout(400); };
+const page = async (p) => { await tap(p, '[data-action="nav"][data-id="tong"]'); await p.waitForTimeout(300); await tap(p, '.tx-tr[data-action="hall-page"][data-id="nightMarket"]'); await p.waitForTimeout(400); };
 try {
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   p.on('pageerror', (e) => console.error('page error', e.message));

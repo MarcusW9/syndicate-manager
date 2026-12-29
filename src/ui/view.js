@@ -27,13 +27,15 @@ export const V = {
   nameTab: null, // a name's page tab: null (the page's first: Overview from City, Deal from Leads) | 'overview' | 'deal' | 'career' (2026-12-16)
   leadName: null, // a name opened in Crew › Leads (scouting, what it would take, Sign): a card id
   clientPage: null, // a client's page on Jobs › Clients: a client id
+  roomDue: false, // on a small screen, bring the picked room (or locked building) and its details into view after drawing
   cityMapDue: false, // scroll the map into view after drawing (a crew's district picked in the list)
   pyramidTableDue: false, // under 900px the divisions sit under the table: a division picked there scrolls up to its table (2026-12-17)
   openMessageId: null,
   journey: null, // a journey's own screen on Jobs › Journeys: a trip id (ui/journey.js, 2026-12-25)
   road: null, // a long job's days on the street: its jobId (ui/jobroad.js, 2026-12-26)
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
-  billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
+  billsOpen: false, // Tong's "How we stand": the bills line opened to wages and rent
+  billPop: false, // the top bar's date, tapped: Sunday's bills under it (2026-12-29)
   reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
   lootRevealId: null, // a report opened for the first time: its loot drops in once (ui/gear.js spoilsCard, 2026-12-03)
   playReportId: null, // a hands-off report playing out on its first open (renderReportTimeline)
@@ -47,9 +49,10 @@ export const V = {
   needsPage: 0, // Roster › Leads and Wall: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
+  lookOpen: null, // Save › Look's bigger pictures: { kind, id, still } (ui/lookpreviews.js)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)
   crewTab: 'roster', // Crew's sub-tab: 'roster' | 'leads' | 'wall'
-  hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build' | 'grow'; kept across halls
+  hallTab: 'overview', // a hall page's tab (2026-11-21): 'overview' | 'crew' | 'build'; kept across halls
   hallInside: null, // inside one building of the open hall (a part's id), or null for the compound (2026-11-09; UI only, never saved)
   roomPick: null, // the slot picked in that building (ui/hallinside.js): { district, part, slot: number | 'floor' }, or null
   buildView: null, // the hall build screen, from a hall's page (ui/hallbuild.js): { district, cell, piece, rot, picked }

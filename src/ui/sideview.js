@@ -17,7 +17,8 @@ import { GEAR } from '../data/gear.js';
 import { isAway } from '../core/crew.js';
 import { PIECES, DORM_TIERS, ROOMS } from '../data/hallBuild.js';
 import { buildingsOf } from './hallbuild.js';
-import { floorName } from './hallinside.js';
+import { floorName, floorUp } from './hallinside.js';
+import { shopUnder } from './sideskins.js';
 import { money } from '../core/money.js';
 import { sideScene, sideSpots, STAIR_TREADS } from './sideart.js';
 import { figure, buildGeo } from './figure.js';
@@ -85,7 +86,7 @@ const badlyHurt = (op) => ['serious', 'critical'].includes(op.condition?.injury)
  */
 export function hallLife(state, district) {
   const buildings = buildingsOf(state, district);
-  const lay = Object.fromEntries(buildings.map((b) => { const L = sideLayout(state, district, b.id); return [b.id, { ...L, spots: sideSpots(L.floors) }]; }));
+  const lay = Object.fromEntries(buildings.map((b) => { const L = sideLayout(state, district, b.id); return [b.id, { ...L, spots: sideSpots(L.floors, { district, part: b.id }) }]; }));
   const slotAt = (part, room) => { const [, f, side] = room.match(/^f(\d+)([LR])$/); return lay[part].floors[+f][side === 'L' ? 0 : 1]; };
   const taken = new Set(), out0 = [], at = {};
   const take = (part, key) => { taken.add(`${part}|${key}`); };
@@ -111,7 +112,7 @@ export function hallLife(state, district) {
   const who = residents(state, district).filter((op) => !op.freelance);
   const home = [];
   for (const op of who) {
-    if (isAway(state, op)) out0.push({ op, where: `Out · back day ${op.condition.awayUntil}` });
+    if (isAway(state, op)) out0.push({ op, where: state.nines?.crewIds.includes(op.id) ? 'Out · in the Nines' : `Out · back day ${op.condition.awayUntil}` });
     else home.push(op);
   }
   // the badly hurt first, the worst first: the Clinic's bed, else their own bunk
@@ -164,12 +165,15 @@ const FT = buildGeo(BUILD).top;
 const BLANKETS = ['#55407a', '#2f5a8a', '#8a3046', '#2f6a50', '#7a6430', '#2a6070'];
 const sceneCache = new Map();
 /** The building's picture, kept by its layout (the drawing is large; it only changes when a room or a bed does). */
-function sceneOf(floors) {
-  const key = JSON.stringify(floors);
-  if (!sceneCache.has(key)) { if (sceneCache.size > 12) sceneCache.clear(); sceneCache.set(key, sideScene(floors, 'sv')); }
+function sceneOf(floors, place) {
+  const key = JSON.stringify([place, floors]);
+  if (!sceneCache.has(key)) { if (sceneCache.size > 12) sceneCache.clear(); sceneCache.set(key, sideScene(floors, 'sv', place)); }
   return sceneCache.get(key);
 }
 
+/** One room close up: the units across the frame, and the wall left round the room (ui/sideart.js: a room is 620 × 340). */
+const ZOOM = { w: 660, pad: 20 };
+let lastIn = null; // the room last shown close up, so a redraw of the same room doesn't move in again
 const pct = (v, of) => +(v / of * 100).toFixed(3);
 
 /**
@@ -181,18 +185,20 @@ const pct = (v, of) => +(v / of * 100).toFixed(3);
 export function renderSideView(state, district, partId, { pick = null } = {}) {
   const life = hallLife(state, district);
   const L = life.lay[partId] ?? { ...sideLayout(state, district, partId), spots: {} };
-  const art = sceneOf(L.floors);
+  const art = sceneOf(L.floors, { district, part: partId, ...(life.raid && shopUnder({ district, part: partId }) ? { shut: true } : {}) }), up = floorUp(district, partId);
   const ops = Object.fromEntries(state.crew.map((o) => [o.id, o]));
   const here = Object.entries(life.at).filter(([, a]) => a.part === partId).map(([id, a]) => ({ op: ops[id], ...a }));
   const labels = art.rooms.map((r) => {
     const [x, y, w, h] = r.box, sl = r.slot, on = pick === sl.bay;
     const beds = sl.kind === 'dorm' || sl.kind === 'bunks' ? ` · ${sl.beds} ${sl.beds === 1 ? 'bed' : 'beds'}` : '';
     const word = sl.kind === 'spare' ? '+ Build a room' : `${slotName(sl)}${beds}`;
-    const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
-    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" style="left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
+    const said = sl.kind === 'spare' ? `Empty room, ${floorName(r.f + up).toLowerCase()}: build a room here` : `${slotName(sl)}${beds}: open`;
+    const short = sl.kind === 'spare' ? '+ Build' : sl.kind === 'dorm' ? (sl.tier > 1 ? tierName(sl.tier) : `Dorm ${sl.n}`) : slotName(sl); // on a phone the building is small: a short name, and the whole room is the button
+    const box = `--rx:${pct(x, art.w)}%;--ry:${pct(y, art.h)}%;--rw:${pct(w, art.w)}%;--rh:${pct(h, art.h)}%`;
+    return `${on ? `<span class="sv-pick" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%;width:${pct(w, art.w)}%;height:${pct(h, art.h)}%" aria-hidden="true"></span>` : ''}<button class="sv-room ${sl.kind === 'spare' ? 'is-empty' : ''} ${on ? 'is-on' : ''}" data-action="room-pick" data-id="${esc(`${partId}|${sl.bay}`)}" aria-pressed="${on}" aria-label="${esc(said)}" data-short="${esc(short)}" style="${box};left:${pct(x + 10, art.w)}%;top:${pct(y + 28, art.h)}%">${esc(word)}${sl.kind === 'spare' ? '' : ' <span aria-hidden="true">›</span>'}</button>`;
   }).join('');
   const nF = L.floors.length;
-  const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f === 0 ? 'GF' : `${r.f}F`}</span>`).join('');
+  const floorsTags = art.rooms.filter((r) => r.side === 'L').map((r) => `<span class="sv-fl" style="left:${pct(r.box[0] + 10, art.w)}%;top:${pct(r.box[1] + r.box[3] - 34, art.h)}%">${r.f + up === 0 ? 'GF' : `${r.f + up}F`}</span>`).join('');
   const fig = ({ op, spot, from, pose, left, seat, state: st, where }, k) => {
     const [x, y] = L.spots[spot].at;
     const inside = pose === 'lie' && L.spots[spot].inside ? ` style="${pocket(L.spots[spot].inside)}"` : '';
@@ -200,7 +206,7 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
     const svg = inside ? svg0.replace(/^<svg /, `<svg${inside} `) : svg0;
     const lie = pose === 'lie';
-    return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
+    return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}${room && L.spots[spot].room !== `f${room.f}${room.side}` ? ' is-else' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}
       <button class="pf-hit" data-sv="pick" aria-label="${esc(`${op.handle}: ${where}`)}"></button>
       <span class="pf-card" hidden>${face(op, 'sm')}<span class="pf-card__t"><b>${esc(op.handle)}</b><small data-where>${esc(where)}</small></span><button class="tx-btn" data-action="open-op" data-id="${esc(op.id)}">Open ›</button></span></span>`;
   };
@@ -209,7 +215,13 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
   const raid = life.raid;
   const alarm = raid ? '<span class="sv-wash" aria-hidden="true"></span>' : '';
   const banner = raid ? '<p class="sv-banner" role="status"><b>Raid today</b> <span>Everyone able is kitted up and out to hold the hall. The badly hurt stay in bed.</span></p>' : '';
-  const scene = `${banner}<div class="sv-wrap"><div class="sv-scene ${raid ? 'is-alarm' : ''}" style="--ar:${art.w / art.h};--ft:${FT}" data-floors="${nF}" data-w="${art.w}" data-h="${art.h}" data-treads="${STAIR_TREADS}" data-spots="${esc(JSON.stringify(walkable))}">
+  // the picked room, close up on a small screen (2026-12-27; styles.css "One room, close up"): the scene is drawn ZOOM units wide to
+  // the frame, moved so the room fills it, with the way back out over it (the same room-pick, which lets the room go)
+  const room = pick == null ? null : art.rooms.find((r) => r.slot.bay === pick);
+  const [zx, zy] = room ? [room.box[0] - ZOOM.pad, room.box[1] - ZOOM.pad] : [0, 0];
+  const close = room ? ` is-in" data-in="${esc(`${partId}|${pick}`)}" style="--zw:${pct(art.w, ZOOM.w)}%;--zl:${pct(-zx, ZOOM.w)}%;--zt:${pct(-zy, ZOOM.w)}%;--fx:${pct(zx, art.w)}%;--fy:${pct(zy, art.h)}%;--fs:${+(ZOOM.w / art.w).toFixed(4)}` : '';
+  const out = room ? `<button class="sv-out" data-action="room-pick" data-id="${esc(`${partId}|${pick}`)}">‹ Whole building</button>` : '';
+  const scene = `${banner}<div class="sv-wrap${close}">${out}<div class="sv-scene ${raid ? 'is-alarm' : ''}" style="--ar:${art.w / art.h};--ft:${FT}" data-floors="${nF}" data-w="${art.w}" data-h="${art.h}" data-treads="${STAIR_TREADS}" data-spots="${esc(JSON.stringify(walkable))}">
       <svg class="sv-art" viewBox="0 0 ${art.w} ${art.h}" aria-hidden="true" focusable="false">${art.svg}</svg>${alarm}${floorsTags}${labels}${here.map(fig).join('')}</div></div>`;
   const all = [...here.map((h) => ({ op: h.op, where: h.where, hurt: h.state === 'hurt' })),
     ...Object.entries(life.at).filter(([, a]) => a.part !== partId).map(([id, a]) => ({ op: ops[id], where: `${buildingsOf(state, district).find((b) => b.id === a.part)?.name ?? 'Elsewhere'} · ${a.where}`, hurt: a.state === 'hurt', other: true })),
@@ -240,7 +252,7 @@ export function floorButton(state, district, partId) {
   const n = floorsOf(hall, partId), most = floorRange(partId)[1];
   if (n >= most) return `<span class="sv-floor">${n} ${n === 1 ? 'floor' : 'floors'} · as high as it goes</span>`;
   const c = canAddFloor(state, district, partId);
-  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b" data-action="floor-add" data-id="${esc(partId)}" aria-label="${esc(`Add a floor: ${floorName(n).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}`;
+  return `<span class="sv-floor">${n} of ${most} floors</span><button class="tx-btn sv-floor__b" data-action="floor-add" data-id="${esc(partId)}" aria-label="${esc(`Add a floor: ${floorName(n + floorUp(district, partId)).toLowerCase()}, two rooms, ${money(ROOMS.floorCost)}`)}"${c.ok ? '' : ' disabled'}>+ Add a floor · ${esc(money(ROOMS.floorCost))}</button>${c.ok ? '' : `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`}`;
 }
 
 // ---- in the page: the rig, taps, and walking about -----------------------------------------------------------------------
@@ -255,6 +267,9 @@ export function mountSideView(root) {
   const sc = root?.querySelector?.('.sv-scene');
   if (!sc || sc.dataset.awake) return;
   sc.dataset.awake = '1';
+  const wrap = sc.closest('.sv-wrap'), inside = wrap?.dataset.in ?? null;
+  if (inside && inside !== lastIn) wrap.classList.add('is-moving');
+  lastIn = inside;
   const W = +sc.dataset.w, H = +sc.dataset.h, nF = +sc.dataset.floors, TREADS = +sc.dataset.treads;
   const SP = JSON.parse(sc.dataset.spots);
   const els = [...sc.querySelectorAll('.pf')];
@@ -265,9 +280,14 @@ export function mountSideView(root) {
     if (!hit) return;
     const el = hit.closest('.pf'), card = el.querySelector('.pf-card'), open = card.hidden;
     sc.querySelectorAll('.pf-card').forEach((c) => { c.hidden = true; c.closest('.pf').classList.remove('is-picked'); });
-    const x = parseFloat(el.style.left) || 50; // keep the card inside the picture near its edges
-    card.style.setProperty('--cx', x < 18 ? '-12%' : x > 82 ? '-88%' : '-50%');
     card.hidden = !open; el.classList.toggle('is-picked', open);
+    if (!open) return;
+    // keep the card inside what shows of the picture: the whole building, or one room close up
+    const f = (wrap ?? sc).getBoundingClientRect();
+    card.style.margin = '0'; card.style.maxWidth = `${Math.floor(f.width - 12)}px`;
+    const c = card.getBoundingClientRect();
+    const dx = Math.max(f.left + 6 - c.left, Math.min(0, f.right - 6 - c.right)), dy = inside && getComputedStyle(wrap.querySelector('.sv-out')).display !== 'none' ? f.bottom - 6 - c.bottom : Math.max(0, f.top + 6 - c.top); // close up: along the foot, clear of the way back
+    card.style.margin = `0 0 ${-Math.round(dy)}px ${Math.round(dx)}px`;
   });
   if (stillMotion()) return;
   // ---- walking about (UI only)
@@ -288,7 +308,7 @@ export function mountSideView(root) {
     Object.assign(el.style, pos(b));
   };
   const pos = ([x, y]) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%` });
-  const flight = (a, b) => (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
+  const flight = (a, b) => (a === 'drop' && b === 'kerb') || (/^half\d/.test(a) && /^land\d/.test(b)) || (/^land\d/.test(a) && /^half\d/.test(b));
   const lvl = (f) => nF - f; // floor f's landing on the fire escape, counted from the roof
   const fe = (from, to) => { const r = []; if (from < to) { for (let k = from; k < to; k++) r.push(`land${k}`, `half${k}`); r.push(`land${to}`); } else { for (let k = from; k > to; k--) r.push(`land${k}`, `half${k - 1}`); r.push(`land${to}`); } return r; };
   const route = (a, b) => {
@@ -331,12 +351,14 @@ export function mountSideView(root) {
   // motion they are simply there.
   if (sc.classList.contains('is-alarm')) {
     const fromRoof = (from) => { const fa = SP[from].f; return [from, ...(from[2] === 'L' ? [`mid${fa}`] : []), `door${fa}`, `landIn${lvl(fa)}`, ...fe(lvl(fa), 0), 'landIn0', 'roof']; };
+    // over a shop, the way out is the fire escape and the ladder down past the shopfront
+    const toStreet = (from, to) => { if (!SP.kerb) return [...route(from, 'front'), to]; const fa = SP[from].f; return [from, ...(from[2] === 'L' ? [`mid${fa}`] : []), `door${fa}`, `landIn${lvl(fa)}`, ...fe(lvl(fa), lvl(0)), 'drop', 'kerb', to]; };
     els.filter((el) => el.dataset.from && SP[el.dataset.from] && SP[el.dataset.spot]).forEach(async (el, k) => {
       const svg = svgOf(el), to = el.dataset.spot, from = el.dataset.from;
       el.style.setProperty('--d', '0s'); Object.assign(el.style, pos(SP[from].at)); el.classList.remove('is-left');
       setPose(svg, 'alert');
       await sleep(500 + k * 700);
-      const keys = to === 'roof' ? fromRoof(from) : to === 'window' ? route(from, 'window') : [...route(from, 'front'), to];
+      const keys = to === 'roof' ? fromRoof(from) : to === 'window' ? route(from, 'window') : toStreet(from, to);
       await walk(el, keys, 230);
       if (!sc.isConnected) return;
       el.classList.add('is-left');

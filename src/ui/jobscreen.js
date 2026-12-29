@@ -455,7 +455,7 @@ export const watchUi = {
   esc,
   finale: (s) => renderFinale(s),
   callIn: (s) => renderCallIn(s),
-  brief: (s) => fillBrief(templateById(s.activeMission.templateId)),
+  brief: (s) => fillBrief(templateById(s.activeMission.templateId), s.activeMission.jobId),
   dice: (r) => `
         <details class="flog__roll">
           <summary>Dice</summary>

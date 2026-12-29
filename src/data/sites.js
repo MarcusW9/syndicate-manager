@@ -18,6 +18,7 @@
 import { buildShapes } from './hallBuild.js';
 import { placeSite } from './places.js';
 import { ROOFTOPS } from './rooftops.js';
+import { NINES_YARD } from './nines.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -1358,7 +1359,141 @@ export const HALLS = {
 };
 
 /** Districts drawn as parts, by key. */
-export const PLOTS = { docks: DOCKS, oldTown: OLD_TOWN, nightMarket: NIGHT_MARKET, heights: HEIGHTS, basin: BASIN };
+/** The Silt (2026-12-27; WORLD.md "The Silt: life at high water"): the shelf at low water. A quay of old pier timbers in the road's place, a tide creek with the
+ * Floating Timber Bridge going out over it, homes on stilts. Nobody drives here: the crew comes by boat. */
+const SILT_RIFLE = [[160, 30], [220, 120], [200, 198], [12, 198], [12, 114], [114, 114], [114, 34]];
+const siltRail = (left, right) => [
+  { t: 'poly', cls: 'sp-fence', points: [[8, 198], [left, 198]] },
+  { t: 'poly', cls: 'sp-fence', points: [[right, 198], [352, 198]] },
+];
+const PACK = '#2b3f4a', HULL = '#4a3a28', TIN = '#4a4640';
+const SILT_PLOT = {
+  name: 'the Silt',
+  props: [
+    { kind: 'drone', x: 334, y: 16 }, { kind: 'dish', x: 20, y: 14 }, { kind: 'dish', x: 344, y: 126 }, { kind: 'junction', x: 344, y: 170 },
+  ],
+  since: 4, // the batch it came in (MAPS)
+  look: 'silt', light: '#d9c27a',
+  aria: 'Site plan of the Silt at low water, with overwatch on the old pier\'s watch platform',
+  perch: [160, 30], hub: [130, 118],
+  drone: [[160, 30], [354, 6], [354, 206], [6, 206], [6, 6]],
+  shapes: [
+    { t: 'rect', cls: 'sp-pier', x: 0, y: 212, w: 360, h: 20 },
+    { t: 'rect', cls: 'sp-water', x: 0, y: 233, w: 360, h: 7 },
+    { t: 'rect', cls: 'sp-water', x: 240, y: 0, w: 120, h: 100 },
+    { t: 'rect', cls: 'sp-jetty', x: 292, y: 0, w: 18, h: 100 },
+    { t: 'rect', cls: 'sp-stand', x: 116, y: 8, w: 54, h: 34 },
+  ],
+  labels: [{ x: 118, y: 52, text: 'WATCH PLATFORM' }, { x: 256, y: 112, text: 'TIMBER BRIDGE' }],
+  approaches: [
+    {
+      id: 'tide-steps', aria: 'the Tide Steps',
+      van: [60, 224], in: [[60, 224], [110, 224], [110, 198]], inside: [[110, 198], [110, 156], [160, 156], [130, 118]],
+      views: { in: [0, 112, 192, 128], inside: [5, 60, 255, 170] },
+      posts: { in: [174, 192], inside: [145, 106] },
+      shapes: [
+        ...siltRail(96, 124),
+        { t: 'rect', cls: 'sp-cover', x: 76, y: 203, w: 26, h: 9, fill: HULL },
+        { t: 'rect', cls: 'sp-cover', x: 46, y: 200, w: 14, h: 10, fill: PACK },
+      ],
+      labels: [{ x: 132, y: 210, text: 'TIDE STEPS' }],
+    },
+    {
+      id: 'mud-road', aria: 'the mud road behind the homes',
+      van: [44, 224], in: [[44, 224], [16, 224], [16, 198]], inside: [[16, 198], [16, 156], [160, 156], [130, 118]],
+      views: { in: [0, 112, 192, 128], inside: [5, 60, 255, 170] },
+      posts: { in: [18, 138], inside: [78, 152] },
+      shapes: [
+        ...siltRail(8, 26),
+        { t: 'rect', cls: 'sp-cover', x: 28, y: 198, w: 18, h: 10, fill: PACK },
+      ],
+      labels: [{ x: 30, y: 193, text: 'MUD ROAD' }],
+    },
+    {
+      id: 'bridge-foot', aria: 'the foot of the Floating Timber Bridge',
+      van: [232, 224], in: [[232, 224], [232, 198], [196, 190]], inside: [[196, 190], [196, 156], [160, 156], [130, 118]],
+      views: { in: [120, 112, 192, 128], inside: [29, 60, 255, 170] },
+      posts: { in: [214, 184], inside: [176, 151] },
+      shapes: [
+        ...siltRail(216, 244),
+        { t: 'rect', cls: 'sp-cover', x: 242, y: 187, w: 18, h: 16, fill: TIN },
+      ],
+      labels: [{ x: 246, y: 181, text: 'FERRY HUT' }],
+    },
+  ],
+  // The gap at x 128-160 and the lane at y 148-164 stay open in every layout.
+  covers: [
+    {
+      id: 'stilt-homes', aria: 'homes on stilts',
+      shapes: [
+        { t: 'rect', cls: 'sp-stable', x: 32, y: 127, w: 42, h: 19 }, { t: 'rect', cls: 'sp-stable', x: 84, y: 127, w: 42, h: 19 }, { t: 'rect', cls: 'sp-stable', x: 163, y: 128, w: 26, h: 18 },
+        { t: 'rect', cls: 'sp-stable', x: 30, y: 165, w: 30, h: 18 }, { t: 'rect', cls: 'sp-stable', x: 70, y: 165, w: 28, h: 18 }, { t: 'rect', cls: 'sp-stable', x: 122, y: 165, w: 30, h: 18 }, { t: 'rect', cls: 'sp-stable', x: 161, y: 165, w: 28, h: 18 },
+      ],
+      labels: [{ x: 60, y: 122, text: 'STILT HOMES' }],
+    },
+    {
+      id: 'boat-repairs', aria: 'boats hauled up for repair',
+      shapes: [
+        { t: 'rect', cls: 'sp-cover', x: 36, y: 129, w: 36, h: 14, fill: HULL }, { t: 'rect', cls: 'sp-cover', x: 86, y: 129, w: 36, h: 14, fill: HULL }, { t: 'rect', cls: 'sp-cover', x: 168, y: 131, w: 16, h: 12, fill: TIN },
+        { t: 'rect', cls: 'sp-cover', x: 44, y: 167, w: 44, h: 14, fill: HULL }, { t: 'rect', cls: 'sp-cover', x: 128, y: 167, w: 24, h: 9, fill: TIN }, { t: 'rect', cls: 'sp-cover', x: 164, y: 167, w: 18, h: 12, fill: TIN },
+      ],
+      labels: [{ x: 60, y: 122, text: 'BOAT REPAIRS' }],
+    },
+    {
+      id: 'battery-stacks', aria: 'Uncle Po\'s stacks of salvaged batteries',
+      shapes: [
+        { t: 'row', cls: 'sp-cover', x: 34, y: 129, w: 22, h: 13, step: 34, n: 3, tones: [PACK, PACK, '#3a3344'] }, { t: 'rect', cls: 'sp-cover', x: 166, y: 129, w: 18, h: 14, fill: PACK },
+        { t: 'row', cls: 'sp-cover', x: 38, y: 167, w: 26, h: 13, step: 34, n: 2, tones: [PACK, TIN] }, { t: 'row', cls: 'sp-cover', x: 124, y: 167, w: 22, h: 13, step: 36, n: 2, tones: [PACK] },
+      ],
+      labels: [{ x: 50, y: 122, text: 'UNCLE PO\'S STACKS' }],
+    },
+  ],
+  targets: [
+    {
+      id: 'pump-house', aria: 'the Pump House', rifle: SILT_RIFLE, jobs: ['above_the_waterline'], name: 'the Pump House',
+      point: [60, 70], path: [[130, 118], [110, 96], [60, 70]], view: [0, 10, 180, 120], post: [42, 98],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 20, y: 40, w: 90, h: 70 }, { t: 'rect', cls: 'sp-door', x: 108, y: 90, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 32, y: 52, w: 52, h: 36 },
+        { t: 'rect', cls: 'sp-cover', x: 136, y: 84, w: 10, h: 24, fill: TIN }, { t: 'rect', cls: 'sp-cover', x: 120, y: 70, w: 12, h: 10, fill: PACK },
+        { t: 'rect', cls: 'sp-desk', x: 48, y: 90, w: 18, h: 8 },
+      ],
+      labels: [{ x: 34, y: 34, text: 'PUMP HOUSE', hi: true }],
+    },
+    {
+      id: 'survey-pad', aria: 'the port surveyors\' fenced pad', rifle: SILT_RIFLE, jobs: ['before_the_survey'], name: 'the survey pad',
+      point: [81, 53], path: [[130, 118], [130, 96], [108, 96], [81, 53]], view: [0, 12, 180, 120], post: [62, 83],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 40, y: 30, w: 68, h: 76 }, { t: 'rect', cls: 'sp-door', x: 106, y: 90, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 59, y: 39, w: 41, h: 33 },
+        { t: 'rect', cls: 'sp-desk', x: 48, y: 90, w: 21, h: 8 }, { t: 'rect', cls: 'sp-cover', x: 14, y: 72, w: 20, h: 11, fill: '#6b5a2e' }, { t: 'rect', cls: 'sp-cover', x: 142, y: 82, w: 20, h: 11, fill: '#6b5a2e' },
+      ],
+      labels: [{ x: 48, y: 22, text: 'SURVEY PAD', hi: true }],
+    },
+    {
+      id: 'battery-shed', also: { above_the_waterline: 5 }, aria: 'Uncle Po\'s battery shed', rifle: SILT_RIFLE, name: 'Uncle Po\'s Yard',
+      point: [40, 81], path: [[130, 118], [85, 118], [85, 94], [40, 81]], view: [0, 30, 180, 120], post: [63, 64],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 12, y: 50, w: 78, h: 60 }, { t: 'rect', cls: 'sp-door', x: 79, y: 108, w: 12, h: 5 },
+        { t: 'rect', cls: 'sp-room', x: 20, y: 67, w: 38, h: 28 },
+        { t: 'rect', cls: 'sp-desk', x: 44, y: 99, w: 30, h: 8 }, { t: 'rect', cls: 'sp-cover', x: 136, y: 76, w: 20, h: 12, fill: PACK },
+      ],
+      labels: [{ x: 14, y: 44, text: 'UNCLE PO\'S YARD', hi: true }],
+    },
+    {
+      id: 'high-water-kitchen', also: { above_the_waterline: 5 }, aria: 'the High Water Kitchen', rifle: SILT_RIFLE, name: 'the High Water Kitchen',
+      point: [58, 66], path: [[130, 118], [112, 94], [58, 66]], view: [0, 10, 180, 120], post: [40, 80],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 22, y: 36, w: 86, h: 72 }, { t: 'rect', cls: 'sp-door', x: 106, y: 88, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 30, y: 44, w: 46, h: 30 },
+        { t: 'rect', cls: 'sp-desk', x: 32, y: 91, w: 20, h: 8 }, { t: 'rect', cls: 'sp-desk', x: 64, y: 91, w: 20, h: 8 }, { t: 'rect', cls: 'sp-cover', x: 138, y: 80, w: 18, h: 10, fill: TIN },
+      ],
+      labels: [{ x: 22, y: 28, text: 'HIGH WATER KITCHEN', hi: true }],
+    },
+  ],
+};
+
+export const PLOTS = { docks: DOCKS, oldTown: OLD_TOWN, nightMarket: NIGHT_MARKET, heights: HEIGHTS, basin: BASIN, silt: SILT_PLOT };
 
 /** A choice of parts as a site, the same shape as a plain site. */
 export function assemble(plot, approach, cover, target) {
@@ -1383,9 +1518,9 @@ export function assemble(plot, approach, cover, target) {
   };
 }
 
-/** The targets a job can get in a plot: its own if it has one, else the district's usual ones. */
-export const targetsFor = (plot, templateId) => {
-  const own = plot.targets.filter((t) => t.jobs?.includes(templateId));
+/** The targets a job can get in a plot: its own if it has one, else the district's usual ones. `also`: a usual target a job can end at too, from that batch on (MAPS). */
+export const targetsFor = (plot, templateId, batch = Infinity) => {
+  const own = plot.targets.filter((t) => t.jobs?.includes(templateId) || t.also?.[templateId] <= batch);
   return own.length ? own : plot.targets.filter((t) => !t.jobs);
 };
 
@@ -1450,7 +1585,8 @@ export const MOOD_LOOK = {
 export const SITES = { generic: GENERIC, docks: usual(DOCKS), oldTown: usual(OLD_TOWN), nightMarket: usual(NIGHT_MARKET), heights: usual(HEIGHTS), basin: usual(BASIN), silt: SILT };
 
 const layouts = (key, plot) => plot.approaches.flatMap((a) => plot.covers.flatMap((c) => plot.targets.map((t) => ({ key, variant: `${a.id}+${c.id}+${t.id}`, site: assemble(plot, a, c, t) }))));
-/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. A rooftop's key is its jobs' district. */
+/** Every site there can be, for the tests and the preview: [{ key, variant, site }], every combination of parts. A rooftop's key is its jobs' district.
+ *  Job maps only: a hall's plot and the Nines' yard (data/nines.js) are fight maps, with no target to reach, and have tests of their own. */
 export const allSites = () => [...Object.entries(SITES).flatMap(([key, base]) => (PLOTS[key] ? layouts(key, PLOTS[key]) : [{ key, variant: 'base', site: base }])),
   ...ROOFTOPS.flatMap((p) => layouts('oldTown', p))];
 
@@ -1461,9 +1597,16 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
  * Work offered since 2026-12-25 says so in its id (`MAPS`: job-12b, a journey's fight x3b-2), so new map parts never move the map of a job
  * or a journey a save already holds. A later batch of parts takes the next letter, and `added` says which batch a part came in:
  * b is batch 2 (2026-12-25), c is batch 3 (2026-12-26, the Docks). An id sees its own batch and every one before it.
+ * d is batch 4 (2026-12-28, the Silt drawn as parts: `since` on its plot, so older work there keeps the one map it had; only Silt work says d, `mapsFor`);
+ * e is batch 5 (2026-12-28, more places for a Silt job to end: `also` on a target).
  */
 export const MAPS = 'c';
-const NEW_MAPS = /^(?:job-\d+|x\d+)([bc])(?=[-:]|$)/;
+/** The letter for work in a district: its own plot's batch where that is newer, so no other district's ids (nor the rolls seeded by them) change. */
+export const mapsFor = (district, { lead = false } = {}) => {
+  const plot = PLOTS[district], late = [plot?.since ?? 1, ...(lead ? [] : (plot?.targets ?? []).flatMap((t) => Object.values(t.also ?? {})))]; // a story's first job (lead) ends where its story says
+  return String.fromCharCode(96 + Math.max(MAPS.charCodeAt(0) - 96, ...late));
+};
+const NEW_MAPS = /^(?:job-\d+|x\d+)([b-e])(?=[-:]|$)/;
 const batchOf = (jobId) => { const m = NEW_MAPS.exec(String(jobId)); return m ? m[1].charCodeAt(0) - 96 : 1; };
 
 /**
@@ -1481,9 +1624,10 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
     const parts = build.filter((b) => b.piece === 'part').flatMap((b) => hall.parts?.find((x) => x.id === b.id)?.shapes ?? []);
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
+  if (String(templateId).startsWith('exp:') && String(templateId).endsWith(':nines')) return NINES_YARD; // a journey's big fight in the Nines (core/expeditions.js)
   if (placeKind != null) return placeSite(placeKind, jobId, district);
   const roof = ROOFTOPS.find((p) => p.jobs.includes(templateId)), plot = roof ?? PLOTS[district];
-  if (!plot) return SITES[district] ?? SITES.generic;
+  if (!plot || (plot.since ?? 1) > batchOf(jobId)) return SITES[district] ?? SITES.generic;
   // The hash's low bits move together from one salt to the next, so some of a street's layouts never come up (their maps are as they are);
   // the roofs stir it once more first, and every layout does.
   // So do a journey's fights (2026-12-24, core/expeditions.js planFights: ids like x3-2), or a street would have two maps for five fights.
@@ -1492,5 +1636,6 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   // Everything offered since the 2026-12-25 maps is stirred too, and it sees the parts added up to its own batch (`added`): work already on offer keeps its place.
   const batch = batchOf(jobId), stirred = roof || road || batch > 1;
   const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
-  return assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId), 't'));
+  const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId, batch), 't'));
+  return plot.since ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
 }

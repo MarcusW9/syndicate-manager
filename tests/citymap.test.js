@@ -140,12 +140,12 @@ test('every open district has a picture, the same every time; locked ones have n
   await loadScenes();
   assert.equal(districtArt('docks'), docksScene());
   assert.match(docksScene(), /AHX 409/);
-  for (const k of ['docks', 'oldTown', 'nightMarket', 'heights', 'basin']) {
+  for (const k of ['docks', 'oldTown', 'nightMarket', 'heights', 'basin', 'silt']) {
     const a = districtArt(k);
-    const view = { heights: /^<svg viewBox="0 0 720 360"/, docks: /^<svg viewBox="0 0 720 360"/, oldTown: /^<svg viewBox="-150 -170 1000 500"/, nightMarket: /^<svg viewBox="-150 -170 1000 500"/, basin: /^<svg viewBox="60 22 600 300"/ }[k] ?? /^<svg viewBox="0 0 720 300"/;
+    const view = { heights: /^<svg viewBox="0 0 720 360"/, docks: /^<svg viewBox="0 0 720 360"/, oldTown: /^<svg viewBox="-150 -170 1000 500"/, nightMarket: /^<svg viewBox="-150 -170 1000 500"/, basin: /^<svg viewBox="60 22 600 300"/, silt: /^<svg viewBox="0 0 720 360"/ }[k] ?? /^<svg viewBox="0 0 720 300"/;
     assert.match(a, view, k); // Glass Heights (2026-11-29), the Basin, the Docks, Old Town and the Night Market (2026-12-02) are 2:1 since their atmosphere passes; the Basin is framed closer
     assert.match(a, /aria-label="[^"]+"/, `${k}: described for screen readers`);
     assert.equal(districtArt(k), a, `${k}: drawn the same each time`);
   }
-  for (const k of ['ironPeak', 'amberReach', 'silt']) assert.equal(districtArt(k), null, k);
+  for (const k of ['ironPeak', 'amberReach']) assert.equal(districtArt(k), null, k);
 });

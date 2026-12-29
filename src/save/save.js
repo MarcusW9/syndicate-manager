@@ -42,6 +42,7 @@ import { trimInbox } from '../core/inbox.js';
 import { newFeuds, peopleOf, rooftopOptions } from '../core/feuds.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
+import { newNines } from '../core/nines.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf, maxHp } from '../core/fight.js';
@@ -1690,6 +1691,26 @@ function migrate(state) {
     // v151 (2026-12-25; DESIGN.md "A runner nobody sent for"): a job may keep who turned up uncalled in one of its fights (`uncalled`), and a
     // fight's runner may be one of them (`guest`). Nothing to fill: a job or a fight saved before this has had nobody turn up.
     state.version = 151;
+  }
+  if (state.version === 151) {
+    // v152 (2026-12-27; DESIGN.md "The Nines"): a journey may have gone to a place by name (`place`, data/expeditions.js EXPEDITION_PLACES).
+    // Nothing to fill: every journey out before this is on its district's streets.
+    // Also v152 (2026-12-28; DESIGN.md "Nobody runs back on a run and gun", built side by side): a runner in a fight may hold `runFrom`, `runWas` and `runAt` (the places
+    // they reached on the run to the van). Nothing to fill: a run saved before this is placed the old way until its next round.
+    state.version = 152;
+  }
+  if (state.version === 152) {
+    // v153 (2026-12-28; DESIGN.md "Keeping order in the Nines"): who is there, their log and pay (core/nines.js). Nobody is there yet;
+    // Auntie Fung asks on the next day's tick. A crew already on a journey there carries on.
+    state.nines ??= newNines();
+    state.version = 153;
+  }
+  if (state.version === 153) {
+    // v154 (2026-12-29; DESIGN.md "The Nines is always open"): no more waiting for trouble, so its days and its warnings go; `open` is now `asked`.
+    const { open, trouble, ...kept } = state.nines ?? newNines();
+    state.nines = { ...newNines(), ...kept, ...(open == null ? {} : { asked: open }) };
+    state.inbox = state.inbox.filter((m) => !m.id.startsWith('nines-trouble-'));
+    state.version = 154;
   }
   repairCrewsOut(state);
   return state;

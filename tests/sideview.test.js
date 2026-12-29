@@ -8,6 +8,9 @@ import { createNewGame } from '../src/core/state.js';
 import { syncHalls } from '../src/core/halls.js';
 import { putRoom } from '../src/core/hallrooms.js';
 import { sideLayout, hallLife, renderSideView, floorButton, slotName } from '../src/ui/sideview.js';
+import { buildingPanel } from '../src/ui/hallinside.js';
+import { SKINS, shopUnder } from '../src/ui/sideskins.js';
+import { HALLS } from '../src/data/sites.js';
 import { sideSpots, sideScene } from '../src/ui/sideart.js';
 
 /** Old Town at level 2 (the Room and the Flat): a work board and a clinic on the Room's ground floor, two dorms of four above
@@ -114,7 +117,7 @@ test('building in the side view: every room a room-pick button (the side column 
   // the button builds it (2026-12-11: it used to pick the floor, and the side column had a second Add a floor button); the price
   // on it, the floor's name and its two rooms in its label (2026-12-12)
   s.cash = 50000;
-  assert.match(floorButton(s, 'oldTown', 'room'), /<button class="tx-btn sv-floor__b" data-action="floor-add" data-id="room" aria-label="Add a floor: second floor, two rooms, ¥20,000">\+ Add a floor · ¥20,000<\/button>/);
+  assert.match(floorButton(s, 'oldTown', 'room'), /<button class="tx-btn sv-floor__b" data-action="floor-add" data-id="room" aria-label="Add a floor: third floor, two rooms, ¥20,000">\+ Add a floor · ¥20,000<\/button>/);
   assert.doesNotMatch(floorButton(s, 'oldTown', 'room'), /room-pick|disabled|tx-why/);
   // short of money: the button is off and says why
   s.cash = 100;
@@ -144,4 +147,75 @@ test('a raid today: the alarm, everyone able in armour with their weapon heading
   assert.match(scene, /class="pf-alert"/);
   s.raids[0].answer = 'paid';
   assert.equal(renderSideView(s, 'oldTown', 'room').raid, null, 'paid off: no alarm');
+});
+
+test('one room close up: a picked room fills the frame, with a way back out, and the clinic says who it heals', () => {
+  const s = hall();
+  Object.assign(s.crew[0].condition, { injury: 'serious', injuryDays: 5 });
+  const whole = renderSideView(s, 'oldTown', 'room');
+  assert.doesNotMatch(whole.scene, /is-in|class="sv-out"/);
+  assert.match(whole.scene, /data-short="Clinic"/); assert.match(whole.scene, /data-short="Dorm 1"/);
+  const { scene } = renderSideView(s, 'oldTown', 'room', { pick: 1 });
+  assert.match(scene, /class="sv-wrap is-in" data-in="room\|1"/);
+  assert.match(scene, /<button class="sv-out" data-action="room-pick" data-id="room\|1">‹ Whole building/, 'the same tap lets the room go');
+  const panel = buildingPanel(s, 'oldTown', 'room', { slot: 1 });
+  assert.match(panel, new RegExp(`Healing twice as fast: <b>${s.crew[0].handle}</b>`));
+  const board = renderSideView(s, 'oldTown', 'room', { pick: 0 });
+  assert.match(board.scene, /class="pf [^"]*is-else"/, 'nobody in another room can be tapped close up');
+});
+
+test('an empty room lists what can be built now first, then what can\'t and why; rooms the hall has are one line', () => {
+  const s = hall(); // level 2: a work board, a clinic and a canteen built
+  s.cash = 12500; // the stash and the lookout, not the den; the cyber doc needs level 3
+  const html = buildingPanel(s, 'oldTown', 'flat', { slot: 1 });
+  const names = [...html.matchAll(/<li class="hi-opt"><span><span class="tx-cap">([^<]+)/g)].map((m) => m[1]);
+  assert.deepEqual(names, ['Stash', 'Lookout', 'Den', 'Cyber doc', 'Bunks'], 'the two extra bunks too (2026-12-28), here ¥2,500 short');
+  assert.equal((html.match(/data-action="room-build"/g) ?? []).length, 2);
+  assert.match(html, /Already in this hall: clinic, canteen, work board\./);
+  assert.doesNotMatch(html, /already has/);
+});
+
+test('each district draws its halls in its own shell, every building of it: nothing left unfilled, every colour it names is there', () => {
+  assert.deepEqual(Object.keys(SKINS).sort(), Object.keys(HALLS).sort(), 'a shell for every district with a hall');
+  const seen = new Set();
+  for (const district of Object.keys(HALLS)) for (const { id: part } of HALLS[district].parts.filter((p) => p.inside)) for (const n of [1, 3]) {
+    const floors = Array.from({ length: n }, (_, f) => [{ kind: 'spare', bay: f * 2 }, { kind: 'spare', bay: f * 2 + 1 }]);
+    const { svg, h, spots } = sideScene(floors, 'sv', { district, part });
+    assert.doesNotMatch(svg, /undefined|NaN/, `${district} ${part}`);
+    const ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(id), `${district} ${part}: ${id}`);
+    for (const [k, sp] of Object.entries(spots)) assert.ok(sp.at[1] <= h, `${district} ${part}: ${k} is in the picture`);
+    seen.add(svg);
+  }
+  assert.equal(seen.size, Object.keys(HALLS).length * 3 * 2, 'no two buildings look the same');
+});
+
+test('the main building over a shop: its rooms start on the first floor, and a raid goes down the ladder to the street', () => {
+  assert.deepEqual(['oldTown', 'nightMarket', 'basin', 'docks', 'heights'].map((district) => shopUnder({ district, part: 'room' })), [true, true, true, false, false]);
+  assert.equal(shopUnder({ district: 'oldTown', part: 'flat' }), false, 'only the main building');
+  const s = hall();
+  assert.match(renderSideView(s, 'oldTown', 'room').scene, />1F<\/span>/); assert.doesNotMatch(renderSideView(s, 'oldTown', 'room').scene, />GF</);
+  assert.match(renderSideView(s, 'oldTown', 'flat').scene, />GF</);
+  const fl = [[{ kind: 'spare', bay: 0 }, { kind: 'spare', bay: 1 }]];
+  const over = sideSpots(fl, { district: 'oldTown', part: 'room' }), plain = sideSpots(fl, { district: 'docks', part: 'room' });
+  assert.ok(over.kerb.at[1] > over.drop.at[1]); assert.equal(plain.kerb, undefined);
+  assert.equal(over.out0.at[1] - plain.out0.at[1], 250, 'the pavement is below the shop');
+});
+
+test('a raid\'s day: the shop under a main building is shut, its people gone; any other day they are there', () => {
+  for (const district of ['oldTown', 'nightMarket', 'basin']) {
+    const fl = [[{ kind: 'spare', bay: 0 }, { kind: 'spare', bay: 1 }]];
+    const open = sideScene(fl, 'sv', { district, part: 'room' }).svg, shut = sideScene(fl, 'sv', { district, part: 'room', shut: true }).svg;
+    assert.notEqual(open, shut, `${district}: the shutter is down`);
+    assert.doesNotMatch(shut, /undefined|NaN/);
+  }
+});
+
+test('the bunks in an empty room say where they go: a new dorm here, or the dorm with space, named', () => {
+  const s = hall();
+  assert.match(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /Bunks<.*once per hall · a new dorm in this room<.*data-action="beds-add"/);
+  s.halls[0].rooms.find((r) => r.part === 'flat' && r.kind === 'dorm').beds = 2;
+  assert.match(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /once per hall · added to the 2-bed dorm in the flat</);
+  s.halls[0].extraBeds = true;
+  assert.doesNotMatch(buildingPanel(s, 'oldTown', 'flat', { slot: 1 }), /beds-add/);
 });

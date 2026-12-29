@@ -78,6 +78,13 @@ test('on a phone a locked part can be tapped on the compound and shows its Expan
   app.click('build-part', 'flat');
   assert.match(app.html(), /bsheet/);
   assert.match(app.html(), /Expand: take/);
+  // Since 2026-12-28 there is no Grow tab: Status's next building opens the same sheet, and Buy is by the rent there.
+  assert.doesNotMatch(app.html(), /data-id="grow"/);
+  app.click('hall-tab', 'overview');
+  assert.match(app.html(), /class="hx-buy"/, 'Buy, by the rent');
+  assert.match(app.html(), /class="hx-card is-locked is-next" data-action="build-part" data-id="flat"/);
+  app.click('build-part', 'flat');
+  assert.match(app.html(), /Expand: take/, 'Status leads to the sheet on Build');
   app.click('hall-building', 'room');
   assert.match(app.html(), /data-action="hall-compound"/, 'inside a building, Back is to the compound');
   app.click('hall-compound');

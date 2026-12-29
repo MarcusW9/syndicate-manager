@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tong and building review</title>
+<meta name="claude:search" content="A design review of the Tong tab and hall building screen in a cyberpunk crew management game. It opens with a tappable mockup of the building screen, with a different building drawn for each of five districts, then shows what is out of date, a proposed Tong front page and a build order. Dark neon look.">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d1f;--panel:#0c0e14;--line:#343a4a;--ink:#eef1f4;--dim:#a9b1c0;--teal:#3de8d8;--amber:#ffbe55;--red:#ff6f7d}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,b.n{font-family:Rajdhani,Inter,sans-serif;line-height:1.08;margin:0}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px);margin-bottom:12px}h3{font-size:21px;margin-bottom:4px}
+section,header{padding:36px max(16px,calc((100vw - 1180px)/2))}p{max-width:68ch;margin:0 0 12px}header p{color:#d8dbe4;font-size:17px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.stage{background:#1d1233;padding-top:8px}.pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.pick button{padding:0 14px;border:1px solid #6b5a8c;font:700 17px Rajdhani}.pick [aria-pressed=true]{background:var(--amber);color:#1a1020;border-color:var(--amber)}
+.game{background:var(--panel);border:1px solid var(--line);max-width:420px;margin:0 auto;container-type:inline-size}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}.gh h3{margin:0;font-size:24px}.gh span{color:var(--dim);font-size:14px}
+.bl{display:flex;border-block:1px solid var(--line)}.bl>*{flex:1;padding:8px 6px;font:700 15px/1.15 Rajdhani;text-align:center;border-right:1px solid var(--line);display:grid;place-content:center;min-height:48px}.bl>*:last-child{border:0}.bl .on{background:#0f3a39;color:var(--teal)}.bl small{font:400 13px Inter;color:var(--amber)}
+.view{position:relative;overflow:hidden;aspect-ratio:1560/1500;transition:aspect-ratio .35s}.view.in{aspect-ratio:660/380}
+.cam{position:absolute;left:0;top:0;width:100%;transform-origin:0 0;transition:transform .35s}.cam img{display:block;width:100%}
+.rm{position:absolute;padding:0;min-height:0;text-align:left;display:block}.rm span{position:absolute;left:0;top:0;background:#080a10e0;padding:2px 6px;font:700 13px/1.25 Rajdhani;color:#fff}.rm.e span{background:var(--amber);color:#17100a}.rm:hover{box-shadow:inset 0 0 0 2px var(--teal)}.rm.on{box-shadow:inset 0 0 0 3px var(--teal)}.in .rm{visibility:hidden}
+.back{position:absolute;left:8px;top:8px;background:#080a10e8;padding:0 14px;font:700 16px Rajdhani;color:var(--teal)}
+.sheet{padding:14px;min-height:330px}.sheet h3{font-size:24px}.sheet p{margin-bottom:10px}.eff{color:var(--teal)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:9px 0}.row b{display:block;font:700 18px/1.2 Rajdhani}.row small{font-size:14px;color:var(--dim);display:block;line-height:1.4}.buy{flex:none;border:1px solid var(--teal);color:var(--teal);padding:0 12px;font:700 17px Rajdhani}.warn{color:var(--red)!important}.dim{color:var(--dim);font-size:14px}
+@container(min-width:760px){.gb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.sheet{padding:18px 20px}.rm span{font-size:15px;padding:4px 9px}.gb{align-items:start}}
+@media(min-width:900px){.game{max-width:1080px}}
+.note{color:#c9bfdc;font-size:14px;margin:12px auto 0;text-align:center}
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 34px}.probs p{color:#d3d8e0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:26px;align-items:start}figure{margin:0}figure img{width:100%;display:block}figcaption{color:var(--dim);font-size:14px;padding-top:6px}
+.front{background:#0f2e35}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:34px;align-items:start}
+.hall{display:grid;grid-template-columns:112px 1fr;gap:12px;border-top:1px solid var(--line);padding:10px 14px;align-items:center}.hall i{display:block;height:84px;background-size:cover;background-position:50% 45%}.hall b{font:700 20px Rajdhani;display:block}.pad{padding:4px 14px 8px}
+ol{padding-left:22px;margin:0;max-width:72ch}li{margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Every hall should look like its own place</h1>
+<p>The building picture has hardly changed since 10 December, and all 15 hall buildings share it. The lore gives you a noodle shop, a container office and a saddle workshop. The game draws the same Old Town block for all of them. Below is my proposal, working. Pick a hall, then tap a room.</p></header>
+<section class="stage"><div class="pick" id="halls" role="group" aria-label="Hall"></div>
+<div class="game"><div class="gh"><h3 id="hn"></h3><span id="hs"></span></div><div class="bl" id="bl"></div>
+<div class="gb"><div class="view" id="view"><div class="cam" id="cam"></div><button class="back" id="back" hidden>‹ Whole building</button></div><div class="sheet" id="sheet" aria-live="polite"></div></div></div>
+<p class="note">Sample hall and runners. Prices and effects are the game's own. The price buttons don't build anything here.</p></section>
+
+<section><h2>What is out of date</h2><div class="probs">
+<div><h3>One drawing for 15 buildings</h3><p>The picture only knows which rooms you built. The Docks, the Basin and Glass Heights all get a hotel sign from Old Town. "The Room" is meant to be above a noodle shop, but it is drawn at street level with no shop.</p></div>
+<div><h3>On a phone, tapping a room seems to do nothing</h3><p>On a 390 × 844 phone, the room's details open 951 px down, below the screen, and the page doesn't scroll to them. The first build button is at 1,068 px. A phone on its side is worse: 934 px down on a 390 px screen.</p></div>
+<div><h3>Only half the building fits</h3><p>The picture is drawn at 190% of its frame on a phone, so the right-hand rooms and the fire escape are cut off until you swipe.</p></div>
+<div><h3>The build list leads with what you can't build</h3><p>In my test hall, five of the seven rows only said the hall already had that room. The two you could buy were mixed in between.</p></div>
+<div><h3>The room doesn't say who it is helping</h3><p>The Clinic says "Injuries heal ×2". It doesn't say that Anvil is in it with five days left, though the game knows.</p></div>
+<div><h3>Expanding is offered in two places and hinted in a third</h3><p>You can expand from Build and from Grow. Status shows the next building and its price, but tapping it does nothing. Beds are repeated on every tab.</p></div>
+<div><h3>The compound is still flat</h3><p>The city map and the fights are now tilted, with walls and lit windows. The compound is still seen from straight above.</p></div>
+<div><h3>Tong never says how the tong is doing</h3><p>The front page has halls, rent and rank. It doesn't show who is fit, which skill is thin or whether a raid would hurt. You have to add that up from Roster, Today and each hall.</p></div>
+</div>
+<div class="pair"><figure><img src="now.jpg" alt="Today's building, a dark grey block with a pink hotel sign"><figcaption>Today, in every district</figcaption></figure><figure><img src="now-phone.jpg" alt="Today's phone screen with the right side of the building cut off"><figcaption>Today on a phone: half the building</figcaption></figure><figure><img src="now-phone-build.jpg" alt="Today's build list on a phone, mostly rows saying the hall already has the room"><figcaption>Today's build list, after scrolling down to it</figcaption></figure></div></section>
+
+<section class="front"><div class="two"><div><h2>The Tong front page: how we stand, then the halls</h2>
+<p>Four lines answer "how is my tong doing?" Each one opens the screen where you can fix it. All of it can be worked out from what the save already holds.</p>
+<p>Each hall then shows a piece of its own building, so you recognise it before you read its name.</p>
+<p>The raid stays first when there is one. Rank stays under the tong's name, and the Armoury and Elders' Table keep their tabs.</p></div>
+<div class="game" style="width:100%"><div class="gh"><h3>Salt Lantern</h3><span>1st of 20, Back Rooms</span></div><div class="pad" id="stand"></div><div id="hl"></div></div></div></section>
+
+<section><h2>The order I would build it in</h2><ol>
+<li><b>Fix the phone screen.</b> Whole building in view, tap to move into a room (on a wide screen the building stays put), its details right under the picture, rooms you can build listed first. No new art needed, and it fixes the worst problem.</li>
+<li><b>Give each district its shell.</b> The five drawings above, moved into the game. The rooms, the runners and their walking about stay as they are.</li>
+<li><b>Tell a hall's three buildings apart.</b> The Flat and the Back Kitchen get their own sign, roof and ground floor inside the district's shell. That is ten more variations.</li>
+<li><b>Add "How we stand"</b> and the building pictures to the Tong front page.</li>
+<li><b>Go from four hall tabs to three:</b> Inside, Outside and Runners. Expand sits on the locked building itself, and Grow goes away.</li>
+<li><b>Tilt the compound</b> to match the city map. This is the largest drawing job, and raids are planned on it, so it goes last.</li></ol></section>
+<script>{
+const S=/*SCENES*/;
+const $=i=>document.getElementById(i),INFO={clinic:['Clinic','Injuries heal ×2',18000],canteen:['Canteen','Rest +50%',10000],stash:['Stash','Raid walk-out losses −50%',10000],lookout:['Lookout','Raid warning 3 → 4 days',12000],workboard:['Work board','Brokers 1 job a week per hall level · 20% cut',8000],den:['Den','Pay rises asked about 10% smaller',14000],cyberdoc:['Cyber doc','Implants −25% for the whole tong',25000]};
+const T=[['Bunks','Rest and healing as usual'],['Capsules','Rest +25% · injuries heal +12.5%',3000],['Pods','Rest +50% · injuries heal +25%',7500]];
+const H={oldTown:['Old Town',['The Room','The Flat','The Back Kitchen'],['workboard','clinic',2,0,null,'lookout']],nightMarket:['Night Market',['The Late Rooms','The Prep House','The Rice Store'],['canteen','den',null,1,2,'workboard']],docks:['The Docks',['The Stove Office','The Relief Box','The Net House'],['stash','canteen',1,null,'lookout',0]],basin:['The Basin',['The Unlisted Flat',"The Saddler's Store",'The Chaff House'],['den','stash',0,'clinic','lookout',null]],heights:['Glass Heights',['The Night Rooms','The Stores','The Survey Room'],['cyberdoc','workboard',2,1,null,'clinic']]};
+const yen=n=>'¥'+n.toLocaleString('en'),row=(a,b,c='',w='')=>`<div class="row"><span><b>${a}</b><small class="${w}">${b}</small></span>${c}</div>`,buy=n=>`<button class="buy">${yen(n)}</button>`;
+let d='oldTown',p=null;const wide=()=>$('view').parentNode.clientWidth>=760;
+const kind=r=>typeof r==='number'?'dorm':r,nm=r=>r===null?'+ Build':typeof r==='number'?(r?T[r][0]:'Dorm'):INFO[r][0];
+const who=r=>S[d].who.map(w=>w.split(' | ')).filter(([,w])=>r!==null&&typeof r!=='number'&&w.startsWith(INFO[r][0]+' ·')).map(([n,w])=>[n,w.split(' · ').slice(1).join(', ')]);
+const list=a=>a.map(([n,w])=>row(n,w,'',/injury/.test(w)?'warn':'')).join('');
+function options(){const have=H[d][2].filter(r=>typeof r==='string'),can=Object.keys(INFO).filter(k=>!have.includes(k));
+ return can.map(k=>row(INFO[k][0],INFO[k][1],buy(INFO[k][2]))).join('')+`<p class="dim">Already in this hall: ${have.map(k=>INFO[k][0].toLowerCase()).join(', ')}.</p>`}
+function sheet(){const rs=H[d][2];
+ if(p===null){const bad=S[d].who.map(w=>w.split(' | ')).filter(([,w])=>/injury|worn out/.test(w)).map(([n,w])=>[n,w.replace(/ · /g,', ')]);
+  return `<h3>${H[d][1][0]}</h3><p>3 floors, 5 of 6 rooms built. One room is empty.</p>${list(bad)}${row('Everyone else',`${S[d].who.length-bad.length} runners up and about`)}`}
+ const r=rs[p],fl=['Ground floor','First floor','Second floor'][p>>1]+', '+(p%2?'right':'left');
+ if(r===null)return `<h3>Empty room</h3><p class="dim">${fl}</p>${options()}`;
+ if(typeof r==='number'){const n=T[r+1];return `<h3>Dorm, ${T[r][0].toLowerCase()}</h3><p class="dim">${fl} · 4 beds</p><p class="eff">${T[r][1]}</p>${n?row('Fit '+n[0].toLowerCase(),n[1],buy(n[2])):'<p class="dim">The best a dorm gets.</p>'}`}
+ const w=who(r);return `<h3>${INFO[r][0]}</h3><p class="dim">${fl}</p><p class="eff">${INFO[r][1]}</p>${w.length?list(w):'<p class="dim">Nobody is in here right now.</p>'}`}
+function cam(){const v=$('view'),c=$('cam'),W=S[d].size[0],zoom=p!==null&&!wide();v.classList.toggle('in',zoom);$('back').hidden=!zoom;v.style.aspectRatio=zoom?'':`1560/${S[d].size[1]-30}`;
+ c.querySelectorAll('.rm').forEach(b=>b.classList.toggle('on',+b.dataset.r===p));
+ if(!zoom){c.style.transform=`translateY(${-2}%)`;return}
+ const b=S[d].boxes.find(x=>x.bay===p).box,k=W/660,u=v.clientWidth/W;c.style.transform=`translate(${-(b[0]-20)*u*k}px,${-(b[1]-20)*u*k}px) scale(${k})`}
+function draw(){const h=H[d],[W,HH]=S[d].size;$('halls').innerHTML=Object.keys(H).map(k=>`<button data-h="${k}" aria-pressed="${k===d}">${H[k][0]}</button>`).join('');
+ $('hn').textContent=h[0]+' hall';$('hs').textContent='Level 3 · ¥1,500 a week';
+ $('bl').innerHTML=`<span class="on">${h[1][0]}</span><span>${h[1][1]}<small>2 floors</small></span><span>${h[1][2]}<small>Level 4</small></span>`;
+ $('cam').innerHTML=`<img src="${d}.jpg" alt="${h[1][0]} from the side, its rooms and runners showing">`+S[d].boxes.map(({bay,box:[x,y,w,q]})=>{const r=h[2][bay];return `<button class="rm ${r===null?'e':''}" data-r="${bay}" style="left:${x/W*100}%;top:${y/HH*100}%;width:${w/W*100}%;height:${q/HH*100}%"><span>${nm(r)}</span></button>`}).join('');
+$('sheet').innerHTML=sheet();cam()}
+function open(i){p=i;$('sheet').innerHTML=sheet();cam()}
+$('halls').onclick=e=>{const b=e.target.closest('[data-h]');if(b){d=b.dataset.h;p=null;draw();$('halls').querySelector(`[data-h=${d}]`).focus()}};
+$('cam').onclick=e=>{const b=e.target.closest('[data-r]');if(b){const i=+b.dataset.r;open(wide()&&i===p?null:i);if(!wide())$('back').focus({preventScroll:true})}};$('back').onclick=()=>{const was=p;open(null);$('cam').querySelector(`[data-r="${was}"]`).focus({preventScroll:true})};
+const ro=new ResizeObserver(cam);ro.observe($('view'));draw();
+const go='<span class="eff" aria-hidden="true">›</span>';
+$('stand').innerHTML=row('6 of 10 runners fit','2 hurt, 2 worn out',go)+row('Thinnest skill: medical','Abacus is our only medic, and is hurt',go,'warn')+row('Sunday is covered','¥6,000 due, ¥40,160 in hand',go)+row('Night Market has no defences','A raid there meets 4 runners and no cover',go,'warn');
+$('hl').innerHTML=[['oldTown','Old Town','6 of 8 beds · level 1'],['nightMarket','Night Market','4 of 8 beds · level 1']].map(([k,n,t])=>`<div class="hall"><i style="background-image:url(${k}.jpg)"></i><span><b>${n}</b><small class="dim">${t}</small></span></div>`).join('');
+}</script></body></html>

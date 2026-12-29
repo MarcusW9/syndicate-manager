@@ -3,7 +3,7 @@
 //   npm run screenshots -- <slug>                       this working tree
 //   npm run screenshots -- <slug> --commit <sha>        an older version (git worktree)
 //   options: --date YYYY-MM-DD (default: today, or the commit's date), --browser-channel chrome,
-//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers; the arrival on a floor, the walk, a run to the lift), --new-look (those with the new fight look on)
+//            --kidnap (add a live generated stop), --inside (add fights on tower floors: a job dug in in each of the four towers; the arrival on a floor, the walk, a run to the lift), --old-look (fights with portraits), --new-look (small people on an older version)
 //
 // Plays a fresh game at phone width (390x844, 2x), saves one PNG per
 // screen, then one desktop view (1440x900), into docs/screenshots/<date>-<slug>/. Drives the UI through the
@@ -26,7 +26,7 @@ const commit = flag('commit');
 const channel = flag('browser-channel');
 const kidnap = args.includes('--kidnap');
 const inside = args.includes('--inside');
-const newLook = args.includes('--new-look'); // the fights on tower floors with the new fight look on (Save > Look)
+const newLook = args.includes('--new-look') || (!commit && !args.includes('--old-look')); // fights with small people, the standard since 2026-12-28; --old-look: portraits. An older version keeps its own standard
 let date = flag('date');
 const SEED = Number(flag('seed') ?? 21); // the new game's seed: the same game every run unless --seed says otherwise
 const slug = args[0];
@@ -84,8 +84,8 @@ async function closeRaidCall() {
 }
 async function click(sel) {
   await closeRaidCall();
-  // Today and Tong redraw once when the district's picture has loaded (2026-12-22); a click before that would hit the page being replaced.
-  await page.waitForFunction(() => !document.querySelector('.dsp-sky__art:empty, .tx-hero__art:empty'));
+  // Tong redraws once when the district's picture has loaded (2026-12-22); a click before that would hit the page being replaced.
+  await page.waitForFunction(() => !document.querySelector('.tx-hero__art:empty'));
   const el = visible(sel).first();
   if (!(await el.count()) || !(await el.isEnabled())) return false;
   await el.scrollIntoViewIfNeeded();
@@ -101,6 +101,7 @@ try {
   // ?seed= fixes the new game's seed in the dev build (ui/seed.js, 2026-11-18), so every run plays the same game; older versions ignore it.
   await page.goto(`http://localhost:${port}/?seed=${SEED}`);
   await page.evaluate(() => localStorage.clear());
+  if (!commit) await page.evaluate((on) => localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'), newLook); // asked for by hand, so a slow machine doesn't switch it (ui/fightlook.js)
   await page.reload();
   await page.waitForSelector('#app *');
   await shot('first-load');
@@ -386,7 +387,7 @@ try {
         localStorage.setItem('syndicate-slot-1', state);
         localStorage.setItem('syndicate-pref-fight-watch', '1');
       }, JSON.stringify(s));
-      if (newLook) await page.evaluate(() => localStorage.setItem('syndicate-pref-fight-look', '1'));
+      if (newLook || !commit) await page.evaluate((on) => localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'), newLook);
       await page.reload();
       await visible('[data-action="backup-pick"][data-id="hold"]').first().waitFor({ timeout: 20000 }); // the backup call (2026-12-22): "They handle it", then its key once the risks are worked out
       if ((await visible('[data-action="backup-pick"][data-id="hold"]').first().getAttribute('aria-pressed')) !== 'true') await click('[data-action="backup-pick"][data-id="hold"]');
@@ -423,7 +424,7 @@ try {
     const load = async (state) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate((st) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', st); localStorage.setItem('syndicate-pref-fight-watch', '1'); }, JSON.stringify(state));
-      if (newLook) await page.evaluate(() => localStorage.setItem('syndicate-pref-fight-look', '1'));
+      if (newLook || !commit) await page.evaluate((on) => localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'), newLook);
       await page.reload();
     };
     const three = async (name) => {

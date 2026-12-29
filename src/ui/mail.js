@@ -12,7 +12,7 @@ import { esc } from './shared.js';
 export const MAIL_FILTERS = [
   ['all', 'All', () => true],
   ['todo', 'To do', (m) => needsYou(state, m)],
-  ['crew', 'Crew', (m) => ['crew', 'scout'].includes(m.type)],
+  ['crew', 'Crew', (m) => ['crew', 'scout', 'scouting'].includes(m.type)],
   ['street', 'Street', (m) => ['rumour', 'warning'].includes(m.type)],
   ['money', 'Money', (m) => m.type === 'finance'],
   ['jobs', 'Jobs', (m) => ['job', 'report'].includes(m.type)],

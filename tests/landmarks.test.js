@@ -24,7 +24,9 @@ test('the halls and the raid screens show the hall\'s landmark, and so does the 
   // The screens were split out of app.js on 2026-11-13: these functions live in three of its modules.
   const app = ['hallscreens', 'raidcards', 'messages'].map((f) => readFileSync(new URL(`../src/ui/${f}.js`, import.meta.url), 'utf8')).join('\n');
   const body = (name) => app.slice(app.indexOf(`function ${name}(`), app.indexOf('\n}\n', app.indexOf(`function ${name}(`)));
-  assert.match(body('renderHalls'), /hallMark\(h\.district/, 'each hall of ours');
+  // Since 2026-12-28 (owner: Tong's front page) a hall of ours shows its own building; the landmark stands in where that can't be drawn.
+  assert.match(body('renderHalls'), /hallPic\(d, \{ raid: live \}\)/, 'each hall of ours: its building');
+  assert.match(readFileSync(new URL('../src/ui/tongstand.js', import.meta.url), 'utf8'), /return hallMark\(d, \{ raid \}\)/, 'the landmark instead, with nothing to draw on');
   assert.match(body('renderHalls'), /hallMark\(d, \{ dim: true \}\)/, 'a hall not yet opened, dim');
   assert.match(body('threatItem'), /hallMark\(r\.district/, 'the raid card in Threats');
   // Since 2026-12-03 the warning's facts are a readout strip (raidFacts), which draws the hall's landmark itself.

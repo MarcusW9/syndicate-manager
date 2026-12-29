@@ -13,6 +13,7 @@
 // 2026-10-28). Its own smooth scrolling never counts as you scrolling away (2026-11-03: it
 // sometimes stopped following when a new moment arrived mid-scroll).
 
+import { lookOfJob, slowNote, timeFight } from './fightlook.js';
 import { runPlace, runSite, stopOf, DEFAULT_HEADING, mapsOf } from '../core/multimap.js';
 import { feedItems } from '../core/feed.js';
 import { moodFor } from './sitemood.js';
@@ -21,7 +22,6 @@ import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
 import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
-import { getPref } from '../save/save.js'; // the new fight look (Save › Look, 2026-12-22)
 import { face } from './shared.js';
 import { FLOOR_WORDS } from '../data/towers.js';
 import { templateById } from '../core/jobs.js';
@@ -61,13 +61,14 @@ export function renderWatch(ui, state, end = '') {
   return `
     <div class="watch ${done ? 'is-done' : ''}" data-mission="${ui.esc(am.jobId)}">
       <div class="watch__live">
-        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), tilt: getPref('fight-look'), ...placeMood(am) })}
+        <div class="watch__map">${sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: placeSite(am), tilt: lookOfJob(am.jobId) === 'new', ...placeMood(am) })}
           <span class="watch__phase" aria-live="polite"></span>
           <span class="watch__caption" aria-live="polite" hidden></span>
           <div class="watch__uncalled" aria-live="polite" hidden></div>
           <span class="watch__alert" role="img"></span>
           ${(() => { const tag = floorTag(placeSite(am)); return tag ? `<span class="watch__floortag">${ui.esc(tag)}</span>` : ''; })()}
         </div>
+        <p class="watch__slow" aria-live="polite" ${slowNote(am.jobId) ? '' : 'hidden'}>${ui.esc(slowNote(am.jobId))}</p>
         <p class="watch__strip" aria-live="polite" hidden></p>
         <div class="watch__sides fsd" hidden></div>
         <details class="watch__log" hidden><summary>Commentary</summary><ol></ol></details>
@@ -238,6 +239,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     crew: (id) => opsOf(live?.state ?? state, [id])[0] ?? null,
     sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
   });
+  timeFight(el.querySelector('.siteplan'), am.jobId, () => { const note = el.querySelector('.watch__slow'); if (note) { note.textContent = slowNote(am.jobId); note.hidden = false; } }); // small people only on a device that keeps up (ui/fightlook.js)
   live?.unlisten?.();
   const seen = carried?.job === String(am.jobId) ? carried.shown : null; // null: the job wasn't on screen before this
   const arriveUntil = (arriving ? floorStamp(el, FLOOR_WORDS.up.replace('{floor}', am.insideFloor.floor)) : travelCard(el, am, lastKey, seen === null)) ?? 0; // the clock waits for the new stop's map to fade in (schedule), or the floor's stamp
@@ -310,7 +312,7 @@ async function downToStreet(el, state, me) {
   const street = streetOf(am);
   const tpl = templateById(am.templateId);
   const p = runPlace(street, tpl), place = runSite(street, tpl);
-  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: place, mood: moodFor(p.key), district: p.district, city: cityFor(p.key, p.district), tilt: getPref('fight-look') });
+  old.outerHTML = sitePlanSvg({ kit: am.overwatch?.kit ?? null, site: place, mood: moodFor(p.key), district: p.district, city: cityFor(p.key, p.district), tilt: lookOfJob(am.jobId) === 'new' });
   map.querySelector('.watch__floortag')?.remove();
   const out = am.out ?? [];
   me.plan = bindSitePlan(map.querySelector('.siteplan'), {
@@ -420,6 +422,7 @@ function sync(state, { animate, seen = 0 }) {
   // Before the first step: the brief, until the run starts.
   if (!items.length) { if (!feed.childElementCount) feed.innerHTML = `<p class="wf-brief">${ui.esc(ui.brief(state))}</p>`; }
   else feed.querySelector('.wf-brief')?.remove();
+  const landing = new Set(); // whose wound is part of a scene still to play: it shows when it happens there
   for (const item of fresh) {
     const node = document.createElement('div');
     node.innerHTML = itemHtml(ui, item, animate);
@@ -432,12 +435,19 @@ function sync(state, { animate, seen = 0 }) {
       const plan = live.plan;
       const host = el.querySelector('.watch__map');
       const cue = item.cue?.standby ? { ...item.cue, standbyOp: opsOf(state, [item.cue.standby])[0] } : item.cue;
+      const acted = duel && plan.acts(cue); // on a tower floor of small people they act it out, with the dice over whoever rolls (ui/runscenes.js)
+      if (acted) {
+        if (cue.hurt) landing.add(cue.actor);
+        const over = () => { if (cue.hurt) plan.hurt(cue.actor, cue.hurt); };
+        live.chain = live.chain.then(async () => { if (!(await plan.act(cue, duel))) { await playDuel(host, duel, ui.esc, () => speed); await plan.play(cue); } }).then(over, over);
+        continue;
+      }
       if (duel) live.chain = live.chain.then(() => playDuel(host, duel, ui.esc, () => speed)).catch(() => {});
       if (item.type === 'phase') live.zone = item.zone;
       live.chain = live.chain.then(() => (item.type === 'phase' ? plan.enter(item.zone) : item.type === 'card' || (item.type === 'note' && item.cue) ? plan.play(cue) : null)).catch(() => {});
     }
   }
-  for (const e of am.events ?? []) if (e.injury) live.plan.hurt(e.injury.id, e.injury.severity);
+  for (const e of am.events ?? []) if (e.injury && !landing.has(e.injury.id)) live.plan.hurt(e.injury.id, e.injury.severity);
   live.plan.posts(guardPosts(am)); // the guards still ahead, on their posts
   if (fresh.length && follow) autoScroll(feed.lastElementChild, animate && speed === 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   else if (fresh.length) {
@@ -568,7 +578,7 @@ function schedule(state, ms) {
  *  decisions are never skipped: when the run waits for the player there is no timer, and a tap on a spot keeps its own action. */
 function skipWait(me, e) {
   if (live !== me || e.target.closest('[data-action], button, a')) return;
-  skipDuel(me.el.querySelector('.watch__map'));
+  skipDuel(me.el.querySelector('.watch__map')); me.plan.skip();
   if (!me.timer || !me.fire) return;
   clearTimeout(me.timer);
   me.timer = null;

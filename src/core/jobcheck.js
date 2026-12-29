@@ -42,6 +42,7 @@ export const MAX_TITLE = 28; // an offer's title on a phone's board card, upperc
 function texts(job) {
   const out = [['brief', job.brief], ...job.beats.flatMap((b, i) => (Array.isArray(b) ? b.map((x, k) => [`beat ${i} version ${k + 1}`, x]) : [[`beat ${i}`, b]]))];
   for (const [k, t] of (Array.isArray(job.titles) ? job.titles : []).entries()) if (typeof t?.text === 'string') out.push([`title ${k + 1}`, t.text]);
+  for (const [k, e] of Object.entries(job.endings ?? {})) out.push(...[['brief', e.brief], ...Object.entries(e.beats ?? {}).map(([i, x]) => [`beat ${i}`, x]), ...Object.entries(e.words ?? {})].filter(([, x]) => x).map(([w, x]) => [`ending ${k}: ${w}`, x]));
   for (const c of job.crises ?? []) {
     out.push([`${c.id}: text`, c.text]);
     for (const ch of c.choices ?? []) {
@@ -182,6 +183,8 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     if (!EXTRA_PRONOUNS.includes(pronoun)) errors.push(`extras.${key}: "${pronoun}" (she, he or they: the pronoun the text uses)`);
     if (CAST[key] || PLAIN_TOKENS.has(key) || ['rival', 'rivalTong', 'ambushers', 'law'].includes(key)) errors.push(`extras.${key}: the name is already a token`);
   }
+  const ends = Object.values(job.endings ?? {}), endWord = (key) => ends.length > 0 && ends.every((e) => e.words?.[key]); // a word every ending gives (core/endings.js)
+  for (const [k, e] of Object.entries(job.endings ?? {})) for (const i of Object.keys(e.beats ?? {})) if (!job.beats?.[i]) errors.push(`ending ${k}: there is no beat ${i}`);
   const said = new Set();
   for (const [where, text] of texts(job)) {
     for (const [, key, sub] of text.matchAll(/\{(\w+)(?::(\w+))?\}/g)) {
@@ -190,6 +193,7 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
         if (where === 'brief') errors.push(`brief: {${key}} is an extra; the brief is read before a run names them (write the role: "a stallholder")`);
         continue;
       }
+      if (!sub && endWord(key) && where !== 'brief') continue;
       if (CAST[key]) {
         if (sub && !CAST[key].lines?.[sub]) errors.push(`${where}: {${key}:${sub}}: ${key} has no "${sub}" lines`);
       } else if (!PLAIN_TOKENS.has(key) || sub) {
@@ -199,7 +203,7 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
     const retired = text.match(RETIRED_RE);
     if (retired) errors.push(`${where}: "${retired[1]}" is a retired name`);
     if (/\b(credits|creds)\b/i.test(text)) errors.push(`${where}: money is ¥, not credits`);
-    const max = where.endsWith(': label') ? MAX_LABEL : where === 'brief' ? MAX_BRIEF : MAX_LINE;
+    const max = where.endsWith(': label') ? MAX_LABEL : where.endsWith('brief') ? MAX_BRIEF : MAX_LINE;
     if (text.length > max) warnings.push(`${where}: ${text.length} characters (keep it under ${max} for a phone)`);
   }
   for (const key of Object.keys(extras)) if (!said.has(key)) warnings.push(`extras.${key}: declared but never written as {${key}}`);

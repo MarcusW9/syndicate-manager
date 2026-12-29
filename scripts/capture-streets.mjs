@@ -15,7 +15,7 @@ const { makeItem } = await import('../src/core/gear.js');
 const M = await import('../src/core/mission.js');
 const { autoStep } = await import('../src/core/autorun.js');
 const { runSite, runPlace } = await import('../src/core/multimap.js');
-const { allSites, MAPS } = await import('../src/data/sites.js');
+const { allSites, mapsFor } = await import('../src/data/sites.js');
 const { moodFor } = await import('../src/ui/sitemood.js');
 const { cityFor } = await import('../src/ui/tiltCity.js');
 const { STREETS } = await import('../src/ui/tiltStreet.js');
@@ -27,7 +27,7 @@ const only = flag('only'), mood = flag('mood'), city = flag('city'), kit = flag(
 const dir = args[0] ?? 'streets';
 if (!rate) mkdirSync(dir, { recursive: true });
 const JOB = { 'cable-hut': 'cable', 'container-409': 'container409', office: 'warehouse', 'cold-store': 'warehouse', 'customs-shed': 'warehouse', 'boat-shed': 'warehouse', flat: 'courier', 'print-shop': 'courier', bathhouse: 'courier', 'tram-stop': 'one_stop_short', clinic: 'clinic', radio: 'eviction', flats: 'before_the_fault',
-  parlour: 'casino', 'silk-shop': 'the_second_fitting', 'tea-house': 'casino', 'pawn-shop': 'casino', 'shift-records': 'keep_one_copy', 'server-room': 'data_scrub', 'clinic-floor': 'data_scrub', 'executive-lobby': 'data_scrub', 'vet-block': 'favourite', 'weighing-room': 'favourite', 'betting-office': 'favourite' };
+  parlour: 'casino', 'silk-shop': 'the_second_fitting', 'tea-house': 'casino', 'pawn-shop': 'casino', 'shift-records': 'keep_one_copy', 'server-room': 'data_scrub', 'clinic-floor': 'data_scrub', 'executive-lobby': 'data_scrub', 'vet-block': 'favourite', 'weighing-room': 'favourite', 'betting-office': 'favourite', 'pump-house': 'above_the_waterline', 'battery-shed': 'above_the_waterline', 'high-water-kitchen': 'above_the_waterline', 'survey-pad': 'before_the_survey' };
 const layouts = allSites().filter((a) => (STREETS.has(a.site.look) || a.site.look === 'rooftop') && a.site.parts).map((a) => ({ ...a, name: `${a.key}:${a.variant}`, job: JOB[a.site.parts.target] })).filter((a) => !only || a.name.includes(only));
 
 /** The job under way in this layout: a fight just started (in the zone asked for if the job ever has one there), or the crew on the walk. */
@@ -35,7 +35,7 @@ function saveIn({ job, variant }) {
   let other = null, met = 0;
   for (let seed = 1; seed < 900; seed++) {
     let s = createNewGame({ seed, startCrew: 'fresh' });
-    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `job-${seed}${MAPS}`;
+    s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = []; addOffer(s, job); s.jobs[0].id = `job-${seed}${mapsFor(templateById(job).district)}`;
     const place = { jobId: s.jobs[0].id, templateId: job }, p = Object.values(runSite(place, templateById(job)).parts ?? {}).join('+');
     if (p !== variant || (mood && moodFor(runPlace(place, templateById(job)).key) !== mood) || (city && cityFor(runPlace(place, templateById(job)).key, templateById(job).district) !== city)) continue;
     if (++met > 40 && other) return other;
@@ -60,7 +60,7 @@ let bad = 0;
 async function open(save, look, size) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, ...(calm ? { reducedMotion: 'reduce' } : {}) }), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://localhost:${port}/`);
-  await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); if (on) localStorage.setItem('syndicate-pref-fight-look', '1'); }, [save, look === 'new']);
+  await page.evaluate(([state, on]) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', state); localStorage.setItem('syndicate-pref-fight-watch', '1'); localStorage.setItem('syndicate-pref-fight-look', on ? '1' : '0'); }, [save, look === 'new']);
   return { ctx, page, errors };
 }
 const watch = async (page) => { const b = page.locator('[data-action="fs-pace"][data-id="watch"]').first(); if (await b.isVisible().catch(() => false)) await b.click(); };

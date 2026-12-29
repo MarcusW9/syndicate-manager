@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>A run, acted out</title>
+<meta name="claude:search" content="A playable mockup for Syndicate Manager: three runners cross a dark tower floor at night, loop a camera, hide from a patrol and hack a server room, with a choice of route on the map. Switch the rolls between good and bad and compare with how a run looks today.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rajdhani:wght@600;700&display=swap">
+<link rel="stylesheet" href="page.css"></head><body><main>
+<section class="game" aria-label="The run">
+<div class="map" id="map"><svg id="plan" role="img" aria-label="Floor 16 at night, seen from a slight tilt"></svg>
+<span class="pill" id="phase">Floor 16</span><span class="pill alert" id="alert"></span>
+<div id="over"></div><p class="cap" id="cap" aria-live="polite"></p></div>
+<div class="panel"><div class="who" id="who"></div><div id="ask"></div>
+<div class="ctl"><button id="pause">Pause</button><button id="fast" aria-pressed="false">2× speed</button><button id="again">Start again</button></div></div>
+</section>
+<section class="side">
+<h1>A run, acted out</h1>
+<p>Nothing about the rolls has changed here. The dice still decide; the crew now show you what happened. The floor and the people are the game’s own.</p>
+<h2>Try both</h2>
+<div class="two" role="group" aria-label="How the rolls go"><button id="good" aria-pressed="true">Rolls go well</button><button id="bad" aria-pressed="false">Rolls go badly</button></div>
+<p>With bad rolls the camera catches them, the patrol finds them, and the job turns into a fight on the same floor.</p>
+<h2>The same stretch today</h2>
+<div class="now"><figure><img src="today-discs.webp" alt="Today: enemies on the walk are numbered red discs"><figcaption>Trouble is a numbered disc.</figcaption></figure><figure><img src="today-dice.webp" alt="Today: a dice card covers the map"><figcaption>The dice card covers the map.</figcaption></figure></div>
+<h2>What is new here</h2>
+<ul><li>Cameras, patrols and hacks happen on the map, with the roll as a small tag over the runner.</li><li>One choice of route, tapped on the map: go straight there, or risk a detour for extra pay.</li><li>The view follows the crew, and rooms light up as they are seen.</li><li>If it goes wrong, the fight starts where they stand.</li></ul>
+<p class="small">Mockup only. The pay, the numbers to beat, the route choice and the wording are samples.</p>
+</section></main><script src="scene.js"></script><script src="stage.js"></script><script src="page.js"></script></body></html>

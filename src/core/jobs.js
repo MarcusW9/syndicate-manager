@@ -3,7 +3,7 @@
 // An offer is a mission template plus variations: a client, pay +/-25%,
 // threat +/-1, and sometimes a hidden twist (usually hinted on the board).
 
-import { MAPS } from '../data/sites.js';
+import { mapsFor } from '../data/sites.js';
 import { fixerJobs } from './seats.js';
 import { raidTemplate } from '../data/raids.js';
 import { postTemplate } from '../data/contracts.js';
@@ -165,8 +165,8 @@ const weighted = (rng, items) => {
 };
 
 /** Add an offer. With no rng, it's a plain offer: no variation, no twist (used for the opening board). */
-export function addOffer(state, templateId, { rng = null, clientId = null } = {}) {
-  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1), id = `job-${n}${MAPS}`; // MAPS: which maps it may be fought on (data/sites.js)
+export function addOffer(state, templateId, { rng = null, clientId = null, lead = false } = {}) {
+  const n = (state.jobSeq = (state.jobSeq ?? 0) + 1), id = `job-${n}${mapsFor(templateById(templateId)?.district, { lead })}`; // mapsFor: which maps it may be fought on (data/sites.js)
   const tpl = templateById(templateId);
   const client = clientId ?? CLIENTS.find((c) => c.jobs.includes(templateId))?.id ?? null;
   let payMult = 1, threatDelta = 0, twist = null, hinted = false;
@@ -210,7 +210,7 @@ export function postSiltLead(state, announce = false) {
   const lead = SILT_LEADS.find((l) => l.stage === state.siltProgress);
   if (!lead || state.jobs.some((j) => j.templateId === lead.job)
     || [state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].some((m) => m?.templateId === lead.job && !m.done)) return;
-  addOffer(state, lead.job, { clientId: lead.client });
+  addOffer(state, lead.job, { clientId: lead.client, lead: true });
   state.inbox.unshift({
     id: `silt-${state.jobs.at(-1).id}`, type: 'job', day: state.day, blocking: false, read: false,
     subject: announce ? lead.subject : `${templateById(lead.job).name} is back on the board`,

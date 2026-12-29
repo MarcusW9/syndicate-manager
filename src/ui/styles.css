@@ -135,7 +135,7 @@ h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; colo
 .tag--finance { color: #5fe0a5; }
 .tag--report { color: #8ab4ff; }
 .tag--crew { color: #c9a3ff; }
-.tag--scout { color: #7fd1ff; }
+.tag--scout, .tag--scouting { color: #7fd1ff; }
 .tag--rumour { color: #e0b0d8; }
 .tag--crisis { color: var(--danger); }
 
@@ -3695,6 +3695,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
    crews-out card's left light and the squad board's dashed slot chips. */
 .postsout { display: grid; gap: 8px; margin-bottom: 12px; }
 .postsout > li.ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; grid-template-columns: 1fr; gap: 4px; }
+.ninescard { margin-bottom: 20px; } .ninescard > .ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; gap: 4px; }
 .ctpost__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ctpost__faces { display: flex; gap: 4px; }
 .ctpost__log--good { color: #5fe0a5; }
@@ -3741,7 +3742,7 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .scoutbar__track i.is-done { background: var(--accent-2); }
 .scoutbar__track i.is-now { background: var(--accent-2); opacity: 0.45; }
 
-/* Hall page tabs (2026-11-21): Overview · Crew · Build · Grow; the map is only on Build. */
+/* Hall page tabs (2026-11-21): Overview · Crew · Build (Grow until 2026-12-28); the map is only on Build. */
 .hallpage .subtabs { margin: 10px 0 8px; }
 .hallpage__cols.is-single { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
 .hallstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
@@ -4174,40 +4175,22 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
    --------------------------------------------------------------------------------------------------------- */
 html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; --dsp-line: #403b41; --dsp-hair: #363238; --dsp-teal: #6fb8b0; --dsp-amber: #e2a23f; --dsp-faint: #8a828b; }
 .dispatch { display: grid; gap: 12px; }
-.dsp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
-.dsp-status { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--muted); font-size: 0.92rem; }
-.dsp-status .is-short { color: var(--dsp-amber); }
-.dsp-head__caption { margin: 0 0 0 auto; max-width: 320px; color: var(--muted); font-size: 0.85rem; text-align: right; }
-@media (max-width: 899px) { .dsp-head__caption { margin: 0; max-width: none; flex-basis: 100%; text-align: left; } }
 
-.dsp-days { flex: 1 1 460px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--dsp-hair); border-bottom: 1px solid var(--dsp-hair); }
-.dsp-day { position: relative; padding: 7px 0 6px; text-align: center; }
-.dsp-day.is-today::before { content: ''; position: absolute; left: 18%; right: 18%; top: 0; height: 3px; background: var(--dsp-teal); }
-.dsp-day__d { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-.dsp-day.is-today .dsp-day__d { color: var(--text); font-weight: 700; }
-.dsp-day__n { color: var(--dsp-faint); font-weight: 500; }
-.dsp-day__w { display: block; min-height: 1.25em; font-size: 0.74rem; color: var(--dsp-faint); }
-.dsp-day.is-today .dsp-day__w { color: var(--dsp-teal); }
-.dsp-day.is-warn .dsp-day__w { color: var(--dsp-amber); }
-.dsp-day.is-danger .dsp-day__w { color: var(--danger); }
 /* The week marks only what costs you if ignored (2026-11-30): crews home are quiet; the bills cell is a button that opens wages and
    rent (tap, never hover); "Ends …" with nothing to answer is gone, so an empty caption takes no room. */
-.dsp-day.is-home .dsp-day__w { color: var(--muted); }
-.dsp-day__bills { display: block; width: 100%; min-height: 44px; margin: -10px 0 -12px; padding: 10px 2px 12px; background: none; border: 0; font: inherit; font-size: 0.74rem; cursor: pointer; }
-.dsp-day__bills { text-decoration: underline dotted; text-underline-offset: 3px; }
 /* The week's days are Today's row again (owner, 2026-12-16; they were in the top bar on every tab from 2026-12-10 to 2026-12-16). */
-.dsp-week .dsp-days { flex: none; }
-.dsp-billpop { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 200px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
-.dsp-billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
-.dsp-billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber); margin-bottom: 4px !important; }
-.dsp-billpop__sum { border-top: 1px solid var(--dsp-hair); margin-top: 4px !important; padding-top: 4px; font-weight: 700; }
-.dsp-billpop__note { color: var(--muted); font-size: 0.8rem; }
-.dsp-billpop__note.is-short { color: var(--danger); }
-.dsp-head__caption:empty { display: none !important; }
-.dsp-next { margin: 0; font-size: 0.88rem; color: var(--muted); }
-.dsp-next.is-warn { color: var(--dsp-amber); }
-.dsp-next.is-danger { color: var(--danger); }
-@media (max-width: 639px) { .dsp-day__n { display: none; } .dsp-day__w { font-size: 0.64rem; } .dsp-next { font-size: 0.8rem; } }
+/* Sunday's bills, under the date in the top bar (2026-12-29) */
+.topbar__whenbox { position: relative; flex: 1 1 auto; min-width: 0; }
+.topbar__when--btn { min-height: 44px; margin: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; align-content: center; }
+.topbar__when--btn .week__note { text-decoration: underline dotted; text-underline-offset: 3px; }
+.topbar__when--btn.is-short .week__note { color: var(--danger); }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) { .topbar__whenbox { flex: 0 0 auto; } }
+.billpop { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; min-width: 220px; padding: 10px 12px; text-align: left; background: #14171c; border: 1px solid var(--dsp-amber, var(--warn)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text); }
+.billpop p { margin: 0; display: flex; justify-content: space-between; gap: 16px; }
+.billpop__h { font-family: Rajdhani, sans-serif; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dsp-amber, var(--warn)); margin-bottom: 4px !important; }
+.billpop__sum { border-top: 1px solid var(--dsp-hair, var(--line)); margin-top: 4px !important; padding-top: 4px; font-weight: 700; }
+.billpop__note { color: var(--muted); font-size: 0.8rem; }
+.billpop__note.is-short { color: var(--danger); }
 
 .dispatch__grid { display: grid; gap: 18px; }
 .dispatch__side { display: grid; gap: 18px; align-content: start; min-width: 0; }
@@ -4233,14 +4216,8 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 /* Every width (owner, 2026-11-28, on a phone-width capture: "a lot is already in the header"): the page's header drops the day, the
    cash and the bills (the top bar shows them; the bills stay when short) and the caption (the main button's own words say it); what
    is left is one line, Next and who's free, under the week row (in the top bar from 1100px, so there it is the page's first line). */
-.dispatch .dsp-head { order: 1; align-items: baseline; flex-wrap: nowrap; gap: 6px 14px; }
-.dispatch .dsp-status { flex: none; }
-.dispatch .dsp-head__caption { display: none; }
 .dispatch .dispatch__grid { order: 2; }
-@media (max-width: 639px) { .dispatch .dsp-head { flex-wrap: wrap; } .dispatch .dsp-head__next .dsp-next { white-space: normal; } .dispatch .dsp-status { flex: 0 1 auto; min-width: 0; } } /* the status line may wrap: short bills and who's free overran a 360 phone (2026-12-09) */
 @media (min-width: 1100px) {
-  .dispatch .dsp-head { gap: 18px; }
-  .dispatch .dsp-head__caption { display: block; max-width: 360px; margin-left: auto; } /* wide: room to say what Review opens */
   .dispatch .dfeed__art { height: 120px; overflow: hidden; display: flex; align-items: flex-end; } /* the street level, where our runner stands; shorter (2026-11-30) so Updates fit under it */
   .dispatch .dsp-list--grow:not(.is-all) .dsp-rows > li:nth-child(n+5) { display: none; } /* Updates: four rows; the rest are behind All news */
 }
@@ -4314,6 +4291,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-faces { flex: none; display: flex; }
 .dsp-faces .face { margin-right: -6px; box-shadow: 0 0 0 1px var(--dsp-card); }
 .dsp-clear { margin: 10px 0 0; }
+.dsp-soon { display: block; width: 100%; min-height: 44px; padding: 8px 2px; background: none; border: 0; border-top: 1px solid var(--dsp-hair); color: var(--dsp-amber); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
 
 /* The urgent one: a card that says "Urgent" with an icon (never colour alone), amber edge for the deadline. */
 .dsp-urgent { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 12px; padding: 14px 14px 14px 12px; background: #2a2622; border: 1px solid #4a4038; border-left: 4px solid var(--dsp-amber); color: var(--text); font: inherit; text-align: left; }
@@ -4457,7 +4435,7 @@ html.dispatch { --dsp-red: #cf5450; --dsp-card: #2c2a2d; --dsp-card2: #252326; -
 .dsp-row--news .dsp-row__title { flex: 1 1 0; min-width: 0; }
 .dsp-row__day { font-size: 0.72rem; color: var(--dsp-faint); white-space: nowrap; }
 .dsp-row__prev { flex: 1 0 100%; padding-left: 82px; font-size: 0.82rem; color: var(--dsp-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dsp-tag--crew { color: var(--dsp-teal); } .dsp-tag--scout { color: #b79be0; } .dsp-tag--rumour { color: var(--dsp-amber); }
+.dsp-tag--crew { color: var(--dsp-teal); } .dsp-tag--scout, .dsp-tag--scouting { color: #b79be0; } .dsp-tag--rumour { color: var(--dsp-amber); }
 .dsp-tag--warning { color: var(--dsp-red); } .dsp-tag--finance { color: #7fc47a; } .dsp-tag--job { color: #8fa6c8; } .dsp-tag--report { color: #d6cfd3; }
 /* Read and unread (owner, 2026-12-09: "can the unread on this screen be visually different from read"): an unread row carries a
    teal edge, a faint tint and a small square before its title; a read one steps back (dim title, tag and first line). */
@@ -5856,7 +5834,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
    A hall's own page as an instrument (2026-12-09; owner's pick B of docs/mockups/2026-12-08-hall-page/, with the switcher and Status).
    On Tong's `.jx.tx` look (`.hx-*`): the head (back, the switcher between our halls, the tabs, a status line); the hall's file (its
    district's street full width, 130px, then six readouts); Status (a compact raid, then the buildings as cards beside the ground
-   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), Grow (Expand and Buy as offers); Build keeps
+   outside as short rows), Crew (a card a sleeper, dashed free beds, Move someone in), no Grow tab since 2026-12-28; Build keeps
    the plan and its tools in a panel. At 1440x900 Status fits the first screen.
    --------------------------------------------------------------------------------------------------------------------------------- */
 .hx .hx-back { min-height: var(--tap); padding: 0 14px 0 0; background: none; border: 0; color: var(--dsp-teal); font: 600 0.74rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
@@ -5910,6 +5888,7 @@ button.tx-tr:hover, button.tx-tr:focus-visible { background: rgba(111, 184, 176,
 .hx-card::before { content: ''; position: absolute; left: 12px; right: 26px; top: 0; height: 4px; background: repeating-linear-gradient(90deg, rgba(111, 184, 176, 0.35) 0 1px, transparent 1px 8px); }
 button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in srgb, var(--dsp-teal) 55%, transparent); }
 .hx-card.is-locked { cursor: default; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), #141317; border-style: dashed; }
+.hx-card.is-locked.is-next { cursor: pointer; }
 .hx-card.is-locked .tx-cap { color: #8a8590; }
 .hx-cards > li:has(.is-free) { align-self: start; }
 .hx-card.is-free { cursor: default; border-style: dashed; place-items: center; min-height: 64px; color: #6a6470; background: #141317; }
@@ -5926,11 +5905,12 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .hx-out li.is-locked .tx-cap { color: #8a8590; }
 .hx-out .tx-cap { font-size: 0.92rem; }
 .hx-def { margin: 0; padding: 8px 16px 12px; font-size: 0.8rem; color: var(--muted); }
-/* Grow */
-.hx-offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
-.hx-offer .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hx-offer__act { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 16px 14px; }
-.hx-offer__act p { margin: 0; font-size: 0.84rem; color: var(--muted); max-width: 46ch; }
+/* Buy, by the rent on Status */
+.hx-buy { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--dsp-hair); }
+.hx-buy p { margin: 0; flex: 1 1 240px; font-size: 0.88rem; color: var(--muted); }
+.hx-buy p b { color: var(--text); } .hx-buy p .tx-amber { color: var(--dsp-amber); }
+.hx-build .bsheet .tx-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+.hx-build .bcard.is-next { padding: 0; opacity: 1; }
 /* Build: the plan and its tools, as before, in a panel */
 .hx .hx-build { max-width: none; padding: 0 0 14px; }
 .hx .hx-build .hallpage__cols { padding: 0 14px; }
@@ -5964,6 +5944,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
   .hx-file > .jx-ph { grid-column: 1 / -1; }
   .hx-file .cx-hero, .hx-file .cx-hero:has(.cx-hero__art) { min-height: 104px; padding-top: 8px; }
   .hx-file .cx-hero h2.nomargin { font-size: 1.15rem; }
+  .hx-buy { grid-column: 1 / -1; }
   .hx-file .cx-hero__side, .hx-file .hx-reads .tx-beds, .hx-file .hx-reads .tx-steps { display: none; }
   .hx-file .hx-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 0; border-bottom: 0; border-left: 1px solid var(--dsp-hair); }
   .hx-file .hx-reads .cx-read { padding: 6px 10px; border-left: 1px solid var(--dsp-hair); align-content: center; }
@@ -6302,7 +6283,7 @@ button.rband__h:disabled { cursor: default; }
 /* ---- A building from the side, with its people (2026-12-10; ui/sideview.js, ui/sideart.js, ui/figure.js, ui/figrig.js) ----
    The picture is 1560 units wide; --u is one unit (the scene is a size container). A person is a 0×0 box at their feet (or, lying,
    at their face on the pillow) with the figure's 120 × 210 drawing around it; .pf-hit is the tap target (44px at least). On a
-   phone the scene is drawn about twice the screen's width and scrolls sideways, so the people stay big enough to read. */
+   phone the whole building fits the width, and a tap moves into one room ("One room, close up" below). */
 .sv-wrap { position: relative; margin: 8px 0 6px; }
 .sv-wrap > .sv-scene { margin: 0 auto; }
 .sv-scene { position: relative; width: 100%; aspect-ratio: var(--ar); container-type: inline-size; --u: calc(100cqw / 1560); overflow: hidden; background: #07090d; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
@@ -6343,12 +6324,12 @@ button.rband__h:disabled { cursor: default; }
 .pf-hit { position: absolute; left: 0; top: calc(var(--ft) * var(--u)); transform: translateX(-50%); width: max(44px, calc(70 * var(--u))); height: max(44px, calc(-1 * var(--ft) * var(--u))); padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; }
 .pf.is-lie .pf-hit { top: calc(-50 * var(--u)); left: calc(-30 * var(--u)); transform: none; width: max(44px, calc(210 * var(--u))); height: max(44px, calc(70 * var(--u))); }
 .pf.is-lie.is-left .pf-hit { left: calc(-180 * var(--u)); }
-.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.pf-card { position: absolute; z-index: 5; left: 0; bottom: calc(-1 * var(--ft) * var(--u) + 10px); transform: translateX(var(--cx, -50%)); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 8px; background: rgba(9, 11, 15, 0.95); border: 1px solid var(--accent-2); pointer-events: auto; width: max-content; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
 .pf-card[hidden] { display: none; }
 .pf.is-lie .pf-card { bottom: calc(60 * var(--u) + 10px); }
-.pf-card__t { display: grid; line-height: 1.2; }
+.pf-card__t { display: grid; line-height: 1.2; min-width: 0; }
 .pf-card__t b { font: 700 0.9rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
-.pf-card__t small { color: var(--muted); font-size: 0.76rem; }
+.pf-card__t small { color: var(--muted); font-size: 0.76rem; white-space: normal; }
 .pf.is-hurt .pf-card__t small { color: #ff8aa0; }
 .pf-z { position: absolute; left: calc(14 * var(--u)); top: calc(-64 * var(--u)); color: #9fc3d6; font: 700 max(9px, calc(26 * var(--u))) var(--display); font-style: normal; animation: pf-z 3.2s ease-in-out infinite; pointer-events: none; }
 .pf-z + .pf-z { left: calc(34 * var(--u)); top: calc(-90 * var(--u)); font-size: max(7px, calc(18 * var(--u))); animation-delay: 1.6s; }
@@ -6363,13 +6344,40 @@ button.rband__h:disabled { cursor: default; }
 .sv-who__b small { color: var(--muted); }
 .sv-who .is-hurt small { color: #ff8aa0; }
 .sv-who .is-away { opacity: 0.6; }
-@media (max-width: 699px) {
-  .sv-wrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .sv-scene { width: 190%; }
+/* One room, close up (2026-12-27): on a phone, either way up, the whole building shows and each room is one button with a short name;
+   a tap moves into the room, with its details right under it (beside it on its side). The people are tapped once in a room. */
+.sv-out { display: none; }
+.hx-bph { scroll-margin-top: calc(84px + env(safe-area-inset-top)); }
+.hi-built { margin-top: 4px; }
+@media (max-width: 699px) { .hx-bph .jx-ph__pre { display: none; } }
+@media (min-width: 700px) and (max-width: 1099px) {
+  .hx .hx-build.is-side .hallpage__cols { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 16px; align-items: start; }
+  .hx-build.is-side .hallpage__side > h2:first-child { margin-top: 8px; }
 }
+@media (max-width: 699px), (max-height: 520px) {
+  .sv-room { left: var(--rx) !important; top: var(--ry) !important; width: var(--rw); height: var(--rh); min-height: 44px; margin: 0; padding: 0; text-align: left; font-size: 0; }
+  .sv-room::before { display: none; }
+  .sv-room::after { content: attr(data-short); position: absolute; left: 0; top: 0; padding: 1px 6px 2px; font-size: 12px; line-height: 1.3; letter-spacing: 0.06em; color: #e6f2f0; background: rgba(9, 11, 15, 0.86); }
+  .sv-room.is-empty::after { color: #17100a; background: #f2d541; }
+  .sv-room:focus-visible { outline-offset: -2px; }
+  .sv-fl { display: none; }
+  .sv-wrap:not(.is-in) .pf-hit, .sv-wrap.is-in .is-else .pf-hit, .sv-wrap.is-in .sv-room, .sv-wrap.is-in .sv-pick { visibility: hidden; }
+  .sv-wrap.is-in { display: flow-root; overflow: hidden; overflow: clip; aspect-ratio: 660 / 380; min-height: 0; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+  .sv-wrap.is-in > .sv-scene { width: var(--zw); max-width: none; margin: var(--zt) 0 0 var(--zl); clip-path: none; transform-origin: 0 0; }
+  .sv-wrap.is-in.is-moving > .sv-scene { animation: sv-in 0.32s ease-out; }
+  .sv-out { display: block; position: absolute; z-index: 6; left: 0; top: 0; min-height: 44px; padding: 0 14px; border: 0; background: rgba(9, 11, 15, 0.9); color: var(--accent-2); font: 700 0.86rem var(--display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  .sv-out:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; }
+  .sv-key__who, .sv-wrap.is-in + .sv-key { display: none; }
+}
+@keyframes sv-in { from { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); } }
+@media (prefers-reduced-motion: reduce) { .sv-wrap.is-in.is-moving > .sv-scene { animation: none; } }
 
 /* Save › Credits (2026-12-11): the credit's links in the skin's cyan, not the browser's blue and purple. */
 .credits a, .credits a:visited { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+.credits__licence summary { display: flex; align-items: center; min-height: 44px; font-size: 0.875rem; color: var(--accent-2); cursor: pointer; }
+.credits__licence summary::before { content: '›'; margin-right: 8px; }
+.credits__licence[open] summary::before { transform: rotate(90deg); }
+.credits__licence pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 0.8rem; color: var(--muted); }
 
 /* Tap to skip (2026-12-12): a quiet hint in the face-off's corner; a tap on the map ends the face-off and the hold (ui/watch.js skipWait). */
 .duel__skip { position: absolute; right: 10px; bottom: 8px; color: var(--muted); font: 600 0.62rem var(--display); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
@@ -6672,9 +6680,25 @@ button.rband__h:disabled { cursor: default; }
 .siteplan--street .tm-labels .sp-label { transition: opacity 0.25s; } .siteplan--street .tm-labels .is-out { opacity: 0; }
 .tm-name { font: 700 6px var(--display); } .tm-name--big { font-size: 9px; letter-spacing: 0.06em; }
 .siteplan--street .sp-stops { transition: opacity 0.3s; } .siteplan--street.is-fight .sp-stops { opacity: 0.25; } .siteplan--street .sp-stops--behind { opacity: 0.55; pointer-events: none; } .siteplan--street.is-fight .sp-stops--behind { opacity: 0; } .siteplan--street.is-fight .sp-sight { opacity: 0.5; }
-.siteplan--street .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
-.siteplan--street .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--street .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
+.siteplan--tilt .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
+.siteplan--tilt .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--tilt .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
 .siteplan--street .sp-enemy .sp-hp { translate: 0 2px; }
+/* A run's moments acted out on a floor (2026-12-28, ui/runscenes.js): torches, the camera on the wall, and the dice as a tag over whoever rolls. */
+.rs-lights, .rs-props { pointer-events: none; } .siteplan.is-fight :is(.rs-lights, .rs-props) { display: none; }
+.rs-beam { color: #ffe3a0; } .rs-beam--cold { color: #7fe6ff; } .rs-beam--bad { color: #ff4d5e; } .rs-beam--off { color: #4b5d7a; }
+.rs-beam stop { stop-color: currentColor; transition: stop-color 0.2s; }
+.rs-cam__arm { stroke: #8995aa; stroke-width: 1.4; } .rs-cam__foot { fill: #343c4b; } .rs-cam__box { fill: #c4cad3; stroke: #0b0d11; stroke-width: 0.6; } .rs-cam__lens { fill: #0b0d11; }
+.rs-cam__led { fill: var(--accent-2); } .rs-cam.is-looped .rs-cam__led { fill: #4b5d7a; } .rs-cam.is-caught .rs-cam__led { fill: var(--danger); }
+.siteplan--tilt .rs-spot { fill: var(--danger); font: 700 13px var(--display); stroke: #0b0d11; stroke-width: 2.6px; paint-order: stroke; text-anchor: middle; }
+.rs-tag { position: absolute; left: 0; top: 0; z-index: 4; display: grid; justify-items: center; gap: 1px; padding: 5px 10px 6px; background: rgba(9, 12, 18, 0.94); border: 1px solid #2a3140; border-top: 2px solid var(--accent-2); color: var(--text); font: 600 0.8rem var(--display); letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; transition: opacity 0.18s; }
+.rs-tag__row { display: flex; align-items: center; gap: 0; }
+.rs-tag__die { min-width: 1.5em; font-size: 1.35rem; line-height: 1.1; text-align: center; color: var(--muted); }
+.rs-tag__end { display: none; margin-left: 6px; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.rs-tag.is-landed .rs-tag__end { display: inline; }
+.rs-tag.is-win { border-top-color: var(--accent-2); } .rs-tag.is-win .rs-tag__row > * { color: var(--accent-2); }
+.rs-tag.is-lose { border-top-color: var(--danger); } .rs-tag.is-lose .rs-tag__row > * { color: #ff8a98; }
+.rs-tag.is-out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-beam stop { transition: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }
@@ -6687,23 +6711,14 @@ button.rband__h:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .tm-fly, .tm-beacon rect { animation: none; } .tm-fly--shade { display: none; } .tm-fly:nth-of-type(odd) { transform: translateX(80px); } .tm-fly { transform: translateX(250px); } }
 
 /* ---------------------------------------------------------------------------------------------------------
-   One main thing a screen: Today and Tong (2026-12-22; docs/mockups/2026-12-22-today-tong/). The home district's picture tops both
-   (.dsp-sky, .tx-hero); the red frame is only for what waits on an answer; the other panels are plain boxes.
+   One main thing a screen: Today and Tong (2026-12-22; docs/mockups/2026-12-22-today-tong/). The home district's picture tops Tong
+   (.tx-hero; Today's went 2026-12-29, the top bar has the week); the red frame is only for what waits on an answer; the other panels are plain boxes.
    --------------------------------------------------------------------------------------------------------- */
-.dsp-sky, .tx-hero { position: relative; overflow: hidden; }
-.dsp-sky { order: 1; display: grid; align-content: end; gap: 6px; min-height: 176px; padding: 14px 16px 0; border: 1px solid #26252b; }
-.dsp-sky__art, .tx-hero__art { position: absolute; inset: 0; overflow: hidden; }
-.dsp-sky__art > *, .tx-hero__art > * { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; filter: brightness(1.75) saturate(1.35); }
-.dsp-sky::after, .tx-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 0%, #0a0b0e26 38%, #0a0b0edb 68%, #0a0b0ef5 100%); }
-.dsp-sky > :not(.dsp-sky__art), .tx-hero > :not(.tx-hero__art) { position: relative; z-index: 1; }
-.dispatch .dsp-sky .dsp-head { order: 0; flex-wrap: wrap; gap: 2px 12px; }
-.dsp-sky__place { margin: 0; font: 700 1.7rem/1.15 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px #000; }
-.dispatch .dsp-sky .dsp-status { flex: 0 1 auto; min-width: 0; color: #d8d2d8; font-size: 0.95rem; text-shadow: 0 1px 6px #000; }
-.dispatch .dsp-sky .dsp-head__caption { color: #d8d2d8; text-shadow: 0 1px 6px #000; }
-.dsp-sky .dsp-days { border-top-color: #ffffff2e; border-bottom: 0; }
-.dsp-sky .dsp-day__d { color: #cfc9d0; } .dsp-sky .dsp-day__n { color: #a39ca9; }
-.dsp-sky .dsp-day.is-home .dsp-day__w { color: #c3bcc5; } .dsp-sky .dsp-day.is-danger .dsp-day__w { color: #ff8a7e; }
-.dsp-sky:has(.dsp-billpop) { overflow: visible; z-index: 5; } /* the opened bill hangs below the picture */
+.tx-hero { position: relative; overflow: hidden; }
+.tx-hero__art { position: absolute; inset: 0; overflow: hidden; }
+.tx-hero__art > * { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; filter: brightness(1.75) saturate(1.35); }
+.tx-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 0%, #0a0b0e26 38%, #0a0b0edb 68%, #0a0b0ef5 100%); }
+.tx-hero > :not(.tx-hero__art) { position: relative; z-index: 1; }
 
 .dispatch .dfeed { background: #131217; border-color: #26252b; clip-path: none; }
 .dispatch .dfeed::before, .dispatch .dfeed::after { display: none; }
@@ -6747,17 +6762,33 @@ button.tx-hero__table { cursor: pointer; }
   .tx-lockrow { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 8px 14px; } .tx-lockrow .lmk { grid-row: 1 / 3; } .tx-lockrow .tx-why { grid-column: 2 / -1; text-align: left; }
 }
 .tx-bill { padding: 14px 16px; border: 1px solid #26252b; background: #131217; }
-.tx-bill h2 { margin: 0 0 6px; } .tx-bill h2::after { display: none; }
 .tx-bill p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 7px 0; border-top: 1px solid #222126; color: var(--muted); }
 .tx-bill b { font: 700 1.05rem var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
 .tx-bill .tx-bill__sum { color: var(--text); } .tx-bill .tx-bill__sum b { font-size: 1.25rem; color: #e2b257; }
-.tx-bill .tx-bill__note { padding: 0; border: 0; font-size: 0.86rem; } .tx-bill .tx-bill__note.tx-red { color: #e8766b; }
+
+/* How we stand (2026-12-28, ui/tongstand.js): four lines across, two by two on a tablet or a phone on its side, a list on a phone. */
+.ts { container: ts / inline-size; } .tx--tong .ts .jx-ph__pre { color: #e8e4e6; }
+.ts-lines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: #26252b; }
+.ts-lines > li { display: grid; background: #131217; }
+.ts-line { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 14px 10px 13px; border: 0; border-left: 3px solid #3d6f6a; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ts-line:hover, .ts-line:focus-visible { background: rgba(111, 184, 176, 0.07); }
+.ts-line.is-warn { border-left-color: var(--dsp-amber); } .ts-line.is-bad { border-left-color: #e8766b; } .ts-line.is-bad b { color: #ff9a8e; }
+.ts-line__t { flex: 1; min-width: 0; display: grid; gap: 3px; } .ts-line b { font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; } .ts-line small { font-size: 0.82rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.ts-line__go { flex: none; width: 12px; text-align: center; color: var(--dsp-teal); font-size: 1.05rem; }
+.ts .tx-bill { border-width: 1px 0 0; padding: 4px 16px 10px; } .ts .tx-bill p:first-child { border-top: 0; }
+@container ts (max-width: 1000px) { .ts-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ts-lines > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@container ts (max-width: 520px) { .ts-lines { grid-template-columns: minmax(0, 1fr); } .ts-line { min-height: 58px; padding: 8px 14px 8px 11px; } }
+@container ts (min-width: 700px) { .ts .tx-bill { display: flex; justify-content: flex-end; gap: 10px 32px; padding: 10px 16px; } .ts .tx-bill p { border: 0; padding: 0; gap: 10px; } }
+@container ts (min-width: 1000.1px) { .ts-lines:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* a hall in the list: its own building, small */
+.ts-pic { display: block; width: 128px; height: 96px; object-fit: cover; border: 1px solid #2f2d35; background: #0a0b0e; } .ts-pic.is-raid { border-color: #e8766b; }
+.tx-th--ours, .tx-tbl--ours .tx-tr { grid-template-columns: 128px minmax(0, 1fr) 150px 40px 110px 130px 16px; gap: 16px; }
+@container txl (max-width: 760px) { .tx-tbl--ours .tx-tr { grid-template-columns: 104px minmax(0, 1fr) auto; grid-template-areas: 'm n go' 'r r r'; gap: 8px 12px; } .tx-tbl--ours .ts-pic { grid-area: m; align-self: start; width: 104px; height: 78px; } }
 
 /* A phone: the picture is a strip and the words start under it, however many lines they take; an open message drops it. */
 @media (max-width: 699px) and (min-height: 520.1px) {
-  .dsp-sky__art, .tx-hero__art { inset: 0 0 auto; height: 112px; } .dsp-sky__art > *, .tx-hero__art > * { height: 165%; }
-  .dsp-sky::after, .tx-hero::after { bottom: auto; height: 113px; background: linear-gradient(180deg, transparent 0%, #0a0b0e1a 40%, #0a0b0ee0 74%, #0a0b0e 100%); }
-  .dsp-sky { min-height: 0; padding: 60px 10px 0; } .dsp-sky__place { font-size: 1.4rem; }
+  .tx-hero__art { inset: 0 0 auto; height: 112px; } .tx-hero__art > * { height: 165%; }
+  .tx-hero::after { bottom: auto; height: 113px; background: linear-gradient(180deg, transparent 0%, #0a0b0e1a 40%, #0a0b0ee0 74%, #0a0b0e 100%); }
   .tx-hero, .tx--armoury .tx-hero, .tx--office .tx-hero { min-height: 0; padding: 58px 14px 12px; } .tx-hero__name { font-size: 1.7rem; }
 }
 @media (max-width: 699px) {
@@ -6766,13 +6797,11 @@ button.tx-hero__table { cursor: pointer; }
   .tx-alert { gap: 10px; padding: 10px 12px; } .tx-alert .lmk { display: none; }
 }
 @media (max-width: 639px), (max-width: 899px) and (min-height: 520.1px) {
-  .has-open .dsp-sky { min-height: 0; padding-top: 0; } .has-open :is(.dsp-sky__art, .dsp-head) { display: none; }
 }
 /* A phone on its side: short, so both are a band. */
 @media (max-height: 520px) {
-  .dsp-sky { min-height: 104px; padding-top: 8px; } .dsp-sky__place { font-size: 1.3rem; }
   .tx-hero, .tx--armoury .tx-hero, .tx--office .tx-hero { min-height: 92px; padding: 10px 14px; } .tx-hero__name { font-size: 1.5rem; }
-  .dsp-sky::after, .tx-hero::after { background: linear-gradient(180deg, #0a0b0e66 0%, #0a0b0ec7 40%, #0a0b0ee6 100%); }
+  .tx-hero::after { background: linear-gradient(180deg, #0a0b0e66 0%, #0a0b0ec7 40%, #0a0b0ee6 100%); }
 }
 
 /* The one against one on a roof, side on (ui/roofduel.js, 2026-12-23): over the whole page. The figures are the game's own (ui/figure.js),
@@ -6861,3 +6890,25 @@ button.tx-hero__table { cursor: pointer; }
 .is-spotted > .jrd__beam { animation: jrd-beam 1.7s ease-in-out; }
 @keyframes jrd-beam { 0% { opacity: 0; transform: translateX(90%); } 30% { opacity: 1; } 60% { opacity: 1; transform: translateX(-10%); } 100% { opacity: 0; transform: translateX(-90%); } }
 @media (prefers-reduced-motion: reduce) { .is-spotted > .jrd__beam { animation: none; } }
+
+/* Save › Look, seen before it is picked (2026-12-27, ui/lookpreviews.js): a picture on each choice, and a sheet that flips between them bigger. */
+.lookpick, .looksheet__tabs { grid-template-columns: 1fr 1fr; }
+.lookpick--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lookpic { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #0b0d11; border: 1px solid var(--line); }
+.lookpick .seg { align-content: start; padding: 6px 6px 10px; }
+.lookpick .seg .lookpic { max-width: 240px; margin-bottom: 6px; }
+.lookpick .seg.is-on .lookpic { border-color: var(--accent-2); }
+.looksheet { max-height: 94dvh; }
+.looksheet.is-still { animation: none; }
+.looksheet__body { display: grid; gap: 12px; }
+.looksheet .lookpic { width: auto; max-width: 100%; height: min(54dvh, 600px); margin: 0 auto; }
+.looksheet__tabs .seg { min-height: 48px; padding: 6px 8px; align-content: center; text-align: center; }
+.looksheet__says { margin: 10px 0; min-height: 2.9em; }
+.looksheet__side .btn { width: 100%; }
+@media (min-width: 640px) { .lookpick { max-width: 560px; } .looksheet__body { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; } .looksheet .lookpic { height: min(66dvh, 600px); } }
+@media (min-width: 640px) { .sheet.looksheet > * { max-width: 760px; } .looksheet__tabs { grid-template-columns: 1fr; } }
+@media (max-height: 480px) { .lookpick .seg .lookpic { max-width: 130px; } .looksheet__tabs { gap: 5px; } .looksheet__tabs .seg { min-height: 44px; padding: 3px 10px; } .looksheet__says { margin: 6px 0; min-height: 0; } .looksheet .lookpic { height: 72dvh; } }
+
+/* Said under the map when small people were too much for this device (2026-12-28, ui/fightlook.js). */
+.watch__slow { margin: 8px 0; padding: 8px 12px; border-left: 2px solid var(--warn); background: #16181f; font-size: 0.9rem; }
+.watch__slow[hidden] { display: none; }

@@ -45,9 +45,9 @@ export function putRoom(hall, kind, part, slot, extra = {}) {
 /**
  * Lay beds in a hall (mutates it): into a dorm with fewer than 4 first, else a new dorm in a free slot. With `prefer`
  * (a building just taken), that building first, a new dorm there before a small one elsewhere is made up, so a building
- * comes with its own place to sleep. Returns the beds that found no room (none unless every slot is taken).
+ * comes with its own place to sleep. A new dorm goes in the slot `want` ({ part, slot }) while it is free. Returns the beds that found no room (none unless every slot is taken).
  */
-export function layBeds(hall, n, prefer = null) {
+export function layBeds(hall, n, prefer = null, want = null) {
   hall.rooms = hall.rooms ?? [];
   const parts = buildingParts(hall).map((p) => p.id);
   const small = (list) => list.flatMap((p) => roomsIn(hall, p)).find((r) => r.kind === 'dorm' && r.beds < ROOMS.dormBeds);
@@ -59,7 +59,7 @@ export function layBeds(hall, n, prefer = null) {
     const fresh = !dorm && slotIn(here);
     const into = dorm ?? (fresh ? null : small(parts));
     if (into) { const add = Math.min(left, ROOMS.dormBeds - into.beds); into.beds += add; left -= add; continue; }
-    const at = fresh || slotIn(parts);
+    const at = fresh || (want && freeSlots(hall, want.part).includes(want.slot) ? [want.part, want.slot] : slotIn(parts));
     if (!at) break;
     const add = Math.min(left, ROOMS.dormBeds);
     putRoom(hall, 'dorm', at[0], at[1], { beds: add, tier: 0 });

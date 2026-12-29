@@ -3,12 +3,13 @@
 // the big one's risk). Planned on the side plan's home (V.sidePlan.expGoal), like posts.
 
 import { keyBtn } from './keybtn.js';
-import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS } from '../data/expeditions.js';
+import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
 import { expeditionsOut, expeditionOdds, canSend, foeCount } from '../core/expeditions.js';
 import { availability } from '../core/crew.js';
 import { statIcon } from './icons.js';
 import { esc, infoButton, infoText, face, statName, districtName, statusChip, riskBadge } from './shared.js';
 import { state, backLabel, V } from './view.js';
+import { NAMES } from '../config/names.js';
 import { outRows, tripRow } from './outrows.js';
 
 const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
@@ -40,8 +41,9 @@ export function renderExpeditionPlan() {
   const p = V.sidePlan;
   const g = GOALS[p.expGoal];
   const picked = ops(p.crew);
-  const odds = picked.length ? expeditionOdds(state, p.expGoal, p.crew, p.district) : null;
-  const can = canSend(state, p.expGoal, p.district, p.crew);
+  const odds = picked.length ? expeditionOdds(state, p.expGoal, p.crew, p.district, p.place) : null;
+  const can = canSend(state, p.expGoal, p.district, p.crew, p.place);
+  const there = EXPEDITION_PLACES[p.place];
   const shown = ['combat', ...g.stats.filter((st) => st !== 'combat')]; // a journey is fights first
   const fit = (op) => 2 * Math.max(op.stats.combat ?? 0, op.stats.closeCombat ?? 0) + g.stats.reduce((n, st) => n + (op.stats[st] ?? 0), 0) / g.stats.length;
   const bench = state.crew.filter((op) => !op.freelance && !p.crew.includes(op.id)).sort((a, b) => fit(b) - fit(a));
@@ -59,8 +61,10 @@ export function renderExpeditionPlan() {
       </div>
       <h2>Where</h2>
       <div class="expwhere" role="group" aria-label="District">
-        ${EXPEDITION_DISTRICTS.map((d) => `<button class="seg ${p.district === d ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(d)}" aria-pressed="${p.district === d}">${esc(districtName(d))}</button>`).join('')}
+        ${EXPEDITION_DISTRICTS.map((d) => `<button class="seg ${!there && p.district === d ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(d)}" aria-pressed="${!there && p.district === d}">${esc(districtName(d))}</button>`).join('')}
+        ${Object.keys(EXPEDITION_PLACES).map((id) => `<button class="seg ${p.place === id ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(id)}" aria-pressed="${p.place === id}">${esc(NAMES.places[id])}</button>`).join('')}
       </div>
+      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>` : ''}
       ${odds ? `<h2>The road</h2>
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? foeCount(f) : ''}</li>`; }).join('')}

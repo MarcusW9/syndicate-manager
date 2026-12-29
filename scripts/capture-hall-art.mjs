@@ -45,7 +45,7 @@ try {
     for (const [name, st] of [['empty', empty], ['raid', raid]]) {
       await load(p, st);
       await tap(p, '[data-action="nav"][data-id="tong"]'); await p.waitForTimeout(300);
-      await tap(p, '[data-action="hall-page"][data-id="oldTown"]'); await p.waitForTimeout(500);
+      await tap(p, '.tx-tr[data-action="hall-page"][data-id="oldTown"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: `${out}/${tag}-${name}-hall.png`, fullPage: tag === '390' });
       if (name === 'raid' && await p.locator('[data-action="hall-building"]').count()) {
         await tap(p, '[data-action="hall-building"][data-id="room"]'); await p.waitForTimeout(400);

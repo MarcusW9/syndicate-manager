@@ -333,11 +333,11 @@ export function upgradeDorm(prev, district, roomId) {
 }
 
 /** Buy the extra bunks: two more beds, into a small dorm or a new one. Returns the new state, or prev. */
-export function addBeds(prev, district) {
+export function addBeds(prev, district, want = null) {
   if (!canAddBeds(prev, district).ok) return prev;
   const state = copyState(prev);
   const h = hallIn(state, district);
-  layBeds(h, ROOMS.extraBeds);
+  layBeds(h, ROOMS.extraBeds, null, want);
   h.extraBeds = true;
   moveCash(state, -ROOMS.extraCost, 'Built: two more bunks');
   syncHalls(state); // the beds count in the roster limit
