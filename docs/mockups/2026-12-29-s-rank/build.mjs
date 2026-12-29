@@ -1,6 +1,6 @@
 // Mockup (2026-12-29): ranks by ability, a level, and a combat power that only S-ranks have. Drawn on the real game's pages and its rooftop
 // fight (nothing in src/ changes). Levels, combat powers and the odds are SAMPLES: the game has none of the first two yet.
-//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film]   (--film also makes moment.mp4; needs ffmpeg)
+//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film]   (--film also makes moment-full-body.mp4; needs ffmpeg)
 import { createNewGame } from '../../../src/core/state.js';
 import { ensureRecord } from '../../../src/core/record.js';
 import { dossierOf } from '../../../src/core/dossier.js';
@@ -68,6 +68,13 @@ const CSS = `
 .sm-txt .sm-say { max-width: 330px; margin-top: 8px; font: 400 1rem/1.4 var(--body, system-ui); animation-delay: 3.3s; } .sm-txt button { font-size: 1.15rem; min-height: 52px; width: 100%; max-width: 360px; margin-top: auto; animation-delay: 3.5s; }
 @media (orientation: landscape) and (max-height: 500px) { .sm-rays, .sm-face { left: 27%; top: 54% } .sm-big { left: calc(27% + 34px); top: calc(54% - 172px) } .sm-txt { left: 50%; top: 0; justify-content: center; background: none; padding: 16px 24px } .sm-txt h2 { font-size: 1.9rem } .sm-cp { margin-top: 12px } .sm-cp b { font-size: 3.2rem } .sm-txt button { margin-top: 14px } }
 
+.sm-hero { position: absolute; z-index: 1; left: 50%; top: 18px; width: 350px; height: 520px; margin-left: -186px; animation: sm-face .5s .1s both; } .sm-hero > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sm--full .sm-big { z-index: 0; left: 0; right: 0; width: auto; top: -2px; padding: 60px 0; font-size: 640px; line-height: 420px; -webkit-text-stroke: 0; } .sm--full .sm-new { color: #0000; background: linear-gradient(#d2b02a, #7a6212); -webkit-background-clip: text; background-clip: text; } .sm--full .sm-old { color: #2f5552; } .sm--full .sm-rays { top: 33%; }
+.sm--full .sm-txt { z-index: 2; top: 520px; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(#07060a00, #07060a 34px); } .sm--full .sm-txt h2 { font-size: 2.1rem } .sm--full .sm-cp { margin-top: 10px } .sm--full .sm-cp b { font-size: 3.7rem } .sm--full .sm-say { display: none }
+.sm--full .hx-holo { animation: hx 1s 1.5s both; } @keyframes hx { 0%, 30% { opacity: 0 } 40% { opacity: 1 } 55% { opacity: .3 } 70%, 100% { opacity: 1 } }
+.sm-fig svg { position: absolute; left: calc(50% - 150px); top: -6px; width: 300px; height: 525px; overflow: visible; } .sm-fig :is(.rb, .sf, .pf-blanket, .pf-shadow, .pf-face-shut) { display: none; }
+@media (orientation: landscape) and (max-height: 500px) { .sm--full .sm-hero { left: 27%; top: 8px; width: 252px; height: 374px; margin-left: -134px } .sm--full .sm-big { left: 0; right: 46%; top: -30px; font-size: 470px; line-height: 320px } .sm--full .sm-txt { top: 0; background: none } }
+
 .sv .rd-hud, .sv .rd-ctl button { display: none; } .sv .rd-stage::after { height: 0 !important; }
 .sv-top { position: absolute; z-index: 6; inset: 0 0 auto; height: 53%; min-height: 292px; font-family: var(--display); }
 .sv-half { position: absolute; inset: 0; background: linear-gradient(160deg, #11474b, #0a1430 75%); clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%); } .sv-half.is-b { background: linear-gradient(200deg, #5c1730, #1a0c26 75%); clip-path: polygon(57% 0, 100% 0, 100% 100%, 43% 100%); }
@@ -96,11 +103,19 @@ const patchPage = ({ S, sheet, el }) => {
     <div class="sr-steps">${step('D', 'under 12')}${step('C', '12-14')}${step('B', '15-16', true)}${step('A', '17-18')}${step('S', '19+')}</div>
     <div class="sr-next"><strong>Two ways to A-rank</strong>Raise Shooting to 17, or raise Hacking to 15.</div></div>`));
 };
-const patchMoment = async ({ op, el }) => {
+const patchMoment = async ({ op, el, full }) => { // full: 'drawn' (hero.js) or 'fight' (the body the fights use)
   el = eval(el); const { portrait } = await import('/src/ui/art.js');
-  document.body.append(el(`<div class="sm" role="dialog"><div class="sm-rays"></div><div class="sm-big sm-old">A</div><div class="sm-big sm-new">S</div><div class="sm-face"><div>${portrait(op, { size: 224 })}</div></div>
+  let pic = `<div class="sm-face"><div>${portrait(op, { size: 224 })}</div></div>`;
+  if (full === 'drawn') pic = `<div class="sm-hero">${(await import('/docs/mockups/2026-12-29-s-rank/hero.js')).hero(op)}</div>`;
+  if (full === 'fight') pic = '<div class="sm-hero sm-fig"></div>';
+  document.body.append(el(`<div class="sm ${full ? 'sm--full' : ''}" role="dialog"><div class="sm-rays"></div><div class="sm-big sm-old">A</div><div class="sm-big sm-new">S</div>${pic}
     <div class="sm-txt"><h2>Trigger is <em>S-rank</em></h2><p>Combat hacker · Shooting 18, Hacking 18</p><div class="sm-cp"><small>Combat power</small><b>0</b></div>
       <p class="sm-say">Only S-rank fighters have a combat power, and Trigger's can keep climbing.</p><button class="tx-btn tx-btn--red">Continue</button></div><div class="sm-flash"></div></div>`));
+  if (full === 'fight') {
+    const [{ RoofFighter }, { figure }, { heldArt }] = await Promise.all([import('/src/ui/roofrig.js'), import('/src/ui/figure.js'), import('/src/ui/roofduel.js')]);
+    const box = document.querySelector('.sm-fig'); const f = new RoofFighter(box, figure(op, { id: 'smf', build: 'sd', style: 'cool' }), 'pistol', heldArt('pistol', op)); window.fig = f;
+    for (let i = 0; i < 40; i++) f.update(1 / 60, 0.3); f.apply();
+  }
   const anims = document.querySelector('.sm').getAnimations({ subtree: true }); anims.forEach((a) => a.pause()); await Promise.all(anims.map((a) => a.ready));
   window.at = (ms) => { // the whole moment at a time, so a still and the film are the same thing
     anims.forEach((a) => { a.currentTime = ms; });
@@ -136,18 +151,23 @@ try {
     why: async (vp, tag) => { const p = await open(B, vp, true); await p.evaluate(patchPage, { S: false, sheet: true, el }); await snap(p, `1-b-rank-tapped${tag}`); await p.close(); },
     s: async (vp, tag) => { const p = await open(S, vp, true); await p.evaluate(patchPage, { S: true, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `2-s-rank-page${tag}`); await p.close(); },
     moment: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el }); await p.evaluate(() => at(4400)); await snap(p, `2-moment${tag}`); await p.close(); },
+    drawn: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el, full: 'drawn' }); await p.evaluate(() => at(4400)); await snap(p, `4-full-drawn${tag}`); await p.close(); },
+    fight: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el, full: 'fight' }); await p.evaluate(() => at(4400)); await snap(p, `4-full-fight${tag}`); await p.close(); },
     face: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchFace, { o: face, el }); await p.waitForTimeout(900); await snap(p, `3-face-off${tag}`); await p.close(); },
   };
-  const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape']];
+  const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.drawn, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape']];
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [f, ...a] = jobs.shift(); await f(...a); } }));
   if (film) {
     const dir = mkdtempSync(join(tmpdir(), 'moment-')), FPS = 30, N = 150, frames = Array.from({ length: N }, (_, i) => i);
-    await Promise.all([0, 1, 2].map(async () => { const p = await open(S, tall, false); await p.evaluate(patchMoment, { op: S.op, el }); while (frames.length) { const i = frames.shift(); await p.evaluate((t) => at(t), (i * 1000) / FPS); await p.screenshot({ path: join(dir, `${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 90 }); } await p.close(); }));
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${here}moment.mp4`]); rmSync(dir, { recursive: true });
+    await Promise.all([0, 1, 2].map(async () => { const p = await open(S, tall, false); await p.evaluate(patchMoment, { op: S.op, el, full: 'drawn' }); while (frames.length) { const i = frames.shift(); await p.evaluate((t) => at(t), (i * 1000) / FPS); await p.screenshot({ path: join(dir, `${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 90 }); } await p.close(); }));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${here}moment-full-body.mp4`]); rmSync(dir, { recursive: true });
   }
   const img = (f) => `data:image/png;base64,${readFileSync(`${here}shots/${f}.png`).toString('base64')}`;
-  const p = await br.newPage({ viewport: { width: 5 * 414 + 24, height: 600 }, deviceScaleFactor: 1.5 });
-  const figs = [['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']];
-  await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 20px system-ui"><div style="display:grid;grid-template-columns:repeat(5,390px);gap:24px">${figs.map(([t, f]) => `<figure style="margin:0"><figcaption style="margin-bottom:10px">${t}</figcaption><img src="${img(f)}" style="width:100%;display:block"></figure>`).join('')}</div>`);
-  await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet.png`, fullPage: true });
+  const sheet = async (figs, out) => {
+    const p = await br.newPage({ viewport: { width: figs.length * 414 + 24, height: 600 }, deviceScaleFactor: 1.5 });
+    await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 20px system-ui"><div style="display:grid;grid-template-columns:repeat(${figs.length},390px);gap:24px">${figs.map(([t, f]) => `<figure style="margin:0"><figcaption style="margin-bottom:10px">${t}</figcaption><img src="${img(f)}" style="width:100%;display:block"></figure>`).join('')}</div>`);
+    await p.waitForTimeout(300); await p.screenshot({ path: `${here}${out}`, fullPage: true }); await p.close();
+  };
+  await sheet([['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']], 'sheet.png');
+  await sheet([['Before: the portrait', '2-moment'], ['A · A full body drawn for it', '4-full-drawn'], ['B · The body the fights use', '4-full-fight']], 'sheet-full-body.png');
 } finally { await br.close(); process.kill(-srv.pid); }
