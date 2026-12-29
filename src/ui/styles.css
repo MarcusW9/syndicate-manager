@@ -6699,6 +6699,7 @@ button.rband__h:disabled { cursor: default; }
 .rs-tag.is-landed .rs-tag__end { display: inline; }
 .rs-tag.is-win { border-top-color: var(--accent-2); } .rs-tag.is-win .rs-tag__row > * { color: var(--accent-2); }
 .rs-tag.is-lose { border-top-color: var(--danger); } .rs-tag.is-lose .rs-tag__row > * { color: #ff8a98; }
+.rs-tag__saved { color: var(--warn); font-weight: 700; font-size: 0.95rem; } .rs-tag.is-saved { border-top-color: var(--warn); } .rs-tag.is-saved .rs-tag__row > * { color: #ff8a98; }
 .rs-tag.is-out { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .rs-tag, .rs-dusk, .rs-beam stop { transition: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */

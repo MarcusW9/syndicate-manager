@@ -101,6 +101,8 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
     die.textContent = String(d.die); node.classList.add('is-landed', d.success ? 'is-win' : 'is-lose'); put();
     if (reduced()) await hold(me, 1000);
   }
+  /** A miss that a teammate or overwatch turned around: the tag keeps the miss and says who saved it. */
+  const saved = (d) => { if (!tag || !d?.saver) return; const n = document.createElement('span'); n.className = 'rs-tag__saved'; n.textContent = `Saved by ${d.saver}`; tag.node.append(n); tag.node.classList.replace('is-lose', 'is-saved'); tag.node.setAttribute('aria-label', `${duelLabel(d)}, saved by ${d.saver}`); put(); };
   const untag = () => { const t = tag; tag = null; if (!t) return; t.node.classList.add('is-out'); setTimeout(() => t.node.remove(), reduced() ? 0 : 200); };
 
   // ---- time: in short slices, so a tap ends it. rest: something is moving (nothing to wait for with reduced motion); hold: something to read.
@@ -194,7 +196,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
           const by = cue.save.by, p = bodies.spot(by), to = besideSpot(plan, target, p.at, 12);
           await rest(me, walk(by, wayTo(plan, p.at, to), 1.25)); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
         }
-        if (cue.save.success) { if (main && c.kind !== 'passer') drop(main); foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); await rest(me, 420); }
+        if (cue.save.success) { if (main && c.kind !== 'passer') drop(main); foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); saved(duel); await hold(me, 1100); }
       }
       if (!cue.save?.success) {
         if (face) { bodies.swing(main.id, id); await rest(me, 170); bodies.hit(id, target); }

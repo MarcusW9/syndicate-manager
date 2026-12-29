@@ -71,7 +71,7 @@ export function duelFor(item, ops, seed = '') {
     ? { ...f, op: { id: `foe-${seed}-${id}`, handle: f.name, name: NAMES[f.who][hash(`${seed}|${id}`) % NAMES[f.who].length], age: 28 + (hash(`${id}|${seed}`) % 25) } }
     : f;
   const { die, value, need, stat } = r.roll;
-  return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger };
+  return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger, saver: item.cue?.save?.success ? ops(item.cue.save.by)?.handle ?? 'overwatch' : null }; // saver: who turned a miss around
 }
 
 /** The roll in words, for a screen reader (the face-off here and the tag of ui/runscenes.js). */
