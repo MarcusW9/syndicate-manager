@@ -107,7 +107,7 @@ export function onClick(e) {
       const d = V.hallPage, h = hallIn(state, d);
       if (!h || !canAddFloor(state, d, id).ok) break;
       const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
-      if (!confirm(`Add a ${floorName(floorsOf(h, id) + floorUp(d, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      if (!confirm(`Add a ${floorName(floorsOf(h, id) + floorUp(d, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? You get two more rooms, and the rent stays the same.`)) break;
       const next = addFloor(state, d, id);
       if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
       return setState(next);

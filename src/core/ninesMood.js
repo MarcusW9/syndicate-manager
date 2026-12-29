@@ -89,9 +89,11 @@ export function answerMeeting(prev, id, choice) {
   return state;
 }
 
-/** What they do on the day: what was said if it can still be done, or their own way. The word is last night's, as the page showed it: today's drift is taken back. */
+/** Last night's word, which is what the page showed: today's drift taken back. */
+export const lastWord = (state) => { const m = moodOf(state); return wordOf(m + Math.sign(m) * MOOD.drift); };
+/** What they do on the day: what was said if it can still be done, or their own way, by last night's word. */
 export function answerFor(state, e, kind, day) {
-  const m = moodOf(state), choices = choicesFor(state, e, kind, wordOf(m + Math.sign(m) * MOOD.drift)), said = e.answers?.[day];
+  const choices = choicesFor(state, e, kind, lastWord(state)), said = e.answers?.[day];
   return choices.find((c) => c.id === said && !c.short) ?? choices[0];
 }
 

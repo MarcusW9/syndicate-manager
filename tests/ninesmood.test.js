@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
-import { sendExpedition, expeditionById, edgeOf, nextFight, EXPEDITION_RESOLVER } from '../src/core/expeditions.js';
+import { sendExpedition, expeditionById, edgeOf, nextFight, stripCount, EXPEDITION_RESOLVER } from '../src/core/expeditions.js';
 import { copyState } from '../src/core/copy.js';
 import { chooseTurn, crossingAhead } from '../src/core/ninesMaze.js';
 import { answerMeeting, choicesFor, drifted, feel, helpersFor, meetingAhead, moodWord, neighbour, shopTalk, tollOf, wordOf } from '../src/core/ninesMood.js';
@@ -166,4 +166,19 @@ test('shop talk: every shop with people has words, short enough to read at a run
     if (t) { spoke += 1; assert.ok(TALK[word].includes(t) || t === SHOP_TALK.barber[word]); }
   }
   assert.ok(spoke > 80, `mostly somebody speaks (${spoke} of 120)`);
+});
+
+test('the page keeps its word: the feeling shown the evening before is the one at the big fight, and the strip counts the extra enemy', () => {
+  for (const [mood, word] of [[MOOD.word, 'side'], [-MOOD.word, 'against']]) {
+    let tried = 0;
+    for (let seed = 1; seed <= 30 && tried < 5; seed++) {
+      let s = send(seed); while (trip(s) && !trip(s).waiting && s.day - trip(s).startDay < trip(s).fights.at(-1).day - 1) s = advanceDay(s);
+      if (!trip(s) || trip(s).waiting) continue;
+      s = copyState(s); s.nines.mood = mood; assert.equal(moodWord(s), word);
+      const last = nextFight(trip(s)), plain = last.waves.flat().length; assert.equal(stripCount(s, trip(s), last), plain + (word === 'against' ? 1 : 0));
+      s = advanceDay(s); if (!trip(s)?.waiting) continue;
+      tried += 1; assert.equal(trip(s).feels, word);
+    }
+    assert.ok(tried, 'no journey got that far');
+  }
 });

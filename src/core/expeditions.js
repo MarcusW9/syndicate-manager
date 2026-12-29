@@ -51,7 +51,7 @@ import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
 import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays } from './advlog.js';
 import { copyState } from './copy.js';
 import { MOOD, GANG, FAVOUR, HELPERS, NINES_LINES } from '../data/ninesMood.js';
-import { answerFor, favourRoll, feel, helpersFor, meetingOn, moodWord, slipRoll } from './ninesMood.js';
+import { answerFor, favourRoll, feel, helpersFor, lastWord, meetingOn, moodWord, slipRoll } from './ninesMood.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
 /** Where a journey is, mid-sentence: the place it went to by name (`e.place`), or its district. */
@@ -136,6 +136,8 @@ function foesOf(fight, edge = 0, level = 1) {
   return { left, every: ROAD.every, capAfter: 0, body: { hp: lv.hp, absorb: lv.absorb, hit: lv.hit, boss: lv.boss } };
 }
 export const foeCount = (fight, edge = 0) => foesOf(fight, edge).left.reduce((n, w) => n + w.kinds.length, 0);
+/** The number on a journey's strip of days: who is planned, and the one more a block that has had enough of them brings. */
+export const stripCount = (state, trip, fight) => foeCount(fight, feelsAt(state, trip, fight) === 'against' ? 1 : 0);
 
 /**
  * How the Nines will feel at the big fight: 'side', 'stranger' or 'against' (core/ninesMood.js), or null for any other fight. `trip.feels` holds it
@@ -185,7 +187,7 @@ export function expeditionOdds(state, goal, crewIds, district = EXPEDITION_DISTR
     const r = crewRoll(crew.map((id) => state.crew.find((o) => o.id === id)), stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district } });
     return { stat, op: r.op, value: r.value };
   });
-  return { fights, reads, last: fightRead(state, trip, fights.at(-1), edgeOf(state, trip, fights.at(-1)), crew) };
+  return { fights, counts: fights.map((f) => stripCount(state, trip, f)), reads, last: fightRead(state, trip, fights.at(-1), edgeOf(state, trip, fights.at(-1)), crew) };
 }
 
 /** Can this crew go? Everyone free, one to EXPEDITION.maxCrew, no freelancers. */
@@ -226,7 +228,7 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null }) 
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} They will be in ${whereText(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. Watch them on the road from Jobs › Journeys.`,
+    body: `${g.pitch} They will be in ${whereText(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one. To watch them on the road, open Jobs › Journeys.`,
     blocking: false, read: true,
   });
   return state;
@@ -307,7 +309,7 @@ function playDay(state, e, d, crew) {
   const roll = crewRoll(crew, stat, { recommended: 2, job: { side: true, solo: crew.length === 1, district: e.district } });
   const die = d20(rng);
   const success = die + roll.value >= 10 + EXPEDITION.difficulty;
-  for (const op of crew) growAway(state, op, crew, stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${districtText(e.district)}`);
+  for (const op of crew) growAway(state, op, crew, stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${whereText(e)}`);
   // A callback brings back what day 1 named (a third of the time, once there is something to call back).
   const back = rng() < 0.35 ? (e.facts.met ? 'callbackContact' : e.facts.placed ? 'callbackPlace' : null) : null;
   if (success) {
@@ -343,7 +345,7 @@ const felt = (state, by) => { const w = feel(state, by); return w ? ` ${NINES_LI
 /** A neighbour's favour takes the day: Medical does it best, and even done badly it is remembered. Mutates. */
 function favour(state, e, d, crew, rng) {
   const roll = favourRoll(crew), good = d20(rng) + roll.value >= 10 + FAVOUR.difficulty;
-  for (const op of crew) growAway(state, op, crew, FAVOUR.stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${districtText(e.district)}`);
+  for (const op of crew) growAway(state, op, crew, FAVOUR.stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${whereText(e)}`);
   const text = fillLine(NINES_LINES.favours[e.favour.ask][good ? 'good' : 'poor'], { who: roll.op.handle });
   write(e, { day: d, tone: 'good', text: text + felt(state, MOOD.favour[good ? 0 : 1]), mark: 'lead', word: 'A favour' });
 }
@@ -409,7 +411,7 @@ function find(state, e, d, crew, rng) {
     write(e, { day: d, tone: 'good', text: `${l?.text ?? 'Something useful turned up.'} They are carrying ${aPiece(item)}.` });
     return;
   }
-  state.intel = { ...(state.intel ?? {}), [e.district]: { until: state.day + INTEL_DAYS, source: `a rumour from the ${GOALS[e.goal].name.toLowerCase()} hunt` } };
+  state.intel = { ...(state.intel ?? {}), [e.district]: { until: state.day + INTEL_DAYS, source: 'a rumour on a journey' } };
   const l = line(state, e, d, crew, 'find.rumour');
   e.finds.push(`a rumour: +${INTEL_BONUS} on jobs in ${districtText(e.district)} for a week`);
   write(e, { day: d, tone: 'good', text: `${l?.text ?? 'A rumour, for later.'} Intel: +${INTEL_BONUS} on jobs in ${districtText(e.district)} until day ${state.day + INTEL_DAYS}.` });
@@ -423,7 +425,7 @@ export const tripOutcome = (e) => (e.fights.length && !nextFight(e) ? 'met' : 'f
  * as the big one, so the wounds are real ones. Mutates.
  */
 function streetFight(state, e, d, crew, fight) {
-  const met = fight.caught ? NINES_LINES.caught : fight.gang ? ninesLine(state, e, d, NINES_LINES.meet, { who: crew[0].handle }) : roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
+  const met = fight.caught ? NINES_LINES.caught : fight.gang ? ninesLine(state, e, d, NINES_LINES.meet, { who: crew[0].handle }) : roadLine(state, e, e.place === 'nines' && fight.force === 'hired' ? NINES_LINES.hired : ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
   write(e, { day: d, tone: 'bad', text: met, street: true, ...(fight.gang ? { mark: 'call', word: 'A gang' } : {}) });
   startExpeditionFight(state, e, { auto: true, street: true });
   const done = closeMission(autoRun(state, 'steady'));
@@ -481,7 +483,7 @@ export function replayOf(events, crewIds) {
 /** The big fight is about to start: the call. It never blocks (tickExpeditions fights it the next day if nobody answers). */
 function callIn(state, e, d, crew, fight) {
   const text = line(state, e, d, crew, 'call')?.text ?? roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
-  if (e.place === 'nines') e.feels = moodWord(state); // held until it is fought
+  if (e.place === 'nines') e.feels = lastWord(state); // as the page said last night, and held until it is fought
   const with2 = e.feels === 'side' ? ` ${fillLine(NINES_LINES.helpers, { who: helpersFor(state.seed, e).map((o) => `the ${o.handle.toLowerCase()}`).join(' and ').replace(/^t/, 'T') })}` : e.feels === 'against' ? ` ${NINES_LINES.against} That brings one more enemy to this fight.` : '';
   write(e, { day: d, tone: 'bad', text: text + with2 });
   e.waiting = true;
@@ -595,7 +597,7 @@ export function finishExpeditionFight(state) {
   if (e) {
     const won = !am.aborted && !deaths.length;
     e.waiting = false;
-    for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey in ${districtText(e.district)}`).events);
+    for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey in ${whereText(e)}`).events);
     if (am.street && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds);
     line = won ? wonFight(state, e, survivors) : am.street ? gotThrough(state, e, survivors)
       : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsBehind(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;
@@ -677,7 +679,7 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
     if (e.goal === 'recruit') {
       const r = e.prize.recruit;
       (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
-      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, will meet you: in Roster › Leads for ${LEAD_DAYS} days.` });
+      results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, will meet you. Find them in Roster › Leads for the next ${LEAD_DAYS} days.` });
     }
   }
   // The haul: half the cash and half the pieces (an odd one stays with them) when they were driven off.

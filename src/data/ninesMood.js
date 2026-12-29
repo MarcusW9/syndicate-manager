@@ -37,6 +37,14 @@ export const NINES_LINES = {
     'The collectors had put a table across the hall with a cash box on it. One of them tapped the lid when {who} came in.',
     'Every shutter on the landing was down. The collectors sitting outside them stood up when they saw {who}.',
   ],
+  // A small fight that is not a gang's: hired help, indoors. The rest of the road's lines are in data/advlog/road.js.
+  hired: [
+    'Three people had been one landing behind {who} since breakfast. Now they are on the landing ahead.',
+    'The way on was blocked with crates, and the people sitting on them put out their cigarettes.',
+    'Someone paid a few people to keep the crew out of this hall. They have brought pipes and at least one gun.',
+    '{who} asked the wrong shopkeeper for directions. The shopkeeper has cousins.',
+    'The lights in the hall went off. When they came back on, there were people at both ends of it.',
+  ],
   paid: ['{who} counted {cash} into the box, and the collectors moved their feet.', 'The toll was {cash}. {who} paid it, and nobody on the stairs met their eye.'],
   back: ['A neighbour opened a door before they reached the stairs. The way led through a kitchen, over a sleeping dog and out behind the collectors.', 'Somebody’s grandmother took {who} by the sleeve and led the way round behind the collectors.'],
   slipped: ['{who} waited for the collectors to start arguing about lunch, then slipped by behind their backs.', 'The lights on the landing failed for half a minute. By the time they came back on, {who} was round the corner.'],

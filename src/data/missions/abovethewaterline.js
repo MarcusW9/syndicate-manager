@@ -29,7 +29,7 @@ export const ABOVE_THE_WATERLINE = {
       text: 'The handcart route is already taking water. The crates will not stay dry on the cart, and the mud road is going under.',
       choices: [
         { id: 'punt_the_load', label: '{driver} takes the load across by punt', kind: 'push', stat: 'piloting', difficulty: 12, requires: { kind: 'role', value: 'driver' },
-          success: '{driver} poles the punt along the drowned road and ties up at {goal} with the crates dry.',
+          success: '{driver} poles the punt along the drowned road and ties up on higher ground with the crates dry.',
           failure: '{driver} grounds the punt on a submerged cart, and the crew wades the last stretch with the crates on their shoulders.',
           failureInjury: 'none', failureCost: { payCut: 0.15 },
           report: { success: '{driver} took the load across the flooded road by punt.', failure: '{driver} grounded the punt and the crew carried the crates the last stretch. Pay -15%.' } },
@@ -69,7 +69,7 @@ export const ABOVE_THE_WATERLINE = {
     {
       id: 'wrong_coupling',
       situations: ['street-tech'],
-      after: 2, order: 0,
+      after: 3, order: 2, // once they are there
       text: 'One filter’s coupling does not match the fitting the pump people expected. The operator at {goal} says it might still work.',
       choices: [
         { id: 'check_the_fit', label: '{op} checks the thread and the seal against the old part', kind: 'push', stat: 'tech', difficulty: 13,
@@ -91,7 +91,7 @@ export const ABOVE_THE_WATERLINE = {
     {
       id: 'pump_people_read_tags',
       situations: ['law', 'crowd'],
-      after: 2, order: 1,
+      after: 3, order: 3,
       text: 'The pump people read every tag before they touch a filter. They want to know who tested them, and the paperwork says nothing.',
       choices: [
         { id: 'honest_answer', label: '{op} tells them plainly what the crew knows and does not know', kind: 'push', stat: 'social', difficulty: 12,
@@ -113,7 +113,7 @@ export const ABOVE_THE_WATERLINE = {
     {
       id: 'slack_water',
       situations: ['weather', 'escape'],
-      after: 2, order: 2, // on the mud road, before the crew reach the Pump House
+      after: 2, order: 1, // on the mud road, before the crew reach the Pump House
       text: 'The tide is turning, and the last stretch to {goal} goes under in minutes. {ferryman} calls from the deck that the gap will not wait.',
       focusRole: 'driver',
       choices: [
@@ -135,8 +135,8 @@ export const ABOVE_THE_WATERLINE = {
     {
       id: 'po_pack',
       situations: ['crowd', 'law'],
-      after: 3, order: 1,
-      text: 'Uncle Po’s yard runner waves from the stacks. "{packs}"',
+      after: 3, order: 4,
+      text: 'One of Uncle Po’s yard runners comes over. "{packs}"',
       choices: [
         { id: 'carry_the_pack', label: '{op} agrees to carry Po’s pack', kind: 'push', stat: 'combat', difficulty: 11,
           success: '{op} shoulders the pack and carries it above the mud line without a spark.',

@@ -564,7 +564,7 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
   'callin.deathsDoor': "{who} is at death's door. Fighting on with them still on the floor could cost their life.",
   // Story (nobody dies, 2026-12-25): the same lines with what going down costs there instead. core/fighttext.js storyText picks them.
-  'callin.deathsDoor.story': '{who} is badly hurt and still on the floor. They will live, but fighting on over them means 28 days out.',
+  'callin.deathsDoor.story': '{who} is badly hurt and still on the floor. They will live, but if the crew fights on and leaves them there, they will need 28 days to heal.',
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',

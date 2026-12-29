@@ -45,7 +45,7 @@ export function renderNinesPlan() {
       <p class="muted">Old Town · as long as you like · up to ${WATCH.slots} runners</p>
       <p class="body">The Silver Fan's loan collectors wait on the stairs and charge everyone who passes. Leave runners here to keep the stairs clear.</p>
       <div class="riskcard">
-        <p><strong>On a good day:</strong> ${money(WATCH.pay)} a runner, paid on Sunday. Now and then a neighbour gives them a piece of gear instead.</p>
+        <p><strong>On a good day:</strong> you earn ${money(WATCH.pay)} for each runner here, paid on Sunday, and the neighbours like you a little more. Now and then a neighbour gives them a piece of gear instead of the pay.</p>
         <p><strong>On a bad day:</strong> no pay, and once in a while a light injury. Nothing worse can happen here.</p>
         <p class="muted small">They use and train a different stat each day: ${WATCH.stats.map(statName).join(', ').replace(/, ([^,]*)$/, ' or $1')}. Runners learn less here than on a job and earn no fame, and they can't go on jobs until you bring them home.</p>
       </div>
