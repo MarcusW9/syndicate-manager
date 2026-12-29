@@ -19,6 +19,7 @@ import { STREETS, tiltStreet } from './tiltStreet.js';
 import { tiltRoof } from './tiltRoof.js';
 import { createBodies, hides, WALK } from './fightbodies.js';
 import { createScenes } from './runscenes.js';
+import { stopsOn, postFor, along, lengthOf } from './runplaces.js';
 import { planOf } from './runplaces.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -926,6 +927,29 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     spawn: (at, cls, kind) => spawn(at, cls, '', { kind }),
     frame: (points) => { const box = frameOn(points.flatMap(([x, y]) => [[x, y], [x, y - 22]]), { tight: true }); framed = null; if (box) panTo(box, 500); }, wide: () => panTo(zoneNow, 500),
   }) : null;
+  // The walk to the target's door, with a stop for each moment on it (2026-12-29, ui/runplaces.js stopsOn): the crew walks on to the next one
+  // when its moment comes, and the rest of the way before anything else. Picture only. walkedTo runs ahead of the picture: how far they will
+  // have come once everything already lined up has played.
+  let stops = null, nextUp = 0, walkedTo = zone === 'start' || zone === 'in' ? 0 : 1e9;
+  const inLen = lengthOf(PATHS.inside);
+  /** The stretch of the walk inside from where they will be to `d` along it, as points. */
+  function onward(d) {
+    const from = walkedTo, to = Math.min(d, inLen); if (to <= from + 1) return [];
+    walkedTo = to >= inLen - 1 ? 1e9 : to;
+    let at = 0; const out = [];
+    for (let i = 1; i < PATHS.inside.length; i++) { at += Math.hypot(PATHS.inside[i][0] - PATHS.inside[i - 1][0], PATHS.inside[i][1] - PATHS.inside[i - 1][1]); if (at > from + 1 && at < to - 1) out.push(PATHS.inside[i]); }
+    out.push(to >= inLen - 1 ? PATHS.inside.at(-1) : along(PATHS.inside, to));
+    return out;
+  }
+  const lengthMs = (pts, from) => pts.reduce((t, p, i) => t + legMs(i ? pts[i - 1] : from, p), 0);
+  async function stroll(pts) {
+    if (!pts.length) return;
+    if (!tilt || svg.classList.contains('is-fight')) { for (const pt of pts) { moveGroup(pt); await wait(420); } return; }
+    hurry = false; walking = true;
+    for (const pt of pts) { const ms = hurry ? 0 : legMs(here, pt); moveGroup(pt, ms); await stride(ms); }
+    if (hurry) moveGroup(here, 0);
+    walking = false; hurry = false;
+  }
   const postLights = new Map(); let lastPost = null;
   const postNodes = new Map();
   function setPosts(list) {
@@ -942,7 +966,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const i = (nth[p.zone] = (nth[p.zone] ?? -1) + 1);
       const spot = site.posts?.[p.zone];
       if (!spot || postNodes.has(p.step)) continue;
-      const plan = scenes ? planOf(site, tilt) : null, want = [spot[0] + i * (tilt ? 18 : 15), spot[1] - (street ? 9 : 0)], at = plan ? plan.at(plan.cell(want)) : want; // on a floor, never in the furniture
+      const plan = scenes ? planOf(site, tilt) : null, own = scenes && p.zone === 'inside' && stops?.[p.step] != null, want = own ? postFor(site, stops, p.step) : [spot[0] + i * (tilt ? 18 : 15), spot[1] - (street ? 9 : 0)], at = plan ? plan.at(plan.cell(want)) : want; // on a floor, never in the furniture
       const node = spawn(at, 'sp-enemy sp-enemy--post', String(p.guards), scenes ? { kind: 'corp', act: 'torch' } : {});
       if (scenes) { node.rsAt = at; postLights.set(p.step, scenes.post(node.dataset.met, at)); }
       node.setAttribute('aria-hidden', 'true');
@@ -971,22 +995,37 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     /** The fight as it stands, drawn at once (a page that mounts mid-fight). */
     syncFight: (c) => (c?.stage ? (runBars(c), staged().snap(c)) : c ? showFight(c) : (stage?.reset(), clearFight())),
     /** Walk the group into a zone and pan the camera there. */
-    async enter(zone) {
+    async enter(zone, way = null) {
       zoneNow = zone;
       panTo(zone);
       const path = PATHS[zone];
       if (!path) return;
+      if (way) return stroll(way);
       if (here === ZONE_END[zone]) return; // already there (all aboard after a fight out to the van)
-      if (!tilt || svg.classList.contains('is-fight')) { for (const pt of path.slice(1)) { moveGroup(pt); await wait(420); } return; }
-      hurry = false; walking = true;
-      for (const pt of path.slice(1)) { const ms = hurry ? 0 : legMs(here, pt); moveGroup(pt, ms); await stride(ms); }
-      if (hurry) moveGroup(here, 0);
-      walking = false; hurry = false;
+      await stroll(path.slice(1));
     },
+    /** The moments ahead on the walk inside, [{ step, incident }] (told once, before the walk): where each will happen. salt: the job's id. */
+    moments(list, salt) { if (scenes && !stops) stops = stopsOn(PATHS.inside, list, salt); },
+    /** The next walk, worked out now and played later: into a zone (inside: to its first moment from step `at` on), or with no zone on to
+     *  where the next moment on the walk happens. Gives { way: the points for enter or stroll, ms: how long at normal speed }, or null when
+     *  there is nothing of ours to plan. */
+    next({ zone: to = null, at = 0 } = {}) {
+      if (!scenes || !stops) return null;
+      const was = walkedTo >= 1e9 ? PATHS.inside.at(-1) : along(PATHS.inside, walkedTo);
+      let way;
+      const order = Object.keys(stops).map(Number).sort((a, b) => a - b);
+      if (!to) { const s = order[nextUp++]; way = s == null ? [] : onward(stops[s]); }
+      else if (to === 'inside') { nextUp = order.filter((s) => s < at).length; way = onward(order[nextUp] == null ? 1e9 : stops[order[nextUp]]); }
+      else if (to === 'target' || to === 'out') way = [...onward(1e9), ...(to === 'target' ? PATHS.target : PATHS.out).slice(1)];
+      else return null;
+      return { way, ms: lengthMs(way, was) };
+    },
+    /** On to where the next moment happens. */
+    stroll,
     /** Is this card's roll acted out here, with the dice over the runner, instead of the face-off? */
     acts: (cue) => !!scenes && !!(cue?.incident || cue?.crisis) && !!tok(cue.actor),
     /** Act it out. False when it can't be (whoever rolled is being carried): the face-off then, as everywhere else. */
-    async act(cue, duel) { const from = lastPost; lastPost = null; return scenes.play(cue, duel, from); },
+    async act(cue, duel, own = '') { const from = lastPost; lastPost = null; return scenes.play(cue, duel, from, own); },
     /** A tap: the scene or the walk that is on ends now. */
     skip: () => { if (walking) hurry = true; return scenes?.skip() ?? false; },
     /** How long the walk into a zone takes (ms at normal speed), so the next step waits for it. */

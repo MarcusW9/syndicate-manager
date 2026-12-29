@@ -357,3 +357,25 @@ test('a sniper on a job\'s floor fires from the next tower in the feed and on th
   assert.ok(said.rifle >= 4, `rifle lines ${said.rifle}`);
   assert.ok(said.drone >= 2, `drone lines ${said.drone}`);
 });
+
+test('the two jobs whose brief names a floor meet it laid out many ways, every one with cover for both sides, and an older save keeps its own (2026-12-29)', async () => {
+  for (const [job, floor] of [['penthouse', 71], ['a_clean_record', 42]]) {
+    const n = INSIDE_FIGHTS[job].layouts, home = !!INSIDE_FIGHTS[job].home, room = INSIDE_FIGHTS[job].room, all = new Set();
+    for (const t of Object.keys(TOWERS)) for (let plan = 1; plan <= n; plan++) {
+      const site = floorSite({ tower: t, floor, room, lay: 4, home, plan });
+      assert.equal(site.floor, floor, 'still the floor the brief names');
+      assert.ok(meetsBar(stageSpots(site, 'target', stageNeed(4))), `${job}, ${t}, layout ${plan}: cover for both sides`);
+      all.add(JSON.stringify([site.paths, site.furniture]));
+    }
+    assert.equal(all.size, n * 4, `${job}: no two alike`);
+    const met = new Set(Array.from({ length: 200 }, (_, i) => { const f = insideFloorFor(job, `job-${i + 1}`); assert.equal(f.floor, floor); assert.ok(f.plan >= 1 && f.plan <= n); return `${f.tower}${f.plan}`; }));
+    assert.ok(met.size > 70, `${job}: ${met.size} met over 200 jobs`);
+    const { plan, ...before } = insideFloorFor(job, 'job-1'); // eslint-disable-line no-unused-vars
+    assert.equal(floorSite(before), towerFloor(before.tower, floor, room, 4, home), 'a floor saved without a layout is the one it was');
+  }
+  let s = atWayOut(4, 'penthouse'); s = M.resolvePending(s, 'hold');
+  const old = JSON.parse(JSON.stringify(s)); old.version = 154; delete old.activeMission.insideFloor.plan;
+  const kept = structuredClone(old.activeMission.insideFloor), loaded = await S.importSave(asFile(old));
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.deepEqual(loaded.activeMission.insideFloor, kept, 'the upgrade leaves a floor already made alone');
+});

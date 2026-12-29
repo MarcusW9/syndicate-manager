@@ -91,8 +91,9 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
   const rest = (me, ms) => (reduced() ? Promise.resolve() : hold(me, ms));
   const secs = (ms) => Math.max(0.05, (ms * speed()) / 1000);
 
-  /** Play a card's cue. duel: ui/duel.js duelFor's, the roll. from: the post of the officer who is coming, if they had one. */
-  async function play(cue, duel, from = null) {
+  /** Play a card's cue. duel: ui/duel.js duelFor's, the roll. from: the post of the officer who is coming, if they had one. own: the job and the
+   *  moment's step, so the same words on the same floor are not staged the same on every job. */
+  async function play(cue, duel, from = null, own = '') {
     const me = now = { skip: false }, id = cue.actor, foes = [], scene = SCENE_OF[cue.incident], c = CAST[cue.incident] ?? null, all = crew();
     if (!bodies.spot(id)) return false;
     const key = `rs-${++ids}`, mine = [];
@@ -104,7 +105,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
         const at = bodies.spot(id).at; lit(key, `<circle cx="${at[0]}" cy="${at[1] - 6}" r="24"/>`);
         await roll(duel, id, me); await rest(me, 700); return true;
       }
-      const cast = [id, ...all.filter((x) => x !== id)], mid = here(), salt = `${cue.incident}|${duel.headline}`;
+      const cast = [id, ...all.filter((x) => x !== id)], mid = here(), salt = `${cue.incident}|${duel.headline}|${own}`;
       const g = stageScene(site, tilt, scene, mid, cast.length, salt, from), plan = planOf(site, tilt);
       const spots = [g.actor, ...g.crew], thing = g.thing ?? g.eye?.at ?? null, danger = g.foe?.stop ?? thing;
       const light = [...spots, ...(thing ? [thing] : [])].map(([x, y]) => `<circle cx="${x}" cy="${y - 7}" r="21"/>`).join('') + (g.foe ? `<polyline points="${g.foe.way.map(([x, y]) => `${x},${y - 7}`).join(' ')}" fill="none" stroke="#000" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>` : '');
@@ -140,8 +141,8 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       // How it went.
       const main = foes[0], drop = (x) => { bodies.act(x.id, null); x.down = true; x.f.classList.add('is-dead'); };
       if (cue.success) {
-        if (hides) { // it passes: back the way it came
-          await rest(me, 260); for (const x of foes) walk(x.id, [...x.way].reverse());
+        if (hides) { // it passes: on by another way (g.foe.leave), or back the way it came
+          await rest(me, 260); foes.forEach((x, i) => walk(x.id, g.foe.leave && !i ? g.foe.leave : g.foe.leave ? [x.way.at(-1), ...g.foe.leave.slice(1)] : [...x.way].reverse()));
           await rest(me, 1000);
         } else if (scene === 'camera') { beam.held = true; beam.tone('off'); prop.classList.add('is-looped'); await rest(me, 200); cast.forEach((who) => bodies.act(who, null)); await rest(me, 900); }
         else if (scene === 'work') { await rest(me, 260); bodies.act(id, null, thing); await rest(me, 800); }
