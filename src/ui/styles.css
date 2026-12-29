@@ -6702,9 +6702,25 @@ button.rband__h:disabled { cursor: default; }
 .siteplan--street .tm-labels .sp-label { transition: opacity 0.25s; } .siteplan--street .tm-labels .is-out { opacity: 0; }
 .tm-name { font: 700 6px var(--display); } .tm-name--big { font-size: 9px; letter-spacing: 0.06em; }
 .siteplan--street .sp-stops { transition: opacity 0.3s; } .siteplan--street.is-fight .sp-stops { opacity: 0.25; } .siteplan--street .sp-stops--behind { opacity: 0.55; pointer-events: none; } .siteplan--street.is-fight .sp-stops--behind { opacity: 0; } .siteplan--street.is-fight .sp-sight { opacity: 0.5; }
-.siteplan--street .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
-.siteplan--street .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--street .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
+.siteplan--tilt .sp-met { fill: #ff8a98; font: 700 9px var(--display); stroke: #0b0d11; stroke-width: 2.4px; paint-order: stroke; }
+.siteplan--tilt .sp-npc .sp-met { fill: #dfe6f2; } .siteplan--tilt .sp-npc.is-alarmed .sp-met { fill: var(--warn); }
 .siteplan--street .sp-enemy .sp-hp { translate: 0 2px; }
+/* A run's moments acted out on a floor (2026-12-28, ui/runscenes.js): torches, the camera on the wall, and the dice as a tag over whoever rolls. */
+.rs-lights, .rs-props { pointer-events: none; } .siteplan.is-fight :is(.rs-lights, .rs-props) { display: none; }
+.rs-beam { color: #ffe3a0; } .rs-beam--cold { color: #7fe6ff; } .rs-beam--bad { color: #ff4d5e; } .rs-beam--off { color: #4b5d7a; }
+.rs-beam stop { stop-color: currentColor; transition: stop-color 0.2s; }
+.rs-cam__arm { stroke: #8995aa; stroke-width: 1.4; } .rs-cam__foot { fill: #343c4b; } .rs-cam__box { fill: #c4cad3; stroke: #0b0d11; stroke-width: 0.6; } .rs-cam__lens { fill: #0b0d11; }
+.rs-cam__led { fill: var(--accent-2); } .rs-cam.is-looped .rs-cam__led { fill: #4b5d7a; } .rs-cam.is-caught .rs-cam__led { fill: var(--danger); }
+.siteplan--tilt .rs-spot { fill: var(--danger); font: 700 13px var(--display); stroke: #0b0d11; stroke-width: 2.6px; paint-order: stroke; text-anchor: middle; }
+.rs-tag { position: absolute; left: 0; top: 0; z-index: 4; display: grid; justify-items: center; gap: 1px; padding: 5px 10px 6px; background: rgba(9, 12, 18, 0.94); border: 1px solid #2a3140; border-top: 2px solid var(--accent-2); color: var(--text); font: 600 0.8rem var(--display); letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; transition: opacity 0.18s; }
+.rs-tag__row { display: flex; align-items: center; gap: 0; }
+.rs-tag__die { min-width: 1.5em; font-size: 1.35rem; line-height: 1.1; text-align: center; color: var(--muted); }
+.rs-tag__end { display: none; margin-left: 6px; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.rs-tag.is-landed .rs-tag__end { display: inline; }
+.rs-tag.is-win { border-top-color: var(--accent-2); } .rs-tag.is-win .rs-tag__row > * { color: var(--accent-2); }
+.rs-tag.is-lose { border-top-color: var(--danger); } .rs-tag.is-lose .rs-tag__row > * { color: #ff8a98; }
+.rs-tag.is-out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .rs-tag, .rs-beam stop { transition: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }
