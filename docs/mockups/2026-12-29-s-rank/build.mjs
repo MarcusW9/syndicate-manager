@@ -1,0 +1,153 @@
+// Mockup (2026-12-29): ranks by ability, a level, and a combat power that only S-ranks have. Drawn on the real game's pages and its rooftop
+// fight (nothing in src/ changes). Levels, combat powers and the odds are SAMPLES: the game has none of the first two yet.
+//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film]   (--film also makes moment.mp4; needs ffmpeg)
+import { createNewGame } from '../../../src/core/state.js';
+import { ensureRecord } from '../../../src/core/record.js';
+import { dossierOf } from '../../../src/core/dossier.js';
+import { rivalFighter, playDuel } from '../../../src/core/roofduel.js';
+import { chromium } from 'playwright';
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = fileURLToPath(new URL('.', import.meta.url)); const root = fileURLToPath(new URL('../../../', import.meta.url));
+mkdirSync(`${here}shots`, { recursive: true });
+
+/** Trigger at B-rank (level 22) or at S-rank (level 38). Every other area is kept well below the best stat, so the rank is what the sheet says. */
+function game(rank) {
+  const s = createNewGame({ seed: 1234, startCrew: 'fresh' }); const S = rank === 'S';
+  s.day = S ? 640 : 330; s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.crew.forEach(ensureRecord);
+  const op = s.crew[1];
+  for (const k of Object.keys(op.stats)) op.stats[k] = Math.min(S ? 15 : 13, op.stats[k] + (S ? 5 : 3));
+  op.stats.combat = S ? 18 : 16; op.stats.tech = S ? 18 : 14; op.stats.closeCombat = S ? 16 : 14;
+  Object.assign(op, { tier: S ? 'veteran' : 'pro', age: S ? 26 : 25, wage: S ? 2400 : 1700, sworn: 24, jobsWithCrew: S ? 201 : 104 });
+  Object.assign(op.record, { jobs: S ? 201 : 104, wins: S ? 188 : 93, clean: S ? 101 : 49, fights: S ? 90 : 44, fightsWon: S ? 85 : 39 });
+  op.condition = { ...op.condition, fatigue: 30, morale: 82, neuralLoad: 20, burnout: 10 };
+  return { s, op };
+}
+const B = game('B'), S = game('S');
+const heads = new Set(S.s.rivals.tongs.map((t) => t.headId)); const seated = S.s.rivals.cards.filter((c) => c.tongId && !heads.has(c.id));
+const card = seated.find((c) => c.role === 'muscle') ?? seated[0]; const rival = dossierOf(S.s, card);
+const tong = S.s.rivals.tongs.find((t) => t.id === card.tongId)?.name ?? '';
+const duel = { call: 'read', opId: S.op.id, cardId: card.id, ...playDuel(S.op, rivalFighter(S.s, card, rival), 'read', S.s.seed, 'mock', S.s.day) };
+const face = { duel, ops: [S.op, rival], names: [S.op.handle, card.name], items: [null, null], tong,
+  crowd: [S.s.crew.filter((o) => o.id !== S.op.id).slice(0, 4), S.s.rivals.cards.filter((c) => c.tongId === card.tongId && c.id !== card.id).slice(0, 4).map((c) => dossierOf(S.s, c))],
+  result: { won: duel.won, text: '' }, power: [12480, 14200] };
+
+const CSS = `
+.sr-id { display: grid; gap: 8px; margin-top: 10px; }
+.sr-rank { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; background: none; border: 0; color: #e9eef2; text-align: left; font: 700 1.12rem/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.sr-rank .rgrade { width: auto; font-size: 2.5rem; line-height: .9; } .sr-rank small { display: block; margin-top: 3px; font: 600 .86rem/1.1 var(--display); letter-spacing: .04em; color: var(--muted); text-transform: none; }
+.sr-lv { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; font: 600 .9rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sr-lv b { font-size: 1.3rem; letter-spacing: 0; color: #e9eef2; margin-left: 5px; } .sr-lv i { display: block; height: 5px; background: #2a2930; } .sr-lv i::before { content: ''; display: block; height: 100%; width: var(--w); background: #6fb8b0; }
+.sr-cp { padding: 10px 12px; border-left: 3px solid #f2d541; background: linear-gradient(90deg, #f2d54118, #f2d54100); } .sr-cp small { display: block; font: 600 .8rem/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #cfc58a; }
+.sr-cp b { font: 700 2.5rem/1 var(--display); color: #f2d541; font-variant-numeric: tabular-nums; }
+.sr-scrim { position: fixed; inset: 0; z-index: 60; background: #050608c4; }
+.sr-sheet { position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; padding: 18px 18px 24px; background: #17161b; border-top: 2px solid #6fb8b0; }
+.sr-sheet h2 { margin: 0 0 6px; font: 700 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .05em; color: #e9eef2; } .sr-sheet p { margin: 0 0 14px; line-height: 1.4; }
+.sr-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-top: 1px dashed #34323b; font: 600 1.06rem/1.2 var(--display); } .sr-row b { font-size: 1.35rem; } .sr-row small { grid-column: 1 / -1; color: var(--muted); font: 400 .92rem/1.35 var(--body, system-ui); }
+.sr-next { margin: 14px 0 0; padding: 12px; border: 1px solid #6fb8b066; background: #6fb8b012; line-height: 1.4; } .sr-next strong { display: block; margin-bottom: 3px; font: 700 1.05rem/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #6fb8b0; }
+.sr-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 14px 0 0; text-align: center; font: 600 .86rem/1.2 var(--display); color: var(--muted); } .sr-steps span { padding: 7px 0; background: #0f0e12; border: 1px solid #2a2930; } .sr-steps .rgrade { display: block; width: auto; font-size: 1.35rem; } .sr-steps .on { border-color: #c9d2dc; background: #26252c; color: #e9eef2; }
+
+.sm { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #07060a; color: #f4f1e4; font-family: var(--display); text-align: center; }
+.sm-rays { position: absolute; left: 50%; top: 38%; width: 200vmax; height: 200vmax; margin: -100vmax; background: repeating-conic-gradient(#f2d54100 0 5deg, #f2d5412e 6deg 7deg, #f2d54100 8deg 13deg); -webkit-mask: radial-gradient(#0000 9%, #000 34%); animation: sm-rays 6s 1.05s linear both; }
+@keyframes sm-rays { 0% { opacity: 0; transform: scale(.4) } 6% { opacity: 1; transform: scale(1.1) } 100% { opacity: .75; transform: rotate(24deg) } }
+.sm-big { position: absolute; z-index: 2; left: calc(50% + 34px); top: calc(38% - 178px); width: 130px; font-weight: 700; font-size: 212px; line-height: 160px; -webkit-text-stroke: 10px #07060a; paint-order: stroke fill; }
+.sm-old { color: #6fb8b0; animation: sm-old 1.1s both; } @keyframes sm-old { 0% { opacity: 0 } 25%, 70% { opacity: 1; transform: none } 88% { opacity: 1; transform: scale(1.06) skewX(-6deg) } 100% { opacity: 0; transform: scale(1.7) } }
+.sm-new { color: #f2d541; filter: drop-shadow(0 0 22px #f2d54188); animation: sm-new .45s 1.05s cubic-bezier(.1, .9, .2, 1) both; } @keyframes sm-new { 0% { opacity: 0; transform: scale(4.5) } 100% { opacity: 1; transform: none } }
+.sm-flash { position: absolute; inset: 0; background: #fff6c8; animation: sm-flash .7s 1.02s both; pointer-events: none; } @keyframes sm-flash { 0% { opacity: 0 } 12% { opacity: 1 } 100% { opacity: 0 } }
+.sm-face { position: absolute; left: 50%; top: 38%; width: 224px; height: 224px; margin: -100px -112px; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); background: #f2d541; padding: 3px; box-sizing: border-box; animation: sm-face .4s .1s both; }
+.sm-face > div { height: 100%; clip-path: inherit; } .sm-face svg { display: block; width: 100%; height: 100%; } @keyframes sm-face { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+.sm-txt { position: absolute; left: 0; right: 0; top: calc(38% + 134px); padding: 26px 20px calc(24px + env(safe-area-inset-bottom)); bottom: 0; display: flex; flex-direction: column; align-items: center; background: linear-gradient(#07060a00, #07060ae8 90px); }
+.sm-txt > * { animation: sm-up .4s both; } @keyframes sm-up { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+.sm-txt h2 { margin: 0; font-size: 2.35rem; line-height: 1; letter-spacing: .03em; text-transform: uppercase; animation-delay: 1.35s; } .sm-txt h2 em { font-style: normal; color: #f2d541; }
+.sm-txt p { margin: 7px 0 0; font-size: 1.12rem; font-weight: 600; color: #cfcad0; animation-delay: 1.6s; }
+.sm-cp { margin-top: 20px; animation-delay: 2s; } .sm-cp small { display: block; font-size: .95rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #cfc58a; } .sm-cp b { display: block; font-size: 4.1rem; line-height: 1; font-variant-numeric: tabular-nums; color: #f2d541; text-shadow: 0 0 28px #f2d54166; }
+.sm-txt .sm-say { max-width: 330px; margin-top: 8px; font: 400 1rem/1.4 var(--body, system-ui); animation-delay: 3.3s; } .sm-txt button { font-size: 1.15rem; min-height: 52px; width: 100%; max-width: 360px; margin-top: auto; animation-delay: 3.5s; }
+@media (orientation: landscape) and (max-height: 500px) { .sm-rays, .sm-face { left: 27%; top: 54% } .sm-big { left: calc(27% + 34px); top: calc(54% - 172px) } .sm-txt { left: 50%; top: 0; justify-content: center; background: none; padding: 16px 24px } .sm-txt h2 { font-size: 1.9rem } .sm-cp { margin-top: 12px } .sm-cp b { font-size: 3.2rem } .sm-txt button { margin-top: 14px } }
+
+.sv .rd-hud, .sv .rd-ctl button { display: none; } .sv .rd-stage::after { height: 0 !important; }
+.sv-top { position: absolute; z-index: 6; inset: 0 0 auto; height: 53%; min-height: 292px; font-family: var(--display); }
+.sv-half { position: absolute; inset: 0; background: linear-gradient(160deg, #11474b, #0a1430 75%); clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%); } .sv-half.is-b { background: linear-gradient(200deg, #5c1730, #1a0c26 75%); clip-path: polygon(57% 0, 100% 0, 100% 100%, 43% 100%); }
+.sv-half svg.sv-p, .sv-pic svg { display: block; width: 100%; height: 100%; } .sv-pic { position: absolute; top: 0; left: -8px; width: 206px; height: 206px; -webkit-mask: linear-gradient(#000 76%, #0000); } .is-b .sv-pic { left: auto; right: -8px; }
+.sv-t { position: absolute; left: 14px; bottom: 12px; width: 41%; } .is-b .sv-t { left: auto; right: 14px; text-align: right; }
+.sv-t span { display: block; font-size: 1.22rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; letter-spacing: .03em; } .sv-t small { display: block; margin-top: 2px; font-size: .84rem; font-weight: 600; color: #c3c9d6; }
+.sv-t b { display: block; margin-top: 6px; font-size: 2.45rem; line-height: .95; font-variant-numeric: tabular-nums; color: #f2d541; }
+.sv-s { position: absolute; top: 10px; left: 12px; font-size: 2.2rem; font-weight: 700; line-height: 1; color: #f2d541; text-shadow: 0 2px 6px #000; } .is-b .sv-s { left: auto; right: 12px; }
+.sv-line { position: absolute; inset: 0; background: #f2d541; clip-path: polygon(56.4% 0, 57.6% 0, 43.6% 100%, 42.4% 100%); }
+.sv-vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) skewX(-12deg); padding: 3px 12px; background: #f2d541; color: #0b0a0e; font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+.sv .rd-line { text-align: center; } .sv .rd-line strong { display: block; font: 700 1.25rem/1.2 var(--display); color: #e9eef2; }
+@media (orientation: landscape) and (max-height: 500px) { .sv-top { height: 100% } .sv .rd-figs { display: none } .sv-half { clip-path: polygon(0 0, 53% 0, 47% 100%, 0 100%) } .sv-half.is-b { clip-path: polygon(53% 0, 100% 0, 100% 100%, 47% 100%) } .sv-line { clip-path: polygon(52.8% 0, 53.2% 0, 47.2% 100%, 46.8% 100%) } .sv-pic { left: 0; width: 262px; height: 262px } .is-b .sv-pic { right: 0 } .sv-t { left: 250px; bottom: 150px; width: 20% } .is-b .sv-t { right: 250px } .sv-vs { top: 34% } }
+`;
+const el = `(html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }`;
+
+const patchPage = ({ S, sheet, el }) => {
+  el = eval(el); const line = document.querySelector('.ophd__line'); line.textContent = line.textContent.replace(/^\s*(rookie|pro|veteran) /, '');
+  document.querySelectorAll('.ophd__tags .famebadge, .ophd__tags .gradetag').forEach((x) => x.remove());
+  line.after(el(`<div class="sr-id"><button class="sr-rank"><span class="rgrade rgrade--${S ? 'S' : 'B'}">${S ? 'S' : 'B'}</span><span>${S ? 'S-rank<small>Combat hacker ›</small>' : 'B-rank<small>1 point from A-rank ›</small>'}</span></button>
+    ${S ? '<div class="sr-cp"><small>Combat power</small><b>10,240</b></div>' : ''}<div class="sr-lv"><span>Level<b>${S ? 38 : 22}</b></span><i style="--w:${S ? 12 : 60}%"></i></div></div>`));
+  if (!sheet) return;
+  const step = (g, t, on) => `<span class="${on ? 'on' : ''}"><i class="rgrade rgrade--${g}" style="font-style:normal">${g}</i>${t}</span>`;
+  document.body.append(el('<div class="sr-scrim"></div>'), el(`<div class="sr-sheet"><h2>Trigger is B-rank</h2><p>Rank shows how good a runner is right now. It starts from their best stat, and a second strong area adds to it.</p>
+    <div class="sr-row"><span>Best stat: Shooting</span><b>16</b></div>
+    <div class="sr-row"><span>Second area: Hacking 14</span><b style="color:var(--muted)">+0</b><small>Adds 1 when it is within 1 point of the best stat.</small></div>
+    <div class="sr-steps">${step('D', 'under 12')}${step('C', '12-14')}${step('B', '15-16', true)}${step('A', '17-18')}${step('S', '19+')}</div>
+    <div class="sr-next"><strong>Two ways to A-rank</strong>Raise Shooting to 17, or raise Hacking to 15.</div></div>`));
+};
+const patchMoment = async ({ op, el }) => {
+  el = eval(el); const { portrait } = await import('/src/ui/art.js');
+  document.body.append(el(`<div class="sm" role="dialog"><div class="sm-rays"></div><div class="sm-big sm-old">A</div><div class="sm-big sm-new">S</div><div class="sm-face"><div>${portrait(op, { size: 224 })}</div></div>
+    <div class="sm-txt"><h2>Trigger is <em>S-rank</em></h2><p>Combat hacker · Shooting 18, Hacking 18</p><div class="sm-cp"><small>Combat power</small><b>0</b></div>
+      <p class="sm-say">Only S-rank fighters have a combat power, and Trigger's can keep climbing.</p><button class="tx-btn tx-btn--red">Continue</button></div><div class="sm-flash"></div></div>`));
+  const anims = document.querySelector('.sm').getAnimations({ subtree: true }); anims.forEach((a) => a.pause()); await Promise.all(anims.map((a) => a.ready));
+  window.at = (ms) => { // the whole moment at a time, so a still and the film are the same thing
+    anims.forEach((a) => { a.currentTime = ms; });
+    const k = Math.min(1, Math.max(0, (ms - 2100) / 1100)); document.querySelector('.sm-cp b').textContent = Math.round(10240 * (1 - (1 - k) ** 3)).toLocaleString('en-GB');
+    return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); // drawn before the picture is taken
+  };
+};
+const patchFace = async ({ o, el }) => {
+  el = eval(el); const [{ playRoofDuel }, { portrait }] = await Promise.all([import('/src/ui/roofduel.js'), import('/src/ui/art.js')]);
+  playRoofDuel(o); const rd = document.querySelector('.rd'); rd.classList.add('sv'); await new Promise((ok) => setTimeout(ok, 700)); rd.querySelector('[data-rd="pause"]').click(); // once they have settled into their stance
+  const half = (i, sub) => `<div class="sv-half ${i ? 'is-b' : ''}"><div class="sv-pic">${portrait(o.ops[i], { size: 206 })}</div><div class="sv-s">S</div><div class="sv-t"><span>${o.names[i]}</span><small>${sub}</small><b>${o.power[i].toLocaleString('en-GB')}</b></div></div>`;
+  rd.querySelector('.rd-stage').append(el(`<div class="sv-top">${half(0, 'Your tong')}${half(1, o.tong)}<div class="sv-line"></div><div class="sv-vs">VS</div></div>`));
+  rd.querySelector('.rd-line').innerHTML = `<strong>About 4 in 10 to win</strong>${o.names[1]} is stronger, but it's close.`;
+  rd.querySelector('.rd-ctl').innerHTML = '<div class="tx-btn tx-btn--red" style="grid-column:1/-1;flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;font-size:1.15rem">Fight</div>';
+};
+
+const PORT = 5198, film = process.argv.includes('--film');
+const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'ignore', detached: true });
+const br = await chromium.launch(); const tall = { width: 390, height: 844 }, land = { width: 844, height: 390 };
+try {
+  for (let i = 0; i < 60; i++) { try { await fetch(`http://localhost:${PORT}/`); break; } catch { await new Promise((ok) => setTimeout(ok, 250)); } }
+  const open = async (g, viewport, page, scale = 2) => {
+    const p = await br.newPage({ viewport, deviceScaleFactor: scale }); p.on('pageerror', (e) => console.log('page error', e.message.slice(0, 200)));
+    await p.goto(`http://localhost:${PORT}/`);
+    await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, g.s);
+    await p.reload(); await p.waitForTimeout(700); await p.addStyleTag({ content: CSS });
+    if (page) for (const sel of ['[data-action="nav"][data-id="crew"]', `[data-action="crew-pick"][data-id="${g.op.id}"]`]) { await p.locator(sel).filter({ visible: true }).first().click({ timeout: 8000 }); await p.waitForTimeout(350); }
+    return p;
+  };
+  const snap = async (p, name) => { const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) console.log('sideways scroll', name, over); await p.screenshot({ path: `${here}shots/${name}.png` }); };
+  const shot = { // each: [name, how]
+    b: async (vp, tag) => { const p = await open(B, vp, true); await p.evaluate(patchPage, { S: false, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `1-b-rank${tag}`); await p.close(); },
+    why: async (vp, tag) => { const p = await open(B, vp, true); await p.evaluate(patchPage, { S: false, sheet: true, el }); await snap(p, `1-b-rank-tapped${tag}`); await p.close(); },
+    s: async (vp, tag) => { const p = await open(S, vp, true); await p.evaluate(patchPage, { S: true, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `2-s-rank-page${tag}`); await p.close(); },
+    moment: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el }); await p.evaluate(() => at(4400)); await snap(p, `2-moment${tag}`); await p.close(); },
+    face: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchFace, { o: face, el }); await p.waitForTimeout(900); await snap(p, `3-face-off${tag}`); await p.close(); },
+  };
+  const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape']];
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [f, ...a] = jobs.shift(); await f(...a); } }));
+  if (film) {
+    const dir = mkdtempSync(join(tmpdir(), 'moment-')), FPS = 30, N = 150, frames = Array.from({ length: N }, (_, i) => i);
+    await Promise.all([0, 1, 2].map(async () => { const p = await open(S, tall, false); await p.evaluate(patchMoment, { op: S.op, el }); while (frames.length) { const i = frames.shift(); await p.evaluate((t) => at(t), (i * 1000) / FPS); await p.screenshot({ path: join(dir, `${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 90 }); } await p.close(); }));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(dir, '%04d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', `${here}moment.mp4`]); rmSync(dir, { recursive: true });
+  }
+  const img = (f) => `data:image/png;base64,${readFileSync(`${here}shots/${f}.png`).toString('base64')}`;
+  const p = await br.newPage({ viewport: { width: 5 * 414 + 24, height: 600 }, deviceScaleFactor: 1.5 });
+  const figs = [['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']];
+  await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 20px system-ui"><div style="display:grid;grid-template-columns:repeat(5,390px);gap:24px">${figs.map(([t, f]) => `<figure style="margin:0"><figcaption style="margin-bottom:10px">${t}</figcaption><img src="${img(f)}" style="width:100%;display:block"></figure>`).join('')}</div>`);
+  await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet.png`, fullPage: true });
+} finally { await br.close(); process.kill(-srv.pid); }
