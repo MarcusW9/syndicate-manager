@@ -151,7 +151,7 @@
  */
 
 /**
- * @typedef {'job'|'crew'|'warning'|'rival'|'report'|'scout'|'finance'|'rumour'} MessageType
+ * @typedef {'job'|'crew'|'warning'|'rival'|'report'|'scout'|'scouting'|'finance'|'rumour'} MessageType
  */
 
 /**

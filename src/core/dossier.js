@@ -215,7 +215,7 @@ export function sendScout(prev, ref, opId) {
   const returnDay = state.day + SCOUT_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'scout', scout: card.id, scoutName: card.name, crewIds: [opId], returnDay }];
-  state.inbox.unshift({ id: `scout-sent-${card.id}-${state.day}`, type: 'job', day: state.day, subject: fill(SCOUT_TEXT.sent.subject, { op: op.handle, name: card.name }), body: fill(SCOUT_TEXT.sent.body, { op: op.handle, name: card.name }), blocking: false, read: true });
+  state.inbox.unshift({ id: `scout-sent-${card.id}-${state.day}`, type: 'scouting', day: state.day, subject: fill(SCOUT_TEXT.sent.subject, { op: op.handle, name: card.name }), body: fill(SCOUT_TEXT.sent.body, { op: op.handle, name: card.name }), blocking: false, read: true });
   return state;
 }
 
@@ -227,13 +227,15 @@ export function resolveScout(state, entry) {
   const v = { op: op.handle, name: card?.name ?? entry.scoutName ?? 'that name' };
   let key = 'gone';
   if (card) key = applyScout(state, card, op) ? 'ok' : 'miss';
-  state.inbox.unshift({ id: `scout-back-${entry.scout}-${state.day}`, type: 'job', day: state.day, subject: fill(SCOUT_TEXT[key].subject, v), body: fill(SCOUT_TEXT[key].body, v), blocking: false, read: false });
+  state.inbox.unshift({ id: `scout-back-${entry.scout}-${state.day}`, type: 'scouting', day: state.day, subject: fill(SCOUT_TEXT[key].subject, v), body: fill(SCOUT_TEXT[key].body, v), blocking: false, read: false });
 }
 
 // --- Watching a tong (E3) ---
 
 export const WATCH_DAYS = WATCH.days;
 const tongRef = (state, ref) => (state.rivals?.tongs ?? []).find((t) => t.id === ref && t.status === 'active') ?? null;
+/** A tong still in business, as { id, name }: what a screen needs to link to its page. */
+export const tongLink = (state, id) => { const t = tongRef(state, id); return t && { id: t.id, name: t.name }; };
 
 /** One trip to watch a tong: its own hash key 'house-trip', the same difficulty as a name. Mutates the (cloned) state; true on a good trip. */
 function applyWatch(state, tong, op) {
@@ -254,7 +256,7 @@ export function sendWatch(prev, tongId, opId) {
   const returnDay = state.day + WATCH_DAYS;
   state.crew.find((o) => o.id === opId).condition.awayUntil = returnDay;
   state.sideOut = [...(state.sideOut ?? []), { taskId: 'house', house: tong.id, houseName: tong.name, crewIds: [opId], returnDay }];
-  state.inbox.unshift({ id: `watch-sent-${tong.id}-${state.day}`, type: 'job', day: state.day, subject: fill(WATCH_TEXT.sent.subject, { op: op.handle, name: tong.name }), body: fill(WATCH_TEXT.sent.body, { op: op.handle, name: tong.name }), blocking: false, read: true });
+  state.inbox.unshift({ id: `watch-sent-${tong.id}-${state.day}`, type: 'scouting', day: state.day, subject: fill(WATCH_TEXT.sent.subject, { op: op.handle, name: tong.name }), body: fill(WATCH_TEXT.sent.body, { op: op.handle, name: tong.name }), blocking: false, read: true });
   return state;
 }
 
@@ -265,7 +267,7 @@ export function resolveWatch(state, entry) {
   if (!op) return;
   const v = { op: op.handle, name: tong?.name ?? entry.houseName ?? 'that tong' };
   const key = tong ? (applyWatch(state, tong, op) ? 'ok' : 'miss') : 'gone';
-  state.inbox.unshift({ id: `watch-back-${entry.house}-${state.day}`, type: 'job', day: state.day, subject: fill(WATCH_TEXT[key].subject, v), body: fill(WATCH_TEXT[key].body, v), blocking: false, read: false });
+  state.inbox.unshift({ id: `watch-back-${entry.house}-${state.day}`, type: 'scouting', day: state.day, subject: fill(WATCH_TEXT[key].subject, v), body: fill(WATCH_TEXT[key].body, v), blocking: false, read: false });
 }
 
 /** What the player may see of a name at the level scouted: keys and values only (never more than the level allows). */

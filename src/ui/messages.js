@@ -25,7 +25,7 @@ import { peopleOf, readyFor, roofChance, oddsInTen, duelFor, GO } from '../core/
 import { weaponItemOf } from '../core/battle.js';
 import { playRoofDuel } from './roofduel.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
-import { dossierOf } from '../core/dossier.js';
+import { dossierOf, findCard, tongLink } from '../core/dossier.js';
 import { needsAnswer } from './nav.js';
 import { districtArt } from './districtArt.js';
 import { portrait } from './art.js';
@@ -84,14 +84,24 @@ export function crewLinks(text) {
  */
 export const readerHead = (m, controls = '') => `<div class="jx-ph reader__head"><h3 class="jx-ph__t"><span class="jx-ph__pre">${esc((m.type ?? 'Message').charAt(0).toUpperCase() + (m.type ?? 'message').slice(1))} // </span>Day ${m.day}</h3>${controls ? `<span class="jx-ph__r">${controls}</span>` : ''}</div>`;
 
+/** Word of someone sent to watch a name or a tong (core/dossier.js). By id, so messages in older saves, filed as jobs, count too. */
+const isScouting = (m) => /^(scout|watch)-(sent|back)-/.test(m.id);
+/** Its key: the page of the one they watched. None while they are still out, or once that one has gone. */
+function scoutLink(m, key) {
+  const [, what, id] = m.id.match(/^(scout|watch)-back-(.+)-\d+$/) ?? [];
+  if (what === 'scout') { const card = findCard(state, id); return card ? key(`data-action="lead-name" data-id="${esc(card.id)}"`, `See ${card.name}`) : ''; }
+  const tong = what && tongLink(state, id);
+  return tong ? key(`data-action="tong-page" data-id="${esc(tong.id)}"`, `See ${tong.name}`) : '';
+}
+
 export function renderMessage(m) {
   // The welcome message points a new player at their first job. The red key is a message's one main action (owner, 2026-12-16):
   // on a message that still waits for an answer the answer is, so the link stays off it.
   const waits = needsAnswer(state, m);
   const key = (attrs, label) => keyBtn(label, attrs, { cls: 'reader__key' });
-  const jobLink = waits ? ''
-    : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && m.kind !== 'nines' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
+  const jobLink = waits ? '' : isScouting(m) ? scoutLink(m, key)
     : m.kind === 'nines' ? key(`data-action="goto" data-id="jobs:${esc(m.payload.tab)}"`, 'Pick who goes')
+    : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
     : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
   return `
       <button class="btn btn--ghost inbox__back" data-action="back">← ${esc(backLabel())}</button>
