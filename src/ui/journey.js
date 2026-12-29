@@ -16,6 +16,9 @@ import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { money } from '../core/money.js';
 import { inMaze, crossingAhead } from '../core/ninesMaze.js';
+import { meetingAhead, moodWord } from '../core/ninesMood.js';
+import { MOOD_WORDS } from '../data/ninesMood.js';
+import { riskLabel } from '../core/risk.js';
 import { streetOf } from './journeyStreet.js';
 import { streetStage, crewStrip, calm, armed, person, CASUAL } from './streetStage.js';
 import { LYING, PUNCH, SOUND, playRounds } from './journeyFight.js';
@@ -39,6 +42,30 @@ export const journeyFightToSee = (e) => !!playing(e);
 export const seeAgain = (id, day) => { again = { id, day: Number(day) }; };
 export const leaveJourney = () => { again = null; };
 
+/** What the crew can do about whoever they meet tomorrow, in words: [the button, what it means]. */
+const CHOICES = {
+  fight: () => ['Fight them', 'Win, and you keep the gang’s cash and please the neighbours.'],
+  give: () => ['Fight, and return the cash', 'Win, and the gang’s cash goes back to the neighbours, which pleases them twice as much. You still keep any gear.'],
+  pay: (c) => [`Pay the toll, ${money(c.toll)}`, c.short ? 'You don’t have the cash.' : 'No fight, and nothing to pick up.'],
+  back: () => ['Take the back way', 'The neighbours lead your crew past the gang, with no fight and no toll.'],
+  slip: (c) => [`Slip past (${riskLabel(c.chance)} risk)`, `${c.who} leads. If the gang spots your crew, they have to fight.`],
+  smash: () => ['Break through a shop', 'It always works, but the neighbours will be angry.'],
+  help: () => ['Lend a hand', 'Your crew won’t have time to make the next fight easier, but the neighbours will remember the help. It goes best with someone good at Medical.'],
+  on: () => ['Keep going', 'It’s an ordinary day, which can make the next fight easier or harder.'],
+};
+/** Tomorrow in the Nines: the crossing, who is down which way, and what to do about them. */
+function tomorrow(e) {
+  const turn = crossingAhead(state, e), meet = meetingAhead(state, e);
+  if (!turn && !meet) return '';
+  const gang = meet?.kind === 'gang', who = gang ? 'A gang wants a toll' : 'A neighbour needs a hand';
+  const tag = (o) => (!meet ? '' : `<small>${o.id === meet.where ? who : gang ? 'A small fight' : 'Nobody waiting'}</small>`);
+  const said = turn?.chosen ? 'Tap your pick again to let your crew decide.' : meet ? `If you don’t pick, your crew goes ${turn?.options.find((o) => o.id === meet.where)?.label.toLowerCase()}.` : 'If you don’t pick, your crew will.';
+  return `${!turn ? '' : `<div class="jny__turn"><p><b>A crossing.</b> Which way tomorrow?</p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${meet ? '' : 'The turning only changes the places your crew goes through. '}${esc(said)}</small></div>`}
+    ${!meet?.met ? '' : `<div class="jny__meet"><p><b>${who} tomorrow.</b> ${gang ? 'Silver Fan collectors are waiting on the stairs.' : 'It would take the day.'}</p>${meet.choices.map((c, i) => { const [label, line] = CHOICES[c.id](c); return `<button class="btn" data-action="journey-meet" data-id="${esc(e.id)}|${c.id}" aria-pressed="${c.id === meet.chosen}" ${c.short ? 'disabled' : ''}><b>${esc(label)}</b><small>${esc(line)}${i ? '' : ' Your crew does this if you don’t pick.'}</small></button>`; }).join('')}</div>`}`;
+}
+/** How the Nines feels about the player, and what that is worth. */
+export const feelsLine = () => { const w = MOOD_WORDS[moodWord(state)]; return `<p class="nzfeels"><b>The neighbours: ${esc(w.name.toLowerCase())}.</b> ${esc(w.what)}</p>`; };
+
 /** The page. `call`: the big fight's card (ui/messages.js journeyCall), or ''. */
 export function renderJourney(e, call = '') {
   const day = Math.min(e.days, Math.max(0, state.day - e.startDay));
@@ -52,8 +79,7 @@ export function renderJourney(e, call = '') {
     const n = f ? f.waves.reduce((k, w) => k + w.length, 0) : '';
     return f?.replay ? `<li class="${cls}"><button data-action="journey-again" data-id="${esc(e.id)}|${d}" aria-label="Day ${d}: see the fight">${n}</button></li>` : `<li class="${cls}">${n}</li>`;
   }).join('');
-  const turn = show ? null : crossingAhead(state, e);
-  const crossing = !turn ? '' : `<div class="jny__turn"><p><b>A crossing.</b> Which way tomorrow?</p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}</button>`).join('')}</div><small>It only changes what they run past. ${turn.chosen ? 'Tap your pick again to leave it to them.' : 'If you don’t pick, they will.'}</small></div>`;
+  const crossing = show || !inMaze(e) ? '' : tomorrow(e);
   return `
     <section class="jny${inMaze(e) ? ' is-maze' : ''} ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
       <button class="btn btn--ghost jny__back" data-action="back">← ${esc(backLabel())}</button>
@@ -63,6 +89,7 @@ export function renderJourney(e, call = '') {
         <ol class="road jny__days" style="--days:${e.days}" aria-label="Day ${day} of ${e.days}">${strip}</ol>
         <p class="jny__facts"><span>${day ? `Day ${day} of ${e.days}` : 'Leaving today'}</span><span class="jny__late">${carry ? `Carrying ${esc(carry)}` : 'Carrying nothing yet'}</span></p>
         ${crewStrip(crewOf(e))}
+        ${inMaze(e) ? feelsLine() : ''}
       </div>
       <div class="jny__log">
         ${call}${crossing}

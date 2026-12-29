@@ -10,6 +10,7 @@
 
 import { BAYS, MAZE_PLACES } from '../data/ninesMaze.js';
 import { BAY as W, mazeOf, spotOn, placeAt } from '../core/ninesMaze.js';
+import { moodWord } from '../core/ninesMood.js';
 import { nextFight } from '../core/expeditions.js';
 import { markDays } from '../core/advlog.js';
 import { hash, hashRng } from '../core/rng.js';
@@ -22,6 +23,7 @@ import { state } from './view.js';
 const H = 290, ST = 350, DEEP = 170, ROOM = 230, WELL = 600, SLOPE = Math.atan2(ST, W) * 180 / Math.PI, LONG = Math.round(Math.hypot(W, ST));
 const at = (x, y, z, r = '') => `translate3d(${x}px,${y}px,${z}px) ${r}`, FLAT = 'rotateX(90deg)', SIDE = 'rotateY(-90deg)';
 const NO = Object.fromEntries(BAYS.map((b, i) => [b.id, i]));
+const SHUT = { against: 0.75, stranger: 0.16, side: 0 }; // how many shops have their shutters down, by how the Nines feels
 const PACE = 290, FOLK = 25; // how fast they run, and how many neighbours are drawn (`who<n>l`, `who<n>r`)
 
 let pics = null; // the pictures, asked for once
@@ -38,6 +40,7 @@ export function playMaze(e, { show, again, key, over, gone }) {
   const today = Math.max(0, state.day - e.startDay), still = calm(), waiting = e.waiting ? nextFight(e) : null;
   const home = !nextFight(e) && !show, M = mazeOf(state.seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), { out: home });
   const stop = show ? M.stops[Math.min(show.day, M.stops.length - 1)] : M.stops.at(-1), seen = `${e.id}|${stop.day}`;
+  const feels = moodWord(state);
   const roll = (...k) => hashRng('nines-look', state.seed, e.id, ...k)();
 
   const box = document.createElement('div'); box.className = 'jny__stage nz'; box.setAttribute('role', 'group');
@@ -91,7 +94,7 @@ export function playMaze(e, { show, again, key, over, gone }) {
       (b.who ?? []).forEach(([x, dir], n) => add(u, `who${neighbour(c, s, n)}${dir > 0 ? 'r' : 'l'}`, 200, 220, at(x - 100, -216, -DEEP - 128)));
       add(u, `set${i}`, W, H, at(0, -H, -DEEP - 95)); for (const q of [62, 378]) add(u, '#26222c', 26, 218, at(q, -218, -DEEP - 26, SIDE));
     }
-    add(u, `facade${i}`, W, H, at(0, -H, -DEEP)); if (!b.solid && roll(c, s, 'shut') < 0.16) add(u, 'shutter', 316, 218, at(62, -218, -DEEP + 1));
+    add(u, `facade${i}`, W, H, at(0, -H, -DEEP)); if (!b.solid && roll(c, s, 'shut') < SHUT[feels]) add(u, 'shutter', 316, 218, at(62, -218, -DEEP + 1));
     add(u, `floor${i}`, W + 1, DEEP, at(0, 0, -DEEP, FLAT)); add(u, `ceil${i}`, W + 1, DEEP, at(0, -H, -DEEP, FLAT));
     if (b.solid && roll(c, s, 'by') < 0.6) add(u, `who${neighbour(c, s, 'by')}${c % 2 ? 'l' : 'r'}`, 200, 220, at(30, -215, -150));
     for (const d of [-1, 1]) add(u, `sign${i}`, 66, b.sign, at(0, -H + 34, d < 0 ? -DEEP : -DEEP + 66, `rotateY(${d * 90}deg)`), { side: d });
@@ -181,7 +184,7 @@ export function playMaze(e, { show, again, key, over, gone }) {
   /** What the day brought, in a word, with somebody to tell them if it was good. */
   function brought() {
     const l = e.log.findLast((x) => x.day === today && !x.fight), [m] = l ? markDays([l], 'trip') : [];
-    if (!m || l.day < 2 || l.quiet || e.fights.some((f) => f.day === today)) return;
+    if (!m || l.day < 2 || l.quiet || e.fights.some((f) => f.day === today && !f.past)) return;
     if (m.mark === 'lead') { const f = raise(person(`npc-${e.id}-${l.day}`, 'npc'), 'fists', '', -120, -1); f.wx = spotOn(M, travel).x + (small() ? 215 : 260); f.pose(CASUAL); folk.push(f); talk = true; }
     say(m.word.replace(/ \d+$/, ''), m.mark === 'lead' ? '#3de8d8' : '#e9ecf1');
   }

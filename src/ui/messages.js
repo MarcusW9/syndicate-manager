@@ -2,7 +2,7 @@
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
 import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
-import { expeditionById, fightRead, nextFight } from '../core/expeditions.js';
+import { edgeOf, expeditionById, feelsAt, fightRead, nextFight } from '../core/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
@@ -633,9 +633,9 @@ function renderExpeditionCall(m) {
   const out = all.filter((o) => !ours.includes(o));
   const hurt = ours.filter((o) => o.condition.injury === 'light');
   const carry = [e.haul.cash ? money(e.haul.cash) : '', e.haul.items.length ? `${e.haul.items.length} ${e.haul.items.length > 1 ? 'pieces' : 'piece'} of gear` : ''].filter(Boolean).join(' and ');
-  const { risk } = fightRead(state, e, fight, e.edge, e.crewIds);
+  const { risk } = fightRead(state, e, fight, edgeOf(state, e, fight), e.crewIds);
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
-  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} against ${m.payload.enemies} · ${risk} risk`,
+  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length}${feelsAt(state, e, fight) === 'side' ? ' of yours and 2 neighbours' : ''} against ${m.payload.enemies} · ${risk} risk`,
     when: 'Until you carry on',
     rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }),
     foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they lose half of the ${carry}, and go home without it.` : ' If they are driven off, they go home without it.'}` });

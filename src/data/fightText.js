@@ -180,6 +180,7 @@ export const FIGHT_TEXT = {
   'uncalled.title': 'A runner from your tong was close by',
   'uncalled.say': 'Thought you could use a hand.',
   'uncalled.sayPartner': "Did you think I'd sit this one out, {partner}?",
+  'neighbourLeft': '{who} has done what they could, and gets back indoors.',
   'shotGuest': '{enemy} hits {who}, who drops out of the fight with a light wound.',
   // Help sent for in a big raid (2026-12-15; the owner's "rohan comes" moment; reviewed by the skill-text-reviewer).
   'helpCalled': 'Help is on the way: {who} will be here in {n} rounds.',

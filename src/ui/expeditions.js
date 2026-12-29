@@ -4,6 +4,7 @@
 
 import { keyBtn } from './keybtn.js';
 import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
+import { feelsLine } from './journey.js';
 import { expeditionsOut, expeditionOdds, canSend, foeCount } from '../core/expeditions.js';
 import { availability } from '../core/crew.js';
 import { statIcon } from './icons.js';
@@ -64,12 +65,12 @@ export function renderExpeditionPlan() {
         ${EXPEDITION_DISTRICTS.map((d) => `<button class="seg ${!there && p.district === d ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(d)}" aria-pressed="${!there && p.district === d}">${esc(districtName(d))}</button>`).join('')}
         ${Object.keys(EXPEDITION_PLACES).map((id) => `<button class="seg ${p.place === id ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(id)}" aria-pressed="${p.place === id}">${esc(NAMES.places[id])}</button>`).join('')}
       </div>
-      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>` : ''}
+      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>${feelsLine()}` : ''}
       ${odds ? `<h2>The road</h2>
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? foeCount(f) : ''}</li>`; }).join('')}
       </ol>
-      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.</p>
+      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.${there ? ' One of the small fights is a gang that wants a toll. The evening before, you can choose on the journey’s page to pay instead of fighting.' : ''}</p>
       <p class="road__read"><span>The big fight, if nobody is hurt by then ${riskBadge(odds.last.risk)}</span></p>` : ''}
       <h2>Who goes</h2>
       ${picked.length ? `<div class="slotchips postslots">${picked.map((op) => `<button class="slotchip slotchip--on" data-action="exp-remove" data-id="${esc(op.id)}" aria-label="${esc(op.handle)} is going. Tap to take them off.">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${shown.map((st) => `${statName(st)} ${op.stats[st]}`).join(' · ')}</small></button>`).join('')}</div>` : ''}

@@ -37,7 +37,7 @@
 
 ### Step 2, the run
 
-As built: a stretch a day, a crossing on some days whose turning the player may pick (it changes only what they pass, until step 3), small fights where the day stops, the way out over the roofs after a win.
+As built: a stretch a day, a crossing on some days whose turning the player may pick (it changes only what they pass, before step 3), small fights where the day stops, the way out over the roofs after a win.
 
 - The road's days in the Nines become one run through a maze, seeded from the save and the journey, so it is the same if you look again.
 - `core/` decides the way, the rooms and what happens; `ui/` draws it. The pictures (about 1.3 MB) load only when someone goes in.
@@ -45,6 +45,8 @@ As built: a stretch a day, a crossing on some days whose turning the player may 
 - Left alone, the crew runs it on steady orders. Reduced motion steps from stop to stop.
 
 ### Step 3, gangs and neighbours
+
+As built (2026-12-29, `core/ninesMood.js`; numbers in `docs/sims/nines-gangs-2026-12-29.md`): one gang a journey in place of a small fight, a favour on some days, both answered the evening before or left to the crew. Two neighbours stay three rounds of the big fight. Not built: the mockup's talk in the shops.
 
 - One saved number for how the Nines feels about you, shown as three words: had enough of you, don't know you, on your side. It drifts back to the middle, as trust does.
 - Gangs at a stair or a crossing: fight (the small fights journeys have now), pay a toll, or a way round that depends on the neighbours. Social lowers the toll, stealth helps you slip past, medical helps with favours.

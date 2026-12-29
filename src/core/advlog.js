@@ -267,6 +267,7 @@ export function markDays(log = [], kind = 'job') {
   return log.map((l) => {
     const base = { day: l.day, text: l.text };
     if (l.quiet) return { ...base, mark: 'quiet', word: 'Quiet' };
+    if (l.word) return { ...base, mark: l.mark ?? 'plain', word: l.word }; // whoever they met in the Nines says for itself
     if (kind === 'trip') {
       if (l.close) return { ...base, mark: l.close === 'met' ? 'lead' : 'plain', word: { met: 'Got it', partial: 'Part of it', failed: 'Home' }[l.close] ?? 'Home' };
       if (l.fight) return { ...base, mark: l.won ? 'lead' : 'call', word: l.won ? 'Fight won' : l.through ? 'Got through' : l.won == null && l.tone !== 'good' ? 'Driven off' : 'The fight' };

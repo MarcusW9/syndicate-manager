@@ -6886,7 +6886,10 @@ button.tx-hero__table { cursor: pointer; }
 .nz__where { position: absolute; left: 0; top: 0; z-index: 3; padding: 7px 12px; background: #0a0c0fd9; font: 700 1.125rem/1.1 var(--display, inherit); }
 .nz__far { position: absolute; right: 8px; bottom: 8px; z-index: 7; min-height: var(--tap); }
 .jny__turn { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__turn p { margin: 0 0 8px; } .jny__turn small { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--muted); } .jny__turn > div { display: flex; gap: 8px; } .jny__turn .btn { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px; line-height: 1.15; white-space: normal; }
-.jny__turn [aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #06211e; }
+.jny__turn .btn small { margin-top: 2px; font-size: 0.8125rem; }
+.jny__meet { display: grid; gap: 8px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__meet p { margin: 0; } .jny__meet .btn { display: block; min-height: var(--tap); padding: 8px 12px; text-align: left; white-space: normal; line-height: 1.2; } .jny__meet small { display: block; margin-top: 2px; font: 400 0.875rem/1.35 var(--body, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.nzfeels { margin: 8px 0; font-size: 0.875rem; color: var(--muted); } .nzfeels b { color: var(--text); }
+.jny__meet [aria-pressed="true"], .jny__turn [aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #06211e; } :is(.jny__turn, .jny__meet) [aria-pressed="true"] small { color: #06211e; }
 @media (min-width: 900px) { .nz { height: 420px; } }
 @media (min-width: 640px) and (max-height: 520px) { .nz { height: 236px; } }
 @media (prefers-reduced-motion: reduce) { .nz__world { transition: none; } }
