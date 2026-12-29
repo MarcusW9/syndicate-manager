@@ -75,7 +75,7 @@ export function duelFor(item, ops, seed = '') {
 }
 
 /** The roll in words, for a screen reader (the face-off here and the tag of ui/runscenes.js). */
-export const duelLabel = (d) => `${d.me.handle} against ${d.foe.name}: ${d.stat ? statLabel(d.stat) : 'Roll'} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'made it' : 'missed'}`;
+export const duelLabel = (d) => `${d.me.handle} against ${d.foe.name}: ${d.stat ? statLabel(d.stat) : 'Roll'} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'success' : 'missed'}`;
 
 /** The face-off's markup (its parts animate by class; .is-win / .is-lose land the result). */
 export function duelHtml(d, esc) {
@@ -92,7 +92,7 @@ export function duelHtml(d, esc) {
       </div>
       <div class="duel__side duel__side--foe ${d.foe.op ? '' : 'is-thing'}"><span class="duel__face">${foeArt}</span><b>${esc(d.foe.name)}</b></div>
       <span class="duel__skip" aria-hidden="true">Tap to skip</span>
-      <span class="duel__stamp" aria-hidden="true">${d.success ? 'Made it' : 'Missed'}</span>
+      <span class="duel__stamp" aria-hidden="true">${d.success ? 'Success' : 'Missed'}</span>
     </div>`;
 }
 

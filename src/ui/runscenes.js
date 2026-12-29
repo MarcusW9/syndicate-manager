@@ -95,7 +95,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
     node.className = 'rs-tag'; node.setAttribute('role', 'status'); node.setAttribute('aria-label', duelLabel(d));
     part('rs-tag__why', `${d.stat ? statLabel(d.stat) : 'Roll'} · needs ${d.dieNeed >= 20 ? needWords(20) : `${d.dieNeed}+`}`);
     const row = part('rs-tag__row', ''), die = document.createElement('b'), end = document.createElement('span');
-    die.className = 'rs-tag__die'; die.textContent = reduced() ? String(d.die) : '?'; end.className = 'rs-tag__end'; end.textContent = d.success ? 'Made it' : 'Missed'; row.append(die, end);
+    die.className = 'rs-tag__die'; die.textContent = reduced() ? String(d.die) : '?'; end.className = 'rs-tag__end'; end.textContent = d.success ? 'Success' : 'Missed'; row.append(die, end);
     box.querySelector('.rs-tag')?.remove(); box.append(node); tag = { node, id }; put(); wake();
     await rest(me, 420);
     for (let i = 0; i < 6 && !me.skip && !reduced(); i++) { die.textContent = String(1 + ((d.die * 7 + i * 13) % 20)); await rest(me, 60); }
