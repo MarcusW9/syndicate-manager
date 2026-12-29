@@ -159,7 +159,8 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
       let beam = null, prop = null;
       if (c) for (let i = 0; i < c.n; i++) {
         const off = i ? 12 : 0, way = g.foe.way.map(([x, y], k, w) => (i && k === w.length - 1 ? besideSpot(plan, [x, y], w[0], off) : [x, y])), f = spawn(way[0], c.kind === 'passer' ? 'sp-npc' : 'sp-enemy', kindOf(c, i)), fid = f.dataset.met;
-        foes.push({ f, id: fid, way }); bodies.act(fid, c.act ?? null, c.act === 'torch' ? null : g.actor);
+        foes.push({ f, id: fid, way }); if (!i && ['guard', 'backup', 'breakout'].includes(cue.incident)) cast.forEach((who) => bodies.act(who, null, danger, fid)); // guns out as they come
+        bodies.act(fid, c.act ?? null, c.act === 'torch' ? null : g.actor);
         const late = i ? 200 : 0, rush = scene === 'rush' ? 1.25 : 1; arrive = Math.max(arrive, late + (lengthOf(way) / (WALK * rush)) * 1000);
         if (late && !reduced()) { bodies.walk(fid, [way[0]], 0.01); setTimeout(() => walk(fid, way, rush), late * speed()); } else walk(fid, way, rush);
         if (c.act === 'torch' || c.kind === 'scanDrone') { const l = lamp(held(fid), { len: 44, half: c.kind === 'scanDrone' ? 0.42 : 0.3, tone: c.kind === 'scanDrone' ? 'cold' : '' }); mine.push(l); beam ??= l; }
