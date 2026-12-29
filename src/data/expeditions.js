@@ -29,6 +29,17 @@ export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];
 // handoff; DESIGN.md 2026-11-22). All five open districts have one (2026-11-22); a locked district joins when it has a file.
 export const EXPEDITION_DISTRICTS = ['oldTown', 'docks', 'nightMarket', 'heights', 'basin'];
 
+// Places inside a district a journey can go to instead of its streets (2026-12-27, drafts/PLAN-the-nines.md): `district` is where it stands, whose
+// people and streets the days before use; `forces`, as ROAD.byDistrict; `boss`: a boss stands in the big fight whatever the goal, on the place's
+// own map (data/sites.js pickSite), and `last` is how many come in each of its waves (as ROAD.sizes, the boss on top). So what comes home is worth more: `cash` times the usual sum, and the odds of the better weapon and recruit.
+export const EXPEDITION_PLACES = {
+  nines: {
+    district: 'oldTown', forces: ['silverFan', 'hired'], boss: true, last: [4, 4, 4], cash: 1.25, premium: 0.5, veteran: 0.45,
+    pitch: 'A walled block in Old Town, nine towers grown into one. The Silver Fan collects there, and the White Paper Fan comes for the big fight.',
+    more: { weapon: 'A Premium weapon is likelier here.', cash: 'The sum is a quarter bigger here.', recruit: 'Someone experienced is likelier here.' },
+  },
+};
+
 export const EXPEDITION = {
   maxCrew: 3,
   maxOut: 2, // expeditions out at once (income sim 2026-11-22: uncapped cash runs lifted a 7-crew's margin from about 30% to 80%)
@@ -75,9 +86,9 @@ export const ROAD = {
   ],
 };
 
-/** A journey's fight as a run (core/expeditions.js startExpeditionFight): never on the board. id `exp:<district>:<goal>`. */
-export const expeditionTemplate = (district, goal = 'weapon') => ({
-  id: `exp:${district}:${goal}`, expedition: true, district, name: `Journey: ${GOALS[goal]?.name.toLowerCase() ?? 'an errand'}`, threat: 2, pay: 0, heat: 0, days: 0, crewSize: 2,
+/** A journey's fight as a run (core/expeditions.js startExpeditionFight): never on the board. id `exp:<district>:<goal>`, with `:<place>` for a big fight on a place's own map. */
+export const expeditionTemplate = (district, goal = 'weapon', place = null) => ({
+  id: `exp:${district}:${goal}${place ? `:${place}` : ''}`, expedition: true, district, name: `Journey: ${GOALS[goal]?.name.toLowerCase() ?? 'an errand'}`, threat: 2, pay: 0, heat: 0, days: 0, crewSize: 2,
   keyStats: ['combat', 'cool'], beats: ['Someone is in the way.'], crises: [],
   brief: 'Someone is in the way, and the crew is in a fight.',
 });

@@ -15,6 +15,7 @@ import { crewsOut } from '../core/away.js';
 import { sideTasksOut } from '../core/sidetasks.js';
 import { expeditionsOut } from '../core/expeditions.js';
 import { postsOut } from '../core/contracts.js';
+import { ninesOf } from '../core/nines.js';
 import { renderWord } from './tongs.js';
 import { backupBanner } from './app.js';
 import { renderMessage, crewLinks, callButtons, isFightCall, isJourneyCall } from './messages.js';
@@ -153,7 +154,8 @@ export function renderOutLine({ crews = true } = {}) {
   const jobs = crews ? crewsOut(state).length + sideTasksOut(state).length + expeditionsOut(state).length : 0;
   const posts = postsOut(state);
   const onPosts = new Set(posts.flatMap((p) => p.crewIds)).size;
-  if (!jobs && !posts.length) return '';
+  const nines = ninesOf(state).crewIds.length;
+  if (!jobs && !posts.length && !nines) return '';
   const n = calls() - raidCalls().length;
   const postCall = state.inbox.some((m) => m.kind === 'contract' && !m.resolved);
   return `${jobs ? `<button class="outnow ${n ? 'is-call' : ''}" data-action="goto" data-id="city:map">
@@ -164,6 +166,11 @@ export function renderOutLine({ crews = true } = {}) {
     ${posts.length ? `<button class="outnow outnow--posts ${postCall ? 'is-call' : ''}" data-action="goto" data-id="jobs:side">
       <span class="outnow__light" aria-hidden="true"></span>
       <span>${onPosts} on ${posts.length === 1 ? 'a post' : `${posts.length} posts`}${postCall ? ' · <strong>a post is calling</strong>' : ''}</span>
+      <span class="outnow__go">Side ›</span>
+    </button>` : ''}
+    ${nines ? `<button class="outnow outnow--posts" data-action="goto" data-id="jobs:side">
+      <span class="outnow__light" aria-hidden="true"></span>
+      <span>${nines} keeping order in the Nines</span>
       <span class="outnow__go">Side ›</span>
     </button>` : ''}`;
 }
