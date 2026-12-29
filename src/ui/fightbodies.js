@@ -72,7 +72,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
 
   // ---- making a body
   function add(id, g) {
-    const who = op(id), cls = g.getAttribute('class'), kind = who ? null : cls.includes('sp-npc') ? 'passer' : cls.includes('fs-knot') ? 'swarmDrone' : (/fs-foe--(?!heavy)(\w+)/.exec(cls) ?? [])[1] ?? 'hired';
+    const who = op(id), cls = g.getAttribute('class'), kind = who ? null : g.dataset.kind ? g.dataset.kind : cls.includes('sp-npc') ? 'passer' : cls.includes('fs-knot') ? 'swarmDrone' : (/fs-foe--(?!heavy)(\w+)/.exec(cls) ?? [])[1] ?? 'hired';
     if (!who && !g.dataset.unit && !g.dataset.met) return;
     const n = ++uid, m = el('g', 'fb'), ring = el('ellipse', `fb__ring${who ? '' : ' is-foe'}`), body = el('g', 'fb__body');
     const u = { id, n, g, m, ring, el: body, kind, ours: !!who, v: 0, off: (n * 2.37) % 9, shove: 0, fall: 0, down: false, dx: 0, at: where(g), sx: 0, sy: 0, kx: 0, ky: 0, kz: 0, jx: 0, ex: {}, face: who ? 1 : -1, cls: '' };
@@ -107,6 +107,26 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
 
   // ---- what a body does. Where the rules say someone has cover, they use it: down on a knee behind it, coming up now and then to aim at
   // whoever is nearest; told to hunker, or suppressed, they stay down. In the open they stand and aim.
+  // A run's moment acted out (ui/runscenes.js): where each of them goes (`way`), what they do there (`act`), whom they look at or aim at. An
+  // officer waiting on a post has theirs on the token (data-act).
+  const played = new Map(), part = (id) => { if (!played.has(id)) played.set(id, {}); return played.get(id); };
+  const actOf = (u) => played.get(u.id)?.act ?? u.g?.dataset.act ?? null, FREE = { fn: 1, ff: 1 }, EMPTY = new Set(['work', 'torch', 'talk', 'hands']);
+  const armsOf = (act, t) => { const s = Math.sin(t * 13), b = Math.sin(t * 2.6); return act === 'work' ? { armN: 66 + 7 * s, armNe: 36, armF: 58 - 7 * s, armFe: 40 } : act === 'torch' ? { armN: 58, armNe: 40, armF: 8, armFe: 18 } : act === 'hands' ? { armN: 118, armNe: 62, armF: 112, armFe: 66 } : { armN: 26 + 18 * Math.max(0, b), armNe: 62 + 14 * b, armF: 10, armFe: 22 }; };
+  function acted(u, o, t) {
+    const act = actOf(u); if (!act || u.mach) return false;
+    if (act === 'hide') { Object.assign(o, DUCK, { rr: 26 + Math.sin(t * 2.3), head: -16 + 5 * Math.sin(t * 0.9 + u.off) }, u.f.kind === 'nun' ? { armN: 58, armNe: 92, armF: 46, armFe: 96 } : { gx: 9, gy: 19, ga: -46 }); return true; }
+    Object.assign(o, FREE, armsOf(act, t), act === 'work' ? { ...KNEE, rr: 15, head: 7 + 3 * Math.sin(t * 2.3) } : { legN: 20, legNk: 18, legF: -14, legFk: 12, rr: 2, head: 4 * Math.sin(t * 1.3 + u.off) });
+    return true;
+  }
+  const along = (way, k) => { let left = k * way.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - way[i][0], p[1] - way[i][1]), 0); for (let i = 1; i < way.length; i++) { const a = way[i - 1], b = way[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left <= d && d > 0) return [a[0] + ((b[0] - a[0]) * left) / d, a[1] + ((b[1] - a[1]) * left) / d]; left -= d; } return way.at(-1); };
+  function playParts() {
+    for (const [id, c] of played) {
+      const u = all.get(id); if (!u || u.by || u.down) continue;
+      if (c.way) { c.t ??= time; const q = along(c.way, still() ? 1 : clamp((time - c.t) / c.secs, 0, 1)); u.sx = q[0] - u.at[0]; u.sy = q[1] - u.at[1]; }
+      u.foe = c.foe ? all.get(c.foe) ?? null : null;
+      if (c.eye && u.v < 8) turn(u, c.eye[0] - u.at[0] - u.sx);
+    }
+  }
   const LYING = { d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 };
   const SLUNG = { d: 1, rr: -96, legN: 62, legNk: 30, legF: 48, legFk: 34, armN: 150, armNe: 8, armF: 138, armFe: 10, head: -26, gx: 12, gy: 26, ga: 12 };
   const inPlan = (u) => plans.find((p) => p[u.id])?.[u.id] ?? null;
@@ -133,7 +153,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
   }
   // With nobody to aim at: weight goes from foot to foot, the head looks about, and the nunchaku is swung in slow turns and caught again.
   function idle(u, o, t) {
-    if (u.down) return;
+    if (u.down || acted(u, o, t)) return;
     const held = ready(u, o, t); if (acts.hold(u, o, t) || held) return;
     const w = Math.sin(t * 1.5), b = Math.sin(t * 3.1);
     o.legN += 7 * w; o.legNk += 9 * Math.max(0, w) + 3 * b; o.legF += 6 * w; o.legFk += 9 * Math.max(0, -w); o.rr += 3 * w; o.head += 9 * Math.sin(t * 0.63 + u.off) * Math.max(0, Math.sin(t * 0.31));
@@ -220,7 +240,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     if (lying && !u.down) { if (still() || hold) { u.fall = 0; f.pose(LYING, 240); f.el.classList.add('is-shut'); } else { u.fall = 0.0001; f.clip = null; f.whirl = 0; f.pose({ d: 1, rr: -72, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 160); } }
     if (!lying && u.down) { f.base = null; f.el.classList.remove('is-shut'); u.fall = 0; }
     u.down = lying;
-    if (f.w?.gun && !u.bare) f.w.gun.style.display = u.dropped || (lying && !u.fall) ? 'none' : ''; // whoever fell has dropped it
+    if (f.w?.gun && !u.bare) f.w.gun.style.display = u.dropped || (lying && !u.fall) || EMPTY.has(actOf(u)) ? 'none' : ''; // whoever fell has dropped it
     let air = 0;
     if (lying) {
       f.run = 0;
@@ -233,6 +253,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       if (go) { if (Math.abs(dx) / dt > 7 && !f.clip) turn(u, dx); u.aimed = 0; }
       f.run = go ? clamp(u.v / 90, 0.55, 1) : 0;
       if (go || !(u.aimed > time)) f.base = null;
+      if (go && EMPTY.has(actOf(u))) f.pose({ ...FREE, ...armsOf(actOf(u) === 'work' ? 'talk' : actOf(u), time) }, 400);
     }
     if (!u.iced || lying) f.update(dt, still() ? 0 : time + u.off, still());
     f.el.classList.toggle('is-left', f.face < 0);
@@ -312,13 +333,15 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const lame = crew.filter((u) => u.carry || u.g.classList.contains('is-down')), able = crew.filter((u) => !lame.includes(u));
     fileSpots(trail, able.length || crew.length).forEach((q, i) => { const u = (able.length ? able : crew)[i]; u.want = q[0] - u.at[0]; u.high = q[1] - u.at[1]; });
     lame.forEach((u, i) => { u.by = able.length ? able[i % able.length] : null; });
-    for (const u of crew) if (!u.by) { u.foe = null; shift(u, ease); }
+    for (const u of crew) if (!u.by) { u.foe = null; if (!played.get(u.id)?.way) shift(u, ease); }
   }
   /** Whoever the crew meets on a street, out of a fight (siteplan.js spawn): they turn to the nearest of them; a guard close by has their gun up. */
   function meet() {
     for (const u of all.values()) if (!u.ours && !u.down && !u.hidden) {
       let d = 1e9, o = null; for (const c of all.values()) if (c.ours && !c.perch) { const e = Math.hypot(c.at[0] - u.at[0], c.at[1] - u.at[1]); if (e < d) { d = e; o = c; } }
-      u.foe = d < 44 && !u.bare && !u.g.classList.contains('sp-enemy--post') ? o : null; if (o && u.v < 6 && d < 90) turn(u, o.at[0] + o.sx - u.at[0]);
+      u.foe = d < 44 && !u.bare && !u.g.classList.contains('sp-enemy--post') ? o : null; 
+      if (u.g.dataset.act) { if (o && d < 90) turn(u, u.at[0] - o.at[0] - o.sx); else if (!still()) turn(u, Math.sin(time * 0.45 + u.off) > 0 ? 5 : -5); } // on a post with a torch: looking about, and the other way as the crew comes past
+      else if (o && u.v < 6 && d < 90) turn(u, o.at[0] + o.sx - u.at[0]);
     }
   }
   /** Whoever is carried goes at their carrier's shoulder. */
@@ -354,11 +377,12 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     }
     for (const u of all.values()) { const q = where(u.g); u.px = q[0] - u.at[0]; u.py = q[1] - u.at[1]; u.at = q; const on = u.g.classList; u.hidden = on.contains('fs-hidden') || on.contains('is-gone') || (fight && on.contains('sp-enemy--post')); }
     if (fight) for (const u of all.values()) { const c = inPlan(u)?.carried, by = c && all.get(c); u.by = by && !by.down && u.g.classList.contains('is-down') && Math.hypot(by.at[0] - u.at[0], by.at[1] - u.at[1]) < 22 ? by : null; }
-    const old = new Map([...all.values()].map((u) => [u, u.sx]));
-    if (fight) apart(dt, ease); else { file(dt, ease); meet(); }
+    const old = new Map([...all.values()].map((u) => [u, [u.sx, u.sy]]));
+    if (fight) apart(dt, ease); else { file(dt, ease); meet(); playParts(); }
     for (const u of all.values()) if (u.by) shoulder(u);
     for (const u of all.values()) {
-      const slide = fight ? 0 : u.sx - old.get(u), dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py) / dt) : 0;
+      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = !fight && played.get(u.id)?.way ? u.sy - old.get(u)[1] : 0, dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
+      u.way = Math.hypot(dx, rise) > 0.05 ? Math.atan2(rise, dx) : null;
       u.v += (v - u.v) * Math.min(1, dt * 18);
       const struck = u.g.classList.contains('is-struck');
       if (struck && !u.struck) { flinch(u, u.from ?? null, !!u.hard); u.from = null; u.hard = false; }
@@ -434,6 +458,17 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     },
     /** How far this one's body stands aside of their spot, or null. */
     aside: (id) => { const u = all.get(id); return u && !u.perch && (u.sx || u.sy || u.kx || u.ky) ? [u.sx + u.kx, u.sy + u.ky] : null; },
+    // ---- a moment of the run acted out (ui/runscenes.js)
+    /** Where this one's body stands, the way it faces and, on the move, the angle it goes. Null for whoever can't be in a scene (hidden, carried, at the window). */
+    spot: (id) => { const u = all.get(id); return !u || u.hidden || u.by || u.perch ? null : { at: [u.at[0] + u.sx, u.at[1] + u.sy], face: u.face, way: u.way ?? null }; },
+    walk: (id, way, secs) => { Object.assign(part(id), { way, secs, t: null }); },
+    /** act: work, hide, torch, talk, hands, or null to stand ready; eye: what they look at; foe: whom they aim at. */
+    act: (id, act, eye = null, foe = null) => { Object.assign(part(id), { act, eye, foe }); },
+    swing: (id, at) => { const u = all.get(id), v = all.get(at); if (!u || !v) return; played.get(id) && (played.get(id).act = null); look(u, [v.at[0] + v.sx, v.at[1] + v.sy]); swing(u, 160); },
+    hit: (id, from) => { const u = all.get(id); if (u) flinch(u, from, true); },
+    /** The scene is over: the crew falls in behind the first of them again. */
+    scatter: (list) => { for (const id of list) played.delete(id); },
+    forget: (id) => { played.delete(id); },
     get all() { return all; },
   };
 }
