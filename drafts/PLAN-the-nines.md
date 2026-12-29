@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built, in the game (2026-12-29)** |
 | 1b. Keep order | One or two runners stay in the Nines on their own | Small | **Built, in the game (2026-12-29)** |
-| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Built 2026-12-29, not merged yet** |
+| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Merged 2026-12-29 (#482)** |
 | 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
 | 5. Balance and phones | Fair rewards, smooth on a real phone | Medium | |

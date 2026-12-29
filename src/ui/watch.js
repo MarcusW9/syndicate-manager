@@ -274,9 +274,10 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     const off = me.unlisten;
     me.unlisten = () => { off(); ro.disconnect(); };
   }
+  plan.moments((am.queue ?? []).flatMap((q, step) => (q.type === 'incident' && q.zone === 'inside' ? [{ step, incident: q.id }] : [])), am.jobId); // where on the walk each will happen (a tower floor)
   if (am.battle) plan.syncFight({ ...fightView(am.battle), ...(am.battle.engine === 2 && am.battle.spots ? { stage: stageOf(am.battle) } : {}) }); // a page opened mid-fight draws it as it stands
   sync(state, { animate: false, seen });
-  if (arriving && am.zone && am.zone !== 'in') live.chain = live.chain.then(() => plan.enter(am.zone)).catch(() => {}); // off the lift, on to where they are
+  if (arriving && am.zone && am.zone !== 'in') { const walk = plan.next({ zone: am.zone, at: am.step }); live.arriveUntil = Math.max(live.arriveUntil, performance.now()) + (walk?.ms ?? plan.walkMs(am.zone)) * speed; live.chain = live.chain.then(() => plan.enter(am.zone, walk?.way)).catch(() => {}); } // off the lift, on to where they are, or to the first moment on the way
   // A job just finished: the page redraws in the same layout, with the summary at the end of the
   // feed (owner, 2026-11-03: "it can stay in the same view with the summary there"). Show it.
   // Just finished here (playtest, 2026-11-07): walk out from where they were, then the end of the
@@ -423,7 +424,9 @@ function sync(state, { animate, seen = 0 }) {
   if (!items.length) { if (!feed.childElementCount) feed.innerHTML = `<p class="wf-brief">${ui.esc(ui.brief(state))}</p>`; }
   else feed.querySelector('.wf-brief')?.remove();
   const landing = new Set(); // whose wound is part of a scene still to play: it shows when it happens there
+  let nth = items.length - fresh.length; // which moment of the run this is
   for (const item of fresh) {
+    nth++;
     const node = document.createElement('div');
     node.innerHTML = itemHtml(ui, item, animate);
     const child = node.firstElementChild;
@@ -431,6 +434,9 @@ function sync(state, { animate, seen = 0 }) {
     // One person's roll gets a face-off over the map first (ui/duel.js, playtest 2026-11-07).
     const duel = animate ? duelFor(item, (id) => opsOf(state, id ? [id] : [])[0], am.jobId) : null;
     if (duel) wait += DUEL_MS;
+    const walk = !animate ? null : item.type === 'phase' ? live.plan.next({ zone: item.zone, at: am.step }) : duel && item.cue?.incident && item.cue.zone === 'inside' ? live.plan.next() : null; // the stretch to walk before it
+    if (walk && item.type !== 'phase') wait += walk.ms;
+    if (animate && item.type === 'phase') wait += Math.max(0, (walk?.ms ?? live.plan.walkMs(item.zone)) - PACE.phase); // a long way on a map of small people takes longer than the line
     if (animate) {
       const plan = live.plan;
       const host = el.querySelector('.watch__map');
@@ -439,12 +445,12 @@ function sync(state, { animate, seen = 0 }) {
       if (acted) {
         if (cue.hurt) landing.add(cue.actor);
         const over = () => { if (cue.hurt) plan.hurt(cue.actor, cue.hurt); };
-        live.chain = live.chain.then(async () => { if (!(await plan.act(cue, duel))) { await playDuel(host, duel, ui.esc, () => speed); await plan.play(cue); } }).then(over, over);
+        live.chain = live.chain.then(async () => { if (walk) await plan.stroll(walk.way); if (!(await plan.act(cue, duel, `${am.jobId}|${nth}`))) { await playDuel(host, duel, ui.esc, () => speed); await plan.play(cue); } }).then(over, over);
         continue;
       }
       if (duel) live.chain = live.chain.then(() => playDuel(host, duel, ui.esc, () => speed)).catch(() => {});
       if (item.type === 'phase') live.zone = item.zone;
-      live.chain = live.chain.then(() => (item.type === 'phase' ? plan.enter(item.zone) : item.type === 'card' || (item.type === 'note' && item.cue) ? plan.play(cue) : null)).catch(() => {});
+      live.chain = live.chain.then(() => (item.type === 'phase' ? plan.enter(item.zone, walk?.way) : item.type === 'card' || (item.type === 'note' && item.cue) ? plan.play(cue) : null)).catch(() => {});
     }
   }
   for (const e of am.events ?? []) if (e.injury && !landing.has(e.injury.id)) live.plan.hurt(e.injury.id, e.injury.severity);

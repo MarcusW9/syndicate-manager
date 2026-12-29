@@ -1713,9 +1713,14 @@ function migrate(state) {
     state.version = 154;
   }
   if (state.version === 154) {
-    // v155 (2026-12-29; DESIGN.md "The way through the Nines"): a journey there may hold `turns` ({ day: 'on' | 'up' | 'down' }), the ways the player
-    // said to take (core/ninesMaze.js). Absent until they do, so nothing to fill; a journey already there gets its maze from the seed.
+    // v155 (2026-12-29; DESIGN.md "More floors for the two jobs with a named one"): a job on a floor its brief names holds which layout of it
+    // (`am.insideFloor.plan`). Nothing to fill: a floor already made has none and is laid out as it was.
     state.version = 155;
+  }
+  if (state.version === 155) {
+    // v156 (2026-12-29; DESIGN.md "The way through the Nines"): a journey there may hold `turns` ({ day: 'on' | 'up' | 'down' }), the ways the player
+    // said to take (core/ninesMaze.js). Absent until they do, so nothing to fill; a journey already there gets its maze from the seed.
+    state.version = 156;
   }
   repairCrewsOut(state);
   return state;
