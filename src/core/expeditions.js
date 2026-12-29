@@ -51,7 +51,7 @@ import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
 import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays } from './advlog.js';
 import { copyState } from './copy.js';
 import { MOOD, GANG, FAVOUR, HELPERS, NINES_LINES } from '../data/ninesMood.js';
-import { answerFor, favourRoll, feel, helpersFor, lastWord, meetingOn, moodWord, slipRoll } from './ninesMood.js';
+import { answerFor, favourRoll, feel, helpersFor, lastWord, meetingOn, moodWord, neighbour, slipRoll } from './ninesMood.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
 /** Where a journey is, mid-sentence: the place it went to by name (`e.place`), or its district. */
@@ -269,6 +269,17 @@ function fightAlone(state, id) {
   Object.assign(state, done);
 }
 
+/**
+ * The big fight as they would fight it on their own from here, shot by shot (`replayOf`), or null when nobody is fit to. A journey that is beaten
+ * is over and gone with its fight, so its last stand is asked for from the state before. The same dice as `fightAlone`; changes nothing.
+ */
+export function lastStand(prev, id) {
+  const state = copyState(prev), e = expeditionById(state, id);
+  if (!e?.waiting || state.activeMission || !ableOf(crewOf(state, e)).length) return null;
+  const { events, crewIds } = autoRun(startExpeditionFight(state, e, { auto: true }), 'steady').activeMission;
+  return replayOf(events, crewIds);
+}
+
 const line = (state, e, d, crew, beat, opts = {}) => goalLine({ seed: state.seed, tripId: e.id, day: d, crew, district: e.district, facts: e.facts, goal: e.goal, beat, extra: { ...extraFor(e), ...(opts.extra ?? {}) }, ...opts });
 const write = (e, entry) => { e.log.push(entry); }; // every day kept: the log is the journey, and a journey ends (at most about twenty lines)
 /** A line from the fights' own file (data/advlog/road.js): a different one for each fight of a journey. */
@@ -444,9 +455,10 @@ function streetFight(state, e, d, crew, fight) {
  * What happened in a little fight, short enough to save, for the street (ui/journey.js): { crew: [ids], foes: [[kind, round they came]],
  * rounds: [[act]] }. An act is [who, from, to, how]: 'c' a runner's shot (crew index, enemy index, 0 missed 1 hit 2 out), 'e' an enemy's
  * (enemy, runner, 0 1 or 2 down), 'o' an enemy out some other way and 'f' one who ran (index), 'd' a runner down some other way, 'u' one back
- * on their feet. Read off the round's own lines, then squared with who is standing when the round ends.
+ * on their feet, 'w' a neighbour gone back indoors (the Nines; they stand in `crew` after the runners). Read off the round's own lines, then squared with who is standing when the round ends.
  */
-export function replayOf(events, crewIds) {
+export function replayOf(events, runnerIds) {
+  const crewIds = [...runnerIds, ...(events.find((x) => x.kind === 'battle' && x.runners)?.runners ?? []).map((r) => r.id).filter((id) => neighbour(id) && !runnerIds.includes(id))], gone = new Set();
   const foes = []; const rounds = []; const out = new Set(); const down = new Set(); const at = new Map();
   const foe = (n) => at.get(n);
   for (const ev of events.filter((x) => x.kind === 'battle' && x.guards)) {
@@ -475,6 +487,7 @@ export function replayOf(events, crewIds) {
       if (downNow.has(c) && !down.has(c)) { down.add(c); acts.push(['d', c]); }
       if (!downNow.has(c) && down.has(c)) { down.delete(c); acts.push(['u', c]); }
     });
+    for (const r of ev.runners) if (r.gone && neighbour(r.id) && !gone.has(r.id)) { gone.add(r.id); acts.push(['w', crewIds.indexOf(r.id)]); }
     rounds.push(acts);
   }
   return { crew: [...crewIds], foes, rounds };
@@ -598,7 +611,7 @@ export function finishExpeditionFight(state) {
     const won = !am.aborted && !deaths.length;
     e.waiting = false;
     for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey in ${whereText(e)}`).events);
-    if (am.street && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds);
+    if ((am.street || (am.callIn === 'never' && e.place)) && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds); // a place's big fight too, when they fought it alone (ui/ninesMaze.js)
     line = won ? wonFight(state, e, survivors) : am.street ? gotThrough(state, e, survivors)
       : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsBehind(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;
     if (!won && !am.street) closeExpedition(state, e, tripOutcome(e), { text: line, fight: true, beaten: true });

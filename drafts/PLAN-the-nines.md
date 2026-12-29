@@ -44,6 +44,8 @@ As built: a stretch a day, a crossing on some days whose turning the player may 
 - Every stop has **Turn back**: they come home with what they carry, as on any journey.
 - Left alone, the crew runs it on steady orders. Reduced motion steps from stop to stop.
 
+- **Let them fight it** plays the big fight in the yard from the side (2026-12-29), win or lose; **Go in and watch** is still the map.
+
 ### Step 3, gangs and neighbours
 
 As built (2026-12-29, `core/ninesMood.js`; numbers in `docs/sims/nines-gangs-2026-12-29.md`): one gang a journey in place of a small fight, a favour on some days, both answered the evening before or left to the crew. Two neighbours stay three rounds of the big fight. The talk in the shops followed the same day (`data/ninesTalk.js`).

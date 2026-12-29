@@ -11,7 +11,7 @@
 
 import { GOALS } from '../data/expeditions.js';
 import { NAMES } from '../config/names.js';
-import { expeditionById, nextFight, stripCount } from '../core/expeditions.js';
+import { expeditionById, lastStand, nextFight, stripCount } from '../core/expeditions.js';
 import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { money } from '../core/money.js';
@@ -23,6 +23,7 @@ import { streetOf } from './journeyStreet.js';
 import { streetStage, crewStrip, calm, armed, person, CASUAL } from './streetStage.js';
 import { LYING, PUNCH, SOUND, playRounds } from './journeyFight.js';
 import { playMaze } from './ninesMaze.js';
+import { keyBtn } from './keybtn.js';
 import { esc, districtName, riskWord } from './shared.js';
 import { state, backLabel } from './view.js';
 
@@ -65,14 +66,30 @@ function tomorrow(e) {
 }
 /** How the Nines feels about the player, and what that is worth. */
 export const feelsLine = () => { const w = MOOD_WORDS[moodWord(state)]; return `<p class="nzfeels"><b>The neighbours: ${esc(w.name.toLowerCase())}.</b> ${esc(w.what)}</p>`; };
+// Let them fight the big one in the Nines, and it plays in the yard (2026-12-29). Won, the fight keeps its replay and they are still out. Beaten,
+// the journey is over and gone, so its page is kept here, as it stood, until the fight has been seen and the report is opened.
+let fell = null; // { ...the journey, days: its report's }
+/** The journey a page is about: one that is out, or the one just beaten. */
+export const journeyOf = (id) => expeditionById(state, id) ?? (id && fell?.id === id ? fell : null);
+/** They were told to fight it alone: is there a fight to see on the journey's page? prev, next: the state before and after. Its id, or null. */
+export function toYard(prev, next, id) {
+  const e = expeditionById(prev, id);
+  if (!e || !inMaze(e) || calm()) return null;
+  const now = expeditionById(next, id);
+  if (now) return now.fights.at(-1).replay ? id : null;
+  const replay = lastStand(prev, id), report = next.inbox.find((m) => m.id.startsWith(`exp-${id}-`) && m.timeline?.expedition);
+  if (!replay || !report) return null;
+  fell = { ...e, waiting: false, said: report.timeline.days, fights: e.fights.map((f) => (f.last ? { ...f, replay, beaten: true } : f)) };
+  return id;
+}
 
 /** The page. `call`: the big fight's card (ui/messages.js journeyCall), or ''. */
 export function renderJourney(e, call = '') {
   const day = Math.min(e.days, Math.max(0, state.day - e.startDay));
   const show = playing(e);
   const carry = [e.haul.cash ? money(e.haul.cash) : '', e.haul.items.length ? `${e.haul.items.length} ${e.haul.items.length === 1 ? 'piece' : 'pieces'} of gear` : ''].filter(Boolean).join(' and ');
-  const days = markDays(e.log, 'trip');
-  const lateFrom = show && show.day === day && !(again?.id === e.id) ? e.log.findLastIndex((l) => l.fight) : Infinity;
+  const days = e.said ?? markDays(e.log, 'trip');
+  const lateFrom = e.said ? (show ? e.log.length : Infinity) : show && show.day === day && !(again?.id === e.id) ? e.log.findLastIndex((l) => l.fight) : Infinity;
   const strip = Array.from({ length: e.days }, (_, i) => {
     const d = i + 1; const f = e.fights.find((x) => x.day === d);
     const cls = `${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''} ${d < day ? 'is-done' : ''} ${d === day ? 'is-today' : ''}`;
@@ -87,14 +104,14 @@ export function renderJourney(e, call = '') {
       <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} ${inMaze(e) ? `on the way through ${NAMES.placesInText[e.place]}` : `on the road in ${NAMES.districtsInText[e.district]}`}`)}"></div>
       <div class="jny__side">
         <ol class="road jny__days" style="--days:${e.days}" aria-label="Day ${day} of ${e.days}">${strip}</ol>
-        <p class="jny__facts"><span>${day ? `Day ${day} of ${e.days}` : 'Leaving today'}</span><span class="jny__late">${carry ? `Carrying ${esc(carry)}` : 'Carrying nothing yet'}</span></p>
+        <p class="jny__facts"><span>${day ? `Day ${day} of ${e.days}` : 'Leaving today'}</span><span class="jny__late">${carry ? `${e.said ? 'They had' : 'Carrying'} ${esc(carry)}` : e.said ? '' : 'Carrying nothing yet'}</span></p>
         ${crewStrip(crewOf(e))}
         ${inMaze(e) ? feelsLine() : ''}
       </div>
       <div class="jny__log">
-        ${call}${crossing}
+        ${call}${crossing}${e.said ? `<div class="jny__later jny__over"><p>They were driven off, and they are home.</p>${keyBtn('Read the report', `data-action="journey-report" data-id="${esc(e.id)}"`)}</div>` : ''}
         ${days.map((l, i) => `<p class="is-${l.mark} ${i >= lateFrom ? 'jny__later' : ''}"><b>Day ${l.day}${l.word ? ` · ${esc(l.word)}` : ''}</b> ${esc(l.text)}</p>`).reverse().join('') || '<p class="muted">They set out today. The first news comes in tomorrow.</p>'}
-        ${e.waiting ? '' : `<button class="linkbtn" data-action="exp-pull" data-id="${esc(e.id)}">Bring them home with what they are carrying</button>`}
+        ${e.waiting || e.said ? '' : `<button class="linkbtn" data-action="exp-pull" data-id="${esc(e.id)}">Bring them home with what they are carrying</button>`}
       </div>
     </section>`;
 }
@@ -104,20 +121,26 @@ export function renderJourney(e, call = '') {
 let scene = null; // the one on the page
 /** After every draw: put the running scene back in its page, start a new one, or stop it. A no-op where there is no page to stand on. */
 export function mountJourney(root) {
-  const page = root?.querySelector?.('.jny'); const e = page && expeditionById(state, page.dataset.journey);
+  const page = root?.querySelector?.('.jny'); const e = page && journeyOf(page.dataset.journey);
   if (!e || typeof requestAnimationFrame !== 'function') { scene?.stop(); scene = null; return; }
   const show = playing(e);
   const key = JSON.stringify([e.id, state.day, e.waiting, show?.day ?? 0, crewOf(e).map((o) => [o.id, o.condition.injury])]);
   const box = page.querySelector('.jny__stage');
-  if (scene?.key !== key) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = inMaze(e) ? maze(e, show, key) : play(e, show, key, run); }
+  // Beaten and seen, they have run off, and don't come back into the yard at the next draw.
+  if (scene?.key !== key && !(e.said && !show && scene?.id === e.id)) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = inMaze(e) ? maze(e, show, key) : play(e, show, key, run); }
   scene.page = page;
   box.replaceWith(scene.box); scene.box.setAttribute('aria-label', box.getAttribute('aria-label'));
 }
 
-/** The small fight has been seen: today's won't start again by itself. */
-function seen(e, f) { watched.add(`${e.id}|${f.day}`); if (again?.id === e.id) again = null; scene?.page?.classList.remove('is-playing'); }
+/** The fight has been seen: it won't start again by itself, and asked for again it is a new scene (so its key goes). */
+function seen(e, f) { watched.add(`${e.id}|${f.day}`); if (again?.id === e.id) again = null; if (scene) scene.key = ''; scene?.page?.classList.remove('is-playing'); }
 /** In the Nines, the way through it instead of a street (ui/ninesMaze.js). */
-const maze = (e, show, key) => playMaze(e, { show, key, again: again?.id === e.id, over: (f) => seen(e, f), gone: (it) => { if (scene === it) scene = null; } });
+const maze = (e, show, key) => playMaze(e, { show, key, again: again?.id === e.id,
+  over: (f) => {
+    seen(e, f); const it = scene;
+    if (f.last && !f.beaten && !calm()) setTimeout(() => { if (it && scene === it && it.page?.isConnected) mountJourney(it.page.parentNode); }, 1700); // the yard is won: out over the roofs
+  },
+  gone: (it) => { if (scene === it) scene = null; } });
 
 function play(e, show, key, run0) {
   const street = streetOf(state.seed, e.id, e.district);

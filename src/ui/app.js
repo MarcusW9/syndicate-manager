@@ -31,9 +31,8 @@ import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
 import { journeyCall, jobCall } from './messages.js';
-import { renderJourney, mountJourney } from './journey.js';
+import { renderJourney, mountJourney, journeyOf } from './journey.js';
 import { renderJobRoad, mountJobRoad, roadOf } from './jobroad.js';
-import { expeditionById } from '../core/expeditions.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
 import { renderPlan, fitPlan, whenJossReads } from './plan.js';
@@ -486,9 +485,9 @@ function renderScreen() {
     if (V.plan.step === 'setup') return `<div class="jobsplit jobsplit--setup"><div class="jobsplit__plan">${body}</div></div>`;
     return `<div class="jobsplit"><div class="jobsplit__plan">${body}</div><div class="jobsplit__side"><div class="jobsplit__list">${renderJobs('board')}</div>${V.planBarHtml}</div></div>`;
   }
-  if (V.journey && !expeditionById(state, V.journey)) V.journey = null; // they are home
+  if (V.journey && !journeyOf(V.journey)) V.journey = null; // they are home
   const road = V.screen === 'jobs' && !V.sidePlan ? roadOf(V.road) : null; if (!road) V.road = null; // home, or a page of its own again
-  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : road ? renderJobRoad(road, jobCall(V.road)) : V.journey && expeditionById(state, V.journey) ? renderJourney(expeditionById(state, V.journey), journeyCall(V.journey)) : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
+  if (V.screen === 'jobs') return V.sidePlan ? renderSidePlan() : road ? renderJobRoad(road, jobCall(V.road)) : V.journey ? renderJourney(journeyOf(V.journey), journeyCall(V.journey)) : V.clientPage ? renderClientPage() : rootBack() + renderJobs();
   if (V.screen === 'city') return renderCity();
   if (V.screen === 'lore') return renderLore();
   if (V.screen === 'settings') return renderSettings();

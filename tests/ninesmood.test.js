@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
-import { sendExpedition, expeditionById, edgeOf, nextFight, stripCount, EXPEDITION_RESOLVER } from '../src/core/expeditions.js';
+import { sendExpedition, expeditionById, edgeOf, lastStand, nextFight, stripCount, EXPEDITION_RESOLVER } from '../src/core/expeditions.js';
 import { copyState } from '../src/core/copy.js';
 import { chooseTurn, crossingAhead } from '../src/core/ninesMaze.js';
 import { answerMeeting, choicesFor, drifted, feel, helpersFor, meetingAhead, moodWord, neighbour, shopTalk, tollOf, wordOf } from '../src/core/ninesMood.js';
@@ -181,4 +181,18 @@ test('the page keeps its word: the feeling shown the evening before is the one a
     }
     assert.ok(tried, 'no journey got that far');
   }
+});
+
+test('left to fight alone in the yard, the two neighbours are in the fight that is shown, and go back indoors before it is over', () => {
+  let left = 0, shot = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    let s = send(seed, { mood: MOOD.max }); while (trip(s) && !trip(s).waiting) { s = copyState(s); s.nines.mood = MOOD.max; s = advanceDay(s); }
+    if (!trip(s)) continue;
+    const ids = trip(s).crewIds, { crew, rounds } = lastStand(s, 'x1'), acts = rounds.flat();
+    assert.equal(crew.filter((id) => neighbour(id)).length, HELPERS.count); assert.equal(crew.findIndex((id) => neighbour(id)), crew.length - HELPERS.count, 'after the runners');
+    assert.ok(ids.length >= crew.length - HELPERS.count);
+    shot += acts.filter(([w, a]) => w === 'c' && neighbour(crew[a])).length; left += acts.filter(([w, a]) => w === 'w' && neighbour(crew[a])).length;
+    assert.ok(!acts.some(([w, a, b, how]) => (w === 'd' && neighbour(crew[a])) || (w === 'e' && how === 2 && neighbour(crew[b]))), 'never down');
+  }
+  assert.ok(shot && left, `they shoot (${shot}) and go (${left})`);
 });
