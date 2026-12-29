@@ -537,7 +537,7 @@ export function renderPlan() {
         <div class="psheet__reads">${threatRead}${awayRead}${leftRead}${readout('Standard', `${esc(std.std.label)}${picked.length && std.met ? ' ✓' : ''}`, picked.length ? (std.met ? 'is-met' : 'is-short') : '')}${readout('Spoils', `up to ${esc(TIERS[sp.best].name)}`)}</div>
         <div class="psheet__brief">
           ${DISTRICTS[t.district] && V.briefOpen ? `<p class="muted small">${esc(DISTRICTS[t.district].pitch)}</p>` : ''}
-          <p class="body ${V.briefOpen ? '' : 'brief--short'}">${esc(fillBrief(t))}</p>
+          <p class="body ${V.briefOpen ? '' : 'brief--short'}">${esc(fillBrief(t, v.jobId))}</p>
           <button class="linkbtn" data-action="brief-more" aria-expanded="${V.briefOpen}">${V.briefOpen ? 'Show less' : 'Read more'}</button>
         </div>
         ${notesHtml ? `<div class="psheet__notes">${notesHtml}</div>` : ''}

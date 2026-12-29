@@ -139,6 +139,26 @@ test('run and gun draws the crew bounding towards the van, onto real spots, neve
   assert.ok(n >= 2, `checked ${n}`);
 });
 
+test('on a run and gun nobody runs back the way they came, unless one of theirs has taken the spot, and no two share one (2026-12-28)', () => {
+  let legs = 0;
+  for (const { seed, s } of wayOuts(16)) {
+    let t = M.resolvePending(s, 'run'), prev = null;
+    const van = t.activeMission.battle.spots.van, far = (p) => Math.hypot(p[0] - van[0], p[1] - van[1]);
+    for (let r = 0; r < 5 && t.activeMission.battle && !t.activeMission.battle.end && !t.activeMission.pending; r++) {
+      const b = t.activeMission.battle, { units } = layoutFight(b, b.spots, { bound: true });
+      const up = Object.entries(units).filter(([id, u]) => !id.startsWith('e:') && u.stance === 'up' && !u.close && !u.out), foes = Object.entries(units).filter(([id, u]) => id.startsWith('e:') && u.stance === 'up').map(([, u]) => u.at);
+      assert.equal(new Set(up.map(([, u]) => u.at.join())).size, up.length, `seed ${seed} round ${b.round}: one to a spot`);
+      for (const [id, u] of up) {
+        const was = prev?.[id]; if (!was || was.stance !== 'up' || was.close || was.out) continue;
+        const taken = foes.some((q) => Math.hypot(q[0] - was.at[0], q[1] - was.at[1]) < 12);
+        assert.ok(taken || far(u.at) <= far(was.at) + 0.01, `seed ${seed} round ${b.round}: ${id} went back, ${far(was.at)} → ${far(u.at)}`); legs++;
+      }
+      prev = units; t = M.runBattle(t);
+    }
+  }
+  assert.ok(legs > 40, `${legs} places`);
+});
+
 test('dig in with a runner: only that runner is sent, at once, comes in on their round, and their first shot drops one of theirs', () => {
   let n = 0;
   for (const { seed, s } of wayOuts(8)) {

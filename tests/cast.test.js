@@ -18,6 +18,7 @@ function texts(m) {
     out.push(c.text);
     for (const ch of c.choices) out.push(ch.label, ch.success, ch.failure ?? '', ch.report?.success ?? '', ch.report?.failure ?? '');
   }
+  for (const e of Object.values(m.endings ?? {})) out.push(e.brief, ...Object.values(e.beats ?? {}), ...Object.values(e.words ?? {})); // where it can end (core/endings.js)
   return out.filter(Boolean);
 }
 
@@ -30,6 +31,7 @@ test('every {slot} in job text is a role, a district slot or a cast line that ex
         // target gang (ambushers, 2026-11-23), in the twist pool only.
         if ((key === 'rivalTong' || key === 'rival' || key === 'ambushers' || key === 'law') && m.id === 'twists') { assert.equal(sub, undefined); continue; }
         if (m.extras?.[key] && !sub) continue; // the job's own extras, named per run (core/extras.js; tests/extras.test.js)
+        if (m.endings && !sub && Object.values(m.endings).every((e) => e.words?.[key])) continue; // a word every ending gives
         assert.ok(CAST[key], `${m.id}: unknown slot {${key}} in "${t}"`);
         if (sub) assert.ok(CAST[key].lines?.[sub]?.length, `${m.id}: ${key} has no "${sub}" lines`);
       }

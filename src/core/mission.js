@@ -18,6 +18,7 @@ import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
 import { beatText } from './variants.js';
+import { endingOf } from './endings.js';
 import { prepCrisisById } from '../data/prepStops.js';
 import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
@@ -125,8 +126,10 @@ export function fill(text, state, am) {
   const crew = crewOf(state, am);
   const tpl = templateById(am.templateId);
   const district = tpl?.district;
+  const words = endingOf(tpl, am.jobId)?.words; // where this job ends (core/endings.js)
   let extras = null; // the job's extras, named once for this run (core/extras.js), only if the text asks
   return text.replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub, offset, whole) => {
+    if (!sub && words?.[key]) return words[key];
     if (!sub && tpl?.extras?.[key]) return (extras ??= extrasFor(tpl, state.seed, am.jobId))[key];
     if (CAST[key]) {
       const lines = sub ? CAST[key].lines?.[sub] : null;
@@ -173,10 +176,11 @@ function reportLine(state, am, choice, success) {
   return line ? fill(line, state, am) : null;
 }
 
-/** A job's brief, filled before any crew is picked (planning screen): cast, {district}, {faction}. */
-export function fillBrief(tpl) {
+/** A job's brief, filled before any crew is picked (planning screen): cast, {district}, {faction}. jobId: the offer's, for a job that can end
+ *  in more than one place (core/endings.js). */
+export function fillBrief(tpl, jobId = null) {
   // A brief that opens on a name ("{ferryman} needs...") starts with a capital (2026-12-15: it read "the Ferryman needs").
-  const text = tpl.brief.replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub) => {
+  const text = (endingOf(tpl, jobId)?.brief ?? tpl.brief).replace(/\{(\w+)(?::(\w+))?\}/g, (_, key, sub) => {
     if (CAST[key]) {
       const lines = sub ? CAST[key].lines?.[sub] : null;
       return lines?.length ? lines[hash(`${tpl.id}:brief:${key}:${sub}`) % lines.length] : CAST[key].name;
@@ -367,7 +371,7 @@ export function revealBeat(prev) {
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
   const tpl = templateById(am.templateId);
-  const text = fill(beatText(tpl, step.index, am.variant), state, am);
+  const text = fill(endingOf(tpl, am.jobId)?.beats?.[step.index] ?? beatText(tpl, step.index, am.variant), state, am);
   am.log.push({ kind: 'beat', text });
   record(am, { kind: 'beat', text, first: step.index === 0, last: step.index === tpl.beats.length - 1 });
   advance(state);

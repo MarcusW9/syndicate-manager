@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { createNewGame } from '../src/core/state.js';
 import { homeHall, openHall, syncHalls } from '../src/core/halls.js';
 import { districtOpen, jobUnlocked, postJobs, tickJobs, SILT_HALLS } from '../src/core/jobs.js';
-import { exitRun, startMission } from '../src/core/mission.js';
+import { exitRun, fillBrief, fill, startMission } from '../src/core/mission.js';
+import { endingOf } from '../src/core/endings.js';
+import { checkJob } from '../src/core/jobcheck.js';
+import { addOffer, templateById } from '../src/core/jobs.js';
+import { pickSite } from '../src/data/sites.js';
 import { autoRun, sendOff } from '../src/core/autorun.js';
 import { definingTemplates } from '../src/core/legend.js';
 
@@ -40,6 +44,7 @@ test('the third hall opens the Silt and the jobs follow each completed lead in o
   assert.equal(districtOpen(state, 'amberReach'), false);
   assert.equal(districtOpen(state, 'ironPeak'), false);
   assert.equal(offer(state, FILTERS)?.clientId, 'ferryman');
+  assert.match(offer(state, FILTERS).id, /d$/, 'the Ferryman\'s introduction is to the Pump House');
   assert.equal(offer(state, SURVEY), undefined);
 
   for (const [id, client, stage] of [[FILTERS, 'ferryman', 'survey'], [SURVEY, 'okonkwo', 'deeds'], [DEEDS, 'fung', 'open']]) {
@@ -81,4 +86,28 @@ test('abandoning the filter run does not close the Silt or reveal the survey', (
   tickJobs(state);
   assert.ok(offer(state, FILTERS));
   assert.equal(offer(state, SURVEY), undefined);
+});
+
+test('the filters can go to three places, and the words name the place on the map (2026-12-28)', () => {
+  const tpl = templateById(FILTERS), NAMES = { 'pump-house': 'the Pump House', 'high-water-kitchen': 'the High Water Kitchen', 'battery-shed': 'Uncle Po’s Yard' }, seen = new Set();
+  const base = openHall(nearPromotion(), 'heights'), others = (at) => Object.entries(NAMES).filter(([k]) => k !== at).map(([, n]) => n.replace('the ', ''));
+  for (let n = 0; n < 40; n++) {
+    base.jobs = []; addOffer(base, FILTERS);
+    const { id } = base.jobs[0], at = pickSite('silt', id, FILTERS).parts.target; seen.add(at);
+    assert.match(id, /e$/); assert.equal(endingOf(tpl, id).words.goal, NAMES[at]);
+    const brief = fillBrief(tpl, id); assert.doesNotMatch(brief, /[{}]/); for (const o of others(at)) assert.ok(!brief.includes(o), `${at}: ${brief}`);
+    const am = startMission(base, id, crew(base), 'stealth').activeMission, run = { ...base, activeMission: am };
+    const beats = tpl.beats.map((b, i) => fill(endingOf(tpl, id).beats?.[i] ?? b, run, am)); for (const b of beats) for (const o of others(at)) assert.ok(!b.includes(o), `${at}: ${b}`);
+    for (const c of tpl.crises) for (const text of [c.text, ...c.choices.flatMap((ch) => [ch.label, ch.success, ch.failure])]) assert.doesNotMatch(fill(text, run, am), /[{}]/);
+    assert.ok(fill(tpl.crises.find((c) => c.id === 'slack_water').text, run, am).includes(`to ${NAMES[at]} goes`));
+  }
+  assert.equal(seen.size, 3);
+  assert.equal(endingOf(tpl, 'job-3d').words.goal, 'the Pump House'); assert.equal(endingOf(tpl, 'job-3').words.goal, 'the Pump House', 'an offer from before the maps');
+  assert.equal(endingOf(templateById(SURVEY), 'job-3e'), null);
+});
+
+test('the job checker reads the endings', () => {
+  const tpl = templateById(FILTERS), bad = { ...tpl, endings: { ...tpl.endings, 'battery-shed': { beats: { 9: 'x' }, words: {} } } };
+  assert.deepEqual(checkJob({ ...tpl, crises: tpl.crises.slice(0, 6) }).errors, []);
+  assert.ok(checkJob(bad).errors.some((e) => /no beat 9/.test(e))); assert.ok(checkJob(bad).errors.some((e) => /unknown token \{goal\}/.test(e)));
 });

@@ -65,7 +65,7 @@ const one = async ([w, h, tag]) => {
   await shot('74-side-task', async () => { await nav('jobs'); await go('[data-action="jobs-tab"][data-id="side"]'); await go('[data-action="open-side"]'); await go('[data-action="toggle-side-crew"]'); });
   await load(s);
   await shot('75-tong-name', async () => { await nav('tong'); await go('[data-action="tong-rename"]'); });
-  await shot('76-hall', async () => { await go('[data-action="tong-name-cancel"]'); await go('[data-action="hall-page"]'); await go('[data-action="hall-tab"][data-id="build"]'); });
+  await shot('76-hall', async () => { await go('[data-action="tong-name-cancel"]'); await go('.tx-tr[data-action="hall-page"]'); await go('[data-action="hall-tab"][data-id="build"]'); });
   await shot('77-build', async () => { await go('[data-action="build-hall"]'); await go('.btile[data-action="build-piece"]:not([disabled])'); await p.locator('.bslot:not(.is-off):not(.is-built)').first().dispatchEvent('click'); await p.waitForTimeout(400); });
   await load(raid);
   await shot('78-raid-call', async () => {});

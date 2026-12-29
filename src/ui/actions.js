@@ -16,7 +16,7 @@ import { raidOn, cycleRaidPost, setRaidPlan, markRaidCallSeen, payOffRaid } from
 import { HALL_SITES } from '../data/halls.js';
 import { heistCard, buyStep } from '../core/heists.js';
 import { pieceAt, placePost, placePiece, turnPiece, canRemove, refundOf, removePiece, buildRoom, removeRoom, canRemoveRoom, addFloor, canAddFloor, hallMap, addBeds, upgradeDorm } from '../core/hallbuild.js';
-import { floorName } from './hallinside.js';
+import { floorName, floorUp } from './hallinside.js';
 import { PIECES, ROOMS } from '../data/hallBuild.js';
 import { floorsOf } from '../core/hallrooms.js';
 import { isBlocked, advanceDay } from '../core/time.js';
@@ -86,7 +86,7 @@ export function onClick(e) {
     case 'hall-building': V.hallTab = 'build'; V.hallInside = id; V.buildView = null; V.roomPick = null; break;
     case 'hall-compound': V.hallInside = null; V.buildView = null; V.roomPick = null; break;
     // A building's rooms (save v117; ui/hallinside.js, core/hallbuild.js buildRoom).
-    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; break; }
+    case 'room-pick': { const [part, slot] = id.split('|'); const pick = { district: V.hallPage, part, slot: slot === 'floor' ? 'floor' : Number(slot) }; V.roomPick = V.roomPick && V.roomPick.part === part && V.roomPick.slot === pick.slot ? null : pick; V.roomDue = !!V.roomPick; break; }
     case 'room-build': { const p = V.roomPick; if (!p || p.slot === 'floor') break; return setState(buildRoom(state, p.district, id, p.part, p.slot)); }
     case 'room-remove': {
       const p = V.roomPick; const r = hallIn(state, p?.district)?.rooms?.find((x) => x.id === id);
@@ -99,12 +99,12 @@ export function onClick(e) {
       const d = V.hallPage, h = hallIn(state, d);
       if (!h || !canAddFloor(state, d, id).ok) break;
       const bld = hallMap(d).parts?.find((p) => p.id === id)?.name ?? 'the building';
-      if (!confirm(`Add a ${floorName(floorsOf(h, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
+      if (!confirm(`Add a ${floorName(floorsOf(h, id) + floorUp(d, id)).toLowerCase()} to ${bld.replace(/^The /, 'the ')} for ${money(ROOMS.floorCost)}? Two more rooms, no more rent.`)) break;
       const next = addFloor(state, d, id);
       if (next !== state) V.roomPick = { district: d, part: id, slot: (floorsOf(hallIn(next, d), id) - 1) * ROOMS.perFloor };
       return setState(next);
     }
-    case 'beds-add': return setState(addBeds(state, id));
+    case 'beds-add': return setState(addBeds(state, id, V.roomPick?.district === id && V.roomPick.slot !== 'floor' ? V.roomPick : null)); // a new dorm in the room picked
     case 'dorm-up': { const p = V.roomPick; if (!p) break; return setState(upgradeDorm(state, p.district, id)); } // Bunks > Capsules > Pods (2026-12-10)
     case 'build-done': V.buildView = null; break;
     case 'today-layout': pickLook('today', id); V.openMessageId = null; break; // Save › Look (2026-11-24; the dispatcher 2026-11-28)
@@ -280,6 +280,7 @@ export function onClick(e) {
     case 'stat-tip': V.statTip = V.statTip === id ? null : id; V.focusNext = { action: 'stat-tip', id }; break;
     // Shortcuts to a sub-tab's home from another page (a link, not a tab choice: Back returns).
     case 'halls-open': remember(action, id); goHome('hall'); V.hallPage = null; V.buildView = null; break;
+    case 'roster-open': remember(action, id); goHome('runner'); V.crewFilter = 'all'; V.openRecruitId = null; V.openOperativeId = null; V.leadName = null; break; // Tong › How we stand: everyone (2026-12-28)
     case 'leads-open': remember(action, id); goHome('recruit'); V.openRecruitId = null; V.openOperativeId = null; break;
     case 'book': remember(action, id); V.screen = 'lore'; break;
     // A shortcut to a tab's home from a card elsewhere ("tab:sub"), e.g. Today's crews-out line → City › Map. A link, not a tab choice: Back returns.
@@ -362,7 +363,7 @@ export function onClick(e) {
     }
     // Building up a hall (ui/hallbuild.js, core/hallbuild.js).
     // A hall's page opens on its home tab whichever tab the link was on (ui/nav.js HOMES).
-    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
+    case 'hall-page': remember(action, id); goHome('hall'); V.hallTab = t.dataset?.tab ?? 'overview'; V.hallPage = id; V.openOperativeId = null; V.openRecruitId = null; V.buildView = null; break;
     case 'build-hall': V.hallTab = 'build'; if (wideHall()) { V.hallPage = id; V.buildView = { ...newBuildView(id, V.hallInside ?? 'compound'), on: true }; break; } remember(action, id); goHome('hallBuild'); V.hallPage = id; V.hallInside = null; V.openOperativeId = null; V.buildView = { ...newBuildView(id, 'compound'), screen: true }; break;
     case 'build-cell': {
       const [x, y] = id.split(',').map(Number);
@@ -376,7 +377,7 @@ export function onClick(e) {
       V.buildView = built ? { ...V.buildView, slot: null, picked: built.id, cell: null, part: null, keep: null } : { ...V.buildView, slot: id, picked: null, cell: null, part: null, keep: null };
       break;
     }
-    case 'build-part': V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
+    case 'build-part': V.hallTab = 'build'; V.roomDue = V.screen !== 'hallBuild'; V.buildView = { ...V.buildView, part: id, keep: null, cell: null, picked: null }; break;
     case 'build-keep': V.buildView = { ...V.buildView, keep: id, part: null, cell: null, picked: null }; break;
     case 'build-piece': V.buildView = { ...V.buildView, piece: id, picked: null, rot: 0 }; break;
     case 'build-tab': V.buildView = { ...V.buildView, tab: id, piece: null, slot: null, picked: null, cell: null }; break;

@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>stage</title><link rel="stylesheet" href="/src/ui/styles.css"><style>body{margin:0;background:#000}.sv-scene{clip-path:none!important;width:1560px!important}.sv-room,.sv-fl,.pf-card,.pf-hit{display:none!important}</style><div id="s"></div>
+<script type="module">
+import '@fontsource/rajdhani/700.css';
+import { createNewGame } from '/src/core/state.js';
+import { syncHalls } from '/src/core/halls.js';
+import { putRoom } from '/src/core/hallrooms.js';
+import { HALLS } from '/src/data/sites.js';
+import { renderSideView, mountSideView } from '/src/ui/sideview.js';
+import { face } from '/src/ui/shared.js';
+import { shellScene } from './shells.js';
+const SET = {
+  oldTown: [['workboard'], ['clinic'], ['dorm', 2], ['dorm', 0], null, ['lookout']],
+  docks: [['stash'], ['canteen'], ['dorm', 1], null, ['lookout'], ['dorm', 0]],
+  nightMarket: [['canteen'], ['den'], null, ['dorm', 1], ['dorm', 2], ['workboard']],
+  basin: [['den'], ['stash'], ['dorm', 0], ['clinic'], ['lookout'], null],
+  heights: [['cyberdoc'], ['workboard'], ['dorm', 2], ['dorm', 1], null, ['clinic']],
+};
+window.stage = (d, now) => {
+  let st = createNewGame({ seed: 11 + Object.keys(SET).indexOf(d) * 6, startCrew: 'fresh' }); const h = st.halls[0];
+  h.district = d; h.level = 3; h.rooms = []; const part = (HALLS[d].parts ?? []).find((p) => p.inside).id; h.floors = { [part]: 3 };
+  SET[d].forEach((r, i) => r && putRoom(h, r[0], part, i, { ...(r[0] === 'dorm' ? { beds: 4, tier: r[1] } : {}), day: 1 }));
+  const more = createNewGame({ seed: 90 + Object.keys(SET).indexOf(d), startCrew: 'fresh' }).crew.filter((o) => !st.crew.some((x) => x.handle === o.handle));
+  st.crew = [...st.crew, ...more].slice(0, 8).map((o, i) => ({ ...structuredClone(o), id: `${d}-${i}`, hall: d })); syncHalls(st);
+  const c = (i) => st.crew[i].condition; Object.assign(c(0), { injury: 'serious', injuryDays: 5 }); Object.assign(c(1), { fatigue: 90 });
+  const v = renderSideView(st, d, part); document.getElementById('s').innerHTML = v.scene;
+  const sc = document.querySelector('.sv-scene');
+  if (!now) { const nF = 3; const L = SET[d]; let n = 0; const slots = L.map((r) => (!r ? { kind: 'spare' } : r[0] === 'dorm' ? { kind: 'dorm', n: ++n, beds: 4, tier: r[1] + 1 } : { kind: r[0] }));
+    const a = shellScene([slots.slice(0, 2), slots.slice(2, 4), slots.slice(4, 6)], d); const svg = sc.querySelector('.sv-art'); svg.setAttribute('viewBox', `0 0 ${a.w} ${a.h}`); svg.innerHTML = a.svg; sc.style.setProperty('--ar', a.w / a.h);
+    sc.querySelectorAll('.pf').forEach((p) => { p.style.top = `${parseFloat(p.style.top) * a.h0 / a.h}%`; });
+    window.boxes = a.rooms.map((r) => ({ bay: r.f * 2 + (r.side === 'R' ? 1 : 0), box: r.box })); window.size = [a.w, a.h]; }
+  mountSideView(document.body); window.faces = st.crew.map((o) => ({ n: o.handle, svg: face(o, 'sm') })); return [...document.querySelectorAll('.pf')].map((p) => p.querySelector('b')?.textContent + ' | ' + p.querySelector('small')?.textContent);
+};
+window.ready = 1;
+</script>

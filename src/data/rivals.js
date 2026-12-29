@@ -8,11 +8,14 @@ export const STYLES = ['loud', 'quiet', 'corporate', 'street'];
 // The city pyramid (2026-12-05) needs about 72 tongs at once and more as upstarts fold and form: `more` holds extra last
 // words used only with the pyramid on (so a game without it names its tongs as before); Claude's placeholders for the
 // owner to mark (drafts/writing-tasks.md B14).
-// Invented names only: no digits, no real society, no canon firm's initials (AHL, VA, HS, MV, HY).
+// Invented names only: no digits, no real society, no canon firm. The corporate ones
+// were pairs of initials until 2026-12-28 (K&W Partners): any two letters are some real company's.
 export const NAMING = {
   loud: { first: ['Black Heron', 'Cleaver', 'Jade Mantis', 'Rust Pangolin', 'Salt Cormorant', 'Hook', 'Grey Wolfhound', 'Halberd'], last: ['Hand', 'Fist'], more: ['Blade', 'Claw'] },
   quiet: { first: ['Third Mist', 'Late Rain', 'Grey Hour', 'Cold Dew', 'Still Water', 'Slow Frost', 'Dim Hour'], last: ['Society'], more: ['Circle', 'Lodge'] },
-  corporate: { first: ['K&W', 'MT', 'D&L', 'TP', 'S&Y', 'RC', 'F&N', 'BL'], last: ['Holdings', 'Partners'], more: ['Group', 'Trading'] },
+  corporate: { first: ['Long Ledger', 'Ninth Stamp', 'Thin Margin', 'Sealed Copy', 'Blue Folio', 'Final Tally', 'Wax Docket', 'Top Drawer'], last: ['Holdings', 'Partners'], more: ['Group', 'Trading'],
+    // A tong's id seeds its rolls, so the ids still come from the old initials: the same seed gives the same city, only the names differ.
+    ids: { 'Long Ledger': 'kw', 'Ninth Stamp': 'mt', 'Thin Margin': 'dl', 'Sealed Copy': 'tp', 'Blue Folio': 'sy', 'Final Tally': 'rc', 'Wax Docket': 'fn', 'Top Drawer': 'bl' } },
   // A canon place from WORLD.md (open districts only) and the district it sits in.
   street: {
     places: [

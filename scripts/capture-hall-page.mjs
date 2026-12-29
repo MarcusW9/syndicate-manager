@@ -74,7 +74,7 @@ try {
     await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
     await p.reload(); await p.waitForTimeout(800);
     await vis(p, '[data-action="nav"][data-id="tong"]').click();
-    await vis(p, '[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
+    await vis(p, '.tx-tr[data-action="hall-page"][data-id="oldTown"]').click(); await p.waitForTimeout(300);
     for (const sel of steps) { await vis(p, sel).click(); await p.waitForTimeout(300); }
     await p.mouse.move(1, 1);
     const text = await p.evaluate(() => document.querySelector('.hx')?.innerText ?? '');
@@ -90,12 +90,32 @@ try {
     }
     await p.screenshot({ path: `${out}${name}.png`, fullPage: full }); await p.close();
   };
+  // Tong's front page (2026-12-28): how we stand and the halls' pictures, then every line tapped and Back again.
+  const front = async (vp, name) => {
+    const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2 });
+    p.on('pageerror', (e) => problems.push(`${name}: ${e.message}`));
+    await p.goto('http://localhost:5199/'); await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, state);
+    await p.reload(); await p.waitForTimeout(800);
+    await vis(p, '[data-action="nav"][data-id="tong"]').click(); await p.waitForTimeout(400);
+    const pics = await p.evaluate(() => [...document.querySelectorAll('.ts-pic')].map((i) => i.complete && i.naturalWidth > 0));
+    if (pics.length !== 2 || !pics.every(Boolean)) problems.push(`${name}: a hall's picture did not load (${pics})`);
+    await p.screenshot({ path: `${out}${name}.png`, fullPage: vp.width < 1100 });
+    for (const [sel, want] of [['roster-open', '.rx-row'], ['leads-open', '.jx'], ['hall-page', '.hx-build']]) {
+      await vis(p, `.ts [data-action="${sel}"]`).click(); await p.waitForTimeout(250);
+      if (await p.locator('.ts').count() || !await p.locator(want).count()) problems.push(`${name}: ${sel} did not open its page`);
+      await vis(p, '[data-action="back"]').click(); await p.waitForTimeout(250);
+      if (!await p.locator('.ts').count()) problems.push(`${name}: Back from ${sel} did not return to Tong`);
+    }
+    await p.close();
+  };
   const desk = { width: 1440, height: 900 }; const phone = { width: 390, height: 844 }; const land = { width: 844, height: 390 };
   const tab = (id) => `[data-action="hall-tab"][data-id="${id}"]`; const sw = '[data-action="hall-switch"][data-id="nightMarket"]';
+  await front(desk, '00-front'); await front(phone, '00-phone-front'); await front(land, '00-landscape-front');
   await shot(desk, '01-status-raid', []);
   await shot(desk, '02-status', [sw]);
   await shot(desk, '03-crew', [sw, tab('crew')]);
-  await shot(desk, '04-grow', [sw, tab('grow')]);
+  await shot(desk, '04-next', [sw, '.hx [data-action="build-part"]']);
   await shot(desk, '05-build', [sw, tab('build')]);
   await shot(desk, '06-inside', [sw, '[data-action="hall-building"]']);
   await shot(desk, '06b-inside-pick', [sw, '[data-action="hall-building"]', '.sv-room.is-empty']);
@@ -103,12 +123,14 @@ try {
   await shot({ width: 1280, height: 720 }, '06d-small-desk-inside', ['[data-action="hall-building"]']);
   await shot(desk, '06e-inside-dorm', ['[data-action="hall-building"]', '.sv-room[aria-label^="Dorm"]']); // a dorm picked: its tier, the next one up
   await shot(desk, '07-crew-full', [tab('crew')]);
-  await shot(desk, '08-grow-home', [tab('grow')]);
+  await shot(desk, '08-next-home', ['.hx [data-action="build-part"]']);
   await shot(desk, '09-build-home', [tab('build')]);
   await shot({ width: 1280, height: 720 }, '10-small-desk-status', []);
   await shot(phone, '11-phone-status', [], true);
   await shot(phone, '12-phone-crew', [sw, tab('crew')], true);
   await shot(phone, '13-phone-inside', [sw, '[data-action="hall-building"]'], true);
+  await shot(phone, '14-phone-next', ['.hx [data-action="build-part"]']);
+  await shot(phone, '15-phone-status-calm', [sw], true);
   await shot(land, '21-landscape-status', [sw]);
   await shot(land, '22-landscape-inside', [sw, '[data-action="hall-building"]']);
 } finally { await b.close(); process.kill(-srv.pid); }

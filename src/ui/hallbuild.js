@@ -13,7 +13,7 @@ import { keyBtn } from './keybtn.js';
 import { HALL_BUILD, PIECES } from '../data/hallBuild.js';
 import { roomsIn, dormsOf } from '../core/hallrooms.js';
 import { postSlots, canPlacePost, buildableCells, builtCells, heldParts, nextPart, partCells, partAt, canPlace, canRemove, canTurn, floorOf, floorUsed, hallMap, hallSiteFor, pieceAt, pieceCells, refundOf } from '../core/hallbuild.js';
-import { hallIn, sleepersOf } from '../core/halls.js';
+import { hallIn, sleepersOf, nextHallExpansion } from '../core/halls.js';
 import { sitePlanSvg } from './siteplan.js';
 import { defencesIn, defenceCut, raidOn, raidWho } from '../core/raids.js';
 import { waysOverlay, insideBox } from './hallart.js';
@@ -214,10 +214,12 @@ export function buildSheet(state, view, ui) {
   const site = hallMap(view.district);
   if (view.part) {
     const p = site.parts?.find((x) => x.id === view.part);
-    const isNext = nextPart(site, hall.level)?.id === p?.id;
+    const isNext = nextPart(site, hall.level)?.id === p?.id, x = isNext ? nextHallExpansion(state, view.district) : null;
+    const nums = x ? `<div class="tx-nums">${[['Beds', `+${x.beds}`], ['Costs', money(x.cost), 'tx-amber'], ['Rent', x.rentIncrease ? `+${money(x.rentIncrease)}/wk` : 'no change', x.rentIncrease ? 'tx-amber' : '']].map(([l, v, c]) => `<span><small class="tx-lbl">${l}</small><b class="${c ?? ''}">${esc(v)}</b></span>`).join('')}</div>` : '';
+    const no = x?.full ?? (x && state.cash < x.cost ? `${money(x.cost - state.cash)} short` : '');
     if (p) return `<div class="bsheet"><p class="bsheet__head"><strong>${esc(p.name)}</strong> <span class="muted small">level ${p.lvl} · ${partCells(p).length} squares · ${p.inside ? 'inside' : 'outside'}</span></p>
       <p class="small">${esc(p.about)}</p>
-      ${isNext ? `<div class="bsheet__btns">${keyBtn(`Expand: take it · ${money(p.cost)}`, `data-action="expand-hall" data-id="${esc(view.district)}"`, { wide: true, disabled: state.cash < p.cost })}</div>` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
+      ${nums}${isNext ? `<div class="bsheet__btns">${keyBtn(`Expand: take it · ${money(p.cost)}`, `data-action="expand-hall" data-id="${esc(view.district)}"`, { wide: true, disabled: !!no })}</div>${no ? `<p class="small bsheet__why">▲ ${esc(no)}</p>` : ''}` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
   }
   if (view.keep) return '<div class="bsheet"><p class="bsheet__head"><strong>Kept clear</strong></p><p class="small">A way in or out, or where one side stands when a raid starts. Nothing is built here, so a raid can always be fought.</p></div>';
   const sel = view.picked ? (hall.build ?? []).find((b) => b.id === view.picked) : null;

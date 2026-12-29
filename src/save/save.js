@@ -1695,6 +1695,8 @@ function migrate(state) {
   if (state.version === 151) {
     // v152 (2026-12-27; DESIGN.md "The Nines"): a journey may have gone to a place by name (`place`, data/expeditions.js EXPEDITION_PLACES).
     // Nothing to fill: every journey out before this is on its district's streets.
+    // Also v152 (2026-12-28; DESIGN.md "Nobody runs back on a run and gun", built side by side): a runner in a fight may hold `runFrom`, `runWas` and `runAt` (the places
+    // they reached on the run to the van). Nothing to fill: a run saved before this is placed the old way until its next round.
     state.version = 152;
   }
   if (state.version === 152) {

@@ -40,7 +40,7 @@ export const HANDLES = [
   'Dumpling', 'Congee', 'Chilli Oil', 'Tea Egg', 'Red Bean', 'Lap Cheong', 'Black Bean', 'Pomelo', 'Longan', 'Kumquat',
   'Starfruit', 'Lime Soda', 'Sugarcane', 'Peanut', 'Chestnut', 'Tamarind', 'Plum', 'Persimmon', 'Lemongrass', 'Sesame',
   'Sichuan', 'Wok', 'Ladle', 'Steamer', 'Chopstick', 'Teapot', 'Soy', 'Vinegar', 'Brine', 'Tapioca',
-  'Cassava', 'Mochi', 'Roast Duck', 'Claypot', 'Noodle', 'Turnip Cake', 'Star Ferry', 'Ding Ding', 'Escalator', 'Gondola',
+  'Cassava', 'Mochi', 'Roast Duck', 'Claypot', 'Noodle', 'Turnip Cake', 'Last Ferry', 'Ding Ding', 'Escalator', 'Gondola',
   'Flyover', 'Footbridge', 'Pier', 'Dockside', 'Gangway', 'Mooring', 'Bollard', 'Cargo', 'Container', 'Crate',
   'Pallet', 'Forklift', 'Winch', 'Davit', 'Gantry', 'Tugboat', 'Junk', 'Sail', 'Anchor', 'Rudder',
   'Keel', 'Bilge', 'Wharf', 'Typhoon Shelter', 'Rainstorm', 'Monsoon', 'Squall', 'Drizzle Cat', 'Humidity', 'Condensation',
