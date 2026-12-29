@@ -5,6 +5,9 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 
 - **`sheet.png`**: 1, a B-rank runner (and the sheet behind a tap on the rank); 2, the moment they reach S (and their page after); 3, two S-ranks
   face off before a rooftop fight. Each on its own in `shots/`, with the moment, the page and the face-off at 844x390 too.
+- **`sheet-runners.png`** (owner: "How does that look on the runners then"): the roster with a rank and a level on each row, and combat power on an S-rank
+  fighter's; a runner's page; an S-rank's page; Career, where fame and rookie, pro or veteran go. The roster at 844x390 in `shots/`. To settle when building:
+  the roster shows a stat with its trait bonus (Trigger's Shooting 18 reads 20), while the rank reads it without; the mockup shows 18.
 - **`moment.mp4`**: the moment as it would play, 5 seconds (the first version, with the portrait).
 - **`sheet-full-body.png`, `moment-full-body.mp4`** (owner: "Can I see mockup of full body"): the same moment with a whole body. A, a front-facing body
   drawn for it under the game's own portrait head (`hero.js`; face, city light and jacket colour are the runner's, the rest is drawn once, for a combat
