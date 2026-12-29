@@ -8,7 +8,8 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 - **`moment.mp4`**: the moment as it would play, 5 seconds (the first version, with the portrait).
 - **`sheet-full-body.png`, `moment-full-body.mp4`** (owner: "Can I see mockup of full body"): the same moment with a whole body. A, a front-facing body
   drawn for it under the game's own portrait head (`hero.js`; face, city light and jacket colour are the runner's, the rest is drawn once, for a combat
-  hacker); B, the side-on body the fights use, enlarged. Recommended: A. It needs a drawn body per kind of runner.
+  hacker); B, the side-on body the fights use, enlarged. The owner likes A, but the portrait is good enough for the moment, so A is kept for
+  reference (below).
 
 **The idea (owner's).** Two tiers: every runner has a rank and a level; only an S-rank has a combat power, as in Solo Leveling. The rank is ability,
 not a place among the city's runners, and being good at several related things counts ("18 tech and combat is quite good").
@@ -30,3 +31,22 @@ Recommended: keep 19, so that 18 and 18 is an S as the owner described, and brin
 **Do S-ranks run out or pile up?** (owner: "does it still count as lots of s if they retire and or have deaths etc"). Three cities run for six years with
 today's rules, S from 19: the number stays between 32 and 42. In six years 11 to 16 of the first 33 to 38 leave and 2 to 6 slip below S; new arrivals and
 risers replace them. Only people still in the city are counted.
+
+## Kept for reference: the full body, and rigging it
+
+Owner, 2026-12-29: "the art for the full body guy is very cool here but actually the portrait is good enough", then "Just save this as reference for
+future". Nothing is planned. The drawing is `hero.js` (`hero(op, item)`); `shots/4-full-drawn.png` shows it.
+
+**Can it be rigged? It should be; not tried.** The rooftop fighters already move flat shapes on joints from code (`src/ui/roofrig.js`). `hero.js` is
+drawn as a still: its shapes would first be grouped into parts (head, upper arm, forearm, hand, legs, coat), with overlap at the elbows and shoulders.
+
+| Movement | Effort (an estimate) |
+| --- | --- |
+| Breathing, shifting weight, a slight head turn, the display flickering | Easy |
+| Raising the pistol, opening the display, a victory pose | Moderate |
+| The coat in the wind | Moderate: it has to bend, not swing |
+| Walking, running or fighting side-on | Needs a side-view drawing |
+
+It suits standing and posing, and would not replace the small fighters. Best places, if picked up: the S-rank face-off, then an S-rank's own page. Bodies
+that share the same joints can share movements; the main cost is drawing a body for each kind of runner (five or six to start). A first test would be a short
+film of Trigger breathing with the coat moving, then raising the pistol and opening the display.
