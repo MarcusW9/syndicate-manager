@@ -34,7 +34,8 @@ export const V = {
   journey: null, // a journey's own screen on Jobs › Journeys: a trip id (ui/journey.js, 2026-12-25)
   road: null, // a long job's days on the street: its jobId (ui/jobroad.js, 2026-12-26)
   sidePlan: null, // { taskId, crew: [] } while planning a side task (Jobs tab)
-  billsOpen: false, // Today's week: the bills cell opened to wages and rent (2026-11-30)
+  billsOpen: false, // Tong's "How we stand": the bills line opened to wages and rent
+  billPop: false, // the top bar's date, tapped: Sunday's bills under it (2026-12-29)
   reportPage: 0, // the report's people block: 0 The crew, 1 The numbers (2026-11-29)
   lootRevealId: null, // a report opened for the first time: its loot drops in once (ui/gear.js spoilsCard, 2026-12-03)
   playReportId: null, // a hands-off report playing out on its first open (renderReportTimeline)

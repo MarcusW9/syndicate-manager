@@ -41,7 +41,7 @@ test('a decision is what needs an answer, a fresh report is something to read; t
   assert.equal(p.first.id, call.id, 'the urgent one (the call) comes first');
 });
 
-test('the dispatcher is the default Today: framed Needs you, the urgent card says so, a week row, and the button reviews decisions', async () => {
+test('the dispatcher is the default Today: framed Needs you, the urgent card says so, the week in the top bar, and the button reviews decisions', async () => {
   const s = callWaiting();
   const app = await boot({ state: s });
   app.click('nav', 'inbox');
@@ -51,12 +51,11 @@ test('the dispatcher is the default Today: framed Needs you, the urgent card say
   assert.match(html, /Urgent · Call-in/, 'the urgent one is named in words, not only coloured');
   const call = s.inbox.find((m) => m.kind === 'callin' && !m.resolved);
   assert.match(html, new RegExp(`data-action="take-call" data-id="${call.payload.jobId}"`), 'the call can be taken from the card');
-  assert.match(html, /<ol class="dsp-days" aria-label="The week">/, 'the week as a row');
-  assert.match(html, /class="dsp-day is-today[^"]*" aria-current="date"/, 'today is marked');
+  assert.match(html, /class="week" role="img" aria-label="Day \d of 7 this week"/, 'the week is the top bar\'s seven blocks');
   const { answers } = dispatchPrimary(s);
   assert.match(html, new RegExp(`data-action="open-message" data-id="${call.id}" aria-describedby="dispatch-caption">\\s*<span class="continue__label">Review decisions \\(${answers}\\)`), 'the main button reviews decisions, the urgent one first');
   assert.match(html, /class="btn btn--primary continue continue--dispatch continue--review /, 'Review decisions is the red outline (the red key in the reader is the solid one)');
-  assert.match(html, /id="dispatch-caption">Opens /, 'and the line under the day says what it will do');
+  assert.match(html, /id="dispatch-caption">Opens /, 'and a screen reader hears what it will do');
   assert.equal(Number(html.match(/aria-label="(\d+) waiting on you"/)[1]), decisionCount(s), "Today's badge counts as the desk does");
   assert.doesNotMatch(html, /class="ticker"/, 'The Word is in the feed, not a ticker');
   app.click('open-message', call.id);
@@ -74,28 +73,43 @@ test('with nothing to answer the main button advances the day, and says so', asy
   assert.doesNotMatch(html, /id="dispatch-caption">Ends /);
 });
 
-test('the week marks only what costs you if ignored: the bills with their amount (a tap shows wages and rent), no job endings', async () => {
+// Owner, 2026-12-29 (docs/mockups/2026-12-28-today-strip/): Today's banner (the district's picture, the week row, runners free) went; the top bar has it.
+test('Today has no banner; a tap on the date opens Sunday\'s bills on every tab, and the next tap closes them', async () => {
   const s = quiet();
+  assert.notEqual((s.day - 1) % 7, 6, 'not a Sunday');
   const app = await boot({ state: s });
-  app.click('nav', 'inbox');
-  let html = app.html();
-  const week = html.slice(html.indexOf('<ol class="dsp-days"'), html.indexOf('</ol>', html.indexOf('<ol class="dsp-days"')));
-  assert.doesNotMatch(week, /Last day/i, 'a job ending is on the board, not the week');
-  const toSun = 7 - ((s.day - 1) % 7) - 1;
-  if (toSun > 0) {
-    const { total, wages, rent } = billDue(s);
-    assert.match(week, new RegExp(`data-action="week-bills"[^>]*>[^<]*<span aria-hidden="true">◆ </span><span class="dsp-day__long">Bills </span>${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the bills cell carries the amount');
-    // Owner, 2026-12-22 (docs/mockups/2026-12-22-today-tong/): on Today the week and the bill are right under the bar, so the bar drops its own.
-    assert.doesNotMatch(html, /class="week__note"/, 'the bill is said once on Today');
-    app.click('nav', 'tong');
-    assert.match(app.html(), /class="week__note">[^<]*due Sun/, 'and the top bar says it on every other tab');
-    app.click('nav', 'inbox');
-    app.click('week-bills');
-    html = app.html();
-    assert.match(html, /class="dsp-billpop"/);
-    assert.ok(html.includes(money(wages)) && html.includes(money(rent)), 'wages and rent');
+  const { total, wages, rent } = billDue(s);
+  for (const tab of ['inbox', 'tong', 'city', 'jobs']) {
+    app.click('nav', tab);
+    assert.doesNotMatch(app.html(), /dsp-sky|dsp-days|runners free/, `no banner on ${tab}`);
+    assert.match(app.html(), new RegExp(`class="week__note">${money(total).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} due Sun`), `the bill is in the bar on ${tab}`);
+    app.click('bill-pop');
+    const html = app.html();
+    const pop = html.slice(html.indexOf('class="billpop"'), html.indexOf('</div>', html.indexOf('class="billpop"')));
+    for (const n of [wages, rent, total]) assert.ok(pop.includes(money(n)), `${money(n)} in the bill on ${tab}`);
+    app.click('bill-pop');
+    assert.doesNotMatch(app.html(), /class="billpop"/, 'a second tap closes it');
+    app.click('bill-pop');
   }
-  assert.doesNotMatch(html, /class="dsp-next/, 'no Next line repeating the week');
+  app.click('nav', 'inbox');
+  assert.doesNotMatch(app.html(), /class="billpop"/, 'so does going to another tab');
+});
+
+test('a lead\'s last day to sign is one line under Needs you before the day, for the soonest day only', async () => {
+  const s = quiet();
+  const [lead] = structuredClone(createNewGame({ seed: 5, startCrew: 'fresh' }).crew);
+  const at = (id, handle, days) => ({ ...structuredClone(lead), id, handle, quality: 'Promising', expiresDay: s.day + days });
+  const draw = async (recruits) => { s.recruits = recruits; const app = await boot({ state: s }); app.click('nav', 'inbox'); return app.html(); };
+  let html = await draw([at('a', 'Bruiser', 2), at('b', 'Tin', 4)]);
+  assert.match(html, /class="dsp-soon" data-action="open-recruit" data-id="a">[\s\S]*?Sign Bruiser by (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/);
+  assert.doesNotMatch(html, /Sign Tin/);
+  assert.doesNotMatch(html, /aria-label="All quiet"/, 'something to mention, so not All quiet');
+  html = await draw([at('a', 'Bruiser', 1), at('b', 'Tin', 1)]);
+  assert.match(html, /class="dsp-soon" data-action="leads-open">[\s\S]*?2 leads to sign by tomorrow/);
+  html = await draw([at('a', 'Bruiser', 0)]);
+  assert.doesNotMatch(html, /dsp-soon/, 'on the last day itself the urgent card says it');
+  assert.match(html, /Last day to sign/);
+  assert.doesNotMatch(await draw([]), /dsp-soon/);
 });
 
 test('the feed shows the crews out on the map; a dot holds a slide; the map is a glance, not City\'s taps', async () => {
@@ -135,24 +149,21 @@ test('Save › Look › Today switches between the dispatcher, the desk and the 
 
 // Owner, 2026-11-28: Today on a desktop should fit one screen. The week's days are drawn in the top bar too (CSS shows them there
 // from 1100px), and On the board is a slide in the feed, a departure board of up to four jobs, each a tap to plan, not its own list.
-test('the board is a slide in the feed with up to four jobs, and the week is a row on Today only', async () => {
+test('the board is a slide in the feed with up to four jobs, and no tab draws the week\'s days', async () => {
   const s = quiet();
   s.jobs = [];
   for (const t of ['clinic', 'warehouse', 'quiet_hours', 'protection', 'data_pull']) addOffer(s, t);
   const app = await boot({ state: s });
   app.click('nav', 'inbox');
   const html = app.html();
-  assert.match(html, /class="dsp-week"[\s\S]*?class="dsp-days"/, 'the week is a row on Today');
-  assert.doesNotMatch(html, /topbar__dspweek/, 'and not in the top bar');
   assert.match(html, /class="dfeed__title[^"]*">On the board</, 'On the board is a feed slide');
   const rows = html.match(/class="dboard__row[^"]*" data-action="open-job"/g) ?? [];
   assert.equal(rows.length, 4, 'four jobs on the board slide');
   assert.match(html, /1 more on the board · All jobs ›/, 'the rest behind All jobs');
   assert.doesNotMatch(html, /class="dsp-list" aria-label="On the board"/, 'no separate On the board list');
-  // Owner, 2026-12-16 ("takes up visual attention but I don't use it often"): the days left the top bar (it had them on every tab
-  // since 2026-12-10); Today draws them as a row, and every other tab's bar has the seven blocks and the bills note.
-  assert.equal((html.match(/class="dsp-days"/g) ?? []).length, 1, 'one week on Today');
-  for (const tab of ['crew', 'city', 'tong', 'jobs']) {
+  // Owner, 2026-12-16 ("takes up visual attention but I don't use it often"), then 2026-12-29 for Today: every tab's bar has the
+  // seven blocks and the bills note, and none draws the days.
+  for (const tab of ['inbox', 'crew', 'city', 'tong', 'jobs']) {
     app.click('nav', tab);
     const h = app.html();
     assert.doesNotMatch(h, /topbar__dspweek|class="dsp-days"/, `no days in the top bar or the page on ${tab}`);
@@ -346,33 +357,4 @@ test('with nothing waiting the card is calm and says so; a raid with no plan bri
   app = await boot({ state: s });
   V.openMessageId = null; app.click('nav', 'inbox');
   assert.match(app.html(), /class="dsp-needs " aria-label="Needs you"/);
-});
-
-test('the week counts the runners coming home, not crews, on the day they are back (#402)', async () => {
-  const week = async (n, opts = {}) => {
-    let s = quiet();
-    s.jobs = [];
-    addOffer(s, 'clinic');
-    s = sendOff(s, s.jobs[0].id, s.crew.slice(0, n).map((o) => o.id), 'stealth', 'steady', { callIn: 'never', ...opts });
-    const app = await boot({ state: s });
-    app.click('nav', 'inbox');
-    const html = app.html();
-    const from = html.indexOf('<ol class="dsp-days"');
-    const days = html.slice(from, html.indexOf('</ol>', from)).split('<li ').slice(1).map((d) => d.replace(/^[^>]*>/, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
-    const home = days.map((d, i) => [s.day + i, d]).filter(([, d]) => /return/.test(d));
-    return { s, home, due: s.awayJobs[0].returnDay };
-  };
-  const two = await week(2);
-  assert.equal(two.home.length, 1, 'one day, once');
-  assert.equal(two.home[0][0], two.due);
-  assert.match(two.home[0][1], /2 runners return$/);
-  const one = await week(1);
-  assert.ok(one.home[0][1].endsWith(`${one.s.crew[0].handle} returns`), one.home[0][1]);
-  // Whoever drives comes home with them, on the same line.
-  const driver = quiet().crew[2].id;
-  const van = await week(2, { van: driver });
-  assert.equal(van.s.awayJobs[0].mission.wheels, driver);
-  assert.match(van.home[0][1], /3 runners return$/);
-  const { upcoming } = await import('../src/core/upcoming.js');
-  assert.ok(!upcoming(van.s).some((i) => i.kind === 'back'), 'nobody on the job gets a line of their own');
 });

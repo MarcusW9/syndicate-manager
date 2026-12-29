@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Today without the banner</title>
+<meta name="claude:search" content="Mockup of the Today screen in Syndicate Manager with its top banner removed. Flip between Today, the bill tapped open, a scouting message with its new button, and the screen before, on iPad and phone. Dark game screenshots.">
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0c0f;color:#ece7ec;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:16px}
+h1{font:700 32px/1.05 Rajdhani,system-ui,sans-serif;margin:4px 0 14px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 8px}
+button{flex:1;min-height:44px;padding:6px 8px;background:#17181d;color:#cfc9d0;border:1px solid #34333b;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#1d3a38;border-color:#6fb8b0;color:#fff}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#say{margin:10px 0 12px;color:#d8d2d8;min-height:3em}
+img{display:block;width:100%;height:auto;border:1px solid #26252b}img.ph{max-width:390px;margin:auto}
+</style></head><body><main>
+<h1>Today without the banner</h1>
+<div class="seg" id="s"><button data-v="quiet">Today</button><button data-v="bill">Bill tapped</button><button data-v="open">Scouting message</button><button data-v="now">Before</button></div>
+<div class="seg" id="d"><button data-v="ipad">iPad</button><button data-v="phone">Phone</button></div>
+<p id="say" aria-live="polite"></p><img id="i" alt="" src="ipad-quiet-c.jpg">
+<p>Drawn by the real game with a sample save, so names and bills differ from yours.</p>
+</main><script>{
+const st={s:'quiet',d:'ipad'},$=i=>document.getElementById(i);
+const say={quiet:'No banner. The top bar shows the week and Sunday’s bills, as on every other tab. A lead about to walk gets one line in Joss’s card.',bill:'Tapping “due Sun” in the top bar shows what the bill is made of.',open:'The scouting message is labelled Scouting, and its button opens Chun-hei Ma’s page, not the job board.',now:'Today as it is now, with the Old Town banner.'};
+const draw=()=>{for(const k of ['s','d'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===st[k]);
+$('say').textContent=say[st.s];$('i').src=st.s==='now'?`${st.d}-quiet-now.jpg`:`${st.d}-${st.s}-c.jpg`;$('i').className=st.d==='phone'?'ph':'';$('i').alt=`${st.d}: ${say[st.s]}`};
+for(const k of ['s','d'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){st[k]=b.dataset.v;draw()}};draw()}
+</script></body></html>

@@ -1,9 +1,9 @@
 // Today as the dispatcher (2026-11-28; DESIGN.md decision log, the owner's pick of the mockups on the design canvas, copies in
 // docs/mockups/2026-11-28-dispatcher/). The desk's rules (ui/nav.js isDecision) drawn as the screen a crew dispatcher would use
 // every day: one framed panel for what needs an answer (the urgent one first, as a card that says so in words and an icon, not
-// colour alone), reports to read kept apart, the week as a plain row with today marked and amber only for real deadlines, and a
-// feed that turns between The Word and the crews on the City map. The main button (ui/app.js renderContinue) is named for what it
-// does: "Review decisions (n)" or "Advance to Thu"; the line under the day here says what that will do.
+// colour alone), reports to read kept apart, and a feed that turns between The Word and the crews on the City map. The main button (ui/app.js renderContinue) is named for what it
+// does: "Review decisions (n)" or "Advance to Thu"; a screen reader also hears what that will do. The week and Sunday's bills are
+// the top bar's (ui/app.js renderWhen), as on every tab.
 // Behind a device preference: Save › Look › Today picks the plain desk again (ui/app.js dispatchOn).
 
 import { NAMES } from '../config/names.js';
@@ -12,7 +12,6 @@ import { calendar } from '../core/time.js';
 import { templateById, jobView } from '../core/jobs.js';
 import { upcoming } from '../core/upcoming.js';
 import { money } from '../core/money.js';
-import { billDue } from '../core/week.js';
 import { crewsOut } from '../core/away.js';
 import { sideTasksOut } from '../core/sidetasks.js';
 import { expeditionsOut } from '../core/expeditions.js';
@@ -24,7 +23,6 @@ import { backupBanner } from './app.js';
 import { renderMessage, readerHead, callButtons, isFightCall, isJourneyCall } from './messages.js';
 import { renderThreatLines, raidsNow } from './raidcards.js';
 import { openRaids } from '../core/raids.js';
-import { backroomWages } from '../core/backroom.js';
 import { districtArt, districtBackdrop } from './districtArt.js';
 import { cityMapSvg, cityMapPicture, FULL_VIEW } from './citymap.js';
 import { mapDistricts } from './city.js';
@@ -40,15 +38,6 @@ const WARN_ICON = '<svg class="dsp-urgent__icon" viewBox="0 0 24 24" width="14" 
 /** The runners a report or a crew out is about: the crew first, the fallen from the memorial. */
 const opsOf = (ids = []) => ids.map((id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id)).filter(Boolean);
 const faces = (ops, size = 'sm') => (ops.length ? `<span class="dsp-faces">${ops.slice(0, 3).map((op) => face(op, size)).join('')}</span>` : '');
-
-/** The status line: who is free, and the next bill when the cash won't cover it (the top bar has the cash, the week row the bill). */
-function statusLine() {
-  const bill = upcoming(state).find((i) => i.kind === 'bills');
-  const crew = state.crew.filter((op) => !op.freelance);
-  const free = freeToday().filter((op) => !op.freelance).length;
-  const short = bill && state.cash < bill.total;
-  return `<p class="dsp-status" aria-label="Status"><span>${free} of ${crew.length} runners free</span>${short ? ` <span class="is-short">Bills ${esc(calendar(bill.day).weekday)} ${money(bill.total)}, ${money(bill.total - state.cash)} short</span>` : ''}</p>`;
-}
 
 /** A message named for the caption: "the call from Submerged Cable", "the raid warning", or its subject in quotes. */
 function whatItIs(m) {
@@ -73,50 +62,18 @@ export function dispatchCaption() {
   return unread ? `${unread} ${unread === 1 ? 'report stays' : 'reports stay'} unread.` : '';
 }
 
-/** The week as a plain row (owner, 2026-11-30, mockup B in docs/mockups/2026-11-30-today-header/): today marked, then only what
- *  costs you if ignored: a raid (red), the bills with their amount (amber; red when short; a tap shows wages and rent), a lead's
- *  last day by name, a new season, runners coming home (quiet; counted as people, whichever job they were on: #402). Jobs ending are left to the board and the feed, which tag them. */
-const WEEK_KINDS = ['raid', 'bills', 'lead-last', 'season', 'report', 'back'];
-function weekParts() {
-  const items = upcoming(state).filter((i) => WEEK_KINDS.includes(i.kind));
-  const bill = billDue(state);
-  const short = state.cash < bill.total;
-  const cells = Array.from({ length: 7 }, (_, k) => state.day + k).map((d) => {
-    const today = d === state.day;
-    const on = today ? [] : items.filter((i) => i.day === d).sort((a, b) => WEEK_KINDS.indexOf(a.kind) - WEEK_KINDS.indexOf(b.kind));
-    const first = on[0];
-    const back = on.flatMap((i) => (i.kind === 'report' ? i.names : i.kind === 'back' ? [i.name] : []));
-    let tone = '';
-    let word = ''; // today is the teal mark; the word went with the one-line bar (2026-12-10)
-    if (first?.kind === 'raid') { tone = 'danger'; word = 'Raid'; }
-    else if (first?.kind === 'bills') { tone = short ? 'danger' : 'warn'; word = `<span class="dsp-day__long">Bills </span>${esc(money(bill.total))}`; }
-    else if (first?.kind === 'lead-last') { tone = 'warn'; word = `${esc(first.name ?? 'a lead')}<span class="dsp-day__long"> walks</span>`; }
-    else if (first?.kind === 'season') { word = '<span class="dsp-day__long">New </span>season'; }
-    else if (back.length) { tone = 'home'; word = back.length === 1 ? `${esc(back[0])}<span class="dsp-day__long"> returns</span>` : `${back.length}<span class="dsp-day__long"> runners</span> return`; }
-    const mark = tone === 'warn' || tone === 'danger' ? '<span aria-hidden="true">◆ </span>' : '';
-    const isBills = first?.kind === 'bills';
-    const w = isBills
-      ? `<button class="dsp-day__w dsp-day__bills" data-action="week-bills" aria-expanded="${V.billsOpen}" aria-label="Bills ${esc(calendar(d).weekday)}: ${esc(money(bill.total))}${short ? ', short' : ''}. Show wages and rent">${mark}${word}</button>${V.billsOpen ? billsPop(bill, short) : ''}`
-      : `<span class="dsp-day__w">${mark}${word}</span>`;
-    return `<li class="dsp-day ${today ? 'is-today' : ''} ${tone ? `is-${tone}` : ''}" ${today ? 'aria-current="date"' : ''}>
-        <span class="dsp-day__d">${esc(calendar(d).weekday)} <span class="dsp-day__n">${d}</span></span>
-        ${w}
-      </li>`;
-  }).join('');
-  return { days: `<ol class="dsp-days" aria-label="The week">${cells}</ol>`, next: '' };
-}
-
-/** The bills cell opened: wages, the elders' pay if any, rent, the total, and whether the cash covers it. */
-function billsPop(bill, short) {
-  const elders = backroomWages(state);
-  return `<div class="dsp-billpop" role="note">
-      <p class="dsp-billpop__h">Sunday's bills</p>
-      <p><span>Wages</span><span>${esc(money(bill.wages - elders))}</span></p>
-      ${elders ? `<p><span>Elders</span><span>${esc(money(elders))}</span></p>` : ''}
-      <p><span>Rent</span><span>${esc(money(bill.rent))}</span></p>
-      <p class="dsp-billpop__sum"><span>Total</span><span>${esc(money(bill.total))}</span></p>
-      <p class="dsp-billpop__note ${short ? 'is-short' : ''}">${short ? `${esc(money(bill.total - state.cash))} short.` : 'Covered by the cash on hand.'}</p>
-    </div>`;
+/** Leads whose last day to sign is coming this week, the soonest day only, as one quiet line (owner, 2026-12-29: the week row went, and
+ *  Joss's own alert only speaks up on the last day itself). A tap opens their page, or Leads when several share the day. */
+const LONG_DAY = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+function leadsSoon() {
+  const ahead = upcoming(state).filter((i) => i.kind === 'lead-last' && i.day > state.day);
+  if (!ahead.length) return '';
+  const day = Math.min(...ahead.map((i) => i.day));
+  const who = ahead.filter((i) => i.day === day);
+  const when = day === state.day + 1 ? 'tomorrow' : LONG_DAY[calendar(day).weekday];
+  const [text, tap] = who.length === 1 ? [`Sign ${who[0].name} by ${when}`, `data-action="open-recruit" data-id="${esc(who[0].id)}"`]
+    : [`${who.length} leads to sign by ${when}`, 'data-action="leads-open"'];
+  return `<button class="dsp-soon" ${tap}><span aria-hidden="true">◆ </span>${esc(text)} <span aria-hidden="true">›</span></button>`;
 }
 
 /** A fight call in a line for its card (2026-12-22): who against how many, and what happens if you don't answer. The full text is the message's. */
@@ -209,7 +166,8 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
   const raids = answers.some((m) => m.kind === 'raid-warning') ? 0 : openRaids(state).filter((r) => !r.called && !r.plan && r.answer !== 'paid').length;
   const waits = count + raids + notes.filter((a) => a.tone === 'danger').length;
   const calm = !waits;
-  const title = !calm ? 'Needs you' : noteRows ? 'Nothing urgent' : 'All quiet';
+  const soon = leadsSoon();
+  const title = !calm ? 'Needs you' : noteRows || soon ? 'Nothing urgent' : 'All quiet';
   return `<section class="dsp-needs ${calm ? 'is-calm' : ''}" aria-label="${title}">
       <span class="dsp-frame__tab dsp-frame__tab--a" aria-hidden="true"></span><span class="dsp-frame__tab dsp-frame__tab--b" aria-hidden="true"></span>
       <span class="dsp-frame__side" aria-hidden="true"></span><span class="dsp-frame__hazard" aria-hidden="true"></span>
@@ -222,8 +180,8 @@ function needsPanel(answers, reports, notes, alertList, line, opener, mood) {
         ${renderThreatLines({ except: raidCard })}
         ${noteRows ? `<ul class="alerts">${noteRows}</ul>` : ''}
         ${rest.length ? `<h2 class="dsp-h">Decisions <span class="dsp-h__n">${rest.length} to answer</span></h2><ul class="dsp-rows">${rest.map(decisionRow).join('')}</ul>` : ''}
-        ${gear}${paidOut}
-        ${calm && !noteRows && !gear && !paidOut ? '<p class="muted dsp-clear">All answered. Nothing is waiting on you today.</p>' : ''}
+        ${soon}${gear}${paidOut}
+        ${calm && !noteRows && !soon && !gear && !paidOut ? '<p class="muted dsp-clear">All answered. Nothing is waiting on you today.</p>' : ''}
       </div></div></div></div>
     </section>
     ${reports.length ? `<section class="dsp-reports" aria-label="Reports"><h2 class="dsp-h">Reports <span class="dsp-h__n">${reports.length} unread</span></h2><ul class="dsp-rows">${reports.map(reportRow).join('')}</ul></section>` : ''}`;
@@ -362,7 +320,7 @@ function boardSlide() {
 
 /** The Updates filters (2026-11-30): each chip and the message types it holds; a type not listed shows under All only. Unread is
  *  not a chip but a toggle beside them that works with any chip (owner, 2026-12-09: "it can be a toggle"; `V.newsUnread`). */
-const NEWS_FILTERS = [['all', 'All', null], ['crew', 'Crew', ['crew', 'scout']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
+const NEWS_FILTERS = [['all', 'All', null], ['crew', 'Crew', ['crew', 'scout', 'scouting']], ['street', 'Street', ['rumour', 'warning']], ['money', 'Money', ['finance']], ['jobs', 'Jobs', ['job', 'report']]];
 /** A message's first sentence, for the line under its title. */
 const firstLine = (m) => String(m.body ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
 
@@ -440,15 +398,7 @@ export function renderDispatch() {
   return `
     ${backupBanner()}
     <div class="dispatch ${open ? 'has-open' : ''}">
-      <section class="dsp-sky" aria-label="This week">
-        <span class="dsp-sky__art" aria-hidden="true">${districtBackdrop(SAFEHOUSE_DISTRICT) ?? ''}</span>
-        <header class="dsp-head">
-          <p class="dsp-sky__place">${esc(cityName(SAFEHOUSE_DISTRICT))}</p>
-          ${statusLine()}
-          <p class="dsp-head__caption" id="dispatch-caption">${esc(dispatchCaption())}</p>
-        </header>
-        <div class="dsp-week">${weekParts().days}</div>
-      </section>
+      <p class="sr-only" id="dispatch-caption">${esc(dispatchCaption())}</p>
       <div class="dispatch__grid ${news ? 'has-news' : ''}">
         <div class="dispatch__main">${needsPanel(answers, reports, notes, list, line, opener, mood)}</div>
         <div class="dispatch__side">${open ? reader : V.deskAllNews ? updatesList() : `${side}${news ? '' : updatesList()}`}</div>
