@@ -44,6 +44,8 @@ As built: a stretch a day, a crossing on some days whose turning the player may 
 - Every stop has **Turn back**: they come home with what they carry, as on any journey.
 - Left alone, the crew runs it on steady orders. Reduced motion steps from stop to stop.
 
+- **Let them fight it** plays the big fight in the yard from the side (2026-12-29), win or lose; **Go in and watch** is still the map.
+
 ### Step 3, gangs and neighbours
 
 - One saved number for how the Nines feels about you, shown as three words: had enough of you, don't know you, on your side. It drifts back to the middle, as trust does.

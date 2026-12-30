@@ -149,10 +149,13 @@ export function playMaze(e, { show, again, key, over, gone }) {
   const hurt = (o) => ({ healthy: 0, light: 0.45 }[o.condition.injury] ?? 1);
   const ops = e.crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
   const crew = [...ops].sort((a, b) => hurt(a) - hurt(b)).map((o, i) => Object.assign(raise(o, ...armed(o), [-72, -104, -40][i], 1), { op: o, i, tired: hurt(o), limp: show ? 0 : hurt(o) }));
-  const small = () => box.clientWidth < 600;
+  const small = () => box.clientWidth < 600, big = !!waiting || !!show?.last; // big: the yard's fight, up to a dozen of them
   function addFoe(kind, n) { // the first of them are there already; the rest come running
-    const { who, held, art } = foeParts(kind, hash(`${e.id}|${n}`) % 997, n), taken = folk.filter((f) => f.foe && !f.out && !f.fled).map((f) => f.place0), place = [0, 1, 2, 3, 4, 5, 6].find((k) => !taken.includes(k)) ?? 0;
-    const f = raise(who, held, art, [-60, -112, -34, -88][place % 4], -1), slot = spotOn(M, stop.to).x + (small() ? 235 : 330) + place * (small() ? 58 : 78);
+    const { who, held, art } = foeParts(kind, hash(`${e.id}|${n}`) % 997, n), tall = big && (kind === 'whiteFan' || kind === 'redPole'), taken = folk.filter((f) => f.foe && !f.out && !f.fled).map((f) => f.place0), place = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((k) => !taken.includes(k) && (!tall || k % 3 === 2)) ?? 0;
+    const deep = big ? [-40, -130, -220][place % 3] : [-60, -112, -34, -88][place % 4], from = spotOn(M, stop.to).x, first = small() ? 235 : 330;
+    const mid = lead() + pan(true), slot = from + (big ? mid + (first - mid + place * (small() ? 28 : 44)) * (1 - deep / 620) : first + place * (small() ? 58 : 78)); // further back looks nearer the middle, so they stand wider
+    const f = raise(who, held, art, deep, -1);
+    if (big) f.box.style.zIndex = 150300 + f.deep; // three rows deep, the near ones in front
     Object.assign(f, { foe: true, kind, place0: place, wx: meetK > 0.3 ? slot + 520 : slot, go: slot, ...(kind === 'whiteFan' || kind === 'redPole' ? { big: 1.2 } : {}) });
     folk.push(f); aim(f); return f;
   }
@@ -188,16 +191,17 @@ export function playMaze(e, { show, again, key, over, gone }) {
   function fight() {
     mode = 'meet'; const ours = show.replay.crew.map((id) => crew.find((f) => f.op.id === id) ?? null);
     for (const f of crew) if (ours.includes(f)) aim(f); else f.back = true; // too badly hurt to stand in it
-    after(playRounds(show.replay, ours, { after, attack, drop, aim, from: 1.1, add: addFoe, flee: (f) => { f.fled = true; f.base = null; } }), finish);
+    after(playRounds(show.replay, ours, { long: show.last ? 14 : 8, after, attack, drop, aim, from: 1.1, add: addFoe, flee: (f) => { f.fled = true; f.base = null; } }), finish);
     ui();
   }
-  let finished = false;
+  let finished = false, fall = 0; // fall: how far back they have run from a yard they lost
   function finish() {
     if (finished) return;
     finished = true; waits = []; mode = 'stand';
-    for (const f of folk) if (f.foe && !f.out) { if (show.through) { f.pose(CASUAL); f.go = null; } else { f.fled = true; f.base = null; } }
+    for (const f of folk) if (f.foe && !f.out) { if (show.through || show.beaten) { f.pose(CASUAL); f.go = null; } else { f.fled = true; f.base = null; } }
     for (const f of crew) { f.out = false; f.back = false; f.dashTo = 0; f.base = null; f.clip = null; f.limp = f.tired; f.el.classList.remove('is-shut'); }
-    say(show.through ? 'Got through' : 'Fight won', show.through ? '#f2d541' : '#3de8d8'); if (!still) hear(show.through ? 'lose' : 'win', crew[0] ?? { wx: cx }, false);
+    if (show.beaten) mode = 'fall';
+    say(show.beaten ? 'Driven off' : show.through ? 'Got through' : 'Fight won', show.beaten ? '#ff5c6c' : show.through ? '#f2d541' : '#3de8d8'); if (!still) hear(show.through || show.beaten ? 'lose' : 'win', crew[0] ?? { wx: cx }, false);
     over(show); ui();
   }
   skip.addEventListener('click', () => { if (mode === 'meet' && show) finish(); else if (mode === 'go' || mode === 'lift') { arrive(); settle(); } });
@@ -208,7 +212,7 @@ export function playMaze(e, { show, again, key, over, gone }) {
   }
 
   // ---- the camera
-  const lead = () => (small() ? 12 : 70), pan = () => (mode === 'meet' || talk ? (small() ? 84 : 95) : 0);
+  const lead = () => (small() ? 12 : 70), pan = (there = mode === 'meet' || mode === 'fall' || talk) => (there ? (small() ? 84 : 95) + (big ? 26 : 0) : 0);
   const settle = () => { const p = spotOn(M, travel); face = p.face; cx = Math.min(p.x + (lead() + pan()) * face, PAD + 140); cy = height(p); };
   function put(f, x, y, dt, cam, ex, ey) {
     f.wx = x; f.wy = y; f.update(Math.max(dt, 0.001), clock); f.place();
@@ -218,14 +222,14 @@ export function playMaze(e, { show, again, key, over, gone }) {
   let drawn = '';
   function draw(dt) {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-    const k = wide * wide * (3 - 2 * wide), near = (w < 600 ? Math.min(h, 350) : h) / (w < 600 ? 395 : 400), K = near * Math.pow(h / 1720 / near, k) * (1 - (w < 600 ? 0.24 : 0.08) * meetK * (1 - k));
+    const k = wide * wide * (3 - 2 * wide), near = (w < 600 ? Math.min(h, 350) : h) / (w < 600 ? 395 : 400), K = near * Math.pow(h / 1720 / near, k) * (1 - ((w < 600 ? 0.24 : 0.08) + (big ? 0.12 : 0)) * meetK * (1 - k));
     const P = 620 + 2600 * k, a = 0.36 + 0.14 * k, ex = cx, ey = (cy - 188) * (1 - k) + (-1.5 * ST - 60) * k; view = { w, h, K, P, a, ex, ey };
     const cam = `translate(${(w / 2).toFixed(1)}px,${(h * a).toFixed(1)}px) scale(${K.toFixed(4)}) perspective(${P.toFixed(0)}px)`;
     const now = `${cam}|${ex.toFixed(1)}|${ey.toFixed(1)}|${meetK.toFixed(2)}|${lift.toFixed(3)}`;
     if (now !== drawn) { drawn = now; block(cam, k, w, h); }
     for (const f of crew) {
-      const g = small() ? 0.84 : 1, p = spotOn(M, travel + ([140, 0, -140][f.i] * (1 - meetK) + [95, 20, -60][f.i] * meetK - (f.back ? 90 : 0)) * g);
-      f.dash += (f.dashTo - f.dash) * Math.min(1, dt * 14); f.face = p.face; f.run = still || f.out ? 0 : moving || Math.abs(f.dashTo - f.dash) > 12 ? 0.62 * (1 - 0.3 * f.limp) : 0;
+      const g = small() ? 0.84 : 1, p = spotOn(M, travel + ([140, 0, -140][f.i] * (1 - meetK) + [95, 20, -60][f.i] * meetK - (f.back ? 90 : 0)) * g - fall);
+      f.dash += (f.dashTo - f.dash) * Math.min(1, dt * 14); f.face = fall ? -p.face : p.face; f.run = still || f.out ? 0 : moving || Math.abs(f.dashTo - f.dash) > 12 ? 0.62 * (1 - 0.3 * f.limp) : 0;
       const over = p.on == null ? 150010 : 200010; if (over !== f.over) { f.over = over; f.box.style.zIndex = over + f.i; } // into a dead end they pass in front of the stairs, not behind them
       put(f, p.x + f.dash, height(p), dt, cam, ex, ey);
     }
@@ -264,13 +268,14 @@ export function playMaze(e, { show, again, key, over, gone }) {
       if (M.lift && lift < 1 && travel >= M.lift.at) { travel = M.lift.at; mode = 'lift'; moving = false; } else if (travel >= stop.to) arrive();
       if (placeAt(M, travel) !== was) ui();
     } else if (mode === 'lift') { lift = Math.min(1, lift + dt / (1.2 * (3 - M.lift.s))); if (lift === 1) mode = 'go'; }
+    if (mode === 'fall' && fall < 1500) { fall += PACE * dt; moving = true; }
     for (const w of waits.filter((x) => x.at <= clock)) { if (!waits.includes(w)) continue; waits.splice(waits.indexOf(w), 1); w.fn(); }
     for (const f of folk) {
       if (f.out || !f.foe) { f.run = 0; continue; }
       const d = f.fled ? 9999 : (f.go ?? f.wx) - f.wx; f.run = Math.abs(d) > 3 ? 0.62 : 0; f.face = f.fled ? 1 : -1; f.wx += Math.sign(d) * Math.min(Math.abs(d), 340 * dt);
     }
     folk = folk.filter((f) => { if (!f.fled || f.wx < cx + 900) return true; f.box.remove(); f.sh.remove(); return false; });
-    meetK += ((mode === 'meet' || talk ? 1 : 0) - meetK) * Math.min(1, dt * (still ? 99 : 4));
+    meetK += ((mode === 'meet' || mode === 'fall' || talk ? 1 : 0) - meetK) * Math.min(1, dt * (still ? 99 : 4));
     const p = spotOn(M, travel), side = lead() + pan(), quick = 1 - Math.exp(-dt * (p.face === face ? 7 : 3));
     cx += (Math.min(p.x + side * p.face, PAD + 140) - cx) * quick; if (Math.abs(p.x + side * p.face - cx) < 9) face = p.face;
     cy += (height(p) - cy) * (1 - Math.exp(-dt * 7));

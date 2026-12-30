@@ -242,6 +242,17 @@ function fightAlone(state, id) {
   Object.assign(state, done);
 }
 
+/**
+ * The big fight as they would fight it on their own from here, shot by shot (`replayOf`), or null when nobody is fit to. A journey that is beaten
+ * is over and gone with its fight, so its last stand is asked for from the state before. The same dice as `fightAlone`; changes nothing.
+ */
+export function lastStand(prev, id) {
+  const state = copyState(prev), e = expeditionById(state, id);
+  if (!e?.waiting || state.activeMission || !ableOf(crewOf(state, e)).length) return null;
+  const { events, crewIds } = autoRun(startExpeditionFight(state, e, { auto: true }), 'steady').activeMission;
+  return replayOf(events, crewIds);
+}
+
 const line = (state, e, d, crew, beat, opts = {}) => goalLine({ seed: state.seed, tripId: e.id, day: d, crew, district: e.district, facts: e.facts, goal: e.goal, beat, extra: { ...extraFor(e), ...(opts.extra ?? {}) }, ...opts });
 const write = (e, entry) => { e.log.push(entry); }; // every day kept: the log is the journey, and a journey ends (at most about twenty lines)
 /** A line from the fights' own file (data/advlog/road.js): a different one for each fight of a journey. */
@@ -529,7 +540,7 @@ export function finishExpeditionFight(state) {
     const won = !am.aborted && !deaths.length;
     e.waiting = false;
     for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey in ${districtText(e.district)}`).events);
-    if (am.street && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds);
+    if ((am.street || (am.callIn === 'never' && e.place)) && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds); // a place's big fight too, when they fought it alone (ui/ninesMaze.js)
     line = won ? wonFight(state, e, survivors) : am.street ? gotThrough(state, e, survivors)
       : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsBehind(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;
     if (!won && !am.street) closeExpedition(state, e, tripOutcome(e), { text: line, fight: true, beaten: true });
