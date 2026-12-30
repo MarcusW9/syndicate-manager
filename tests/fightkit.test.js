@@ -2,7 +2,7 @@
 // looks different from the rest. Picture only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kitOf, lookOf } from '../src/ui/fightkit.js';
+import { kitOf, lookOf, wornOf } from '../src/ui/fightkit.js';
 import { createNewGame } from '../src/core/state.js';
 import { loadoutOf } from '../src/core/gear.js';
 import { fightsClose } from '../src/core/fight.js';
@@ -48,5 +48,23 @@ test('an implant shows on whoever has it, tech or not', () => {
     const wear = (...t) => lookOf({ ...op, gear: loadoutOf(state, t) }), none = wear();
     assert.notEqual(wear('cortex').face, none.face, op.handle);
     assert.ok(wear('reflex').spine && !none.spine, op.handle);
+  }
+});
+
+test('side on, a tech keeps the look everywhere but in bed, and gear shows only when it is with them', () => {
+  const tech = { ...state.crew.find((o) => o.role === 'tech'), gear: loadoutOf(state, ['deck', 'drone', 'cortex']) };
+  const home = wornOf(tech), out = wornOf(tech, { kit: true }), bed = wornOf(tech, { asleep: true });
+  assert.ok(home.face && home.wrist && !home.back && !home.by, 'off duty: the look, no gear');
+  assert.ok(out.back && out.by, 'out on a job: the deck and the drone too');
+  assert.ok(!bed.wrist && bed.face && bed.face.length < home.face.length, 'asleep: only the implant');
+  assert.equal(wornOf(tech, { kit: true, drone: false }).by, '');
+});
+
+test('a rival on a roof is drawn from their card alone: no gear, no condition on file', () => {
+  const cards = state.rivals.cards.filter((c) => c.tongId).slice(0, 40);
+  assert.ok(cards.some((c) => c.role === 'tech'));
+  for (const c of cards) {
+    const w = wornOf({ id: c.id, name: c.name, role: c.role }, { kit: true, drone: false });
+    assert.equal(!!w.wrist, c.role === 'tech');
   }
 });

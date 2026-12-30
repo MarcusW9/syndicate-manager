@@ -6718,8 +6718,10 @@ button.rband__h:disabled { cursor: default; }
 /* What a runner carries (2026-12-29, ui/fightkit.js): a lit screen, a warning light, the drone's rotors. */
 .fk-gun :is(path, rect, polygon):not([stroke]), .fk-slung :is(path, rect, polygon):not([stroke]) { stroke: rgba(214, 228, 245, 0.6); stroke-width: 1.5; paint-order: stroke; }
 .fk-blink { animation: fk-blink 1.1s steps(1) infinite; } .fk-rotor { animation: fk-rotor 0.16s steps(2) infinite; } .fk-screen { animation: fk-screen 2.4s steps(1) infinite; }
+.fk-hover { animation: fk-hover 2.6s ease-in-out infinite; }
+@keyframes fk-hover { 50% { transform: translateY(-7px); } }
 @keyframes fk-blink { 55% { opacity: 0.25; } } @keyframes fk-rotor { 50% { opacity: 0.25; } } @keyframes fk-screen { 40% { opacity: 0.86; } 46% { opacity: 1; } 70% { opacity: 0.92; } }
-@media (prefers-reduced-motion: reduce) { .fk-blink, .fk-rotor, .fk-screen { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fk-blink, .fk-rotor, .fk-screen, .fk-hover { animation: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }

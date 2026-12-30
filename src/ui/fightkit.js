@@ -54,15 +54,32 @@ export function lookOf(op) {
 /** A long weapon across the back, for whoever has their hands full. art: its drawing, in the 96x32 frame. */
 export const slungArt = (art) => `<g class="fk-slung" transform="translate(-21 -68) rotate(-76) scale(.95) translate(-46 -16)">${art}</g>`;
 
+/** Their gear, put away: { back: drawn behind the body, front: over it, deck, kit: on the back and the hip }. Needs nothing but their gear: a rival has no more. */
+function stowed(op) {
+  const has = new Set(carried(op).map((i) => i.type));
+  return {
+    back: (has.has('picks') ? VEIL : '') + (has.has('charges') ? CHARGES : ''), front: has.has('vest') ? VEST : '',
+    deck: has.has('deck') ? DECK_BACK : '', kit: has.has('medkit') ? KIT_HIP : '', medkit: has.has('medkit'), drone: has.has('drone'),
+  };
+}
 /**
  * What to draw on a runner: { weapon: the item they fight with or null, fists: they fight bare-handed, tool: 'deck' | 'medkit' | null (what is in
  * their hands outside a fight: the deck only while they work on something), medkit, drone, back: drawn behind the body, front: over it, deck, kit: the same two put away }.
  */
 export function kitOf(op) {
-  const has = new Set(carried(op).map((i) => i.type)), weapon = weaponItemOf(op) ?? null;
+  const k = stowed(op), weapon = weaponItemOf(op) ?? null;
+  return { ...k, weapon, fists: !weapon && !!fightWeapon(op).close, tool: k.deck ? 'deck' : k.medkit ? 'medkit' : null };
+}
+
+/**
+ * The same, for everywhere a runner stands side on (2026-12-30: the hall, a journey's streets, the Nines, a roof), as ui/figure.js takes it in
+ * `worn`. kit: with their gear on them, tools put away; off duty only their clothes and implants show. drone: it flies along. asleep: goggles, headset
+ * and wrist screen off. hurt: a bandage goes where the goggles would. plated: raid armour goes over the vest.
+ */
+export function wornOf(op, { kit = false, drone = kit, asleep = false, hurt = false, plated = false } = {}) {
+  const l = lookOf(asleep ? { ...op, role: null } : op), k = kit ? stowed(op) : null, g = (s) => (s ? `<g class="fk">${s}</g>` : '');
   return {
-    weapon, fists: !weapon && !!fightWeapon(op).close, tool: has.has('deck') ? 'deck' : has.has('medkit') ? 'medkit' : null, medkit: has.has('medkit'), drone: has.has('drone'),
-    back: (has.has('picks') ? VEIL : '') + (has.has('charges') ? CHARGES : ''), front: has.has('vest') ? VEST : '',
-    deck: has.has('deck') ? DECK_BACK : '', kit: has.has('medkit') ? KIT_HIP : '',
+    back: g(k ? k.back + k.deck : ''), body: g((k && !plated ? k.front : '') + (k?.kit ?? '') + l.spine), face: g(l.face + (hurt ? '' : l.up)), upper: g(l.upper), wrist: g(l.wrist),
+    by: k?.drone && drone ? `<g transform="translate(-40 -142)"><g class="fk-hover">${DRONE}</g></g>` : '',
   };
 }

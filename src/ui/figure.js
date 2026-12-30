@@ -190,8 +190,9 @@ function faceOfProfile(f, c, eyes, B = BUILDS.real, cool = false) {
   return s;
 }
 
-/** The profile figure: an <svg> string with a rig the page animates (ui/figrig.js). `id` must be unique in the page. */
-export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null, style = 'cute' } = {}) {
+/** worn: what else shows on them (ui/fightkit.js wornOf): { back, body, face, upper, wrist, by }, each a drawing or ''.
+ *  The profile figure: an <svg> string with a rig the page animates (ui/figrig.js). `id` must be unique in the page. */
+export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a', label = '', build = 'real', kit = 'street', weapon = null, style = 'cute', worn = null } = {}) {
   const { B, hipH, neck, headC } = buildGeo(build);
   // wear: a uniform over the person's own look (ui/fightwear.js WEAR, 2026-12-22): { light, face, clothes, plate, hat, chest }
   const wear = op.wear ?? null;
@@ -248,13 +249,13 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
       ${P('M-5.6 -4Q0 -8.4 5.6 -4L5 29Q0 32 -5 29Z', p)}${P('M-5.6 -4Q-3 -6.4 -1 -6.6L-0.6 30.6Q-3 30.8 -5 29Z', sh, 'class="sb"')}${P('M5.6 -4Q3 -6.4 1 -6.6L0.6 30.6Q3 30.8 5 29Z', sh, 'class="sf"')}
       ${bare ? P('M-5.4 6L5.2 6L5 12L-5.2 12Z', p) : ''}
       ${far ? '' : rim('rf', 'M5.5 -1L4.9 28', S.lit) + rim('rb', 'M-5.5 -1L-4.9 28', S.lit)}
-      ${arm0 ? plateP('M-7.2 -7Q0 -12.5 7.6 -7L7.8 7Q0 10.5 -7.4 7Z', far) + `<path d="M-7.3 1.6Q0 4.6 7.7 1.6" stroke="${mix(A.base, '#000', 0.4)}" stroke-width="1" fill="none"/>` + (far ? '' : rim('rf', 'M7.6 -7L7.8 7', A.lit, 1.3) + rim('rb', 'M-7.2 -7L-7.4 7', A.lit, 1.3)) : ''}</g>
+      ${arm0 ? plateP('M-7.2 -7Q0 -12.5 7.6 -7L7.8 7Q0 10.5 -7.4 7Z', far) + `<path d="M-7.3 1.6Q0 4.6 7.7 1.6" stroke="${mix(A.base, '#000', 0.4)}" stroke-width="1" fill="none"/>` + (far ? '' : rim('rf', 'M7.6 -7L7.8 7', A.lit, 1.3) + rim('rb', 'M-7.2 -7L-7.4 7', A.lit, 1.3)) : ''}</g>${far ? '' : worn?.upper ?? ''}
       <g data-j="${j}e" data-at="0,${n(28 * B.arm)}"><g transform="${sc}">
         ${P(`M-5 -2.4L5 -2.4L${n(4.2 + wide)} 20L${n(-4.2 - wide)} 20Z`, fore)}${far ? '' : rim('rf', `M5 -1L${n(4.2 + wide)} 19`, bare ? c.lit : S.lit, 1.3) + rim('rb', `M-5 -1L${n(-4.2 - wide)} 19`, bare ? c.lit : S.lit, 1.3)}
         ${bare ? '' : P('M-3.6 19L3.6 19L3.4 23.6L-3.4 23.6Z', hand)}
         ${cool && !far && !arm0 ? `<path d="M${n(-4.2 - wide)} 16.4L${n(4.2 + wide)} 16.4" stroke="${light}" stroke-width="1.1"/>` : ''}
         ${arm0 ? plateP('M-5.7 4L5.7 4L5.3 17L-5.3 17Z', far) + (far ? '' : `<circle cx="3" cy="10.5" r="1.1" fill="${light}"/>` + rim('rf', 'M5.7 4L5.3 17', A.lit, 1.1)) : ''}</g>
-        <g transform="translate(0 ${n(22 * B.arm)}) scale(${B.hand}) translate(0 -22)"><ellipse cx=".6" cy="26.4" rx="4.1" ry="5" fill="${hand}"/>${far ? '' : `<path class="rf" d="M4.2 24Q4.9 27 3.6 30" stroke="${arm0 ? mix('#1f2329', light, 0.5) : c.lit}" stroke-width="1.1" fill="none"/>`}</g>
+        <g transform="translate(0 ${n(22 * B.arm)}) scale(${B.hand}) translate(0 -22)"><ellipse cx=".6" cy="26.4" rx="4.1" ry="5" fill="${hand}"/>${far ? '' : `<path class="rf" d="M4.2 24Q4.9 27 3.6 30" stroke="${arm0 ? mix('#1f2329', light, 0.5) : c.lit}" stroke-width="1.1" fill="none"/>`}</g>${far ? '' : worn?.wrist ?? ''}
       </g></g>`;
   };
   // the torso, in root units (the hips at -92, the shoulders at -148)
@@ -291,7 +292,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     ${rim('rf', FRONT_RIM, c.lit, 1.4)}${rim('rb', 'M-3 -2C-14 -4 -17 -14 -16 -22C-15 -32 -6 -35 1 -35', c.lit, 1.4)}
     <g class="pf-face">${faceOfProfile(f, c, 'open', B, cool)}</g><g class="pf-face-shut">${faceOfProfile(f, c, 'shut', B, cool)}</g>
     ${hurt ? P('M-16.6 -27L13.6 -30L13.9 -25.6L-16.9 -22.6Z', '#e9e4da') + P('M-16.6 -27L13.6 -30L13.7 -28.6L-16.7 -25.6Z', '#fff', 'opacity=".6"') + '<rect x="10" y="-29.6" width="2.6" height="2.6" fill="#c8323f"/>' : ''}
-    ${f.headwear ? '' : hair.top}${hatOf(f, c)}${wear?.hat ?? ''}
+    ${f.headwear ? '' : hair.top}${hatOf(f, c)}${wear?.hat ?? ''}${worn?.face ?? ''}
     ${arm0 ? `<rect x="-5" y="-20.5" width="4.6" height="6.6" rx="1.6" fill="#1c1f25"/><circle cx="-2.7" cy="-18.6" r=".85" fill="${light}"/>${B.head > 1.2 ? '' : '<path d="M-1 -15Q4 -9.6 10.5 -9.4" stroke="#1c1f25" stroke-width=".9" fill="none"/>'}` : ''}
   </g></g>`;
   void eyes;
@@ -350,7 +351,7 @@ export function figure(op, { id, hurt = false, tired = false, blanket = '#55407a
     const [aN, aNe] = reach(Sn, hn, a, b), [aF, aFe] = reach(Sf, hf, a, b);
     aim = `data-aim="${[aN, aNe, aF, aFe].map((v) => n(v)).join(',')}"`;
   }
-  const rig = `<g transform="scale(${B.all})"><g data-j="root"><g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g></g>`;
+  const rig = `<g transform="scale(${B.all})"><g data-j="root">${worn?.back ?? ''}<g class="pf-w-rest">${wBack}</g>${arm('armF', true)}${leg('legF', true)}${leg('legN', false)}${torso}${head}${worn?.body ?? ''}<g class="pf-w-held">${wHeld}</g>${arm('armN', false)}</g>${worn?.by ?? ''}</g>`;
   // the rig reads: hip height and head middle (root units), the overall scale, how much higher a big head lies on the pillow
   const data = `data-hip="${n(hipH)}" data-hx="${n(headC[0])}" data-hy="${n(headC[1])}" data-all="${B.all}" data-leg="${B.leg * B.all}" data-shoe="${B.shoe}" data-ly="${n(14 / B.all - 13 * B.torsoW - headC[0])}" data-hl="${n(0.6 * (16 * B.head * B.all - 16) / B.all)}"${cool ? ' data-cool="1"' : ''} ${aim}`;
   return `<svg class="pf-svg" viewBox="-60 -200 120 210" ${data} aria-hidden="true" focusable="false">${defs}<ellipse class="pf-shadow" cx="2" cy="0" rx="${n(22 * B.torsoW)}" ry="3.2" fill="#000" opacity=".4"/>${rig}${bl}</svg>${label}`;
