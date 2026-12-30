@@ -3,6 +3,7 @@
 //
 //   node scripts/play-roofduel.mjs [--held nunchaku:shotgun,...|all] [--size 390x844,844x390] [--shots <dir>] [--every 0 (seconds, a picture each)]
 //     [--scale 1 (pixels to a point)] [--slow 1 (CPU slowdown; frames a second are printed)] [--at 3 (how many at once)] [--call go|go:press|go:wait] [--reduced]
+//     [--tech (a tech of ours with a cyberdeck and an implant, against a tech where one carries that weapon)]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const reduced = args.includes('--reduced'), scale = Number(flag('scale') ?? 1);
+const techs = args.includes('--tech'), reduced = args.includes('--reduced'), scale = Number(flag('scale') ?? 1);
 const shots = flag('shots') ?? join(tmpdir(), 'roofduel'), every = Number(flag('every') ?? 0), slow = Number(flag('slow') ?? 1), at = Number(flag('at') ?? 3), call = flag('call') ?? 'go';
 const sizes = (flag('size') ?? '390x844').split(',').map((z) => z.split('x').map(Number));
 const heldArg = flag('held') ?? 'nunchaku:shotgun';
@@ -23,15 +24,17 @@ const { createNewGame } = await import('../src/core/state.js');
 const { noteJobMeeting, tickFeuds } = await import('../src/core/feuds.js');
 const { rollLook, HAS_LOOKS } = await import('../src/core/looks.js');
 const { dossierOf } = await import('../src/core/dossier.js');
+const { loadoutOf } = await import('../src/core/gear.js');
 const { rivalWeapon } = await import('../src/core/roofduel.js');
 
 /** A new game with a challenge open: ours holding `ours`, against a rival who brings `theirs`. */
 export function challenge(ours, theirs, seed = 3) {
-  const s = createNewGame({ seed, startCrew: 'fresh' }); const op = s.crew.reduce((a, b) => (a.stats.closeCombat + a.stats.combat >= b.stats.closeCombat + b.stats.combat ? a : b));
+  const s = createNewGame({ seed, startCrew: 'fresh' }); const op = techs ? s.crew.find((o) => o.role === 'tech') : s.crew.reduce((a, b) => (a.stats.closeCombat + a.stats.combat >= b.stats.closeCombat + b.stats.combat ? a : b));
   s.inbox = []; for (const k of ['cool', 'endurance', 'agility', 'speed']) op.stats[k] = 10;
   if (ours === 'fists') { op.stats.closeCombat = 13; op.stats.combat = 3; } else { op.stats.combat = op.stats.marksmanship = op.stats.closeCombat = 13; op.gear.bag = [{ item: { uid: 'x1', type: ours, tier: 'standard', ...(HAS_LOOKS[ours] ? { look: rollLook(s, 'x1', 'standard', ours) } : {}) }, x: 0, y: 0 }]; }
+  if (techs) op.gear = loadoutOf(s, ['deck', 'cortex', ...(ours === 'fists' ? [] : [ours])]);
   const heads = new Set(s.rivals.tongs.map((t) => t.headId));
-  const card = s.rivals.cards.find((c) => c.tongId && !heads.has(c.id) && (rivalWeapon(s, c, dossierOf(s, c).stats) ?? 'pistol') === theirs) ?? s.rivals.cards.find((c) => c.tongId);
+  const card = s.rivals.cards.find((c) => c.tongId && !heads.has(c.id) && (!techs || c.role === 'tech') && (rivalWeapon(s, c, dossierOf(s, c).stats) ?? 'pistol') === theirs) ?? s.rivals.cards.find((c) => c.tongId);
   noteJobMeeting(s, { jobId: 'j1', crewIds: [op.id], rival: { tongId: card.tongId, name: card.name, district: card.home }, events: [{ crisis: 'twist_rival_crew', choiceId: 'race', success: false, actor: { id: op.id } }] });
   s.day = s.feuds.pairs[0].due; if (s.day % 10 === 4) s.day++;
   tickFeuds(s); return s;

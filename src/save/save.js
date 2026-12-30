@@ -1722,6 +1722,12 @@ function migrate(state) {
     // said to take (core/ninesMaze.js). Absent until they do, so nothing to fill; a journey already there gets its maze from the seed.
     state.version = 156;
   }
+  if (state.version === 156) {
+    // v157 (2026-12-29; DESIGN.md "Gangs and neighbours in the Nines"): how the Nines feels (`nines.mood`), in the middle to begin with. A journey may hold
+    // `favour` ({ day, ask }) and `answers` ({ day: choice }), and a fight `gang`, `plain` and `past`; one already out has none and goes on as it was.
+    state.nines = { ...newNines(), ...(state.nines ?? {}) };
+    state.version = 157;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -22,6 +22,7 @@ import { shopUnder } from './sideskins.js';
 import { money } from '../core/money.js';
 import { sideScene, sideSpots, STAIR_TREADS } from './sideart.js';
 import { figure, buildGeo } from './figure.js';
+import { wornOf } from './fightkit.js';
 import { mountFig, setPose, figOf, stillMotion } from './figrig.js';
 import { hash } from './art.js';
 import { esc, face } from './shared.js';
@@ -203,7 +204,7 @@ export function renderSideView(state, district, partId, { pick = null } = {}) {
     const [x, y] = L.spots[spot].at;
     const inside = pose === 'lie' && L.spots[spot].inside ? ` style="${pocket(L.spots[spot].inside)}"` : '';
     const raid = st === 'raid';
-    const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
+    const svg0 = figure(op, { id: `sv${k}`, hurt: st === 'hurt', blanket: st === 'hurt' && /^Clinic/.test(where) ? '#9fc3d6' : BLANKETS[hash(op.id) % BLANKETS.length], build: BUILD, style: 'cool', worn: wornOf(op, { kit: raid, asleep: pose === 'lie', hurt: st === 'hurt', plated: raid }), ...(raid ? { kit: 'armour', weapon: weaponToDraw(op) } : {}) });
     const svg = inside ? svg0.replace(/^<svg /, `<svg${inside} `) : svg0;
     const lie = pose === 'lie';
     return `<span class="pf is-${st}${left ? ' is-left' : ''}${lie ? ' is-lie is-shut' : ''}${room && L.spots[spot].room !== `f${room.f}${room.side}` ? ' is-else' : ''}" data-op="${esc(op.id)}" data-spot="${esc(spot)}"${from ? ` data-from="${esc(from)}"` : ''} data-pose="${esc(pose)}" data-seat="${seat ?? ''}" data-free="${st === 'idle' ? 1 : 0}" style="left:${pct(x, art.w)}%;top:${pct(y, art.h)}%">${svg}${st === 'asleep' ? '<i class="pf-z">z</i><i class="pf-z">z</i>' : ''}${raid ? '<i class="pf-alert" aria-hidden="true"></i>' : ''}

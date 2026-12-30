@@ -14,13 +14,13 @@ export const GOALS = {
   },
   cash: {
     name: 'Cash', days: 7, fights: [2, 4, 6], light: true, stats: ['social', 'cool', 'tech'],
-    pitch: 'An old debt, a stash or a skim: money owed or lying about, and people in the way of it.',
-    met: 'the whole sum',
+    pitch: 'Find money that is owed or lying about, such as an old debt or a forgotten stash, and get it past the people in the way.',
+    met: 'a sum of cash that grows with every runner you send',
   },
   recruit: {
     name: 'A recruit', days: 9, fights: [2, 4, 6, 8], stats: ['social', 'cool', 'medical'],
     pitch: 'Someone good is said to be looking for a crew. Find them before the people they are running from do.',
-    met: 'a seasoned runner willing to meet you (in Roster › Leads)',
+    met: 'a meeting with a seasoned runner, in Roster › Leads',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];
@@ -35,8 +35,8 @@ export const EXPEDITION_DISTRICTS = ['oldTown', 'docks', 'nightMarket', 'heights
 export const EXPEDITION_PLACES = {
   nines: {
     district: 'oldTown', forces: ['silverFan', 'hired'], boss: true, last: [4, 4, 4], cash: 1.25, premium: 0.5, veteran: 0.45,
-    pitch: 'A walled block in Old Town, nine towers grown into one. The Silver Fan collects there, and the White Paper Fan comes for the big fight.',
-    more: { weapon: 'A Premium weapon is likelier here.', cash: 'The sum is a quarter bigger here.', recruit: 'Someone experienced is likelier here.' },
+    pitch: 'A walled block in Old Town, nine towers grown into one. The Silver Fan\'s collectors wait on the stairs, and the White Paper Fan, one of their elite, comes for the big fight.',
+    more: { weapon: 'A Premium weapon is likelier here.', cash: 'The sum is a quarter bigger here.', recruit: 'A very experienced runner is likelier here.' },
   },
 };
 

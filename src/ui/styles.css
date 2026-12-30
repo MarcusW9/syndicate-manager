@@ -5204,6 +5204,49 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-map__h small { font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #6a6470; }
 .cx-map .cx-map__body { padding: 0; }
 @media (max-width: 639px) { .cx-map { margin-left: -8px; padding-left: 8px; } .cx-map .dsp-frame__card { padding: 10px 10px 10px; } .cx-map__h { font-size: 1.15rem; } }
+
+/* City › Map on a phone on its side is one screen (2026-12-30; before, only the top third of the map showed): the map takes the left
+   half from top to bottom, whole; the sub-tabs, the Book and the crews are the right half, and the list scrolls inside. The map's title
+   goes (the sub-tab says Map), and what stood round the map stands on its water: the legend, or a picked district's two buttons. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
+  .cx:has(> .cx-cols > .cx-map) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 14px; margin-bottom: 0;
+    height: calc(100vh - var(--cx-page, 84px) - 12px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-page, 84px) - 12px - env(safe-area-inset-bottom)); }
+  .main:has(.cx-cols > .cx-map) { padding-bottom: 0; }
+  .cx > .cx-cols:has(> .cx-map) { display: contents; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) { grid-area: 1 / 2; margin: 0; gap: 4px 10px; align-items: center; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .subtabs { flex: 1 1 100%; order: -2; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .subtab { min-width: 0; min-height: 44px; padding: 0 4px; font-size: 0.68rem; letter-spacing: 0.06em; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .jx-status { order: -1; flex: 1; min-width: 0; margin: 0; font-size: 0.8rem; }
+  .cx-cols > .cx-map { grid-area: 1 / 1 / -1 / 2; margin: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; }
+  .cx-cols > .cx-map + .jx-side { grid-area: 2 / 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 8px 0; }
+  .cx-map .dsp-frame, .cx-map .dsp-frame__in, .cx-map .dsp-frame__line, .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .cx-map .dsp-frame__card { padding: 6px; position: relative; }
+  .cx-map .dsp-frame__card::after, .cx-map .dsp-frame__card > :not(.cx-map__head, .cx-map__body), .cx-map .dsp-frame__side, .cx-map .dsp-frame__hazard, .cx-map .mapframe::before, .cx-map .mapframe::after, .cx-map .mapframe__corner { display: none; }
+  .cx-map .cx-map__h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cx-map .cx-map__head { position: absolute; z-index: 2; top: 10px; right: 10px; min-height: 0; margin: 0; }
+  .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; }
+  .cx-map .mapframe { height: 100%; padding: 0; border: 0; }
+  .cx-map .citymap__view { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; }
+  .cx-map .mapframe__foot { position: absolute; z-index: 2; top: 4px; left: 4px; min-height: 0; pointer-events: none; }
+  .cx-map .mapframe__foot > button { pointer-events: auto; }
+  .cx-map .mapframe__out { margin: 0; padding: 0 10px 0 8px; font-size: 0.68rem; letter-spacing: 0.08em; }
+  .cx-map .cx-filter { min-height: 44px; background: #0f0e12; font-size: 0.6rem; letter-spacing: 0.06em; }
+  .cx-map .cx-filter::after { content: none; }
+  .cx-map .citymap__legend { flex-direction: column; align-items: flex-start; gap: 3px; margin: 2px; font-size: 9px; }
+  .cx-map .cm-label { min-height: 24px; padding: 2px 6px 2px 5px; } .cx-map .cm-label::after { inset: -11px -6px; }
+  .cx-map .cm-label__name { font-size: 11px; letter-spacing: 0.08em; } .cx-map .cm-label__sub { font-size: 9.5px; letter-spacing: 0.04em; }
+  .cx-map .cm-label.is-locked .cm-label__name { font-size: 9.5px; }
+  .cx-cols > .cx-map + .jx-side .outrow__faces { width: 66px; } /* up to four faces, closer together, so the job's name has room */
+  .cx-cols > .cx-map + .jx-side .outrow__faces .face + .face { margin-left: min(-9px, calc((66px - 32px * var(--n, 4)) / (var(--n, 4) - 1))); }
+}
+@media (min-width: 640px) and (max-width: 739px) and (max-height: 520px) { /* the smallest: the row's button sits under the name, not beside it */
+  .cx-map + .jx-side .cx-out__rows { padding: 8px 6px 12px; }
+  .cx-map + .jx-side .outrow__row { min-height: 70px; padding-right: 10px; align-items: start; padding-top: 10px; }
+  .cx-map + .jx-side .outrow__sub, .cx-map + .jx-side .outrow__track { margin-right: 84px; }
+  .cx-map + .jx-side .outrow__act, .cx-map + .jx-side .outrow__back { top: 22px; right: 6px; letter-spacing: 0.06em; }
+  .cx-map + .jx-side .cx-out .jx-ph__t { font-size: 0.62rem; letter-spacing: 0.06em; }
+}
+
 /* Out now's head wraps its filter onto a second line when the title fills a phone's width. */
 .cx-out .jx-ph { flex-wrap: wrap; row-gap: 0; }
 .cx-out .jx-ph__t { white-space: normal; padding: 12px 0; }
@@ -6743,8 +6786,10 @@ button.rband__h:disabled { cursor: default; }
 /* What a runner carries (2026-12-29, ui/fightkit.js): a lit screen, a warning light, the drone's rotors. */
 .fk-gun :is(path, rect, polygon):not([stroke]), .fk-slung :is(path, rect, polygon):not([stroke]) { stroke: rgba(214, 228, 245, 0.6); stroke-width: 1.5; paint-order: stroke; }
 .fk-blink { animation: fk-blink 1.1s steps(1) infinite; } .fk-rotor { animation: fk-rotor 0.16s steps(2) infinite; } .fk-screen { animation: fk-screen 2.4s steps(1) infinite; }
+.fk-hover { animation: fk-hover 2.6s ease-in-out infinite; }
+@keyframes fk-hover { 50% { transform: translateY(-7px); } }
 @keyframes fk-blink { 55% { opacity: 0.25; } } @keyframes fk-rotor { 50% { opacity: 0.25; } } @keyframes fk-screen { 40% { opacity: 0.86; } 46% { opacity: 1; } 70% { opacity: 0.92; } }
-@media (prefers-reduced-motion: reduce) { .fk-blink, .fk-rotor, .fk-screen { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fk-blink, .fk-rotor, .fk-screen, .fk-hover { animation: none; } }
 /* What flies past beyond a tilted street, and the shadow of something overhead (2026-12-23, ui/tiltCity.js). */
 .tm-fly { animation: tm-fly 24s linear infinite; }
 .tm-fly--left { animation-name: tm-fly-left; }
@@ -6930,9 +6975,16 @@ button.tx-hero__table { cursor: pointer; }
 .nz__shade { width: 76px; height: 32px; border-radius: 50%; background: #0009; } .nz__at { width: 240px; height: 240px; }
 .nz > .jny__say { top: auto; bottom: 20%; }
 .nz__where { position: absolute; left: 0; top: 0; z-index: 3; padding: 7px 12px; background: #0a0c0fd9; font: 700 1.125rem/1.1 var(--display, inherit); }
+.nz__talk { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(220px, 60%); padding: 6px 10px; background: #0a0c0fe6; border-bottom: 2px solid var(--muted); font-size: 0.875rem; line-height: 1.25; text-align: center; text-wrap: balance; pointer-events: none; }
+.nz__talk::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top-color: var(--muted); }
+.nz__talk.is-side { border-color: var(--accent-2); } .nz__talk.is-side::after { border-top-color: var(--accent-2); }
+.nz__talk.is-against { border-color: var(--danger); } .nz__talk.is-against::after { border-top-color: var(--danger); }
 .nz__far { position: absolute; right: 8px; bottom: 8px; z-index: 7; min-height: var(--tap); }
 .jny__turn { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__turn p { margin: 0 0 8px; } .jny__turn small { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--muted); } .jny__turn > div { display: flex; gap: 8px; } .jny__turn .btn { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px; line-height: 1.15; white-space: normal; }
-.jny__turn [aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #06211e; }
+.jny__turn .btn small { margin-top: 2px; font-size: 0.8125rem; }
+.jny__meet { display: grid; gap: 8px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__meet p { margin: 0; } .jny__meet .btn { display: block; min-height: var(--tap); padding: 8px 12px; text-align: left; white-space: normal; line-height: 1.2; } .jny__meet small { display: block; margin-top: 2px; font: 400 0.875rem/1.35 var(--body, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.nzfeels { margin: 8px 0; font-size: 0.875rem; color: var(--muted); } .nzfeels b { color: var(--text); }
+.jny__meet [aria-pressed="true"], .jny__turn [aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #06211e; } :is(.jny__turn, .jny__meet) [aria-pressed="true"] small { color: #06211e; }
 @media (min-width: 900px) { .nz { height: 420px; } }
 @media (min-width: 640px) and (max-height: 520px) { .nz { height: 236px; } }
 @media (prefers-reduced-motion: reduce) { .nz__world { transition: none; } }

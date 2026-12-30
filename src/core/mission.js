@@ -1310,6 +1310,7 @@ export function dyingLine(state) {
  * and the call that led to it, said plainly (the death rule: the player sees which risk they took). how: id -> 'fight' | 'wayBack'.
  */
 export function fallenOf(am, deaths, how) {
+  const named = templateById(am.templateId)?.name, job = named ? `${named.replace(/^(The|An?) /, '')} job` : 'job'; // "the Last Call-Out job"
   return deaths.map((op) => {
     const r = recordSummary(op);
     // The push that led here: keeping a fight going with them down (core/runfight.js), or pushing on with them untreated.
@@ -1317,7 +1318,7 @@ export function fallenOf(am, deaths, how) {
     const way = how.get(op.id) ?? 'fight';
     return {
       id: op.id, handle: op.handle, name: op.name, role: op.role,
-      how: way === 'oldWound' ? `Sent to the ${templateById(am.templateId)?.name ?? 'job'} before they had healed. The old wound opened when they went down.` : way === 'wayBack' ? `Died on the way back from the ${templateById(am.templateId)?.name ?? 'job'}.` : `Died in the fight on the ${templateById(am.templateId)?.name ?? 'job'}.`,
+      how: way === 'oldWound' ? `Sent out on the ${job} before they had healed. The old wound opened when they went down.` : way === 'wayBack' ? `Died on the way back from the ${job}.` : `Died in the fight on the ${job}.`,
       call: way === 'oldWound' ? { label: 'Sending them before they healed', crew: false } : push ? { label: push.choice ?? push.report ?? null, crew: !!push.why } : null,
       // Pulling out later always brings the untreated home (finish: am.aborted), so a death on the way back could have been saved.
       saveable: way === 'wayBack',

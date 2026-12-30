@@ -180,6 +180,7 @@ export const FIGHT_TEXT = {
   'uncalled.title': 'A runner from your tong was close by',
   'uncalled.say': 'Thought you could use a hand.',
   'uncalled.sayPartner': "Did you think I'd sit this one out, {partner}?",
+  'neighbourLeft': '{who} has done what they could, and gets back indoors.',
   'shotGuest': '{enemy} hits {who}, who drops out of the fight with a light wound.',
   // Help sent for in a big raid (2026-12-15; the owner's "rohan comes" moment; reviewed by the skill-text-reviewer).
   'helpCalled': 'Help is on the way: {who} will be here in {n} rounds.',
@@ -563,7 +564,7 @@ export const FIGHT_TEXT = {
   'dilemma.vanCantWait.hold.tradeoff': 'The {ride} waits {rounds} more rounds. Anyone still outside can board in that time.',
   'callin.deathsDoor': "{who} is at death's door. Fighting on with them still on the floor could cost their life.",
   // Story (nobody dies, 2026-12-25): the same lines with what going down costs there instead. core/fighttext.js storyText picks them.
-  'callin.deathsDoor.story': '{who} is badly hurt and still on the floor. They will live, but fighting on over them means 28 days out.',
+  'callin.deathsDoor.story': '{who} is badly hurt and still on the floor. They will live, but if the crew fights on and leaves them there, they will need 28 days to heal.',
   'callin.pullBack': 'Pull back',
   'callin.intentLead': 'The crew is set to:',
   'callin.outside': 'Still outside: {outside}.',
