@@ -5061,13 +5061,16 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .dfeed__out :is(.outrow__name, .outrow__sub) { white-space: normal; }
 /* Beside each other, the map and the rows fill the slide, which is as tall as the feed's tallest (2026-12-30): the map runs down to the
    link with more sea over the city and the mainland under it fading out (ui/cityModel.js feedView), the rows share the height up to a cap, and a row's link has a line
-   of its own under the track, so the name and the day get the whole width. */
+   of its own under the track, so the name and the day get the whole width. The map does the same on Where they went today. */
+@media (min-width: 640px) {
+  .dfeed__slide > .dfeed__mapwrap:not(:has(.dfeed__out)) { flex: 1 0 auto; }
+  .dfeed__mapwrap .dfeed__map { aspect-ratio: auto; }
+  .dfeed__mapwrap .dfeed__map::before { content: ''; display: block; padding-top: 113.9%; } /* never shorter than the map's own shape (1 / 0.878) */
+  .dfeed__mapwrap .citymap--feed { position: absolute; inset: 0; }
+  .dfeed__mapwrap .dfeed__map::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--spare, 0%); pointer-events: none; background: linear-gradient(rgba(11, 13, 16, 0.35), #0b0d10 75%); }
+}
 @media (min-width: 1100px) {
-  .dfeed__slide > .dfeed__mapwrap:has(.dfeed__out) { flex: 1 0 auto; }
-  .dfeed__mapwrap:has(.dfeed__out) .dfeed__map { aspect-ratio: auto; }
-  .dfeed__mapwrap:has(.dfeed__out) .dfeed__map::before { content: ''; display: block; padding-top: 113.9%; } /* never shorter than the map's own shape (1 / 0.878) */
-  .dfeed__mapwrap:has(.dfeed__out) .citymap--feed { position: absolute; inset: 0; }
-  .dfeed__mapwrap:has(.dfeed__out) .dfeed__map::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--spare, 0%); pointer-events: none; background: linear-gradient(rgba(11, 13, 16, 0.35), #0b0d10 75%); }
+  .dfeed__slide > .dfeed__mapwrap { flex: 1 0 auto; } /* under 1100px Out now has its rows under the map */
   .dfeed__out.dsp-out { display: flex; }
   .dfeed__out .outrows { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
   .dfeed__out .outrow { flex: 1 0 auto; max-height: 132px; display: flex; flex-direction: column; justify-content: center; }

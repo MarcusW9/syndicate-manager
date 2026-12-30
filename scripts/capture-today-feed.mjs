@@ -1,6 +1,6 @@
 // Capture (2026-12-30): Today's Out now slide with one, three and five crews out and with a row open, on a tablet on its side,
 // a desktop, a phone and a phone on its side. Also prints how much of the panel the map and the rows fill, and any row whose
-// words run under its link. Run: node scripts/capture-today-feed.mjs <out dir>
+// words run under its link. Then Where they went today, with two crews back and their reports read. Run: node scripts/capture-today-feed.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { addOffer, templateById } from '../src/core/jobs.js';
 import { sendOff } from '../src/core/autorun.js';
@@ -31,12 +31,28 @@ function crewsOut(n) {
   return advanceDay(s);
 }
 
+/** Two short jobs, played until both are home the same day, their reports read. */
+function crewsBack() {
+  for (let seed = 1; seed < 40; seed++) {
+    let s = createNewGame({ seed, startCrew: 'fresh' });
+    const free = () => s.crew.filter((o) => !o.condition.awayUntil || o.condition.awayUntil <= s.day).map((o) => o.id), keep = s.jobs;
+    for (const t of ['container409', 'clinic']) { s.jobs = []; addOffer(s, t); s = sendOff(s, s.jobs[0].id, free().slice(0, templateById(t).crewSize), 'stealth', 'steady', { callIn: 'never' }); }
+    s.jobs = keep;
+    for (let i = 0; i < 4; i++) {
+      s = advanceDay(s);
+      const home = s.inbox.filter((m) => m.type === 'report' && m.back?.away && m.day === s.day);
+      if (home.length === 2) { for (const m of home) m.read = true; return s; }
+    }
+  }
+  throw new Error('no day with two crews back');
+}
+
 const root = new URL('..', import.meta.url).pathname;
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5193', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
 const browser = await chromium.launch();
 try {
   for (let i = 0; i < 60; i++) { if (await fetch('http://localhost:5193/').then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
-  const states = { one: crewsOut(1), three: crewsOut(3), five: crewsOut(5) };
+  const states = { one: crewsOut(1), three: crewsOut(3), five: crewsOut(5) }, back = crewsBack();
   const sizes = { tablet: [1210, 834], wide: [1440, 900], phone: [390, 844], side: [844, 390] };
   let n = 80;
   for (const [size, [width, height]] of Object.entries(sizes)) {
@@ -74,6 +90,14 @@ try {
       const at = () => p.evaluate(() => { const m = document.querySelector('.dfeed__out').closest('.dfeed__mapwrap').querySelector('.dfeed__map'), v = m.querySelector('svg').getAttribute('viewBox').split(' ').map(Number); return { box: [m.clientWidth, m.clientHeight], shape: +(m.clientWidth / m.clientHeight - v[2] / v[3]).toFixed(3), scale: +(new DOMMatrix(getComputedStyle(m.querySelector('.cm-model__world')).transform).a - m.clientWidth / v[2]).toFixed(3) }; });
       for (const v of [[834, 1210], [1210, 834]]) { await p.setViewportSize({ width: v[0], height: v[1] }); await p.waitForTimeout(400); console.log('turned', v.join('x'), JSON.stringify(await at())); }
     }
+    await p.evaluate((x) => { localStorage.clear(); localStorage.setItem('syndicate-active-slot', '1'); localStorage.setItem('syndicate-slot-1', JSON.stringify(x)); }, back);
+    await p.reload();
+    await p.waitForSelector('.dfeed');
+    await p.locator('.dfeed__dot').nth(await p.evaluate(() => [...document.querySelectorAll('.dfeed__slide')].findIndex((e) => e.querySelector('.dfeed__list')))).click();
+    await p.waitForTimeout(700);
+    await p.evaluate(() => { if (innerWidth < 1100) { document.querySelector('.dfeed').scrollIntoView({ block: 'start' }); scrollBy(0, -110); } });
+    await p.screenshot({ path: `${out}/9${2 + Object.keys(sizes).indexOf(size)}-where-they-went-${size}.png` });
+    console.log(size, 'back', JSON.stringify(await p.evaluate(() => { const w = document.querySelector('.dfeed__list').closest('.dfeed__mapwrap'), h = (e) => Math.round(e.getBoundingClientRect().height); return { slide: h(w.parentElement), beside: h(w), map: h(w.querySelector('.dfeed__map')), gap: Math.round(w.nextElementSibling.getBoundingClientRect().top - w.querySelector('.dfeed__map').getBoundingClientRect().bottom) }; })));
     await p.close();
   }
 } finally {
