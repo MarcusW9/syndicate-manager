@@ -3,6 +3,7 @@
 // their own speeds, moved and never repainted; the people are the rooftop duel's bodies (ui/roofrig.js). What happens on it is each screen's.
 import { weaponItemOf } from '../core/battle.js';
 import { figure } from './figure.js';
+import { wornOf } from './fightkit.js';
 import { gearArt } from './art.js';
 import { WEAR, MACHINE, bareMachine } from './fightwear.js';
 import { foeFace } from './fightsides.js';
@@ -43,7 +44,7 @@ export function foeParts(kind, seed, n) {
 class Walker extends RoofFighter { get y() { return this.z * 46; } get s() { return 0.94 + this.z * 0.1; } }
 let uid = 0;
 /** A runner's or an enemy's figure, side on, for a body to move (ui/roofrig.js): no two on a page share an id. */
-export const rigged = (op) => figure(op, { id: `jny${++uid}`, build: 'sd', style: 'cool', kit: op.wear?.armour ? 'armour' : 'street' });
+export const rigged = (op) => figure(op, { id: `jny${++uid}`, build: 'sd', style: 'cool', kit: op.wear?.armour ? 'armour' : 'street', worn: op.gear?.bag ? wornOf(op, { kit: true }) : null });
 
 /**
  * A street to stand on. sections, close: picture names; light: ui/journeyStreet.js LIGHTS; skip: an attribute for a Skip button, or nothing;
