@@ -39,7 +39,7 @@ export const CLIENTS = [
     district: 'docks',
     affiliation: null,
     desc: 'Leung Ka-wai runs boats in and out of the Docks at night. Nobody has seen him on dry land in years.',
-    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded', 'unclaimed_freight', 'above_the_waterline'],
+    jobs: ['container409', 'cable', 'warehouse', 'protection', 'courier', 'wrong_horse', 'low_water', 'landing_hands', 'mooring_watch', 'dead_air', 'not_for_sale', 'impounded', 'unclaimed_freight', 'above_the_waterline', 'heron_walked_off'],
   },
   {
     id: 'rao',

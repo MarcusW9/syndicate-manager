@@ -1450,7 +1450,7 @@ const SILT_PLOT = {
   ],
   targets: [
     {
-      id: 'pump-house', aria: 'the Pump House', rifle: SILT_RIFLE, jobs: ['above_the_waterline'], name: 'the Pump House',
+      id: 'pump-house', aria: 'the Pump House', rifle: SILT_RIFLE, jobs: ['above_the_waterline'], also: { heron_walked_off: 5, short_on_the_count: 5 }, name: 'the Pump House',
       point: [60, 70], path: [[130, 118], [110, 96], [60, 70]], view: [0, 10, 180, 120], post: [42, 98],
       shapes: [
         { t: 'rect', cls: 'sp-building', x: 20, y: 40, w: 90, h: 70 }, { t: 'rect', cls: 'sp-door', x: 108, y: 90, w: 5, h: 12 },
@@ -1461,7 +1461,7 @@ const SILT_PLOT = {
       labels: [{ x: 34, y: 34, text: 'PUMP HOUSE', hi: true }],
     },
     {
-      id: 'survey-pad', aria: 'the port surveyors\' fenced pad', rifle: SILT_RIFLE, jobs: ['before_the_survey'], name: 'the survey pad',
+      id: 'survey-pad', aria: 'the port surveyors\' fenced pad', rifle: SILT_RIFLE, jobs: ['before_the_survey'], also: { heron_walked_off: 5, short_on_the_count: 5 }, name: 'the survey pad',
       point: [81, 53], path: [[130, 118], [130, 96], [108, 96], [81, 53]], view: [0, 12, 180, 120], post: [62, 83],
       shapes: [
         { t: 'rect', cls: 'sp-building', x: 40, y: 30, w: 68, h: 76 }, { t: 'rect', cls: 'sp-door', x: 106, y: 90, w: 5, h: 12 },
@@ -1481,7 +1481,7 @@ const SILT_PLOT = {
       labels: [{ x: 14, y: 44, text: 'UNCLE PO\'S YARD', hi: true }],
     },
     {
-      id: 'high-water-kitchen', also: { above_the_waterline: 5 }, aria: 'the High Water Kitchen', rifle: SILT_RIFLE, name: 'the High Water Kitchen',
+      id: 'high-water-kitchen', also: { above_the_waterline: 5, heron_walked_off: 5, short_on_the_count: 5, high_water_full_house: 5 }, aria: 'the High Water Kitchen', rifle: SILT_RIFLE, name: 'the High Water Kitchen',
       point: [58, 66], path: [[130, 118], [112, 94], [58, 66]], view: [0, 10, 180, 120], post: [40, 80],
       shapes: [
         { t: 'rect', cls: 'sp-building', x: 22, y: 36, w: 86, h: 72 }, { t: 'rect', cls: 'sp-door', x: 106, y: 88, w: 5, h: 12 },

@@ -301,7 +301,7 @@ export const FIGHT_JOBS = {
   eyes_on_the_seal: 'holdYard', access_window: 'holdYard', tack_ledger: 'holdYard', dry_shelf: 'holdYard', still_on_the_books: 'holdYard',
   someone_to_cover: 'holdYard', whose_book: 'holdYard', leave_one_light: 'holdHack',
   vacant_possession: 'holdExtract', under_objection: 'holdHack',
-  above_the_waterline: 'holdExtract', before_the_survey: 'holdHack', land_under_water: 'holdExtract',
+  above_the_waterline: 'holdExtract', before_the_survey: 'holdHack', heron_walked_off: 'holdExtract', short_on_the_count: 'holdExtract', high_water_full_house: 'holdYard', land_under_water: 'holdExtract',
   // Pitches I and J of the top-tier handoff (2026-12-10, docs/sims/threat5-fight-jobs-2026-12-10.md).
   a_clean_record: 'holdHack', last_manifest: 'holdExtract',
 };

@@ -18,6 +18,7 @@ function texts(m) {
     out.push(c.text);
     for (const ch of c.choices) out.push(ch.label, ch.success, ch.failure ?? '', ch.report?.success ?? '', ch.report?.failure ?? '');
   }
+  for (const e of m.behind ?? []) out.push(...Object.values(e.beats ?? {})); // who is behind it (core/endings.js)
   for (const e of Object.values(m.endings ?? {})) out.push(e.brief, ...Object.values(e.beats ?? {}), ...Object.values(e.words ?? {})); // where it can end (core/endings.js)
   return out.filter(Boolean);
 }
