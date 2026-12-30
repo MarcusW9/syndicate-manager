@@ -120,6 +120,7 @@
  * @property {(string|string[])[]} beats Narrated beats, in order; a beat may be a list of versions (core/variants.js)
  * @property {{ text: string, beat?: number, version?: number }[]} [titles] An offer's titles; a tied one needs that beat version (from 1)
  * @property {Object<string, {brief?: string, beats?: Object<number, string>, words?: Object<string, string>}>} [endings]  The places it can end, by the map's target (core/endings.js)
+ * @property {{ id: string, beats?: Object<number, string>, opposition?: string|string[] }[]} [behind]  Who or what is behind it, one drawn for each offer; a crisis with `behind: id` is only in that run (core/endings.js)
  * @property {string} [pickup]       What the crew boards in an extraction fight ("launch"); the van if left out
  * @property {Object<string, 'she'|'he'|'they'>} [extras]  Unnamed people the run names from its district's pool, written {key} (core/extras.js)
  * @property {{text: string, diff?: number}} [finaleFight] A guaranteed extraction fight replacing the target incident, with an optional difficulty adjustment

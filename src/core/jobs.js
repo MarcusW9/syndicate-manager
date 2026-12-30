@@ -134,7 +134,7 @@ export const districtOpen = (state, district) => district === 'silt' ? !!state.s
 export function jobAvailable(state, tpl) {
   if (!tpl || !districtOpen(state, tpl.district)) return false;
   const lead = SILT_LEADS.findIndex((l) => l.job === tpl.id);
-  if (lead < 0) return true;
+  if (lead < 0) return tpl.district !== 'silt' || state.siltProgress !== 'filters'; // the Silt's other work waits until the pump people know the crew
   const stage = state.siltProgress === 'open' ? SILT_LEADS.length : SILT_LEADS.findIndex((l) => l.stage === state.siltProgress);
   return lead < SILT_LEADS.length - 1 && stage > lead;
 }

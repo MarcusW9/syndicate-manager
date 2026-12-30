@@ -43,6 +43,7 @@ function texts(job) {
   const out = [['brief', job.brief], ...job.beats.flatMap((b, i) => (Array.isArray(b) ? b.map((x, k) => [`beat ${i} version ${k + 1}`, x]) : [[`beat ${i}`, b]]))];
   for (const [k, t] of (Array.isArray(job.titles) ? job.titles : []).entries()) if (typeof t?.text === 'string') out.push([`title ${k + 1}`, t.text]);
   for (const [k, e] of Object.entries(job.endings ?? {})) out.push(...[['brief', e.brief], ...Object.entries(e.beats ?? {}).map(([i, x]) => [`beat ${i}`, x]), ...Object.entries(e.words ?? {})].filter(([, x]) => x).map(([w, x]) => [`ending ${k}: ${w}`, x]));
+  for (const e of job.behind ?? []) out.push(...Object.entries(e.beats ?? {}).map(([i, x]) => [`behind ${e.id}: beat ${i}`, x]));
   for (const c of job.crises ?? []) {
     out.push([`${c.id}: text`, c.text]);
     for (const ch of c.choices ?? []) {
@@ -113,7 +114,13 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
   }
 
   // A multi-map job (core/multimap.js) has its stops' crises too (stop: true): the six are the finale's.
-  const crises = (job.crises ?? []).filter((c) => !c.stop);
+  // Of the crises tied to who is behind it (core/endings.js), a run has one, so one of them counts.
+  const tied = (job.crises ?? []).filter((c) => c.behind), crises = (job.crises ?? []).filter((c) => !c.stop && (!c.behind || c === tied[0]));
+  const answers = (job.behind ?? []).map((e) => e.id);
+  if (new Set(answers).size !== answers.length) errors.push('behind: an id is used twice');
+  for (const c of tied) if (!answers.includes(c.behind)) errors.push(`${c.id}: nobody called "${c.behind}" is in behind`);
+  for (const id of answers) if (tied.filter((c) => c.behind === id).length !== 1) errors.push(`behind ${id}: one crisis must be tied to it, so the run says who it was`);
+  for (const e of job.behind ?? []) for (const i of Object.keys(e.beats ?? {})) if (!job.beats?.[i]) errors.push(`behind ${e.id}: there is no beat ${i}`);
   // Six of its own; a job can get by on three, as the shared pool fills the draw (older rookie jobs).
   if (crises.length < 3 || crises.length > 6) errors.push(`${crises.length} crises (6)`);
   else if (crises.length < 6) warnings.push(`${crises.length} crises of its own (6: with fewer, the shared ones repeat sooner)`);
