@@ -15,6 +15,7 @@ import { ECONOMY } from '../data/economy.js';
 import { refreshSideBoard } from './sidetasks.js';
 import { refreshContracts } from './contracts.js';
 import { newNines } from './nines.js';
+import { newShip } from './luckyTide.js';
 import { refreshArmoury } from './looks.js';
 import { seedRivals } from './rivals.js';
 import { newPyramid } from './pyramid.js';
@@ -25,7 +26,7 @@ import { copyState } from './copy.js';
 import { newFeuds } from './feuds.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 158;
+export const SAVE_VERSION = 159;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -104,6 +105,7 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     contracts: { offers: [], active: [], seq: 0 }, // security posts (core/contracts.js, save v84)
     expeditions: { active: [], seq: 0 }, // our own errands (core/expeditions.js, save v87)
     nines: newNines(), // who is exploring the Nines, and what they carry (core/nines.js, save v158)
+    luckyTide: newShip(), // which rooms of the ship have been seen (core/luckyTide.js, save v159)
     recruits: [],
     freelancers: [],
     recruitSeq: 0,

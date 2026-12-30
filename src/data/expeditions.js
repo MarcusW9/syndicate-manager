@@ -38,6 +38,12 @@ export const EXPEDITION_PLACES = {
     pitch: 'A walled block in Old Town, nine towers grown into one. The Silver Fan\'s collectors wait on the stairs, and the White Paper Fan, one of their elite, comes for the big fight.',
     more: { weapon: 'A Premium weapon is likelier here.', cash: 'The sum is a quarter bigger here.', recruit: 'A very experienced runner is likelier here.' },
   },
+  // `opens`: the stage of the Silt's own story it waits for (state.siltProgress). The run through it: core/luckyTide.js.
+  luckyTide: {
+    district: 'silt', opens: 'open', forces: ['wreckers'], boss: true, last: [4, 4, 4], cash: 1.4, premium: 0.6, veteran: 0.55,
+    pitch: 'The Lucky Tide is an old ferry stranded on the Silt’s mudflats, and hundreds of people live in it. Wreckers want to cut it up for scrap, so your crew will have to fight them, and then their boss on the open deck.',
+    more: { weapon: 'You are much more likely to get a Premium weapon here than on the streets of a district.', cash: 'The sum you get is 40% bigger here than on the streets of a district.', recruit: 'You are much more likely to meet a very experienced runner here than on the streets of a district.' },
+  },
 };
 
 export const EXPEDITION = {
@@ -73,6 +79,7 @@ export const ROAD = {
     silverFan: { grunt: 'collector', lead: 'enforcer', boss: 'whiteFan' },
     security: { grunt: 'secforce', lead: 'gunDrone', boss: 'juggernaut' },
     drones: { grunt: 'drone', lead: 'houndDrone', boss: 'juggernaut' },
+    wreckers: { grunt: 'hired', lead: 'enforcer' }, // aboard the Lucky Tide only (EXPEDITION_PLACES); looks and a boss of their own come with its deck
   },
   byDistrict: { oldTown: ['hired', 'redLanterns'], docks: ['redLanterns', 'hired'], nightMarket: ['silverFan', 'hired'], basin: ['silverFan', 'hired'], heights: ['security', 'drones'] },
   sizes: { first: [3], later: [3, 2], last: [4, 3], boss: [3, 3], light: [3, 3] },

@@ -16,6 +16,8 @@ import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { money } from '../core/money.js';
 import { inMaze, crossingAhead } from '../core/ninesMaze.js';
+import { aboard, shipCrossing, shipSeen, tideOf } from '../core/luckyTide.js';
+import { TIDES } from '../data/luckyTide.js';
 import { meetingAhead, moodWord } from '../core/ninesMood.js';
 import { MOOD_WORDS } from '../data/ninesMood.js';
 import { riskLabel } from '../core/risk.js';
@@ -23,6 +25,7 @@ import { streetOf } from './journeyStreet.js';
 import { streetStage, crewStrip, calm, armed, person, CASUAL } from './streetStage.js';
 import { LYING, PUNCH, SOUND, playRounds } from './journeyFight.js';
 import { playMaze } from './ninesMaze.js';
+import { playShip } from './luckyTide.js';
 import { keyBtn } from './keybtn.js';
 import { esc, districtName, riskWord } from './shared.js';
 import { state, backLabel } from './view.js';
@@ -64,6 +67,16 @@ function tomorrow(e) {
   return `${!turn ? '' : `<div class="jny__turn"><p><b>A crossing.</b> Which way tomorrow?</p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${meet ? '' : 'The turning only changes the places your crew goes through. '}${esc(said)}</small></div>`}
     ${!meet?.met ? '' : `<div class="jny__meet"><p><b>${who} tomorrow.</b> ${gang ? 'Silver Fan collectors are waiting on the stairs.' : 'Helping would take the whole day.'}</p>${meet.choices.map((c, i) => { const [label, line] = CHOICES[c.id](c); return `<button class="btn" data-action="journey-meet" data-id="${esc(e.id)}|${c.id}" aria-pressed="${c.id === meet.chosen}" ${c.short ? 'disabled' : ''}><b>${esc(label)}</b><small>${esc(line)}${i ? '' : ' Your crew does this if you don’t pick.'}</small></button>`; }).join('')}</div>`}`;
 }
+/** Does this journey run through a place cut open from the side, and not down a street? */
+export const cutOpen = (e) => inMaze(e) || aboard(e);
+/** Tomorrow aboard the ship: which deck they go on by. */
+function decks(e) {
+  const turn = shipCrossing(state, e);
+  if (!turn) return '';
+  return `<div class="jny__turn"><p>Your crew has reached some stairs. <b>Which way should they go tomorrow?</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}</button>`).join('')}</div><small>${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
+}
+/** Which water they went in by, and how much of the ship has been seen. */
+const shipLine = (e) => { const { found, of } = shipSeen(state); return `<p class="nzfeels">Your crew ${state.day > e.startDay ? 'went' : 'is going'} in at <b>${esc(TIDES[tideOf(state.seed, e)].name.toLowerCase())}</b>. Your tong has seen <b>${found} of the ship’s ${of} rooms</b> so far.</p>`; };
 /** How the Nines feels about the player, and what that is worth. */
 export const feelsLine = () => { const w = MOOD_WORDS[moodWord(state)]; return `<p class="nzfeels"><b>The neighbours: ${esc(w.name.toLowerCase())}.</b> ${esc(w.what)}</p>`; };
 // Let them fight the big one in the Nines, and it plays in the yard (2026-12-29). Won, the fight keeps its replay and they are still out. Beaten,
@@ -74,7 +87,7 @@ export const journeyOf = (id) => expeditionById(state, id) ?? (id && fell?.id ==
 /** They were told to fight it alone: is there a fight to see on the journey's page? prev, next: the state before and after. Its id, or null. */
 export function toYard(prev, next, id) {
   const e = expeditionById(prev, id);
-  if (!e || !inMaze(e) || calm()) return null;
+  if (!e || !cutOpen(e) || calm()) return null;
   const now = expeditionById(next, id);
   if (now) return now.fights.at(-1).replay ? id : null;
   const replay = lastStand(prev, id), report = next.inbox.find((m) => m.id.startsWith(`exp-${id}-`) && m.timeline?.expedition);
@@ -96,17 +109,17 @@ export function renderJourney(e, call = '') {
     const n = f ? stripCount(state, e, f) : '';
     return f?.replay ? `<li class="${cls}"><button data-action="journey-again" data-id="${esc(e.id)}|${d}" aria-label="Day ${d}: see the fight">${n}</button></li>` : `<li class="${cls}">${n}</li>`;
   }).join('');
-  const crossing = show || !inMaze(e) ? '' : tomorrow(e);
+  const crossing = show ? '' : inMaze(e) ? tomorrow(e) : aboard(e) ? decks(e) : '';
   return `
-    <section class="jny${inMaze(e) ? ' is-maze' : ''} ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
+    <section class="jny${cutOpen(e) ? ' is-maze' : ''} ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
       <button class="btn btn--ghost jny__back" data-action="back">← ${esc(backLabel())}</button>
       <div class="jny__head"><h1>Journey: ${esc(GOALS[e.goal].name.toLowerCase())}</h1><span>${esc(NAMES.places[e.place] ?? districtName(e.district))}</span></div>
-      <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} ${inMaze(e) ? `on the way through ${NAMES.placesInText[e.place]}` : `on the road in ${NAMES.districtsInText[e.district]}`}`)}"></div>
+      <div class="jny__stage" role="img" aria-label="${esc(`${crewOf(e).map((o) => o.handle).join(', ')} ${cutOpen(e) ? `on the way through ${NAMES.placesInText[e.place]}` : `on the road in ${NAMES.districtsInText[e.district]}`}`)}"></div>
       <div class="jny__side">
         <ol class="road jny__days" style="--days:${e.days}" aria-label="Day ${day} of ${e.days}">${strip}</ol>
         <p class="jny__facts"><span>${day ? `Day ${day} of ${e.days}` : 'Leaving today'}</span><span class="jny__late">${carry ? `${e.said ? 'They had' : 'Carrying'} ${esc(carry)}` : e.said ? '' : 'Carrying nothing yet'}</span></p>
         ${crewStrip(crewOf(e))}
-        ${inMaze(e) ? feelsLine() : ''}
+        ${inMaze(e) ? feelsLine() : aboard(e) ? shipLine(e) : ''}
       </div>
       <div class="jny__log">
         ${call}${crossing}${e.said ? `<div class="jny__later jny__over"><p>They were driven off, and they are home.</p>${keyBtn('Read the report', `data-action="journey-report" data-id="${esc(e.id)}"`)}</div>` : ''}
@@ -127,15 +140,15 @@ export function mountJourney(root) {
   const key = JSON.stringify([e.id, state.day, e.waiting, show?.day ?? 0, crewOf(e).map((o) => [o.id, o.condition.injury])]);
   const box = page.querySelector('.jny__stage');
   // Beaten and seen, they have run off, and don't come back into the yard at the next draw.
-  if (scene?.key !== key && !(e.said && !show && scene?.id === e.id)) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = inMaze(e) ? maze(e, show, key) : play(e, show, key, run); }
+  if (scene?.key !== key && !(e.said && !show && scene?.id === e.id)) { const run = scene?.id === e.id ? scene.run() : 0; scene?.stop(); scene = cutOpen(e) ? maze(e, show, key) : play(e, show, key, run); }
   scene.page = page;
   box.replaceWith(scene.box); scene.box.setAttribute('aria-label', box.getAttribute('aria-label'));
 }
 
 /** The fight has been seen: it won't start again by itself, and asked for again it is a new scene (so its key goes). */
 function seen(e, f) { watched.add(`${e.id}|${f.day}`); if (again?.id === e.id) again = null; if (scene) scene.key = ''; scene?.page?.classList.remove('is-playing'); }
-/** In the Nines, the way through it instead of a street (ui/ninesMaze.js). */
-const maze = (e, show, key) => playMaze(e, { show, key, again: again?.id === e.id,
+/** In the Nines and aboard the Lucky Tide, the way through it instead of a street (ui/ninesMaze.js, ui/luckyTide.js). */
+const maze = (e, show, key) => (aboard(e) ? playShip : playMaze)(e, { show, key, again: again?.id === e.id,
   over: (f) => {
     seen(e, f); const it = scene;
     if (f.last && !f.beaten && !calm()) setTimeout(() => { if (it && scene === it && it.page?.isConnected) mountJourney(it.page.parentNode); }, 1700); // the yard is won: out over the roofs

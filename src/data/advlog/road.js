@@ -38,6 +38,13 @@ export default {
       'A drone asked for a badge number, politely, twice. The rest of its patrol is here now.',
       'The skybridge lights went to amber and the drones on it turned round together.',
     ],
+    wreckers: [
+      'The crew came round a corner and found wreckers cutting through the wall of somebody’s cabin. The wreckers put down the torch and went for their weapons.',
+      'The wreckers had chalked a line across somebody’s front door to show where to cut. {who} was rubbing it out when they came back.',
+      'Some wreckers were sitting on the stairs, eating a lunch they had taken from a family on that deck. When they saw {who}, they got up and blocked the way.',
+      'The wreckers told {who} that the ship was closed and everybody had to leave. {who} pointed out that hundreds of people live here, and the talking stopped there.',
+      'A wrecker saw the crew coming and banged twice on the hull with a hammer, and the rest of the wreckers came out of the next cabin.',
+    ],
   },
   won: [
     '{who} counted heads when it was over, and the whole crew was there.',

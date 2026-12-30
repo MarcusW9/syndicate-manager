@@ -43,6 +43,7 @@ import { newFeuds, peopleOf, rooftopOptions } from '../core/feuds.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
 import { hashRng } from '../core/rng.js';
 import { newNines } from '../core/nines.js';
+import { newShip } from '../core/luckyTide.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf, maxHp } from '../core/fight.js';
@@ -1736,6 +1737,12 @@ function migrate(state) {
     state.nines = { ...fresh, ...kept, crewIds, ...(crewIds.length ? { since: state.day, back: 'call', bag: { ...fresh.bag, cash: owed } } : {}) };
     if (!crewIds.length && owed) state.cash += owed;
     state.version = 158;
+  }
+  if (state.version === 158) {
+    // v159 (2026-12-30; DESIGN.md "The Lucky Tide"): which of the ship's rooms have been seen (`luckyTide.found`). Nobody has been aboard yet. A journey
+    // there may hold `tide` ('low' | 'high') and always `turns`; one already out is somewhere else.
+    state.luckyTide ??= newShip();
+    state.version = 159;
   }
   repairCrewsOut(state);
   return state;

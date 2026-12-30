@@ -18,6 +18,7 @@ import NIGHT_MARKET from '../data/advlog/nightMarket.js';
 import OLD_TOWN from '../data/advlog/oldTown.js';
 import HEIGHTS from '../data/advlog/heights.js';
 import BASIN from '../data/advlog/basin.js';
+import LUCKY_TIDE from '../data/advlog/luckyTide.js';
 import WEAPON from '../data/advlog/weapon.js';
 import WEAPON_SHARED from '../data/advlog/weaponShared.js';
 import CASH from '../data/advlog/cash.js';
@@ -25,7 +26,7 @@ import RECRUIT from '../data/advlog/recruit.js';
 import QUIET_DAYS from '../data/advlog/quietDays.js';
 
 /** The district files (people, places, quiet days, snags). Every open district has one (2026-11-22); the locked ones (the Silt, the Amber Reach, Iron Peak) don't yet. */
-export const DISTRICT_LINES = { docks: DOCKS, nightMarket: NIGHT_MARKET, oldTown: OLD_TOWN, heights: HEIGHTS, basin: BASIN };
+export const DISTRICT_LINES = { docks: DOCKS, nightMarket: NIGHT_MARKET, oldTown: OLD_TOWN, heights: HEIGHTS, basin: BASIN, luckyTide: LUCKY_TIDE }; // by district, or a place by name with lines of its own
 
 /** Two drafts of one file as one: lists under the same key joined (weapon.js and weaponShared.js). */
 export function joinPools(a, b) {
@@ -155,7 +156,7 @@ export function writeDay(ctx) {
   let kind = 'line'; let stat = null; let who = lead; let lines = [];
   const pairs = other && ctx.pairOk !== false ? fit(p.pair) : [];
   // The district's own lines may stand in a share of the time: its quiet days, or (expeditions) its snags.
-  const quiet = ctx.quiet ? fit(DISTRICT_LINES[ctx.district]?.[ctx.local ?? 'quiet']) : [];
+  const quiet = ctx.quiet ? fit(DISTRICT_LINES[ctx.lines ?? ctx.district]?.[ctx.local ?? 'quiet']) : [];
   const roll = rng();
   if (pairs.length && roll < PAIR_CHANCE) { kind = 'pair'; lines = pairs; }
   else if (quiet.length && roll < PAIR_CHANCE + ctx.quiet) { kind = 'quiet'; lines = quiet; }
@@ -293,12 +294,12 @@ const poolAt = (file, path) => path.split('.').reduce((o, k) => o?.[k], file);
  * time, the goal file's asides, pair days (only where allowed) and Joss. Returns { text, whoId, kind } or null.
  * A callback (callbackContact.*, callbackPlace.*) is only asked for once its contact or place was named.
  */
-export function goalLine({ seed, tripId, day, crew, district, facts, goal, beat, extra = {}, pairOk = false, local = null, joss = true, aside = true, key = '' }) {
+export function goalLine({ seed, tripId, day, crew, district, lines = null, facts, goal, beat, extra = {}, pairOk = false, local = null, joss = true, aside = true, key = '' }) {
   const file = GOAL_LINES[goal];
   const pool = poolAt(file, beat);
   if (!pool) return null;
   return writeDay({
-    seed, tripId: `${tripId}${key}`, day, crew, district, facts, pool, extra, pairOk, joss, aside,
+    seed, tripId: `${tripId}${key}`, day, crew, district, lines, facts, pool, extra, pairOk, joss, aside,
     quiet: local ? 0.3 : 0, local, personality: file,
   });
 }
