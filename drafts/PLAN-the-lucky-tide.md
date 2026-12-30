@@ -49,8 +49,8 @@
 
 - At most one of these a day, answered the evening before or left to the crew, as in the Nines.
 - **A neighbour's favour:** at low water they shut a door on the tide; at high water they keep one wrecker busy.
-- **A stuck door:** force it and the water gains, or blow it and the next wreckers are one more.
-- **Wreckers:** fight, or pay.
+- **A stuck door:** at low water, force it and the water gains, or blow it up and the next fight has one more wrecker. At high water it only needs forcing, because there would be nothing to weigh up.
+- **Wreckers:** fight, and a runner may be hurt, or pay and nobody is.
 - Deep water has to cost something small and shown beforehand (tired runners, not wounds), or the tide is only scenery.
 
 ### Step 4, worth finding
@@ -64,4 +64,4 @@
 1. The reason for the neon, the wreckers and who pays them (above).
 2. Whether finding the whole ship should give something at the end.
 3. A Chinese name for the ship, with a Cantonese reader's check. The mockup's only Chinese is 學 on the schoolroom's board.
-4. Every room name and line in the mockup is Claude's draft.
+4. The room names and lines in the mockup are Claude's, through the `writer-reviewer` and `copy-judge`. New lines take the same route.
