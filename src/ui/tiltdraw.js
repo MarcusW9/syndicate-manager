@@ -13,7 +13,7 @@ export const op = (n) => `opacity="${n}"`;
 export const times = (n, f) => Array.from({ length: Math.max(0, Math.floor(n)) }, (_, i) => f(i)).join('');
 export const choose = (r, list) => list[Math.floor(r() * list.length)];
 /** A see-through shape as see-through paint: `opacity` on hundreds of small shapes makes the browser put each together on its own, every frame. */
-export const paint = (s) => s.replace(/<(?:path|rect|circle|ellipse)\b[^>]*>/g, (t) => t.replace(/ opacity="([^"]*)"/, ' fill-opacity="$1" stroke-opacity="$1"'));
+export const paint = (s) => s.replace(/<(?:path|rect|circle|ellipse)\b[^>]*>/g, (t) => t.replace(/ opacity="([^"]*)"/, t.includes(' fill="none"') ? ' stroke-opacity="$1"' : t.includes(' stroke="') ? ' fill-opacity="$1" stroke-opacity="$1"' : ' fill-opacity="$1"')); // only what it is painted with
 /** Numbers to two places: the strings are long, and a map is a few thousand of them. */
 export const tidy = (s) => paint(s).replace(/-?\d+\.\d{3,}/g, (m) => String(Math.round(m * 100) / 100));
 
