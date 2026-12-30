@@ -17,8 +17,7 @@ import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
-import { beatText } from './variants.js';
-import { endingOf } from './endings.js';
+import { beatFor, behindOf, endingOf } from './endings.js';
 import { prepCrisisById } from '../data/prepStops.js';
 import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
@@ -239,10 +238,13 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
   const ap = APPROACHES[approach];
   const weight = (c) => { const sit = c.situations ?? []; return sit.some((x) => ap.favours?.includes(x)) ? 2 : sit.some((x) => ap.avoids?.includes(x)) ? 0.5 : 1; };
   // A heist finale's prep can take a crisis out of the draw (core/heists.js job.drop; shown on its plan).
-  const pool = tpl.crises.filter((c) => !c.stop && !view.drop.includes(c.id)).map((c) => ({ c, key: rng() ** (1 / weight(c)) })).sort((a, b) => b.key - a.key).map((x) => x.c);
+  const behind = behindOf(tpl, jobId)?.id; // a crisis tied to someone else isn't in this run (core/endings.js)
+  const pool = tpl.crises.filter((c) => !c.stop && !view.drop.includes(c.id) && (!c.behind || c.behind === behind)).map((c) => ({ c, key: rng() ** (1 / weight(c)) })).sort((a, b) => b.key - a.key).map((x) => x.c);
   // Street talk about a district crisis makes it likely to come up (drawn first most of the time).
   const talk = view.rumour?.crisis ? pool.findIndex((c) => c.id === view.rumour.crisis) : -1;
   if (talk > 0 && rng() < RUMOUR_CRISIS_CHANCE) [pool[0], pool[talk]] = [pool[talk], pool[0]];
+  const told = pool.findIndex((c) => c.behind); // the one that says who is behind it always comes up
+  if (told > 0) pool.unshift(...pool.splice(told, 1));
   // Story order: a crisis's `order` sorts the drawn ones (stable, so equal orders stay random).
   const crises = pool.slice(0, Math.min(pool.length, view.threat >= 4 ? 3 : 2)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
@@ -371,7 +373,7 @@ export function revealBeat(prev) {
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
   const tpl = templateById(am.templateId);
-  const text = fill(endingOf(tpl, am.jobId)?.beats?.[step.index] ?? beatText(tpl, step.index, am.variant), state, am);
+  const text = fill(beatFor(tpl, step.index, am.jobId, am.variant), state, am);
   am.log.push({ kind: 'beat', text });
   record(am, { kind: 'beat', text, first: step.index === 0, last: step.index === tpl.beats.length - 1 });
   advance(state);

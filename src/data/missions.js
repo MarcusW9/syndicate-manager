@@ -116,6 +116,9 @@ import { VACANT_POSSESSION } from './missions/vacantpossession.js';
 import { UNDER_OBJECTION } from './missions/underobjection.js';
 import { ABOVE_THE_WATERLINE } from './missions/abovethewaterline.js';
 import { BEFORE_THE_SURVEY } from './missions/beforethesurvey.js';
+import { HERON } from './missions/heron.js';
+import { SHORT_ON_THE_COUNT } from './missions/shortonthecount.js';
+import { FULL_HOUSE } from './missions/fullhouse.js';
 import { LAND_UNDER_WATER } from './missions/landunderwater.js';
 import { A_CLEAN_RECORD } from './missions/acleanrecord.js';
 import { LAST_MANIFEST } from './missions/lastmanifest.js';
@@ -507,6 +510,7 @@ export const MISSIONS = [...BASE_MISSIONS, KIDNAP, CASINO, PENTHOUSE, PROTECTION
   .concat(FIRST_ACROSS_THE_LINE, DOUBLE_ENTRY, PAID_AT_THE_GATE, SUBJECT_TO_INVENTORY, ORDINARY_WEAR, ESSENTIAL_LOAD, SHORT_COUNT, OFF_THE_PACE, BEFORE_THE_FAULT, IMPOUNDED, BELOW_THE_WATERLINE, TOTAL_LOSS, THE_SECOND_FITTING, ONE_STOP_SHORT, KEEP_ONE_COPY, A_CLEAN_RECORD, LAST_MANIFEST)
   .concat(VACANT_POSSESSION, UNDER_OBJECTION, ABOVE_THE_WATERLINE, BEFORE_THE_SURVEY, LAND_UNDER_WATER)
   .concat(RECALL_NOTICE, UNCLAIMED_FREIGHT)
+  .concat(HERON, SHORT_ON_THE_COUNT, FULL_HOUSE)
   .map((m) => ({ ...m, crises: [...m.crises, ...sharedPool(m)] }));
 
 /**
