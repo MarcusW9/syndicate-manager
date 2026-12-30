@@ -26,6 +26,7 @@ export const FILE_GAP = 13;
 /** How fast people go when nobody is fighting, in map units a second: one steady jog, however far it is (owner, 2026-12-29: "run around really quick and slow down occasionally"). CATCH_UP: whoever is out of line comes back into it a little quicker. */
 export const WALK = 80;
 export const CATCH_UP = 105;
+const ASIDE = 60; // how fast a body steps aside for another in a fight, and off the line they walked in on: a step, not a hop
 /** One step of `most` at the furthest from a to b. */
 export const stepTo = (a, b, most) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return d <= most ? [...b] : [a[0] + ((b[0] - a[0]) * most) / d, a[1] + ((b[1] - a[1]) * most) / d]; };
 const DEG = 180 / Math.PI;
@@ -354,7 +355,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       const dx = b.at[0] - a.at[0], side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx);
       if (gap > 0) { a.want -= (side * gap) / 2; b.want += (side * gap) / 2; }
     }
-    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease); }
+    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease, still() ? 1e3 : (ASIDE / Math.max(0.05, pace())) * dt); }
     const target = middle([...all.values()].filter((u) => !u.ours && !u.down && !u.hidden).map((u) => u.id));
     for (const u of all.values()) {
       if (u.down || u.hidden) continue;
@@ -371,8 +372,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const x = u.sx + u.kx, y = u.sy + u.ky, v = x || y ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : '';
     if (v !== u.moved) { u.moved = v; u.g.style.translate = v; }
   }
-  function shift(u, ease) {
-    u.sx += ((u.want ?? 0) - u.sx) * ease; u.sy += ((u.high ?? 0) - u.sy) * ease;
+  function shift(u, ease, most) {
+    u.sx += clamp(((u.want ?? 0) - u.sx) * ease, -most, most); u.sy += clamp(((u.high ?? 0) - u.sy) * ease, -most, most);
     follow(u);
   }
   /** Back into line at a jog from wherever they are, never in a dash; put somewhere else altogether (a new map, a long way off), they are simply there. */

@@ -34,6 +34,15 @@ const CLUTCH_SLOW = 2.6; // a clutch finish's last kill plays this many times sl
 // counter: the Counter's whole picture (sidestep, dash, the hit-stop, home again); counterHit: when in it the blow lands (2026-12-01).
 // flurry: a close weapon's own blow (the nunchaku's rods, 2026-12-02): the whirl, the lunge and two cracks, a beat longer than a fist's.
 const MS = { uncalled: 2000, cone: 420, pellet: 150, slug: 160, knock: 420, suppressBurst: 520, beam: 620, beamReach: 130, bank: 520, arrow: 560, pin: 760, shroud: 1100, rush: 900, shockwave: 1000, chainHit: 380, melt: 1100, counter: 1000, counterHit: 330, flurry: 550, enter: 900, move: 600, lean: 320, fire: 240, leaves: 130, gap: 160, heal: 450, aura: 1100, spread: 900, tick: 560, tickOut: 700, dome: 420, patch: 1100, alarm: 1800, rifleOw: 1600, droneOw: 2300, van: 900, patchTag: 1500, jam: 650, shock: 420, ping: 450, flank: 450, settle: 600, perchMove: 900, perchShot: 1000, rake: 220, cryo: 620, shatter: 700, shard: 520, glass: 380, grenade: 1500, cloudChill: 120, pop: 1500, frag: 1150, fragAgain: 700, blastHit: 140, jump: 900, helpDoor: 1000, helpAim: 1300, helpShot: 900, helpReveal: 1600 }; // leaves: among the small people the gun comes up first, and the round leaves it this far into the shot (2026-12-25) // grenade/cloudChill: the Frost Grenade (2026-12-11) // cryo/shatter/shard: Ice Rounds (2026-12-11)
+/**
+ * How fast people cross the map in a fight, in the plan's units a second at Watch (owner, 2026-12-30: "snapping around the map"). A move used to
+ * take the same time however far it was, so someone coming in crossed the whole floor in half a second. Now it takes as long as the way is, and
+ * the MS above are the least it takes. dash: a Counter's rush at whoever shot. Walking out of a fight is slower (ui/fightbodies.js WALK, 80).
+ */
+export const RUN = 130;
+const DASH = 300;
+/** The time a run from a to b takes at Watch, in ms, never less than `least`. Pure. */
+export const runMs = (a, b, least = 0, speed = RUN) => Math.max(least, a && b ? Math.round((Math.hypot(b[0] - a[0], b[1] - a[1]) / speed) * 1000) : 0);
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
 // a death freezes the round, the bars come in, the world dims and the camera pushes in; the killing shot crosses slowly, they topple,
@@ -48,6 +57,7 @@ const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
 const enemyId = (n) => `e:${n}`;
 
 const FALLEN = new Set(['down', 'dead']);
+const ON_FOOT = new Set(['enter', 'move', 'leave', 'dome']);
 /**
  * The stage with every fallen unit kept where it is drawn (2026-12-12): standing units bound from spot to spot each round
  * (core/fightmap.js layoutFight, `bound`), so a unit falls where it stood that round and its body stays there, wherever
@@ -144,11 +154,13 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
     if (!before) {
       if (u.stance === 'fled') { push({ do: 'place', id, at: final[id].at, stance: u.stance, hidden: true }); continue; }
-      push({ do: 'enter', id, fromAt: u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, at, stance: 'up', dur: ms(MS.enter) });
-      moved = Math.max(moved, MS.enter);
+      const fromAt = u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, took = runMs(fromAt, at, MS.enter);
+      push({ do: 'enter', id, fromAt, at, stance: 'up', dur: ms(took) });
+      moved = Math.max(moved, took);
     } else if (!same(before.at, at) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
-      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(MS.move) }); // the carried stay down, over a shoulder
-      moved = Math.max(moved, MS.move);
+      const took = runMs(before.at, at, MS.move);
+      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(took) }); // the carried stay down, over a shoulder
+      moved = Math.max(moved, took);
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
   adv(moved);
@@ -158,16 +170,16 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   if (helpShot) { push({ do: 'camera', focus: [...helpers].filter((id) => units[id]) }); adv(MS.helpReveal); push({ do: 'camera', focus: null }); }
   if (helping) push({ do: 'helpDone', dur: 0 });
   // Orders in motion: a protector leans towards who they cover, a medic towards the patient (a gesture, not a new spot).
-  let leant = false;
+  let leant = 0; // how long the longest of them takes
   let domes = false; // a shield's dome stands over the exchange and goes at its end
   for (const [id, u] of Object.entries(units)) {
     const a = u.act;
     if (!a || !['shield', 'patch', 'stabilise'].includes(a.kind) || typeof a.target !== 'string' || !units[a.target]) continue;
     push({ do: 'lean', id, toward: a.target, kind: a.kind === 'shield' ? 'shield' : 'heal', dur: ms(MS.lean) });
-    if (a.kind === 'shield') { push({ do: 'dome', id, to: a.target, dur: ms(MS.dome) }); domes = true; }
-    leant = true;
+    leant = Math.max(leant, MS.lean);
+    if (a.kind === 'shield') { const took = runMs(units[id].at, units[a.target].at, MS.dome); push({ do: 'dome', id, to: a.target, dur: ms(took) }); domes = true; if (took > MS.dome) leant = Math.max(leant, took); }
   }
-  if (leant) adv(MS.lean);
+  adv(leant);
 
   // 2. The exchange: each line in the order the rules resolved it. Beats hold where the director says.
   const lines = cue.lines ?? [];
@@ -204,7 +216,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     const rule = l.rule ?? l.kind;
     if (l === came && K > 0 && units[cameId] && !prev[cameId]) { // the banner holds, then they run in
       push({ do: 'uncalled', id: cameId, slots: l.slots ?? {}, hold: ms(MS.uncalled) }); adv(MS.uncalled);
-      push({ do: 'enter', id: cameId, fromAt: stage.door ?? stage.van, at: units[cameId].at, stance: 'up', dur: ms(MS.enter) }); adv(MS.enter);
+      push({ do: 'enter', id: cameId, fromAt: stage.door ?? stage.van, at: units[cameId].at, stance: 'up', dur: ms(runMs(stage.door ?? stage.van, units[cameId].at, MS.enter)) }); adv(runMs(stage.door ?? stage.van, units[cameId].at, MS.enter));
     }
     // Commentary: the director's beat, said as it starts (the strip and the log read it; a fight can be followed without watching).
     const opening = beatAt.get(i);
@@ -252,9 +264,10 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
       // legs show together; a bank is thinner. A Ricochet from a Liner is drawn as the beam too (its look 'beam').
       const beamed = !counter && !l.close && !arrow ? units[l.actor]?.beam ?? null : null;
       const banks = !!beamed && !sp && lines[i + 1]?.bank && lines[i + 1]?.actor === l.actor;
-      const fly = sp ? MS.fire * ((small && sp.mv.near) || sp.mv.slow) : counter ? MS.counter : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
+      const rush = counter ? runMs(units[from]?.at, units[to]?.at, MS.counterHit, DASH) : 0; // a Counter from across the room takes longer to get there
+      const fly = sp ? MS.fire * ((small && sp.mv.near) || sp.mv.slow) : counter ? MS.counter + rush - MS.counterHit : blow ? MS.flurry : arrow ? MS.arrow : beamed ? (l.bank ? MS.bank : MS.beam) : MS.fire;
       const shocks = (lines[i + 1]?.rule ?? lines[i + 1]?.kind) === 'shock' && lines[i + 1]?.guard === l.guard; // Surge Rounds: the round that shocks flies blue
-      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(small && !sp && !counter && !l.close && !arrow && !beamed ? { leaves: ms(MS.leaves) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.cone != null ? { cone: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(MS.counterHit) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
+      push({ do: 'fire', from, to, ...(shocks ? { shock: true } : {}), ...(l.close ? { close: true } : {}), ...(blow ? { blow } : {}), ...(bowed ? { arrow: bowed } : {}), ...(arrow ? { hitAt: ms(MS.arrow * 0.84) } : {}), ...(beamed ? { beam: beamed, hitAt: ms(MS.beamReach), hold: ms(banks ? MS.beam + MS.bank : sp ? MS.fire * sp.mv.slow * 2.2 : MS.beam), ...(l.bank ? { thin: true } : {}), ...(l.overcharge ? { over: true } : {}) } : {}), ...(small && !sp && !counter && !l.close && !arrow && !beamed ? { leaves: ms(MS.leaves) } : {}), ...(l.slug ? { slug: true } : {}), ...(l.cone != null ? { cone: true } : {}), ...(l.first ? { first: true } : {}), ...(counter ? { counter: true, hitAt: ms(rush) } : {}), hit: !!l.success && (l.damage ?? 0) > 0, cracked: !!l.cracked, fell: !!l.dropped, pierced: !!l.pierced, damage: l.damage ?? 0, amount: l.hpDamage ?? 0, left: l.hpLeft ?? null, strong: !!l.strong, wide, ...(sp ? { burst: true, look: sp.look, star: sp.star } : {}), dur: ms(fly * (sp ? cut : 1)) });
       if (l.slug) adv(MS.slug); // the slug's hit-stop (2026-12-17)
       if (banks) adv(MS.beamReach + 110); else if (l.cone != null && !sp) adv(MS.pellet); // the shotgun's spread lands as one blast, a beat apart
       else adv(fly + (sp ? sp.mv.gap : MS.gap), sp ? cut : 1); // a bank starts while this beam is still held
@@ -475,13 +488,14 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
 
   if (domes) push({ do: 'domeEnd' });
   // 3. Settle: into the van, out of the fight, the fled run for their door.
-  let settled = false;
+  let settled = 0;
   for (const [id, u] of Object.entries(units)) {
     if (!HIDDEN.has(u.stance) || prev[id]?.stance === u.stance) continue;
-    push({ do: 'leave', id, at: final[id].at, stance: u.stance, dur: ms(MS.settle) });
-    settled = true;
+    const took = runMs(prev[id]?.at, final[id].at, MS.settle);
+    push({ do: 'leave', id, at: final[id].at, stance: u.stance, dur: ms(took) });
+    settled = Math.max(settled, took);
   }
-  if (settled) adv(MS.settle);
+  adv(settled);
   // Whatever the lines left out, as the rules have it (a fall nobody saw, a stance).
   for (const [id, u] of Object.entries(units)) push({ do: 'final', id, at: final[id].at, stance: u.stance, hidden: final[id].hidden });
   return { steps, end: t, final, spent: budget, spentWatch: wBudget, clock: tw };
@@ -729,6 +743,7 @@ export function createStage(svg, deps) {
   let playing = 0;
   let ambient = null;
   let tick = 0;
+  let rate = 1; // the watch's speed for the round being played
   function stopAmbient() { if (ambient) { clearInterval(ambient); ambient = null; } }
   function startAmbient() {
     stopAmbient();
@@ -738,7 +753,7 @@ export function createStage(svg, deps) {
       if (me !== playing || !svg.isConnected) { stopAmbient(); return; }
       if (typeof document !== 'undefined' && document.hidden) return;
       const { strafe, tracer: shot } = ambientTick(drawn, points.seed ?? 0, points.round ?? 0, tick++);
-      for (const x of strafe) put(host(x.id), x.at, AMBIENT_MS * 1.2);
+      if (!deps.bodies) for (const x of strafe) put(host(x.id), x.at, AMBIENT_MS * 1.2);
       if (shot && deps.bodies) idleNear(shot);
       else if (shot) {
         const a = pos(shot.from);
@@ -764,10 +779,18 @@ export function createStage(svg, deps) {
   const pos = (id) => (id === 'perch' ? deps.perch ?? points?.perch ?? [180, 0] : drawn[id]?.at ?? null);
   // Where they are seen: a body steps aside for whoever stands almost on its spot (ui/fightbodies.js apart), and the shot is drawn to the body.
   const shown = (id) => { const p = pos(id), q = deps.bodies?.aside(id); return p && q ? [p[0] + q[0], p[1] + q[1]] : p; };
-  function put(g, at, ms = 0) {
+  function put(g, at, ms = 0, ease = 'cubic-bezier(.25,.7,.3,1)') {
     if (!g || !at) return;
-    g.style.transition = ms > 0 ? `transform ${ms}ms cubic-bezier(.25,.7,.3,1), opacity 300ms` : 'none';
+    g.style.transition = ms > 0 ? `transform ${ms}ms ${ease}, opacity 300ms` : 'none';
     g.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+  }
+  // From one place to another on foot: an even pace, where a gesture (a lunge, a knock) starts fast.
+  const onFoot = (g, at, ms) => put(g, at, ms, 'cubic-bezier(.3,.15,.7,.9)');
+  /** Back to their own spot at a run, from wherever they are now; it goes on past the step it follows if the way is long. */
+  function home(id, least = 260) {
+    const g = host(id), at = drawn[id]?.at; if (!g || !at) return;
+    const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(g).transform)?.[1].split(',').map(Number);
+    onFoot(g, at, runMs(m ? [m[4], m[5]] : at, at, least) * (PACE_K[deps.pace()] ?? 1) * rate);
   }
   // A swarm (data/fightLooks.js ENEMY_LOOKS): one rules enemy drawn as a knot of small bodies, one group, so it is shot,
   // flashes, moves and falls as the one unit it is. How many bodies and where is hash01 of the fight's seed (the same every replay).
@@ -1156,7 +1179,7 @@ export function createStage(svg, deps) {
     const land = () => { if (s.hit || s.cracked || s.absorbed || s.fell) knuckles(end); };
     if (!g || s.dur <= 0 || deps.reduced()) { setTimeout(land, Math.max(0, s.dur)); return; }
     put(g, toward(end, a, 9), s.dur);
-    setTimeout(() => { land(); put(g, drawn[s.from]?.at ?? a, MS.gap); }, s.dur);
+    setTimeout(() => { land(); home(s.from, MS.gap); }, s.dur);
   }
   // A nunchaku's blow (2026-12-02, the owner's pick in the Ability Lab: "Spin and flurry", docs/mockups/ability-lab/abilities/nunchaku.js). The
   // rods whirl once round the runner, the token lunges in, two quick cracks land (one number), and back. A pair above Standard is lit in its
@@ -1196,7 +1219,7 @@ export function createStage(svg, deps) {
     requestAnimationFrame(step);
     setTimeout(() => put(g, near, s.dur * 0.15), spin);
     if (lands) { setTimeout(() => strike(0), spin + s.dur * 0.17); setTimeout(() => strike(1), spin + s.dur * 0.33); }
-    setTimeout(() => put(g, drawn[s.from]?.at ?? a, MS.gap), spin + s.dur * 0.4);
+    setTimeout(() => home(s.from, MS.gap), spin + s.dur * 0.4);
   }
   // The bow (2026-12-07, the owner's picks in the Ability Lab). Its shot, "Draw, loose, lint" (bowshot.js): the string lights as the runner draws (the
   // tell a shot is coming), the arrow flies flat with a faint streak in the string's colour, a quiet thunk with no flash, and the arrow stands in the
@@ -1549,7 +1572,7 @@ export function createStage(svg, deps) {
     put(g, side, hitAt * 0.3);
     setTimeout(() => put(g, toward(end, side, 9), hitAt * 0.7), hitAt * 0.3);
     setTimeout(() => { spot([s.from, s.to]); land(); }, hitAt);
-    setTimeout(() => { unspot(); put(g, drawn[s.from]?.at ?? a, Math.max(0, s.dur - hitAt) * 0.45); }, hitAt + (s.dur - hitAt) * 0.55);
+    setTimeout(() => { unspot(); home(s.from, Math.max(0, s.dur - hitAt) * 0.45); }, hitAt + (s.dur - hitAt) * 0.55);
   }
   // Ping: a quick thin bolt from the star.
   function bolt(a, b, s) {
@@ -1844,13 +1867,13 @@ export function createStage(svg, deps) {
         const g = ensure(s.id, u, stage.seed);
         put(g, s.fromAt, 0); setStance(s.id, 'up');
         void g?.getBoundingClientRect();
-        put(g, s.at, s.dur);
+        onFoot(g, s.at, s.dur);
         if (!s.id.startsWith('e:')) deps.pin(s.id, s.at);
         drawn[s.id] = { at: s.at, stance: 'up' };
         break;
       }
       case 'move': {
-        put(host(s.id), s.at, s.dur);
+        onFoot(host(s.id), s.at, s.dur);
         if (!s.id.startsWith('e:')) deps.pin(s.id, s.at);
         drawn[s.id] = { ...drawn[s.id], at: s.at };
         setStance(s.id, s.stance);
@@ -1871,7 +1894,7 @@ export function createStage(svg, deps) {
         put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], s.dur);
         const link = node('line', { class: `fs-link fs-link--${s.kind}`, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
         fx.append(link);
-        setTimeout(() => { link.remove(); put(g, drawn[s.id]?.at, 260); }, Math.max(500, s.dur * 3));
+        setTimeout(() => { link.remove(); if (!domeOf.has(s.id)) home(s.id); }, Math.max(500, s.dur * 3));
         break;
       }
       case 'fire': {
@@ -2203,7 +2226,7 @@ export function createStage(svg, deps) {
         const cx = hostiles.length ? hostiles.reduce((n, p) => n + p[0], 0) / hostiles.length : t[0] + 1; const cy = hostiles.length ? hostiles.reduce((n, p) => n + p[1], 0) / hostiles.length : t[1];
         const front = toward(t, [cx, cy], 1); const ux = front[0] - t[0]; const uy = front[1] - t[1];
         const deg = (Math.atan2(uy, ux) * 180) / Math.PI;
-        if (s.id !== s.to) put(host(s.id), [t[0] + ux * 9, t[1] + uy * 9], s.dur);
+        if (s.id !== s.to) onFoot(host(s.id), [t[0] + ux * 9, t[1] + uy * 9], s.dur);
         const g = node('g', { class: 'fs-dome', transform: `translate(${t[0] + ux * 19} ${t[1] + uy * 19}) rotate(${deg})` });
         g.append(node('path', { class: 'fs-dome__plate', d: 'M0 -11 Q8 0 0 11' }));
         g._back = s.id;
@@ -2211,7 +2234,7 @@ export function createStage(svg, deps) {
         break;
       }
       case 'domeEnd': {
-        for (const g of domeOf.values()) { g.classList.add('is-end'); setTimeout(() => g.remove(), 340); if (g._back) put(host(g._back), drawn[g._back]?.at, 300); }
+        for (const g of domeOf.values()) { g.classList.add('is-end'); setTimeout(() => g.remove(), 340); if (g._back) home(g._back, 300); }
         domeOf.clear();
         break;
       }
@@ -2249,7 +2272,7 @@ export function createStage(svg, deps) {
       case 'perchShot': { const a = pos(s.from), p = perchAt(); if (a && p) perchShot(a, p, s); break; }
       case 'fall': { const b = pos(s.id); if (s.id.startsWith('e:')) knockout(b); setStance(s.id, s.dead ? 'dead' : 'down'); if (drawn[s.id]) drawn[s.id] = { ...drawn[s.id], stance: s.dead ? 'dead' : 'down' }; if (b) body(b, s.id); break; }
       case 'leave': { const g = host(s.id); const from = pos(s.id); if (s.id.startsWith('e:') && from && !deps.reduced() && s.dur > 0) for (let k = 0; k < 5; k++) setTimeout(() => gone(node('circle', { class: 'fs-dust', cx: from[0] + (s.at[0] - from[0]) * (k / 5), cy: from[1] + (s.at[1] - from[1]) * (k / 5) + 5, r: 2.2 }), 500), (s.dur * k) / 6); // the fled kick up dust on the run
-        put(g, s.at, s.dur); setTimeout(() => setStance(s.id, s.stance, true), s.dur); if (!s.id.startsWith('e:')) deps.pin(s.id, null); drawn[s.id] = { at: s.at, stance: s.stance }; break; }
+        onFoot(g, s.at, s.dur); setTimeout(() => setStance(s.id, s.stance, true), s.dur); if (!s.id.startsWith('e:')) deps.pin(s.id, null); drawn[s.id] = { at: s.at, stance: s.stance }; break; }
       case 'special': {
         // Letterbox bars and slow motion while the move plays (not at Resolve or with reduced motion: there it cuts).
         const b = pos(s.id);
@@ -2267,7 +2290,7 @@ export function createStage(svg, deps) {
         c.style.animationDuration = `${Math.max(1, s.dur)}ms`;
         break;
       }
-      case 'specialEnd': cinema(false); unspot(); if (s.look === 'ricochet') ricoEnd(s.hold ?? 900); else ricoClear(); put(host(s.id), drawn[s.id]?.at, 260); break;
+      case 'specialEnd': cinema(false); unspot(); if (s.look === 'ricochet') ricoEnd(s.hold ?? 900); else ricoClear(); home(s.id); break;
       case 'uncalled': deps.onUnits?.(cue); marks(stage); deps.banner?.({ id: s.id, title: word('uncalled.title'), text: uncalledSay(s.slots, stage.seed), hold: s.hold }); break;
       case 'caption': {
         // A clutch finish gets the showcase's weight: the big gold plate on whoever did it, and a bigger caption (tier 'clutch').
@@ -2318,7 +2341,7 @@ export function createStage(svg, deps) {
       const late = script.steps.find((s) => s.do === 'uncalled')?.id;
       const before = late ? { ...stage, units: Object.fromEntries(Object.entries(stage.units).filter(([id]) => id !== late)) } : stage;
       deps.onUnits?.(late ? { ...cue, stage: before } : cue);
-      const k = Math.max(0.2, deps.speed?.() ?? 1); // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
+      const k = Math.max(0.2, deps.speed?.() ?? 1); rate = k; // the watch's speed (watch.js): 2 is half as fast, 0.25 four times as fast
       spent = script.spent;
       spentWatch = script.spentWatch;
       clock = script.clock;
@@ -2333,7 +2356,7 @@ export function createStage(svg, deps) {
         const wait = s.t * k - (performance.now() - t0);
         if (wait > 4) await sleep(wait);
         if (me !== playing) return;
-        run(s, cue, stage);
+        run(ON_FOOT.has(s.do) && s.dur ? { ...s, dur: s.dur * k } : s, cue, stage); // a run keeps to the watch's speed, so nobody is still on the way as the shots start
         if (deps.sound) for (const x of stepSounds(s, stage.units)) deps.sound(x.id, { delay: x.at, pan: x.pan, theirs: !!x.theirs }); // ui/sound.js (2026-12-11)
       }
       const rest = script.end * k - (performance.now() - t0);

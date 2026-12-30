@@ -65,10 +65,11 @@ function stowed(op) {
 /**
  * What to draw on a runner: { weapon: the item they fight with or null, fists: they fight bare-handed, tool: 'deck' | 'medkit' | null (what is in
  * their hands outside a fight: the deck only while they work on something), medkit, drone, back: drawn behind the body, front: over it, deck, kit: the same two put away }.
+ * A runner who died on the job is their page on the Wall (state.memorial), with no stats and no gear: nothing to draw.
  */
 export function kitOf(op) {
   const k = stowed(op), weapon = weaponItemOf(op) ?? null;
-  return { ...k, weapon, fists: !weapon && !!fightWeapon(op).close, tool: k.deck ? 'deck' : k.medkit ? 'medkit' : null };
+  return { ...k, weapon, fists: !weapon && !!op.stats && !!fightWeapon(op).close, tool: k.deck ? 'deck' : k.medkit ? 'medkit' : null };
 }
 
 /**
