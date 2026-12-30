@@ -5,6 +5,9 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 
 - **`sheet.png`**: 1, a B-rank runner (and the sheet behind a tap on the rank); 2, the moment they reach S (and their page after); 3, two S-ranks
   face off before a rooftop fight. Each on its own in `shots/`, with the moment, the page and the face-off at 844x390 too.
+- **`sheet-heads.png`** and **`sheet-grids.png`** (2026-12-30; owner: likes the original poster, before the wanted posters, and thinks the card grid looks cool too; wants more
+  variations; `build.mjs --variants`, `variants.mjs`): six headers (1 the original, 2 rank behind, 3 own colour, 4 slash, 5 city behind, 6 close up) and six roster grids of 12
+  runners (A the original, B with roles, C full picture, D stars on top, E two across, F rank colours). Phone upright only. Waiting for a pick of each.
 - **`sheet-cards.png`** (2026-12-30; owner, of the posters: cool, but they meant the face being on a card like that, less explicitly a wanted poster; `build.mjs --cards`,
   `cards.mjs`): the same idea with no words. 1 taped photo, 2 old playing card, 3 street print, 4 hologram, 5 glass ID, 6 foil card, each for a star and a B-rank. Waiting for a pick.
 - **`sheet-posters.png`** (2026-12-30; owner: layout F's left side is right, the face could be on a wanted poster, some traditional and some digital; `build.mjs --posters`,
