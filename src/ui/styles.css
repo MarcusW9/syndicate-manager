@@ -5179,6 +5179,49 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
 .cx-map__h small { font: 600 0.62rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: #6a6470; }
 .cx-map .cx-map__body { padding: 0; }
 @media (max-width: 639px) { .cx-map { margin-left: -8px; padding-left: 8px; } .cx-map .dsp-frame__card { padding: 10px 10px 10px; } .cx-map__h { font-size: 1.15rem; } }
+
+/* City › Map on a phone on its side is one screen (2026-12-30; before, only the top third of the map showed): the map takes the left
+   half from top to bottom, whole; the sub-tabs, the Book and the crews are the right half, and the list scrolls inside. The map's title
+   goes (the sub-tab says Map), and what stood round the map stands on its water: the legend, or a picked district's two buttons. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 520px) {
+  .cx:has(> .cx-cols > .cx-map) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 14px; margin-bottom: 0;
+    height: calc(100vh - var(--cx-page, 84px) - 12px - env(safe-area-inset-bottom)); height: calc(100svh - var(--cx-page, 84px) - 12px - env(safe-area-inset-bottom)); }
+  .main:has(.cx-cols > .cx-map) { padding-bottom: 0; }
+  .cx > .cx-cols:has(> .cx-map) { display: contents; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) { grid-area: 1 / 2; margin: 0; gap: 4px 10px; align-items: center; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .subtabs { flex: 1 1 100%; order: -2; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .subtab { min-width: 0; min-height: 44px; padding: 0 4px; font-size: 0.68rem; letter-spacing: 0.06em; }
+  .cx > .jx-head:has(+ .cx-cols > .cx-map) .jx-status { order: -1; flex: 1; min-width: 0; margin: 0; font-size: 0.8rem; }
+  .cx-cols > .cx-map { grid-area: 1 / 1 / -1 / 2; margin: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; }
+  .cx-cols > .cx-map + .jx-side { grid-area: 2 / 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 4px 8px 0; }
+  .cx-map .dsp-frame, .cx-map .dsp-frame__in, .cx-map .dsp-frame__line, .cx-map .dsp-frame__card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .cx-map .dsp-frame__card { padding: 6px; position: relative; }
+  .cx-map .dsp-frame__card::after, .cx-map .dsp-frame__card > :not(.cx-map__head, .cx-map__body), .cx-map .dsp-frame__side, .cx-map .dsp-frame__hazard, .cx-map .mapframe::before, .cx-map .mapframe::after, .cx-map .mapframe__corner { display: none; }
+  .cx-map .cx-map__h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cx-map .cx-map__head { position: absolute; z-index: 2; top: 10px; right: 10px; min-height: 0; margin: 0; }
+  .cx-map .cx-map__body { flex: 1 1 auto; min-height: 0; }
+  .cx-map .mapframe { height: 100%; padding: 0; border: 0; }
+  .cx-map .citymap__view { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; }
+  .cx-map .mapframe__foot { position: absolute; z-index: 2; top: 4px; left: 4px; min-height: 0; pointer-events: none; }
+  .cx-map .mapframe__foot > button { pointer-events: auto; }
+  .cx-map .mapframe__out { margin: 0; padding: 0 10px 0 8px; font-size: 0.68rem; letter-spacing: 0.08em; }
+  .cx-map .cx-filter { min-height: 44px; background: #0f0e12; font-size: 0.6rem; letter-spacing: 0.06em; }
+  .cx-map .cx-filter::after { content: none; }
+  .cx-map .citymap__legend { flex-direction: column; align-items: flex-start; gap: 3px; margin: 2px; font-size: 9px; }
+  .cx-map .cm-label { min-height: 24px; padding: 2px 6px 2px 5px; } .cx-map .cm-label::after { inset: -11px -6px; }
+  .cx-map .cm-label__name { font-size: 11px; letter-spacing: 0.08em; } .cx-map .cm-label__sub { font-size: 9.5px; letter-spacing: 0.04em; }
+  .cx-map .cm-label.is-locked .cm-label__name { font-size: 9.5px; }
+  .cx-cols > .cx-map + .jx-side .outrow__faces { width: 66px; } /* up to four faces, closer together, so the job's name has room */
+  .cx-cols > .cx-map + .jx-side .outrow__faces .face + .face { margin-left: min(-9px, calc((66px - 32px * var(--n, 4)) / (var(--n, 4) - 1))); }
+}
+@media (min-width: 640px) and (max-width: 739px) and (max-height: 520px) { /* the smallest: the row's button sits under the name, not beside it */
+  .cx-map + .jx-side .cx-out__rows { padding: 8px 6px 12px; }
+  .cx-map + .jx-side .outrow__row { min-height: 70px; padding-right: 10px; align-items: start; padding-top: 10px; }
+  .cx-map + .jx-side .outrow__sub, .cx-map + .jx-side .outrow__track { margin-right: 84px; }
+  .cx-map + .jx-side .outrow__act, .cx-map + .jx-side .outrow__back { top: 22px; right: 6px; letter-spacing: 0.06em; }
+  .cx-map + .jx-side .cx-out .jx-ph__t { font-size: 0.62rem; letter-spacing: 0.06em; }
+}
+
 /* Out now's head wraps its filter onto a second line when the title fills a phone's width. */
 .cx-out .jx-ph { flex-wrap: wrap; row-gap: 0; }
 .cx-out .jx-ph__t { white-space: normal; padding: 12px 0; }

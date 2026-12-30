@@ -132,6 +132,9 @@ function placeCityMap(root) {
 export function fitCity(rootEl) {
   const box = rootEl?.querySelector?.('.cx-cols, .cx-tongs, .cx-runners');
   if (!box || typeof window === 'undefined') return;
+  // A phone on its side: City › Map is one screen there too (2026-12-30); the CSS needs only where the page starts.
+  const page = box.matches?.('.cx-cols') ? box.closest('.cx') : null;
+  page?.style.setProperty('--cx-page', `${Math.round(page.getBoundingClientRect().top + (window.scrollY ?? 0))}px`);
   if (box.classList.contains('cx-tongs') && !box.querySelector('.py')) return; // the old ladder (no pyramid) scrolls with the page
   const top = box.getBoundingClientRect().top + (window.scrollY ?? 0);
   const fits = window.innerWidth >= 1100 && window.innerHeight >= 600 && window.innerHeight - top >= window.innerHeight * 0.6;

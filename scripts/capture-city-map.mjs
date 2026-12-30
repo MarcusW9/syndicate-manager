@@ -23,7 +23,7 @@ const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', `${PORT}`, '--stri
 await new Promise((r) => setTimeout(r, 3500));
 const b = await chromium.launch();
 try {
-  await Promise.all([[390, 844, 'phone', ['oldTown', 'heights', 'docks', 'silt']], [844, 390, 'side', ['nightMarket']], [820, 1180, 'tablet', []], [1440, 900, 'desktop', ['basin']]].map(async ([w, h, name, picks]) => {
+  await Promise.all([[390, 844, 'phone', ['oldTown', 'heights', 'docks', 'silt']], [844, 390, 'side', ['nightMarket']], [667, 375, 'side-small', []], [932, 430, 'side-large', ['docks']], [820, 1180, 'tablet', []], [1440, 900, 'desktop', ['basin']]].map(async ([w, h, name, picks]) => {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
     p.on('pageerror', (e) => console.log(name, 'ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(name, 'console:', m.text()));
     await p.goto(`http://localhost:${PORT}/`);
@@ -37,7 +37,8 @@ try {
     await p.evaluate(() => { performance.mark('tap'); });
     await p.locator('[data-action="nav"][data-id="city"]').filter({ visible: true }).first().click();
     await p.waitForSelector('.has-model');
-    console.log(name, 'open City, painted:', Date.now() - t0, 'ms; page wider than the screen by', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+    console.log(name, 'open City, painted:', Date.now() - t0, 'ms; page wider than the screen by', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      '; map cut off at the foot by', await p.evaluate(() => Math.max(0, Math.round(document.querySelector('.citymap__view').getBoundingClientRect().bottom - innerHeight))), 'px');
     await p.waitForTimeout(700);
     await p.screenshot({ path: `${out}/${name}-city.png` });
     for (const k of picks) {
