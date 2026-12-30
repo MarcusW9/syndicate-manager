@@ -5,6 +5,10 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 
 - **`sheet.png`**: 1, a B-rank runner (and the sheet behind a tap on the rank); 2, the moment they reach S (and their page after); 3, two S-ranks
   face off before a rooftop fight. Each on its own in `shots/`, with the moment, the page and the face-off at 844x390 too.
+- **`sheet-options-2.png`** (2026-12-30; owner: does status or morale need to be on the first view, use a visual hierarchy; then "more alternatives with that in mind";
+  `build.mjs --options2`, `options2.mjs`): four more, on one rule. Who, how good, what they do and how experienced; a warning only when something is wrong, and it opens the
+  full bars; age small, wage and hall further down. E, big letter; F, poster, with a card grid for the roster; G, rank first; H, centred card, with the roster split into
+  can't go and ready. Each as a star, an ordinary runner, one in trouble, and a roster of 12. Phone upright only. Waiting for the owner's pick.
 - **`sheet-options.png`** (2026-12-30; owner: "create alternatives for me to choose from, simplified too"; `build.mjs --options`): four layouts of the runner's page and the
   roster. A, star card (rank on the portrait, gold card for an S); B, tiles; C, one line (two gauges, no stats on the roster); D, barest (no gauges, no combat power, no
   status on the roster). Phone upright only; the chosen one still needs checking at 844x390. Waiting for the owner's pick.
