@@ -13,11 +13,28 @@ export const CASINO = {
   crewSize: 3,
   keyStats: ['social', 'tech', 'cool'],
   brief: 'The Hei Lok, the casino airship tethered above the Night Market, is taking a property developer for everything he has. Win his money back at their own tables, and do it quietly.',
+  titles: [{ text: 'Casino Con' }, { text: 'A Seat at the High Table' }, { text: 'Win It Back Quietly' }],
   beats: [
-    'Paper lanterns sway as the hull turns in the wind; cigarette smoke and the click of chips. {face} takes a seat at the high table.',
-    '{tech} is in the back with a laptop, reading the shuffler\'s signals.',
-    'The pile of chips in front of {face} keeps growing. The pit boss starts to notice.',
+    [
+      'Paper lanterns sway as the hull turns in the wind; cigarette smoke and the click of chips. {face} takes a seat at the high table.',
+      'The cage lift climbs the mast with a birthday party and two bankers in it. By the top, {face} knows everybody\'s name and has been promised a seat at the high table.',
+      'The Hei Lok turns a little in the wind, and every chip on the high table slides a hair to the left. {face} sits down as if chips always do that.',
+    ],
+    [
+      '{tech} is in the back with a laptop, reading the shuffler\'s signals.',
+      '{tech} is in a linen cupboard by the galley with a laptop open, listening to the shuffler give away one card after another.',
+    ],
+    [
+      'The pile of chips in front of {face} keeps growing. The pit boss starts to notice.',
+      'A small crowd has gathered behind {face}\'s chair, and half of them are copying every bet. The pit boss comes over to see why.',
+    ],
     'Cash out, slowly, with a smile. The cage lift rattles down the mast into the noise of the market.',
+  ],
+  // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
+  behind: [
+    { id: 'house', beats: { 3: 'Cash out, slowly, with a smile. The cage lift rattles down the mast into the noise of the market, and {tech} works out how much that second setting must make in a year.' } },
+    { id: 'dealer', beats: { 3: 'Cash out, slowly, with a smile. The cage lift rattles down the mast into the noise of the market. Upstairs, somebody else with money is just sitting down at the high table.' } },
+    { id: 'himself', beats: { 3: 'Cash out, slowly, with a smile. The cage lift rattles down the mast into the noise of the market. Somewhere behind you, the developer is telling somebody that his luck is about to change.' } },
   ],
   crises: [
     {
@@ -118,6 +135,51 @@ export const CASINO = {
         { id: 'abort', label: 'Abort: something feels wrong, leave now', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.5 },
           success: 'You leave half the chips on the table and go.', failure: '', failureInjury: 'none',
           report: { success: 'The crew left half the chips on the table and walked away. Pay -50%.' } },
+      ],
+    },
+    {
+      id: 'rigged_house', behind: 'house', situations: ['corp-tech'], after: 1, order: -1, focusRole: 'tech',
+      text: '{tech} finds out why the developer kept losing. The shuffler has a second setting that makes a guest lose, and somebody on the floor switches it on for anyone rich enough. It has just been switched on for {face}.',
+      choices: [
+        { id: 'switch_it_back', label: '{op} switches it off and hides the change', kind: 'push', stat: 'tech', difficulty: 12, neural: 10,
+          success: '{op} turns the setting off, and the screen on the floor still says it is on. The house goes on feeling confident.', failure: 'The setting goes off, but a light comes on in the security room.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} turned off the rigged shuffler without the house noticing.', failure: 'Security noticed somebody in the shuffler. Heat +1.' } },
+        { id: 'bet_small', label: '{op} waits it out with small bets', kind: 'adapt', stat: 'cool', difficulty: 11, cost: { payCut: 0.1 },
+          success: 'Twenty dull hands later, somebody decides that this table isn\'t rich enough to cheat, and turns the setting off.', failure: 'It takes eighty hands, and none of them are cheap.', failureInjury: 'none', failureCost: { payCut: 0.2 },
+          report: { success: '{op} waited out the rigged shuffler with small bets. Pay -10%.', failure: 'Waiting out the rigged shuffler was expensive. Pay -30%.' } },
+        { id: 'abort', label: 'Abort: take the chips off the table and go', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.7, clientTrust: -5 },
+          success: 'You cash out while there\'s still something to cash. The dealer says to come again, and means it.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the rigged table with what they had. Pay -70%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'rigged_dealer', behind: 'dealer', situations: ['crowd', 'threat'], after: 2, order: -1, focusRole: 'face',
+      text: '{tech} isn\'t the only one listening to the shuffler. A quiet woman at the table has an earpiece too. She and the dealer have been splitting the developer\'s money behind the house\'s back, and she has just noticed {face} winning.',
+      choices: [
+        { id: 'touch_one_ear', label: '{op} lets her know that she has been seen', kind: 'push', stat: 'social', difficulty: 12,
+          success: '{op} raises a glass to her and touches one ear. She finishes her drink, finds her coat and leaves the table to you.', failure: 'She smiles and touches her own ear, and the next six hands go to her.', failureInjury: 'none', failureCost: { payCut: 0.3 },
+          report: { success: '{op} frightened a cheat away from the table.', failure: 'The other cheat took the next six hands. Pay -30%.' } },
+        { id: 'leave_a_note', label: '{op} tips off the pit boss without being seen', kind: 'adapt', stat: 'stealth', difficulty: 11,
+          success: '{op} leaves a note under the pit boss\'s coffee. A new dealer sits down in the middle of a hand, and the woman finds that she is tired.', failure: 'The pit boss reads the note, and then looks round the room to see who else knew.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} tipped off the pit boss about a crooked dealer.', failure: 'The pit boss started looking for whoever wrote the note. Heat +1.' } },
+        { id: 'abort', label: 'Abort: leave her the table', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.7, clientTrust: -5 },
+          success: 'You cash out early. She gives you a small nod on the way past, from one professional to another.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the table to another cheat. Pay -70%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'rigged_nobody', behind: 'himself', situations: ['crowd'], after: 2, order: -1, focusRole: 'face',
+      text: 'The developer steps off the cage lift, sits by {face} and loses four hands in a row. Nobody has been cheating him: he is just very bad at this. Now he tells the table his luck has changed, because somebody here is winning his money back.',
+      choices: [
+        { id: 'luckier_table', label: '{op} sends him to a luckier table', kind: 'push', stat: 'social', difficulty: 12,
+          success: '{op} tells him that the luck is always better by the window. He believes it at once, which explains a great deal.', failure: 'He won\'t leave his lucky friends, and he shakes {op}\'s hand in front of everybody.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} talked the developer into moving to another table.', failure: 'The developer shook {op}\'s hand in front of the whole table. Heat +1.' } },
+        { id: 'ask_about_property', label: '{op} keeps him talking at the bar', kind: 'adapt', stat: 'cool', difficulty: 11,
+          success: '{op} asks him how he got into property. It takes him an hour to answer, and for that hour he loses nothing.', failure: 'He enjoys himself so much that he tells the barman he has people here winning his money back, and the barman tells security.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} kept the developer busy at the bar for an hour.', failure: 'The developer told the barman what the crew was there for. Heat +1.' } },
+        { id: 'abort', label: 'Abort: cash out before he points at you', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.7, clientTrust: -5 },
+          success: 'You\'re in the cage lift before he has finished his sentence, with a fraction of what he lost.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew cashed out before the developer could give them away. Pay -70%, trust -5.' } },
       ],
     },
   ],

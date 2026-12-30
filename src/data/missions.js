@@ -137,11 +137,28 @@ const BASE_MISSIONS = [
     crewSize: 2,
     keyStats: ['piloting', 'stealth'],
     brief: 'A shell drive needs to get across Old Town before midnight. No questions, no detours.',
+    titles: [{ text: 'Data Courier Run' }, { text: 'No Questions, No Detours' }, { text: 'The Drive Is Still Warm' }],
     beats: [
-      'The pickup is a noodle bar back room. The drive is warm, like someone just pulled it.',
-      'Old Town traffic crawls. {driver} takes the alleys.',
-      'Two blocks from the drop, a black van has been behind you for six turns.',
+      [
+        'The pickup is a noodle bar back room. The drive is warm, like someone just pulled it.',
+        'The pickup is a barber\'s with the lights off. The drive comes wrapped in a cold towel, and you can still feel the heat through it.',
+        'The pickup is a key-cutter\'s stall under the flyover. The drive hangs on a hook among two hundred keys, and it\'s the only thing there that is warm.',
+      ],
+      [
+        'Old Town traffic crawls. {driver} takes the alleys.',
+        'A funeral procession has closed the main road, so {driver} folds in the mirrors and goes round by the back lanes, under the washing.',
+      ],
+      [
+        'Two blocks from the drop, a black van has been behind you for six turns.',
+        'Two blocks from the drop, a black van stops when you stop. It has done that at the last four lights.',
+      ],
       'The drop point is a laundromat. The contact counts the cash twice.',
+    ],
+    // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
+    behind: [
+      { id: 'seller', beats: { 3: 'In the laundromat, the contact counts the cash twice. When you come out, the black van has gone, and so has the man who sold the drive.' } },
+      { id: 'othercrew', beats: { 3: 'In the laundromat, the contact counts the cash twice, then asks how many crews the client sent. Nobody told him either.' } },
+      { id: 'decoy', beats: { 3: 'The contact counts the cash twice, then drops the empty drive in a drawer behind the washing machines, with a dozen others just like it.' } },
     ],
     crises: [
       {
@@ -164,6 +181,7 @@ const BASE_MISSIONS = [
       {
         id: 'contact_nervous',
         situations: ['threat'],
+        after: 2, order: 2, // at the drop, after whoever is waiting there and before the drive is opened
         text: 'The laundromat contact is sweating. He wants to "check the drive" in the back room.',
         choices: [
           { id: 'talk', label: 'Talk him down', kind: 'adapt', stat: 'social', difficulty: 11,
@@ -244,6 +262,51 @@ const BASE_MISSIONS = [
           { id: 'abort', label: 'Abort: call off the run', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
             success: 'You drive home the long way. The job is blown, but nobody is in his pocket.', failure: '', failureInjury: 'none',
             report: { success: 'The crew called off the courier run and drove home by the long route. The job was blown, but nobody remained in the man\'s pocket.' } },
+        ],
+      },
+      {
+        id: 'drive_seller', behind: 'seller', situations: ['threat'], after: 2, order: 1,
+        text: 'The black van has beaten you to the drop, and the man who gets out keeps his hands in sight. That drive came out of his own arm tonight, he says. He sold it with nine years of his work on it, and now he wants to buy it back.',
+        choices: [
+          { id: 'sold_is_sold', label: '{op} tells him that it is too late', kind: 'push', stat: 'social', difficulty: 11,
+            success: 'He looks at the drive for a while, and then he pulls his sleeve down over the empty port. "Be careful with it," he says.', failure: 'Somebody else gets out of the van, and that one hasn\'t come to ask. {op} takes a wrench across the ribs.', failureInjury: 'light',
+            report: { success: '{op} told the man who sold the drive that it was too late, and he let the crew pass.', failure: 'The seller\'s friend hit {op} with a wrench.' } },
+          { id: 'copy_his_work', label: '{op} copies his work for him first', kind: 'adapt', stat: 'tech', difficulty: 10,
+            success: '{op} puts his nine years on a spare drive and gives him that. He holds it in both hands.', failure: 'The copy stops halfway, and the drive keeps a record that somebody tried.', failureInjury: 'none', failureCost: { payCut: 0.2 },
+            report: { success: '{op} gave the seller a copy of his own work.', failure: 'The drive recorded an attempt to copy it, and the client docked the crew. Pay -20%.' } },
+          { id: 'abort', label: 'Abort: sell it back to him', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.8, clientTrust: -10 },
+            success: 'He counts out what he was paid for it, and it isn\'t much for nine years.', failure: '', failureInjury: 'none',
+            report: { success: 'The crew sold the drive back to the man it came from. Pay -80%, trust -10.' } },
+        ],
+      },
+      {
+        id: 'drive_othercrew', behind: 'othercrew', situations: ['escape', 'threat'], after: 2, order: 1,
+        text: 'The black van pulls up at the drop, and two tired runners climb out with a drive exactly like yours. They were hired for the same run, and they have been told that only the first crew through the door gets paid.',
+        choices: [
+          { id: 'race_to_the_door', label: '{op} races them to the door', kind: 'push', stat: 'agility', difficulty: 10,
+            success: '{op} gets a hand to the door first, and then holds it open for them. One of them laughs.', failure: 'Everybody reaches the door at once, and {op} goes into the frame. By the time you are inside, the contact has split the money.', failureInjury: 'light', failureCost: { payCut: 0.2 },
+            report: { success: '{op} beat another crew to the door.', failure: '{op} was hurt in the rush for the door, and the other crew took a share. Pay -20%.' } },
+          { id: 'go_in_together', label: '{op} suggests going in together', kind: 'adapt', stat: 'social', difficulty: 10,
+            success: 'Both crews walk in side by side. The contact looks from one drive to the other, and decides that it is easier to pay everybody.', failure: 'They agree, shake hands on it, and run. The contact gives them the bigger share.', failureInjury: 'none', failureCost: { payCut: 0.3 },
+            report: { success: '{op} got both crews paid by walking in together.', failure: 'The other crew agreed to walk in together, then ran and took the bigger share. Pay -30%.' } },
+          { id: 'abort', label: 'Abort: let them have it', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+            success: 'You let them go in first. They look as if they need it more, and one of them gives you half a sandwich.', failure: '', failureInjury: 'none',
+            report: { success: 'The crew let another crew make the delivery. Pay -100%, trust -5.' } },
+        ],
+      },
+      {
+        id: 'drive_decoy', behind: 'decoy', situations: ['threat', 'escape'], after: 2, order: 3,
+        text: 'The contact plugs the drive in and turns the screen round. The drive passes every check, but it\'s empty. Somebody else carried the real one, and you were sent across Old Town to be followed. Outside, the black van has just parked.',
+        choices: [
+          { id: 'show_them', label: '{op} takes the empty drive out to the van', kind: 'push', stat: 'cool', difficulty: 11,
+            success: '{op} holds it up to the windscreen and explains. The driver swears at somebody on the phone, hands the drive back and pulls away.', failure: 'They believe {op}, and then they decide that somebody should pay for their wasted evening.', failureInjury: 'light',
+            report: { success: '{op} showed the people in the van that the drive was empty, and they left.', failure: 'The people in the van took their wasted evening out on {op}.' } },
+          { id: 'behind_the_dryers', label: '{op} hides everyone behind the dryers', kind: 'adapt', stat: 'stealth', difficulty: 10,
+            success: 'They look in through the glass, see a laundromat and leave. You come out forty minutes later, warm and dry.', failure: 'They come in, turn the place over and photograph everybody they find in it.', failureInjury: 'none', failureCost: { heat: 1 },
+            report: { success: '{op} hid the crew in the laundromat until the van left.', failure: 'The people from the van found the crew and photographed them. Heat +1.' } },
+          { id: 'abort', label: 'Abort: leave the money and go out the back', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+            success: 'You leave by the yard. You did the job you were really hired for, and you can\'t send anyone a bill for it.', failure: '', failureInjury: 'none',
+            report: { success: 'The crew slipped out of the back without being paid. Pay -100%.' } },
         ],
       },
     ],

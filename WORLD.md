@@ -976,6 +976,7 @@ Smaller people a new crew meets on rookie work (2026-10-25). Their spoken lines 
 - **Doc Siu** (Old Town). An ex-hospital surgeon who runs an unlicensed clinic in the basement of Tenement Block 9: a dentist's chair, a car battery and a shower curtain for a wall. Smokes under the No Smoking sign. Her praise is dry and rare ("Not bad, new hands"). Auntie Fung sends her people there.
 - **Mrs. Ip** (Night Market). Runs the fish-ball stall at the Neon Dragon, never stops talking, and moves crates that aren't fish balls. Pays in cash and a bag of fish balls. Buys her fish at the old pier before dawn, and keeps the tally on Auntie Fung's night loads. Vouched for the crew to the stallholders' association at Wok Court ("The tong's halls", above).
 - **Forewoman Tse** (Tse Yuk-lan; Glass Heights). Former maintenance forewoman who still handles the cooperative's keys at the Underterrace and knows which department answers a call about a leaking wall. After heavy rain she inspects the drains; she'll accept tea, but not before somebody lifts the grille.
+- **Auntie Kam** (Night Market). Runs a rival fish-ball stall and tells the whole market that Mrs. Ip's are mostly flour. When Kam's cold store dies, it's Mrs. Ip who sends her a crate, and neither of them wants it known.
 - **Ah-Wah** (Night Market). A petty runner who borrowed from Madam Rao and tried to skip town with her ledger.
 - **Dr. Lim** (Night Market). A back-alley implant doc behind the noodle stalls, built his clinic on Madam Rao's money, and sold Silver Fan counterfeit eyes to her debtors.
 - **Meena D'Sa** (Night Market). Seamstress and counterkeeper in Madam Rao's shop. Rao lets her mind the counter; she returns a customer's deposit rather than promise work the shop can't finish. Wants her own alterations counter, and keeps spending the savings replacing garments Rao accepted as collateral. Knows Mrs. Ip.
@@ -1275,7 +1276,8 @@ STREET CAST (rookie work): Doc Siu (Old Town; ex-surgeon, unlicensed clinic unde
 Tenement Block 9, dry praise); Meena D'Sa (Rao's seamstress and counterkeeper); Tang Wai-chiu (Silver Fan
 collector, third-floor parlour); Uncle Tariq (remittance booth, Pearl Haven House, backed
 by Rao); Pang Man-ki (Veridian-Apex clinic administrator); Ho Sze-lam (Hoi-Sing field
-supervisor, Old Town); Mak Chi-on (Racing Association stable-access official).
+supervisor, Old Town); Mak Chi-on (Racing Association stable-access official);
+Auntie Kam (Night Market; Mrs. Ip's rival at fish balls, helped by her in secret).
 GLASS HEIGHTS PEOPLE (one-off job givers, not clients): Chow Nga-man (Veridian-Apex
 payroll officer); Edith Pryce (Morrow & Venn estates administrator); Kwok Mei-yee
 (visiting Hang Yuen engineer); Poon Hok-yin (shared-tower facilities coordinator); Binta

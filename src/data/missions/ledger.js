@@ -15,11 +15,28 @@ export const LEDGER = {
   crewSize: 2,
   keyStats: ['social', 'cool'],
   brief: '{rao} doesn\'t look up from her mahjong tiles. "A runner called Ah-Wah thinks my money is his retirement fund. Bring me my ledger. Bring me my money. If you must bleed him, do it on his linoleum, not my carpet."',
+  titles: [{ text: 'Mahjong Ledger' }, { text: 'Ah-Wah\'s Retirement Fund' }, { text: 'Bring Me My Ledger' }],
   beats: [
-    'The back room of the Neon Dragon at two in the morning: clacking tiles, hissed bets and the spit of hot grease.',
-    '{rao} slides an address across the felt with two cups of lukewarm bitter melon tea. "{rao:greet}"',
-    'Ah-Wah\'s door is four flights up a stairwell soaked in neon and old rain.',
+    [
+      'The back room of the Neon Dragon at two in the morning: clacking tiles, hissed bets and the spit of hot grease.',
+      'The Neon Dragon has stacked its stools for the night, but the back room is still playing, and nobody looks up when you come in.',
+      'It is two in the morning in the back room of the Neon Dragon. A table of four stops shuffling when {rao} lifts one finger, and starts again when she puts it down.',
+    ],
+    [
+      '{rao} slides an address across the felt with two cups of lukewarm bitter melon tea. "{rao:greet}"',
+      '{rao} writes the address on the back of a score sheet and turns it round with one fingernail. "{rao:greet}"',
+    ],
+    [
+      'Ah-Wah\'s door is four flights up a stairwell soaked in neon and old rain.',
+      'Somebody on the second landing is frying garlic. Ah-Wah\'s door is two floors further up, and there\'s a light on under it.',
+    ],
     'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. "{rao:approve}"',
+  ],
+  // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
+  behind: [
+    { id: 'page', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. She turns straight to one place in it, and looks for longer than she needs to.' } },
+    { id: 'buyer', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. She asks how much the man on the stairs was offering, and writes the figure down.' } },
+    { id: 'tickets', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. The first ferry of the morning sounds its horn, and she asks whether it was one ticket or two.' } },
   ],
   crises: [
     {
@@ -130,6 +147,51 @@ export const LEDGER = {
         { id: 'abort', label: 'Abort: not worth a broken nose', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You go back down the stairs. "{rao:disappoint}" she\'ll say, and she\'ll mean it.', failure: '', failureInjury: 'none',
           report: { success: 'Ah-Wah had hired muscle; the crew left.' } },
+      ],
+    },
+    {
+      id: 'ledger_page', behind: 'page', situations: [], after: 2, order: 2,
+      text: 'One page has been cut out of the ledger and left on the kitchen table. It lists what Ah-Wah\'s mother owes Madam Rao. The debt is eleven years old, and by the look of it, Rao stopped asking for the money nine years ago.',
+      choices: [
+        { id: 'tell_rao', label: 'Put the page back, and {op} rings Rao about it', kind: 'push', stat: 'cool', difficulty: 5,
+          success: 'Rao is quiet on the phone for a long time. "He might have asked," she says. "And you didn\'t see that page, beta."', failure: '"You have been reading my book," Rao says. She takes the reading out of your pay.', failureInjury: 'none', failureCost: { payCut: 0.1 },
+          report: { success: '{op} told Madam Rao about the missing page, and she took it well.', failure: 'Madam Rao charged the crew for reading her ledger. Pay -10%.' } },
+        { id: 'leave_the_page', label: 'Leave the page where it is', kind: 'adapt', sure: true, stat: 'cool', difficulty: 0, cost: { clientTrust: -5 },
+          success: 'You put a teacup on it so that it won\'t blow away. The ledger is one page short, and Rao will know which.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left one page of the ledger behind for Ah-Wah. Trust -5.' } },
+        { id: 'abort', label: 'Abort: leave him the whole book', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'You leave the ledger on the table beside the page, and go to tell Rao that Ah-Wah was quicker than you.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the ledger with Ah-Wah. Pay -100%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'ledger_buyer', behind: 'buyer', situations: ['threat'], after: 2, order: 2,
+      text: 'A man in a good coat sits on Ah-Wah\'s stairs. His lending company wants the ledger, because it names everybody who owes Madam Rao. He had an envelope of cash ready for Ah-Wah, and he offers you the same price instead.',
+      choices: [
+        { id: 'keep_walking', label: '{op} walks past him with the ledger', kind: 'push', stat: 'cool', difficulty: 6,
+          success: 'He names a higher price on every landing. By the street door it is a very good price, and nobody has turned round.', failure: 'He makes a call before you reach the street. On the next corner, somebody takes your photograph.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} walked the ledger past a man who wanted to buy it.', failure: 'The man on the stairs had the crew photographed. Heat +1.' } },
+        { id: 'ask_for_a_name', label: '{op} asks what name to give Madam Rao', kind: 'adapt', stat: 'social', difficulty: 7,
+          success: 'He thinks about who Madam Rao is and who she knows. Then he puts the envelope away and asks you not to mention him.', failure: 'He gives {op} a card with nothing on it but a number, and by then he has had a good look at the book.', failureInjury: 'none', failureCost: { clientTrust: -5 },
+          report: { success: '{op} frightened off a man who wanted to buy the ledger.', failure: 'The man on the stairs got a good look at the ledger. Trust -5.' } },
+        { id: 'abort', label: 'Abort: put the ledger down and walk away', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'You leave the ledger on the stairs and keep walking. Whoever picks it up, it won\'t be Rao.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the ledger on the stairs. Pay -100%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'ledger_tickets', behind: 'tickets', situations: ['escape'], after: 2, order: 2,
+      text: 'Two ferry tickets are tucked inside the ledger, both for the first boat of the morning. Ah-Wah only wanted the fares, and he took the book so that nobody could look up what he owed.',
+      choices: [
+        { id: 'under_the_door', label: '{op} slips the tickets back under Ah-Wah\'s door', kind: 'push', stat: 'stealth', difficulty: 5,
+          success: 'The tickets are pulled through from the other side, and after a moment somebody in there starts packing again.', failure: 'The door opens while {op} is still bending down, and a suitcase comes out of it at head height.', failureInjury: 'light',
+          report: { success: '{op} slipped the ferry tickets back under Ah-Wah\'s door.', failure: '{op} was hit by a suitcase while returning the ferry tickets.' } },
+        { id: 'cash_them_in', label: '{op} gets the fares back at the ferry office', kind: 'adapt', stat: 'social', difficulty: 5, successCost: { payCut: -0.1 },
+          success: 'The man at the ferry office buys them back and asks nothing. Rao lets you keep some of the money.', failure: 'The ferry office doesn\'t buy back tickets, and now there\'s a clerk who remembers you.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} got the money back on two ferry tickets. Pay +10%.', failure: 'The ferry office refused the tickets and remembered the crew. Heat +1.' } },
+        { id: 'abort', label: 'Abort: give him the tickets and the book', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'You leave them both on the mat and ring the bell. You\'re two streets away when the door opens.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew gave Ah-Wah his tickets and the ledger. Pay -100%, trust -5.' } },
       ],
     },
   ],

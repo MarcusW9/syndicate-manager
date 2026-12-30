@@ -158,7 +158,8 @@ STREET CAST (rookie work): Doc Siu (Old Town; ex-surgeon, unlicensed clinic unde
 Tenement Block 9, dry praise); Meena D'Sa (Rao's seamstress and counterkeeper); Tang Wai-chiu (Silver Fan
 collector, third-floor parlour); Uncle Tariq (remittance booth, Pearl Haven House, backed
 by Rao); Pang Man-ki (Veridian-Apex clinic administrator); Ho Sze-lam (Hoi-Sing field
-supervisor, Old Town); Mak Chi-on (Racing Association stable-access official).
+supervisor, Old Town); Mak Chi-on (Racing Association stable-access official);
+Auntie Kam (Night Market; Mrs. Ip's rival at fish balls, helped by her in secret).
 GLASS HEIGHTS PEOPLE (one-off job givers, not clients): Chow Nga-man (Veridian-Apex
 payroll officer); Edith Pryce (Morrow & Venn estates administrator); Kwok Mei-yee
 (visiting Hang Yuen engineer); Poon Hok-yin (shared-tower facilities coordinator); Binta
@@ -508,7 +509,7 @@ Maps: [no / yes: the places the crew goes before the finale, and whether the rou
 - Runs the tests: `core/validate.js` checks every crisis has an exit and every choice has its lines.
 - Routine work (`routine: true`): the checker warns if it's past threat 2, a crew of 2 or 2 days. Until the board treats routine work specially, it is offered like any other job of its tier.
 - A fight job (the `/* FIGHT */` block): adds the job to `FIGHT_JOBS`, its `opposition` to the job, and its waves to `FIGHT_RECIPES` in `src/data/fights.js` (the format: `docs/fight-recipe-template.md`), then runs the fight sims before and after. That is a balance change, so it takes a stronger model than Sonnet and gets a DESIGN.md row.
-- A job that draws who is behind it (`behind: [{ id, beats?, opposition? }]`, 2026-12-29; the example is `src/data/missions/heron.js`): each offer has one answer, drawn from its id. Tie exactly one crisis to each answer with `behind: 'id'`; it always comes up in that run. Every other line must be true whichever answer it is, and however the crisis went.
+- A job that draws who is behind it (`behind: [{ id, beats?, opposition? }]`, 2026-12-29; the example is `src/data/missions/heron.js`): each offer has one answer, drawn from its id. Tie exactly one crisis to each answer with `behind: 'id'`; it always comes up in that run. Every other line must be true whichever answer it is, and however the crisis went. An older job with six crises of its own keeps them and may have seven, counting the one a run is given (`src/data/missions/container.js`).
 - A job with versions and titles (beats as lists, a `titles` list): the checker checks every version like a beat, and each title (length, no slots, a tie that names both `beat` and `version` and points at a version that exists, at least one untied). The engine is `core/variants.js`; read each version beside the job's crises for anything it contradicts.
 - A multi-map job (a `maps` block): the checker runs `validateMaps` on it (every stop's crisis exists and is marked `stop: true`, every route reaches the finale within 4 stops, every stop has a district, time and arrival line). The engine is `core/multimap.js`; the real example is `src/data/missions/kidnap.js`.
 - Adds a changelog entry (newest file in `docs/changelog/`). New canon in the job (a person, a place) also gets a line in `WORLD.md` and a DESIGN.md row.

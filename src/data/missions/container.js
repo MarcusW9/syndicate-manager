@@ -15,11 +15,28 @@ export const CONTAINER = {
   crewSize: 2,
   keyStats: ['stealth', 'cool'],
   brief: '{ferryman} spits betel juice into the harbour, one bare foot on a tyre to hold the boat off. "Aether-Harbour dropped a crate on the gantry that isn\'t on their manifest. Container 409. Watch it from the stacks until it\'s gone, and don\'t whistle. The sui gwai listen for it."',
+  titles: [{ text: 'Container 409' }, { text: 'Not on the Manifest' }, { text: 'Don\'t Whistle' }],
   beats: [
-    'Pier 12 at midnight. Amber floodlights burn through the salt fog, turning the container stacks into canyons.',
-    'Cranes screech overhead and diesel fumes roll across the wet tarmac. Nobody whistles. Nobody wants the sui gwai listening.',
-    'Out past the breakwater, a police cutter\'s searchlight slices the mist and moves on.',
+    [
+      'Pier 12 at midnight. Amber floodlights burn through the salt fog, turning the container stacks into canyons.',
+      'The night shift is changing over at Pier 12, and for five minutes nobody is counting anything. You climb into the stacks while the horn is still going.',
+      'The fog at Pier 12 is up to the second row of containers. From your place in the stacks, you can see the gantry lamps and nothing underneath them.',
+    ],
+    [
+      'Cranes screech overhead and diesel fumes roll across the wet tarmac. Nobody whistles. Nobody wants the sui gwai listening.',
+      'The salt has eaten most of the paint off the container, and you have to stand close to read the number. Four, nought, nine.',
+    ],
+    [
+      'Out past the breakwater, a police cutter\'s searchlight slices the mist and moves on.',
+      'A tug goes by with its lights off and its radio on, playing an old love song to nobody.',
+    ],
     'Dawn turns the harbour grey. The crate is gone, and a wet canvas bag of coins lands at your feet. "{ferryman:approve}"',
+  ],
+  // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
+  behind: [
+    { id: 'passenger', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and there\'s a blanket folded in the bottom of the Ferryman\'s boat that wasn\'t there last night. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
+    { id: 'clerk', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and the board at the gate says that every container on Pier 12 is accounted for. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
+    { id: 'lanterns', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and there\'s a flask of cold tea on the next stack where the Red Lanterns were sitting. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
   ],
   crises: [
     {
@@ -124,6 +141,51 @@ export const CONTAINER = {
         { id: 'abort', label: 'Abort: if he\'s worried, you\'re leaving', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You back off the landing. "{ferryman:disappoint}" comes across the water.', failure: '', failureInjury: 'none',
           report: { success: 'The Ferryman was nervous and the crew left.' } },
+      ],
+    },
+    {
+      id: 'crate_passenger', behind: 'passenger', situations: ['escape'], after: 1, order: 1,
+      text: 'Something knocks inside Container 409, three times, and then a man\'s voice asks whether this is the boat. He used to do Aether-Harbour\'s books, he says, and he would rather not be found by them.',
+      choices: [
+        { id: 'ease_the_bolts', label: '{op} opens the door without a sound', kind: 'push', stat: 'tech', difficulty: 6,
+          success: '{op} eases the bolts back one at a time. The man inside is holding a briefcase and one shoe, and he says thank you four times.', failure: 'The last bolt goes off like a gunshot, and a torch comes on two rows away.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} let a man out of Container 409 without anyone hearing.', failure: 'The container door banged, and a watchman came to look. Heat +1.' } },
+        { id: 'talk_through_steel', label: '{op} keeps him calm until the boat comes', kind: 'adapt', stat: 'social', difficulty: 5,
+          success: '{op} tells him when the boat is due, and talks to him about football through the steel until it comes.', failure: 'He doesn\'t believe in the boat, and he goes on knocking for an hour. Somebody on the gantry writes it down.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} kept the man in Container 409 quiet until the boat came.', failure: 'The man in Container 409 kept knocking, and somebody made a note of it. Heat +1.' } },
+        { id: 'abort', label: 'Abort: walk him out of the gate and leave', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'You walk him past the gatehouse as if he belonged there. The Ferryman comes for a container with nobody in it.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew walked the man out of the gate and left the container. Pay -100%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'crate_clerk', behind: 'clerk', situations: ['corp-tech'], after: 1, order: 1,
+      text: 'A young Aether-Harbour clerk comes along the row with a torch, reading numbers under his breath. He typed one digit wrong this afternoon and lost Container 409, and he has until the morning shift to find it.',
+      choices: [
+        { id: 'out_of_the_light', label: '{op} covers the number before he gets there', kind: 'push', stat: 'stealth', difficulty: 5,
+          success: '{op} hangs a wet tarpaulin over the door and is gone again. The clerk reads the number before it and the number after it, and moves on.', failure: 'He lifts the tarpaulin and finds {op} behind it, and he is on his radio before he has thought about it.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} hid the number, and the clerk walked past.', failure: 'The clerk found {op} beside the container and radioed it in. Heat +1.' } },
+        { id: 'make_it_add_up', label: '{op} shows him how to make the count add up', kind: 'adapt', stat: 'social', difficulty: 6,
+          success: '{op} tells him that a container nobody typed in is a container nobody has lost. He thinks about that for a while, and goes back to his desk.', failure: 'He very nearly agrees. Then he asks {op} for a name to put on the form.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} talked a clerk into correcting his count.', failure: 'The clerk wanted a name for his form, and wrote down a description. Heat +1.' } },
+        { id: 'abort', label: 'Abort: let him have his container', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'He reads the number twice and sits down against the door. You leave him there, telling his radio that everything is all right.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew let the clerk find his container. Pay -100%, trust -5.' } },
+      ],
+    },
+    {
+      id: 'crate_lanterns', behind: 'lanterns', situations: ['threat', 'fight'], after: 1, order: 1,
+      text: 'Two Red Lanterns are sitting on the next stack with a flask of tea, watching the same container. Whoever sent it paid them to guard it, and they have just decided that you are the thieves.',
+      choices: [
+        { id: 'get_there_first', label: '{op} jumps across and squares up to them', kind: 'push', stat: 'combat', difficulty: 7,
+          success: '{op} is on their stack before the lid is back on the flask. They decide that the container can look after itself.', failure: 'One of them swings the lid of a toolbox, and {op} is on the end of it.', failureInjury: 'light',
+          report: { success: 'Two Red Lanterns backed off when {op} reached their stack.', failure: 'A Red Lantern hit {op} with the lid of a toolbox.' } },
+        { id: 'same_job', label: '{op} points out that you are guarding it too', kind: 'adapt', stat: 'social', difficulty: 6,
+          success: 'It takes a while to sink in. Then they pour {op} a cup of tea, and everybody watches the container together.', failure: 'They ring the man who hired them to check, and he rings somebody else.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} persuaded two Red Lanterns that everyone was guarding the same container.', failure: 'The Red Lanterns rang round to ask about the crew. Heat +1.' } },
+        { id: 'abort', label: 'Abort: climb down and leave them to it', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
+          success: 'They wave you off the stacks, very pleased with themselves. They are still guarding it when the Ferryman gives up and goes home.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew left the container to two Red Lanterns. Pay -100%, trust -5.' } },
       ],
     },
   ],

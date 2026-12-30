@@ -15,11 +15,28 @@ export const DELIVERY = {
   crewSize: 2,
   keyStats: ['piloting', 'stealth'],
   brief: '{ip} runs the fish-ball stall at the Neon Dragon and never stops talking. "One crate, across the market, before the night rush. {ip:greet}"',
+  titles: [{ text: 'Market Delivery' }, { text: 'Keep It Flat, Keep It Cold' }, { text: 'Before the Night Rush' }],
   beats: [
-    'The crate is heavier than it looks and smells faintly of ice. {ip} watches you lift it. "Flat, please. The ice melts faster than you walk."',
-    'The night rush hits: dai pai dongs spill into the street, holo-ads flicker, and a thousand people want to be exactly where you are.',
-    '{driver} noses the delivery trike through the crowd at walking pace, bell ringing, crate strapped down with bungee cord.',
+    [
+      'The crate is heavier than it looks and smells faintly of ice. {ip} watches you lift it. "Flat, please. The ice melts faster than you walk."',
+      '{ip} pushes the crate out from under the stall with one foot and keeps serving with both hands. "That way up. It\'s cold, so don\'t hug it."',
+      'Three orders of fish balls go out over your heads while {ip} straps the lid down. "It stays cold and it stays flat. If you hear it talking, that\'s only the ice settling."',
+    ],
+    [
+      'The night rush hits: dai pai dongs spill into the street, holo-ads flicker, and a thousand people want to be exactly where you are.',
+      'Rain comes down on the awnings, and the whole market moves under cover at once, which is exactly where you were walking.',
+    ],
+    [
+      '{driver} noses the delivery trike through the crowd at walking pace, bell ringing, crate strapped down with bungee cord.',
+      '{driver} stands on the pedals and takes the delivery trike between two noodle stalls, with a hand\'s width on either side and somebody\'s washing overhead.',
+    ],
     'The crate goes down in a back room behind a mahjong parlour. {ip} pays in cash and a bag of fish balls. "{ip:approve}"',
+  ],
+  // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
+  behind: [
+    { id: 'medicine', beats: { 3: 'The crate goes down in a back room behind a mahjong parlour, where a nurse counts the packs twice and signs for them. {ip} pays in cash and a bag of fish balls, and doesn\'t mention the medicine.' } },
+    { id: 'garoupa', beats: { 3: 'The crate goes down in a back room behind a mahjong parlour, where a woman turning ninety tonight lifts the lid and asks who paid for it. {ip} pays you in cash and a bag of fish balls.' } },
+    { id: 'rival', beats: { 3: 'The crate goes down in a back room behind a mahjong parlour. Auntie Kam says the fish balls will do, for one night. {ip} pays in cash, asks what Kam said, and makes you repeat it.' } },
   ],
   crises: [
     {
@@ -60,7 +77,7 @@ export const DELIVERY = {
     {
       id: 'leak',
       situations: [],
-      text: 'The crate starts dripping. It isn\'t water: it smells of ozone and burnt sugar, and it hisses where it lands.',
+      text: 'The crate starts dripping. It isn\'t water: it smells of ozone and burnt sugar, and it hisses where it lands. Whatever keeps the crate cold is getting out.',
       choices: [
         { id: 'tape', label: '{op} tapes it up and keeps moving', kind: 'adapt', stat: 'tech', difficulty: 6,
           success: 'Three layers of tape and a prayer. The dripping stops.', failure: 'The tape won\'t hold, and the drips eat little holes in {op}\'s shoes.', failureInjury: 'light',
@@ -90,6 +107,51 @@ export const DELIVERY = {
         { id: 'abort', label: 'Abort: drop the crate at the nearest stall and go', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
           success: 'You leave it with a startled noodle seller and lose yourselves in the market.', failure: '', failureInjury: 'none',
           report: { success: 'Someone followed the crew, so they dropped the crate and left.' } },
+      ],
+    },
+    {
+      id: 'crate_medicine', behind: 'medicine', situations: ['injury'], after: 2, order: 1,
+      text: 'A woman in a clinic apron runs up beside the trike. The crate is full of medicine that has to stay cold, she says, and she needs one pack of it now, for a patient who can\'t wait until it\'s delivered.',
+      choices: [
+        { id: 'find_the_pack', label: '{op} opens the crate and finds her pack', kind: 'push', stat: 'medical', difficulty: 6,
+          success: '{op} reads the labels, hands her the right one and has the lid shut before the cold gets out. She is running before anyone can say "you\'re welcome".', failure: 'The lid stays open too long while {op} reads the labels, and the top layer starts to warm.', failureInjury: 'none', failureCost: { payCut: 0.2 },
+          report: { success: '{op} found the pack a clinic patient needed and kept the rest cold.', failure: '{op} kept the crate open too long looking for a pack, and some of it warmed. Pay -20%.' } },
+        { id: 'ride_by_the_clinic', label: '{op} takes the trike round by her clinic', kind: 'adapt', stat: 'piloting', difficulty: 5,
+          success: 'The clinic is four streets out of the way. {op} gets there, hands over one pack and still gets the rest across the market on time.', failure: 'The clinic is four streets out of the way, and the rush has filled every one of them. The crate arrives late.', failureInjury: 'none', failureCost: { payCut: 0.2 },
+          report: { success: '{op} went round by the clinic and still made good time.', failure: 'Going round by the clinic made the delivery late. Pay -20%.' } },
+        { id: 'abort', label: 'Abort: give her the whole crate and go home', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'Two porters carry it into the clinic. You go back to tell {ip}, who has already heard.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew gave the whole crate to a clinic that needed it. Pay -100%.' } },
+      ],
+    },
+    {
+      id: 'crate_garoupa', behind: 'garoupa', situations: ['crowd'], after: 2, order: 1,
+      text: 'A chef in whites walks beside the trike, sniffing. There\'s a garoupa in there as long as his arm, he says, the only big one off the pier this month, and he\'ll pay you double to take it to his kitchen instead.',
+      choices: [
+        { id: 'only_fish_balls', label: '{op} tells him it is only fish balls', kind: 'push', stat: 'social', difficulty: 6,
+          success: '{op} says it\'s forty kilos of fish balls. The chef is so insulted that he forgets to look in the crate.', failure: 'He knows his fish. He walks the whole way beside the trike, telling every stall what is in it.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} convinced a chef that the crate was full of fish balls.', failure: 'A chef told the whole market what was in the crate. Heat +1.' } },
+        { id: 'leave_him_behind', label: '{op} rings the bell and leaves him behind', kind: 'adapt', stat: 'piloting', difficulty: 5,
+          success: 'The trike fits through a gap and the chef doesn\'t. He is still shouting a price when the crowd closes behind you.', failure: 'The gap is narrower than it looked. {op} scrapes along the edge of a stall and comes out with a skinned arm.', failureInjury: 'light',
+          report: { success: '{op} lost a chef who wanted the fish.', failure: '{op} skinned an arm on a stall getting away from a chef.' } },
+        { id: 'abort', label: 'Abort: take him back to {ip} and let them argue', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'You leave the two of them shouting prices at each other across the fish balls. Both of them seem to be enjoying it.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew took the chef and the fish back to {ip}. Pay -100%.' } },
+      ],
+    },
+    {
+      id: 'crate_rival', behind: 'rival', situations: ['crowd'], after: 1, order: 1,
+      text: 'The label says Auntie Kam, who tells the whole market that Mrs. Ip\'s fish balls are mostly flour. Kam\'s cold store died this morning, so Mrs. Ip is sending her some. Two of Kam\'s regulars have read the label, and soon everyone will know.',
+      choices: [
+        { id: 'swap_the_label', label: '{op} swaps the label for another one', kind: 'adapt', stat: 'stealth', difficulty: 5,
+          success: '{op} peels it off and sticks on one from a crate of cabbages. By the next corner, nobody can prove a thing.', failure: 'The label tears, the regulars keep half each to show people, and {ip} takes the gossip out of your pay.', failureInjury: 'none', failureCost: { payCut: 0.15 },
+          report: { success: '{op} changed the label before the story could spread.', failure: 'The label tore, and Kam\'s regulars kept it to show people, so {ip} docked the crew. Pay -15%.' } },
+        { id: 'ask_them_nicely', label: '{op} asks them to keep it to themselves', kind: 'push', stat: 'social', difficulty: 6,
+          success: '{op} asks which of them would like to explain to Kam why she has nothing to sell tonight. They decide that they never could read that label.', failure: 'They promise, and they have told four stalls before you\'re round the corner.', failureInjury: 'none', failureCost: { heat: 1 },
+          report: { success: '{op} talked Kam\'s regulars into keeping the secret.', failure: 'Kam\'s regulars told half the market. Heat +1.' } },
+        { id: 'abort', label: 'Abort: take it back before Kam is embarrassed', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
+          success: 'You turn round. {ip} says that it was only a favour, and then says nothing at all for nearly a minute.', failure: '', failureInjury: 'none',
+          report: { success: 'The crew took the crate back to {ip} to save Auntie Kam the embarrassment. Pay -100%.' } },
       ],
     },
   ],
