@@ -71,11 +71,11 @@ export function duelFor(item, ops, seed = '') {
     ? { ...f, op: { id: `foe-${seed}-${id}`, handle: f.name, name: NAMES[f.who][hash(`${seed}|${id}`) % NAMES[f.who].length], age: 28 + (hash(`${id}|${seed}`) % 25) } }
     : f;
   const { die, value, need, stat } = r.roll;
-  return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger };
+  return { me, foe, stat, die, value, need, dieNeed: dieNeed(value, need), total: die + value, success: typeof item.cue?.success === 'boolean' ? item.cue.success : die + value >= need, headline: r.headline, danger: !!item.cue?.danger, saver: item.cue?.save?.success ? ops(item.cue.save.by) ?? null : null }; // saver: who turned a miss around
 }
 
 /** The roll in words, for a screen reader (the face-off here and the tag of ui/runscenes.js). */
-export const duelLabel = (d) => `${d.me.handle} against ${d.foe.name}: ${d.stat ? statLabel(d.stat) : 'Roll'} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'made it' : 'missed'}`;
+export const duelLabel = (d) => `${d.me.handle} against ${d.foe.name}: ${d.stat ? statLabel(d.stat) : 'Roll'} roll, needs ${needWords(d.dieNeed)} on the die, rolled ${d.die}, ${d.success ? 'success' : 'missed'}`;
 
 /** The face-off's markup (its parts animate by class; .is-win / .is-lose land the result). */
 export function duelHtml(d, esc) {
@@ -92,7 +92,7 @@ export function duelHtml(d, esc) {
       </div>
       <div class="duel__side duel__side--foe ${d.foe.op ? '' : 'is-thing'}"><span class="duel__face">${foeArt}</span><b>${esc(d.foe.name)}</b></div>
       <span class="duel__skip" aria-hidden="true">Tap to skip</span>
-      <span class="duel__stamp" aria-hidden="true">${d.success ? 'Made it' : 'Missed'}</span>
+      <span class="duel__stamp" aria-hidden="true">${d.success ? 'Success' : 'Missed'}</span>
     </div>`;
 }
 
