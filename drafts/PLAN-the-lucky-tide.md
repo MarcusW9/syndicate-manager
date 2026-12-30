@@ -1,0 +1,67 @@
+# Plan: the Lucky Tide
+
+2026-12-30. The owner liked the mockup (`docs/mockups/2026-12-30-lucky-tide/`), asked for a cyberpunk look, and agreed the rest. **Nothing here is built.**
+
+**The idea:** a second place a journey can go, after the Nines. A ferry the 1994 Great Signal 10 threw onto the mud, with people living in it. The Nines is the same block every time you hear of it and a new way through each trip. The Lucky Tide is one ship you slowly get to know, and the water decides how you get in.
+
+## Agreed with the owner
+
+- **The name:** the Lucky Tide. It replaces "the Hulk" in `PLAN-the-nines.md`.
+- **One ship for each saved game.** Its rooms and ladders never move, and a room you have found stays open. The water, the wreckers and the stuck doors change each trip.
+- **Unseen rooms stay behind the ship's side,** with only lit portholes showing.
+- **The size:** 26 bays long, three decks in the hull and one above, about 89 rooms and stairwells. A run passes about 23.
+- **The look:** neon, holograms, drones and flying cars.
+
+## Where it is (draft canon, for the owner; not in `WORLD.md` yet)
+
+- It lies on the Silt's wreck shelf, so it opens with the Silt, at the tong's third hall. The water families were the first to move in.
+- **The wreckers** are a salvage crew who want to cut the ship up with people still in it. The Silt has no gang of its own, so they come from outside. Suggested: Aether-Harbour pays them off the books, because it wants the flats for the port and nobody will be photographed clearing them.
+- **The neon needs a reason.** `WORLD.md` says the Silt is "scarcity, not neon" and that nothing there is futuristic for show. Suggested: the ship is the one bright thing on the mud. Every sign was thrown out somewhere else in the city, carried home, mended, and run off Uncle Po's batteries. The drones are Aether-Harbour's survey drones, which are already canon. The towers and flying cars belong to the city across the water.
+
+## The steps
+
+| Step | What the player gets | Size |
+| --- | --- | --- |
+| 1. The deck | The Lucky Tide as a place to send a journey, its big fight on the open deck | Small |
+| 2. The run | The ship itself: rooms, ladders, crossings, low and high water, rooms that stay found | Large |
+| 3. People aboard | Neighbours to help, wreckers to fight or pay, stuck doors | Medium |
+| 4. Worth finding | Rare rooms and what they give, once each | Small |
+| 5. Balance and phones | Fair rewards, smooth on a real phone | Medium |
+
+### Step 1, the deck
+
+- A second entry in `EXPEDITION_PLACES` (`data/expeditions.js`), standing in the Silt, shown once the Silt is open.
+- The big fight is the wreckers and their boss, on the deck's own map, in both fight looks. **Let them fight it** plays it from the side, as in the Nines' yard.
+- It opens later than the Nines, so it should be harder and pay a little better.
+
+### Step 2, the run
+
+- `core/` decides and `ui/` draws, as in `core/ninesMaze.js` and `ui/ninesMaze.js`. Share the camera, the figures and the stops with the Nines rather than copying them.
+- **The ship comes from the save's seed alone.** Only the rooms found are saved, so the save shape changes and needs its upgrade step.
+- **Low or high water is picked when the journey is sent.** The game counts days, not tides, and that stays true. Left alone, the crew picks.
+  - Low water: in through the split hull. The holds are open and the water rises behind them.
+  - High water: the holds are under, and a boat drops them a deck higher.
+- Three crossings: up, stay, or sometimes down. Left alone, the crew picks one, and leans towards rooms nobody has seen.
+- About 1.6 MB of pictures, loaded only when someone goes aboard.
+- With most of the ship found, the wide view must still run well: draw rooms as one flat picture when zoomed out.
+
+### Step 3, people aboard
+
+- At most one of these a day, answered the evening before or left to the crew, as in the Nines.
+- **A neighbour's favour:** at low water they shut a door on the tide; at high water they keep one wrecker busy.
+- **A stuck door:** force it and the water gains, or blow it and the next wreckers are one more.
+- **Wreckers:** fight, or pay.
+- Deep water has to cost something small and shown beforehand (tired runners, not wounds), or the tide is only scenery.
+
+### Step 4, worth finding
+
+- Rare rooms are fixed in the ship. Each gives one thing, once, then stays as a place you know.
+- The journey's report says what was found, and how much of the ship is left.
+- No room pays steady cash: uncapped cash trips lifted the tong's margin far too much before.
+
+## For the owner
+
+1. The reason for the neon, the wreckers and who pays them (above).
+2. Whether finding the whole ship should give something at the end.
+3. A Chinese name for the ship, with a Cantonese reader's check. The mockup's only Chinese is 學 on the schoolroom's board.
+4. Every room name and line in the mockup is Claude's draft.
