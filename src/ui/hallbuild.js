@@ -219,7 +219,7 @@ export function buildSheet(state, view, ui) {
     const no = x?.full ?? (x && state.cash < x.cost ? `${money(x.cost - state.cash)} short` : '');
     if (p) return `<div class="bsheet"><p class="bsheet__head"><strong>${esc(p.name)}</strong> <span class="muted small">level ${p.lvl} · ${partCells(p).length} squares · ${p.inside ? 'inside' : 'outside'}</span></p>
       <p class="small">${esc(p.about)}</p>
-      ${nums}${isNext ? `<div class="bsheet__btns">${keyBtn(`Expand: take it · ${money(p.cost)}`, `data-action="expand-hall" data-id="${esc(view.district)}"`, { wide: true, disabled: !!no })}</div>${no ? `<p class="small bsheet__why">▲ ${esc(no)}</p>` : ''}` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.toLowerCase() ?? 'the part before it')} first.</p>`}</div>`;
+      ${nums}${isNext ? `<div class="bsheet__btns">${keyBtn(`Expand: take it · ${money(p.cost)}`, `data-action="expand-hall" data-id="${esc(view.district)}"`, { wide: true, disabled: !!no })}</div>${no ? `<p class="small bsheet__why">▲ ${esc(no)}</p>` : ''}` : `<p class="small muted">Take ${esc(nextPart(site, hall.level)?.name.replace(/^The /, 'the ') ?? 'the part before it')} first.</p>`}</div>`;
   }
   if (view.keep) return '<div class="bsheet"><p class="bsheet__head"><strong>Kept clear</strong></p><p class="small">A way in or out, or where one side stands when a raid starts. Nothing is built here, so a raid can always be fought.</p></div>';
   const sel = view.picked ? (hall.build ?? []).find((b) => b.id === view.picked) : null;

@@ -39,7 +39,7 @@ export function tripRow(x) {
     calls: new Set(x.fightDays),
     goal: x.need ? { label: 'Fights behind them', n: x.progress, of: x.need } : null,
     status: 'on the way home',
-    action: { label: x.waiting ? 'Big fight' : 'Watch them', action: 'journey-open', id: x.id },
+    action: { label: x.waiting ? 'Answer call' : 'Watch them', action: 'journey-open', id: x.id },
     pull: x.id,
   };
 }
@@ -90,7 +90,7 @@ function row(r) {
             <div class="outrow__people">${ops.map((op) => `<button class="outrow__op" data-action="op-link" data-id="${esc(op.id)}">${face(op)}<span>${esc(op.handle)}</span></button>`).join('')}
               ${r.map ? `<div class="outrow__map">${r.map}</div>` : ''}</div>
             <p class="outrow__facts"><span>${r.action ? `Back ${esc(backDay(r.returnDay))}` : ''}</span>${r.goal ? `<span>${esc(r.goal.label)} <b>${r.goal.n} of ${r.goal.of}</b></span>` : r.status ? `<span>${esc(r.status)}</span>` : ''}</p>
-            ${r.lines.length ? r.lines.map((l) => `<p class="small">${crewLinks(l)}</p>`).join('') : '<p class="small muted">They set out today. The first line comes in tomorrow.</p>'}
+            ${r.lines.length ? r.lines.map((l) => `<p class="small">${crewLinks(l)}</p>`).join('') : '<p class="small muted">They set out today. The first news comes in tomorrow.</p>'}
             ${logDetails(r.log)}
             <div class="outrow__foot">
               ${r.district ? whereButton(r.district) : ''}

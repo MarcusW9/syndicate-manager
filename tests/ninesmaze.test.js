@@ -7,6 +7,7 @@ import { advanceDay } from '../src/core/time.js';
 import { sendExpedition, expeditionById } from '../src/core/expeditions.js';
 import { GOALS, GOAL_ORDER } from '../src/data/expeditions.js';
 import { BAYS, DECKS, RARE, MAZE_PLACES } from '../src/data/ninesMaze.js';
+import { meetingAhead } from '../src/core/ninesMood.js';
 import { BAY, inMaze, mazeOf, crossingAhead, chooseTurn, spotOn, placeAt } from '../src/core/ninesMaze.js';
 
 const trip = (id, goal, turns) => ({ id, goal, place: 'nines', fights: GOALS[goal].fights.map((day, i, a) => ({ day, last: i === a.length - 1 })), ...(turns ? { turns } : {}) });
@@ -78,13 +79,13 @@ const away = (seed) => {
   return sendExpedition(s, { goal: 'cash', district: 'oldTown', place: 'nines', crewIds: s.crew.slice(0, 3).map((o) => o.id) });
 };
 
-test('at a crossing the player may say which way; it takes them there, and changes nothing else', () => {
+test('at a crossing the player may say which way; it takes them there, and changes nothing else when nobody is waiting', () => {
   let tried = 0;
-  for (let seed = 1; seed <= 12; seed++) {
+  for (let seed = 1; seed <= 40; seed++) {
     let s = away(seed); const id = s.expeditions.active[0].id;
     while (expeditionById(s, id) && !crossingAhead(s, expeditionById(s, id)) && !expeditionById(s, id).waiting) s = advanceDay(s);
     const e = expeditionById(s, id), at = e && crossingAhead(s, e);
-    if (!at) continue;
+    if (!at || meetingAhead(s, e)) continue; // a gang or a neighbour down one of them: tests/ninesmood.test.js
     tried += 1;
     assert.equal(at.chosen, null);
     for (const o of at.options) {

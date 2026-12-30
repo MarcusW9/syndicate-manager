@@ -2397,6 +2397,7 @@ export function playRound(b, rng) {
     if (e.chilled?.late === b.round) e.chilled = null; // its late shot was this round's: the chill is spent
     if (e.frozen?.spent != null && b.round > e.frozen.spent) e.frozen = null; // thawed, a round after it lost its action
   }
+  for (const r of b.runners) if (r.until && r.until <= b.round && present(r)) { r.withdrawn = true; say('withdraw', 'neighbourLeft', { who: `The ${r.handle.toLowerCase()}` }, { actor: r.id }); } // a neighbour in the Nines, who helps for the first rounds only (core/ninesMood.js)
   for (const r of b.runners) if (r.leaving && !r.dead && !r.down) { r.withdrawn = true; withdrawn.push(r.id); say('withdraw', 'withdrew', { who: r.handle }, { actor: r.id }); }
   for (const r of b.runners) { r.leaving = false; r.ordered = false; if (!stillOut(b, r)) r.stepOut = null; } // back in cover once the call turns or their group is gone
   // Slice 3-ii-a: the vector's tick, at the round's end and before the groups' flee checks, so a tick is a loss like any other. An enemy
@@ -2715,7 +2716,7 @@ export function oddsKey(b0, runs = FIGHT.oddsRuns) {
     b0.toughness ?? 0, b0.showcaseEligible ?? null, b0.maxExtra ?? null, b0.recipe ?? null, b0.hiredTotal ?? null, b0.lead ?? null, b0.override ?? null, b0.firstArrow ?? null, b0.stepCall ?? null, b0.runners.some((r) => r.shotgun) ? b0.spots ?? null : null,
     // who is on the way and when (the backup call's read, 2026-12-22: the same fight with a different helper must not share an answer)
     (b0.reinforce ?? []).map((h) => [h.runner.id, h.round, h.help ?? false, h.in ?? false, h.runner.hp, h.runner.max, h.runner.absorb, h.runner.healer, h.runner.steady ?? 0, h.runner.medkit ?? null, h.runner.suture ?? 0, Object.values(h.runner.stats).map((x) => x.value), h.runner.build ?? null]),
-    ...(b0.runners.some((r) => r.guest) ? [b0.runners.map((r) => r.guest ?? false)] : []), // who breaks off instead of going down
+    ...(b0.runners.some((r) => r.guest) ? [b0.runners.map((r) => (r.until ? [r.until] : r.guest ?? false))] : []), // who breaks off instead of going down, and a neighbour's last round
     b0.helpShot ?? false, b0.run ?? false, b0.ride ?? null, runs,
     ...(b0.runners.some((r) => r.patched) || b0.overwatch?.patched ? [b0.runners.map((r) => [r.patched ?? false, r.keeps ?? false]), b0.overwatch?.patched ?? false, keptFromOutside(b0)] : []),
     ...(b0.nobodyDies ? ['nobodyDies'] : [])]); // the shotgun's cone reads the map (2026-12-16)

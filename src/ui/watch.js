@@ -21,6 +21,7 @@ import { cityFor } from './tiltCity.js';
 import { needsPlayer, dayDone } from '../core/autorun.js';
 import { playSound } from './sound.js';
 import { ALERT_MAX, ALERT_FIGHT, OVERWATCH_KIT, ZONES } from '../core/incidents.js';
+import { neighbour } from '../core/ninesMood.js';
 import { sitePlanSvg, bindSitePlan, floorTag } from './siteplan.js';
 import { face } from './shared.js';
 import { FLOOR_WORDS } from '../data/towers.js';
@@ -53,7 +54,7 @@ let live = null; // { key, el, plan, shown, timer, chain, onAuto, ui, callKey, u
 let paused = false;
 let speed = 1;
 
-const opsOf = (state, ids) => ids.map((id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id)).filter(Boolean);
+const opsOf = (state, ids) => ids.map((id) => state.crew.find((o) => o.id === id) ?? state.memorial?.find((o) => o.id === id) ?? neighbour(id)).filter(Boolean);
 
 /** The live header, the feed and the controls. Done jobs show the same feed, still. */
 export function renderWatch(ui, state, end = '') {
@@ -239,7 +240,7 @@ export function mountWatch(el, state, { onAuto, onFightNext = null, ui, finishin
     say: (entry) => commentary(el, entry),
     crew: (id) => opsOf(live?.state ?? state, [id])[0] ?? null,
     foes: am.insideFloor ? null : foesOf(templateById(am.templateId), am.jobId),
-    sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => (live?.state ?? state).crew.find((o) => o.id === id) ?? null }),
+    sides: createSides(el.querySelector('.watch__sides'), { crew: (id) => opsOf(live?.state ?? state, [id])[0] ?? null }),
   });
   timeFight(el.querySelector('.siteplan'), am.jobId, () => { const note = el.querySelector('.watch__slow'); if (note) { note.textContent = slowNote(am.jobId); note.hidden = false; } }); // small people only on a device that keeps up (ui/fightlook.js)
   live?.unlisten?.();

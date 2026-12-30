@@ -10,6 +10,7 @@ import { FEUD_TEXT, fill } from '../data/feuds.js';
 import { hash, makeRng } from '../core/rng.js';
 import { rollLook, HAS_LOOKS } from '../core/looks.js';
 import { figure } from './figure.js';
+import { wornOf } from './fightkit.js';
 import { gearArt, lightOf, portrait } from './art.js';
 import { RoofFighter } from './roofrig.js';
 import { playSound, loadSounds } from './sound.js';
@@ -82,7 +83,7 @@ export function playRoofDuel(o) {
   const rng = makeRng(hash(JSON.stringify(d.beats))); // picture only, and the same each time it is watched
   const rnd = (a = 1, b = 0) => b + rng() * (a - b); const any = (list) => list[Math.floor(rng() * list.length)];
   const lights = o.ops.map(lightOf); const own = ['#3de8d8', '#ff5f7f'];
-  const F = o.ops.map((op, i) => { const f = new RoofFighter(root.querySelectorAll('.rd-fig')[i], figure(op, { id: `rd${i}`, build: 'sd', style: 'cool' }), d.held[i], heldArt(d.held[i], op, o.items?.[i])); f.i = i; return f; });
+  const F = o.ops.map((op, i) => { const f = new RoofFighter(root.querySelectorAll('.rd-fig')[i], figure(op, { id: `rd${i}`, build: 'sd', style: 'cool', worn: wornOf(op, { kit: true, drone: false }) }), d.held[i], heldArt(d.held[i], op, o.items?.[i])); f.i = i; return f; });
   const other = (f) => F[1 - f.i];
   const wasFocus = document.activeElement;
   loadSounds(); holdScene('fight'); // the fight's music while it is on screen
@@ -94,7 +95,7 @@ export function playRoofDuel(o) {
   const [far, near] = ['far', 'near'].map((n) => { const src = PICS[`./art/roof/roof-${n}.webp`], im = src ? load(src) : document.createElement('i'); im.className = `rd-pic is-${n}`; im.alt = ''; back.append(im); return im; });
   const wall = document.createElement('div'); wall.className = 'rd-pic rd-wall'; back.append(wall);
   const crowd = o.crowd.flatMap((ops, side) => ops.slice(0, 4).map((op, i) => {
-    const el = document.createElement('div'); el.innerHTML = figure(op, { id: `rdc${side}${i}`, build: 'sd', style: 'cool' }); const svg = el.firstElementChild;
+    const el = document.createElement('div'); el.innerHTML = figure(op, { id: `rdc${side}${i}`, build: 'sd', style: 'cool', worn: wornOf(op) }); const svg = el.firstElementChild;
     const hide = side ? '.rf,.sb' : '.rb,.sf'; svg.querySelectorAll(`${hide},.pf-blanket,.pf-shadow,.pf-face-shut`).forEach((n) => n.remove());
     const take = (pose) => {
       svg.querySelectorAll('[data-j]').forEach((g) => g.setAttribute('transform', `translate(${g.dataset.at ?? '0,0'}) rotate(${pose[g.dataset.j] ?? 0})`));

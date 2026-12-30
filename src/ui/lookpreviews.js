@@ -15,8 +15,8 @@ export const LOOKS = {
     ['cyan', 'Cyan', 'Standard', 'Headings, lines and tabs in cyan.'],
     ['red', 'Red channel', 'Red frame', 'Headings, lines and tabs in red. Cyan stays for what is picked and for money.']] },
   today: { title: 'Today', action: 'today-layout', options: [
-    ['dispatch', 'The dispatcher', 'New', 'What needs an answer comes first, then your week and your crews on the map.'],
-    ['desk', 'The desk', 'Cards and a log', 'The same as cards, with a news log.'],
+    ['dispatch', 'The dispatcher', 'New', 'What needs an answer comes first, then your crews on the map and the latest news.'],
+    ['desk', 'The desk', 'Cards and a log', 'Answers and jobs as cards, with your week, your roster and a news log.'],
     ['classic', 'Classic inbox', 'Every message', 'Every message in one list, as mail.']] },
   fights: { title: 'Fights', action: 'fight-look', options: [
     ['new', 'Small people', 'Standard', 'Small people act out every move, on a map seen from a slight tilt.'],
