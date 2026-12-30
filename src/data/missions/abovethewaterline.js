@@ -174,7 +174,7 @@ export const ABOVE_THE_WATERLINE = {
         3: 'At Uncle Po’s Yard the packs are stacked above the high-water mark, and someone on the ladder calls down which ones not to touch.',
         4: 'The pump people read the filter tags, nod once and start fitting, and Po’s yard runner writes the filters down as a debt. {ferryman} watches from the deck. "{ferryman:approve}"',
       },
-      words: { goal: 'Uncle Po’s Yard', packs: 'Drop a charged pack at the High Water Kitchen when you go. It is the price of the filters Po is not charging for.' },
+      words: { goal: 'Uncle Po’s Yard', packs: 'Drop a charged pack at the High Water Kitchen when you go. Po will count it as a favour.' },
     },
   },
 };
