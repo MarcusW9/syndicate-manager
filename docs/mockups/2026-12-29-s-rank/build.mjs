@@ -31,6 +31,8 @@ const B = game('B'), S = game('S');
 // The rest of the S game's roster: main stat, second stat, to match the ranks shown beside them
 const LIKE = { medic: ['medical', 13, 'cool', 10], tech: ['tech', 17, 'stealth', 13], driver: ['piloting', 15, 'cool', 12], face: ['social', 10, 'cool', 8] };
 for (const o of S.s.crew) if (LIKE[o.role]) { const [a, x, b, y] = LIKE[o.role]; for (const k of Object.keys(o.stats)) o.stats[k] = Math.min(8, o.stats[k]); o.stats[a] = x; o.stats[b] = y; o.traits = []; }
+// The tidied page's Career: a fighter's record, so the reputation the game works out matches the runner
+const T = structuredClone(S); T.op = T.s.crew[1]; T.op.record.carriesByStat = { ...T.op.record.carriesByStat, combat: 5 };
 const heads = new Set(S.s.rivals.tongs.map((t) => t.headId)); const seated = S.s.rivals.cards.filter((c) => c.tongId && !heads.has(c.id));
 const card = seated.find((c) => c.role === 'muscle') ?? seated[0]; const rival = dossierOf(S.s, card);
 const tong = S.s.rivals.tongs.find((t) => t.id === card.tongId)?.name ?? '';
@@ -75,6 +77,9 @@ const CSS = `
 .sr-rl { display: block; margin-top: 3px; font: 600 .82rem/1.1 var(--display); letter-spacing: .06em; color: var(--muted); white-space: nowrap; } .sr-rl b { font-size: 1.12rem; color: #e9eef2; } .sr-rl b.cp { color: #f2d541; font-variant-numeric: tabular-nums; }
 .sr-r .rx-who--graded > .rgrade { grid-row: 1 / 4; }
 .sr-fame { padding: 16px; border-bottom: 1px solid #2a2930; } .sr-fame h3 { margin: 0 0 8px; font: 600 .86rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: #6fb8b0; } .sr-fame p { margin: 0 0 6px; }
+.sr-t { display: grid; gap: 12px; margin-top: 10px; } .sr-two { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; } .sr-two .sr-lv { grid-template-columns: 1fr; gap: 7px; padding-left: 16px; border-left: 1px solid #34323b; }
+.sr-two .sr-rank .rgrade { font-size: 2.9rem; } .sr-rep { padding: 16px; border-bottom: 1px solid #2a2930; } .sr-rep h3 { margin: 0 0 6px; font: 600 .86rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: #6fb8b0; }
+.sr-rep b { display: block; font: 700 1.5rem/1.15 var(--display); letter-spacing: .03em; color: #e9eef2; } .sr-rep p { margin: 4px 0 12px; color: var(--muted); line-height: 1.4; } .sr-rep .meter { margin: 0; }
 .sm-hero { position: absolute; z-index: 1; left: 50%; top: 18px; width: 350px; height: 520px; margin-left: -186px; animation: sm-face .5s .1s both; } .sm-hero > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .sm--full .sm-big { z-index: 0; left: 0; right: 0; width: auto; top: -2px; padding: 60px 0; font-size: 640px; line-height: 420px; -webkit-text-stroke: 0; } .sm--full .sm-new { color: #0000; background: linear-gradient(#d2b02a, #7a6212); -webkit-background-clip: text; background-clip: text; } .sm--full .sm-old { color: #2f5552; } .sm--full .sm-rays { top: 33%; }
 .sm--full .sm-txt { z-index: 2; top: 520px; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(#07060a00, #07060a 34px); } .sm--full .sm-txt h2 { font-size: 2.1rem } .sm--full .sm-cp { margin-top: 10px } .sm--full .sm-cp b { font-size: 3.7rem } .sm--full .sm-say { display: none }
@@ -118,6 +123,19 @@ const patchRoster = ({ sample, el }) => {
     if (role === 'muscle') { const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() === '20') w.currentNode.data = '18'; } }); // the roster adds a trait's bonus; the rank reads the stat without it
 };
 const patchCareer = ({ fame }) => { const tab = document.querySelector('.oppanel__tabs'); const x = document.createElement('div'); x.className = 'sr-fame'; x.innerHTML = `<h3>Name in the city</h3>${fame}`; tab.after(x); };
+// The tidied version: one description of what they do, rank and level on one line, reputation in one block on Career
+const patchTidy = ({ S, career, el }) => {
+  el = eval(el); const line = document.querySelector('.ophd__line'); line.textContent = line.textContent.replace(/^\s*(rookie|pro|veteran) muscle · /, ''); // what they do is in the bar above
+  document.querySelectorAll('.ophd__tags .famebadge, .ophd__tags .gradetag').forEach((x) => x.remove());
+  const w = document.createTreeWalker(document.querySelector('.oppanel__ph'), NodeFilter.SHOW_TEXT); while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace(/ ?(\/\/ )?Old Town/i, '').replace(/muscle/i, S ? 'Combat hacker' : 'Muscle');
+  const g = S ? 'S' : 'B', lv = S ? 38 : 22;
+  if (!career) { line.after(el(`<div class="sr-t"><div class="sr-two"><button class="sr-rank"><span class="rgrade rgrade--${g}">${g}</span><span>Rank<small>${S ? 'Why S ›' : '1 point to A ›'}</small></span></button>
+    <div class="sr-lv"><span>Level<b>${lv}</b></span><i style="--w:${S ? 12 : 60}%"></i></div></div>${S ? '<div class="sr-cp"><small>Combat power</small><b>10,240</b></div>' : ''}</div>`)); return; }
+  line.append(el(`<span class="sr-rl" style="font-size:1rem;margin:4px 0 0"><span class="rgrade rgrade--${g}" style="display:inline;font-size:1.5rem">${g}</span> &nbsp;LV <b>${lv}</b> · <b class="cp">10,240</b></span>`));
+  const card = document.querySelector('.pathcard'), col = card.closest('.opcol') ?? card, name = card.querySelector('.pathcard__name').textContent, says = card.querySelector('.infoline .muted').textContent, bar = card.querySelector('.pathbar');
+  document.querySelector('.oppanel__tabs').after(el(`<div class="sr-rep"><h3>Known in the city as</h3><b>Respected ${name.toLowerCase()}</b><p>${says}</p>${bar.outerHTML}</div>`));
+  const head = [...col.querySelectorAll('*')].find((x) => x.children.length === 0 && /^path$/i.test(x.textContent.trim())); head?.remove(); card.remove(); col.style.paddingTop = '0';
+};
 const patchMoment = async ({ op, el, full }) => { // full: 'drawn' (hero.js) or 'fight' (the body the fights use)
   el = eval(el); const { portrait } = await import('/src/ui/art.js');
   let pic = `<div class="sm-face"><div>${portrait(op, { size: 224 })}</div></div>`;
@@ -167,12 +185,16 @@ try {
     s: async (vp, tag) => { const p = await open(S, vp, true); await p.evaluate(patchPage, { S: true, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `2-s-rank-page${tag}`); await p.close(); },
     roster: async (vp, tag) => { const p = await open(S, vp, false); await p.locator('[data-action="nav"][data-id="crew"]').filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.evaluate(patchRoster, { sample: SAMPLE, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `5-roster${tag}`); await p.close(); },
     career: async (vp, tag) => { const p = await open(S, vp, true); const fame = '<p class="famebadge"><span class="fame fame--respected">Respected</span> · Veteran</p>'; await p.locator('button', { hasText: 'Career' }).filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.evaluate(patchPage, { S: true, el }); await p.evaluate(() => { document.querySelector('.sr-id').outerHTML = '<p class="sr-rl" style="font-size:1rem;margin:4px 0 0"><span class="rgrade rgrade--S" style="display:inline;font-size:1.5rem">S</span> &nbsp;LV <b>38</b> · <b class="cp">10,240</b></p>'; }); await p.evaluate(patchCareer, { fame }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `5-career${tag}`); await p.close(); },
+    tidyB: async (vp, tag) => { const p = await open(B, vp, true); await p.evaluate(patchTidy, { S: false, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `6-tidy-b${tag}`); await p.close(); },
+    tidyS: async (vp, tag) => { const p = await open(S, vp, true); await p.evaluate(patchTidy, { S: true, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `6-tidy-s${tag}`); await p.close(); },
+    tidyCareer: async (vp, tag) => { const p = await open(T, vp, true); await p.locator('button', { hasText: 'Career' }).filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.evaluate(patchTidy, { S: true, career: true, el }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `6-tidy-career${tag}`); await p.close(); },
+    tidyRoster: async (vp, tag) => { const p = await open(S, vp, false); await p.locator('[data-action="nav"][data-id="crew"]').filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.evaluate(patchRoster, { sample: SAMPLE, el }); await p.evaluate(() => { for (const row of document.querySelectorAll('.rx-row')) { const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace(/\bmuscle\b/, 'combat hacker'); } scrollTo(0, 0); }); await snap(p, `6-tidy-roster${tag}`); await p.close(); },
     moment: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el }); await p.evaluate(() => at(4400)); await snap(p, `2-moment${tag}`); await p.close(); },
     drawn: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el, full: 'drawn' }); await p.evaluate(() => at(4400)); await snap(p, `4-full-drawn${tag}`); await p.close(); },
     fight: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchMoment, { op: S.op, el, full: 'fight' }); await p.evaluate(() => at(4400)); await snap(p, `4-full-fight${tag}`); await p.close(); },
     face: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchFace, { o: face, el }); await p.waitForTimeout(900); await snap(p, `3-face-off${tag}`); await p.close(); },
   };
-  const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.drawn, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape'], [shot.roster, land, '-landscape']];
+  const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.drawn, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape'], [shot.roster, land, '-landscape'], [shot.tidyS, land, '-landscape']];
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [f, ...a] = jobs.shift(); await f(...a); } }));
   if (film) {
     const dir = mkdtempSync(join(tmpdir(), 'moment-')), FPS = 30, N = 150, frames = Array.from({ length: N }, (_, i) => i);
@@ -187,5 +209,7 @@ try {
   };
   await sheet([['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']], 'sheet.png');
   await sheet([['The roster', '5-roster'], ['Most runners: rank and level', '1-b-rank'], ['An S-rank fighter: combat power too', '2-s-rank-page'], ['Career: fame and the rest', '5-career']], 'sheet-runners.png');
+  await sheet([['The roster', '6-tidy-roster'], ['Most runners', '6-tidy-b'], ['An S-rank fighter', '6-tidy-s'], ['Career', '6-tidy-career']], 'sheet-tidy.png');
+  await sheet([['S-rank page: first version', '2-s-rank-page'], ['S-rank page: tidied', '6-tidy-s'], ['Career: first version', '5-career'], ['Career: tidied', '6-tidy-career']], 'sheet-tidy-compare.png');
   await sheet([['Before: the portrait', '2-moment'], ['A · A full body drawn for it', '4-full-drawn'], ['B · The body the fights use', '4-full-fight']], 'sheet-full-body.png');
 } finally { await br.close(); process.kill(-srv.pid); }
