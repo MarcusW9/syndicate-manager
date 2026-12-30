@@ -74,8 +74,8 @@ const GENERIC = {
 
 
 // The Night Market: in through a gate, down lanes of stalls in the crowd, to the job's door. Overwatch
-// on the footbridge over the market. A plot (2026-11-24): two ways in, three layouts of stalls, three
-// doors (the mahjong parlour's back room, a tea house, a pawn shop). A lane runs clear through every
+// on the footbridge over the market. A plot (2026-11-24): three ways in, three layouts of stalls, four usual
+// doors (the mahjong parlour's back room, a tea house, a pawn shop and, since 2026-12-30, a chrome clinic). A lane runs clear through every
 // layout (x 88-118 up the west side, y 138 across, x 236-266 down the east side) so every route fits.
 const NIGHT_MARKET = {
   name: 'a night market',
@@ -143,6 +143,7 @@ const NIGHT_MARKET = {
       van: [250, 224], in: [[250, 224], [198, 224], [198, 196]], inside: [[198, 196], [198, 188], [250, 188], [250, 138], [180, 138]],
       views: { in: [102, 112, 192, 128], inside: [90, 40, 270, 180] },
       posts: { in: [218, 184], inside: [140, 138] },
+      instead: [{ kind: 'car', x: 82, y: 216, c: '#b48cff' }, { kind: 'car', x: 136, y: 218 }, { kind: 'vent', x: 142, y: 196 }], // the traffic clear of the crossing, and the vent out from under a machine
       shapes: [
         ...[190, 200, 210].map((y) => ({ t: 'line', cls: 'sp-neon', x1: 170, y1: y, x2: 226, y2: y })),
         { t: 'rect', cls: 'sp-cover', x: 173, y: 197, w: 13, h: 10, fill: CLAW },
@@ -263,7 +264,8 @@ const NIGHT_MARKET = {
       labels: [{ x: 290, y: 152, text: 'PAWN SHOP', hi: true }],
     },
     {
-      id: 'chrome-clinic', added: 4, aria: 'a back-alley implant clinic under the footbridge',
+      id: 'chrome-clinic', added: 4, also: { chrome: 4 }, // Counterfeit Chrome is a raid on one: its new offers always end here
+      aria: 'a back-alley implant clinic under the footbridge',
       point: [174, 52], path: [[180, 138], [103, 138], [103, 78], [103, 52], [174, 52]], view: [84, 20, 180, 120],
       post: [112, 110],
       rifle: [[196, 26], [236, 72], [122, 72], [16, 80], [16, 198], [262, 198], [262, 40]],
@@ -1528,7 +1530,7 @@ export function assemble(plot, approach, cover, target) {
   return {
     name: target.name ?? plot.name,
     look: plot.look, light: plot.light, paving: plot.paving, texture: plot.texture, glow: plot.glow,
-    props: plot.props,
+    props: approach.instead ? [...plot.props.filter((p) => !approach.instead.some((q) => q.kind === p.kind)), ...approach.instead] : plot.props,
     ...(plot.grounds && { grounds: plot.grounds }), // where each zone's fight keeps to (data/rooftops.js)
     aria: `${plot.aria}: ${approach.aria}, ${cover.aria}, ${target.aria}`,
     parts: { approach: approach.id, cover: cover.id, target: target.id },
@@ -1626,6 +1628,7 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
  * b is batch 2 (2026-12-25), c is batch 3 (2026-12-26, the Docks). An id sees its own batch and every one before it.
  * d is batch 4 (2026-12-28, the Silt drawn as parts: `since` on its plot, so older work there keeps the one map it had; only Silt work says d, `mapsFor`);
  * e is batch 5 (2026-12-28, more places for a Silt job to end: `also` on a target).
+ * The Night Market says d too since 2026-12-30: its arcade and its clinic are batch 4, and work there from then on has a dressing of its own (`dress`).
  */
 export const MAPS = 'c';
 /** The letter for work in a district: its own plot's batch where that is newer, so no other district's ids (nor the rolls seeded by them) change. */
@@ -1664,5 +1667,5 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   const batch = batchOf(jobId), stirred = roof || road || batch > 1;
   const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
   const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId, batch), 't'));
-  return plot.since || (plot === NIGHT_MARKET && batch >= 4) ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
+  return plot.since || (plot === NIGHT_MARKET && batch >= 4) ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js), and the Night Market's newer ones
 }

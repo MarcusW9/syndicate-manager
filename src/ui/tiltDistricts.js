@@ -133,14 +133,14 @@ const market = {
     // the arcade: hoops of light over the walkway, and carp made of light swimming through them
     const hoops = lines.filter((s) => s.cls === 'sp-neon' && s.x2 - s.x1 > 40);
     hoops.forEach((s, i) => { const k = [VIOLET, CYAN, HOT][i % 3], y = s.y1; put('hoop', { x: s.x1, y: y - 1, w: s.x2 - s.x1, h: 1 }, 42, MN.hoop(s.x1, s.x2, y, 43, k) + (i === 1 ? MN.koi(184, y - 35, 0.9, 1, WARM) + MN.koi(212, y - 30, 0.7, -1, PALE) : ''), { fades: false, through: true, shade: 0, low: y - 24 }); light((s.x1 + s.x2) / 2, y, 36, 7, k, 0.55); });
-    if (site.parts.target === 'chrome-clinic') { put('eye', { x: 98, y: 67, w: 28, h: 1 }, 38, MN.eyeSign(107, 36), { up: 6, fades: true, shade: 0, low: 46 }); light(108, 70, 24, 9, TEAL, 0.6); }
+    if (site.parts.target === 'chrome-clinic') { put('eye', { x: 98, y: 67, w: 28, h: 1 }, 38, MN.eyeSign(107, 41), { up: 1, fades: true, shade: 0, low: 51 }); light(108, 70, 24, 9, TEAL, 0.6); }
     // the way in: two red posts and a board of light over people's heads
     const posts = lines.filter((s) => s.cls === 'sp-gatepost');
     if (posts.length === 2) { const [a, c] = posts, yb = Math.max(a.y1, a.y2), t = yb - 38, m = (a.x1 + c.x1) / 2;
       for (const p of posts) put('gatepost', { x: p.x1 - 1.6, y: yb - 3, w: 3.2, h: 3 }, 32, box(p.x1 - 1.6, yb - 3, 3.2, 3, 32, '#c9404a', '#8a2436', '#ff8098') + R(p.x1 - 2.2, yb - 3, 4.4, 3, '#3a2c10'), { fades: false, through: true, shade: 12 });
       put('gate', { x: a.x1 - 6, y: yb - 1, w: c.x1 - a.x1 + 12, h: 1 }, 32, P(`M${a.x1 - 8} ${t + 1}Q${m} ${t + 4} ${c.x1 + 8} ${t + 1}l-2.4 -5Q${m} ${t - 2} ${a.x1 - 5.6} ${t - 4}Z`, '#1f6a5a') + L(`M${a.x1 - 8} ${t + 1}Q${m} ${t + 4} ${c.x1 + 8} ${t + 1}`, '#7fd8b0', 0.9) + R(a.x1 - 1, t + 4, c.x1 - a.x1 + 2, 9, '#1a0c16') + L(`M${m - 9} ${t + 6}h5v5h-5ZM${m - 6.5} ${t + 5.4}v6.6M${m - 1.6} ${t + 6}h5M${m + 0.9} ${t + 5.4}v6.4M${m - 1.6} ${t + 9}h5M${m + 6} ${t + 6}l4 6M${m + 10} ${t + 6}l-4 6M${m + 5.4} ${t + 8.6}h5.2`, WARM, 0.9) + E(a.x1 + 1, t + 16.6, 2.4, 2.8, HOT) + E(c.x1 - 1, t + 16.6, 2.4, 2.8, HOT) + E(a.x1 + 1, t + 16.6, 1, 2.6, PINK) + E(c.x1 - 1, t + 16.6, 1, 2.6, PINK), { up: 10, low: t + 20, shade: 0, fades: true });
       light(m, yb, 24, 9, HOT, 0.7); }
-    return { perch: [px, feet - FEET], raise: { FOOTBRIDGE: { x: x2 + 6, y: f - 10 }, CLINIC: { x: 95, y: 53 } } };
+    return { perch: [px, feet - FEET], raise: { FOOTBRIDGE: { x: x2 + 6, y: f - 10 }, CLINIC: { x: 93, y: 27 } } };
   },
   /** The strings over the food court are lamps, not washing. */
   strings: (a, b, z, r) => lanterns(a[0], a[1] - z, b[0], b[1] - z, 4, r),
