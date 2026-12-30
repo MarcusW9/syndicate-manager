@@ -3,7 +3,7 @@
 // A journey to the Nines crosses a block three floors high. The way is a pure function of the save's seed, the journey and the turnings taken,
 // so it is the same every time it is looked at and nothing of it is saved but `e.turns`. Each day has a stretch of its own and stops at its end;
 // the big fight's day stops in the yard, and once that is won they leave over the roofs. Some days start at a crossing: the player may say which
-// turning (`chooseTurn`) while they stand there, and otherwise they pick one. It changes the way they go and nothing else.
+// turning (`chooseTurn`) while they stand there, and otherwise they pick one. A gang or a neighbour may be down the one they would pick (core/ninesMood.js).
 //
 // Everything is in bays (columns `BAY` wide) and floors (0 the ground, 1 the workshops, 2 the flats, 3 the roof). The yard is always on floor 1.
 
@@ -92,19 +92,23 @@ export function mazeOf(seed, e, day, { out = false } = {}) {
 
 /** The turning they take by themselves. */
 function own(L, d, s, c0) { const all = turnings(L, s, c0); return all[Math.floor(L.roll('own', d) * all.length)].id; }
-/** What a day starts with: a crossing ({ options, taken, dead, chosen }), or null where there is only one way. */
+/** What a day starts with: a crossing ({ options, own: the one they pick by themselves, taken, dead, chosen }), or null where there is only one way. */
 function crossingAt(L, e, d, s, c0) {
   if (d < 2 || d >= L.days || L.roll('cross', d) >= 0.7) return null;
   const options = turnings(L, s, c0), said = e.turns?.[d];
   const chosen = options.some((o) => o.id === said);
-  return { options, taken: chosen ? said : own(L, d, s, c0), chosen, dead: s < 2 && L.roll('dead', d) < 0.3 };
+  const mine = own(L, d, s, c0);
+  return { options, own: mine, taken: chosen ? said : mine, chosen, dead: s < 2 && L.roll('dead', d) < 0.3 };
 }
+
+/** The crossing a day starts at, or null. */
+export const crossingOn = (seed, e, day) => mazeOf(seed, e, day).stops.find((x) => x.day === day)?.crossing ?? null;
 
 /** The crossing they stand at tonight, for tomorrow: { day, options, chosen: id or null }, or null. */
 export function crossingAhead(state, e) {
   if (!inMaze(e) || e.waiting) return null;
   const d = state.day - e.startDay + 1;
-  const { crossing } = mazeOf(state.seed, e, d).stops.find((x) => x.day === d) ?? {};
+  const crossing = crossingOn(state.seed, e, d);
   return crossing ? { day: d, options: crossing.options, chosen: crossing.chosen ? crossing.taken : null } : null;
 }
 

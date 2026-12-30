@@ -179,7 +179,7 @@ export function renderSettings() {
       </div>
       <div class="riskcard">
         <p>Today: <strong>${getPref('today-classic') ? 'classic inbox' : getPref('today-desk') ? 'the desk' : 'the dispatcher'}</strong></p>
-        <p class="muted small">The dispatcher highlights what needs an answer and lists unread reports separately. It shows the week in a row and your crews on the map. The desk shows the same as cards with a news log. The classic inbox lists every message as mail. This only changes how Today looks, and is kept on this device, not in the save.</p>
+        <p class="muted small">The dispatcher highlights what needs an answer and lists unread reports separately. It also shows your crews on the map. The desk shows what needs an answer and the jobs on the board as cards, with your week, your roster and a news log. The classic inbox lists every message as mail. This only changes how Today looks, and is kept on this device, not in the save.</p>
         ${lookChoices('today')}
       </div>
       <div class="riskcard">

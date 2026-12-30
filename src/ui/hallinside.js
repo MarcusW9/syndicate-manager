@@ -84,7 +84,7 @@ export function buildingPanel(state, district, part, pick) {
   const why = (c) => `<span class="tx-why"><span aria-hidden="true">▲ </span>${esc(c.reason)}</span>`;
   if (pick === 'floor') {
     const c = canAddFloor(state, district, part);
-    return `<p class="tx-intro">${esc(floorName(floorsOf(hall, part) + floorUp(district, part)))} on ${esc(name.replace(/^The /, 'the '))}: two more rooms, no more rent.</p>
+    return `<p class="tx-intro">${esc(floorName(floorsOf(hall, part) + floorUp(district, part)))} on ${esc(name.replace(/^The /, 'the '))}: two more rooms, and the rent stays the same.</p>
       <div class="hi-act">${c.ok ? `<button class="tx-btn" data-action="floor-add" data-id="${esc(part)}">Add a floor · ${esc(money(ROOMS.floorCost))}</button>` : why(c)}</div>`;
   }
   if (!pick) {
