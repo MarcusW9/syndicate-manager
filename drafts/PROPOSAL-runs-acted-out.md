@@ -1,6 +1,6 @@
 # Proposal: runs you watch, not just read (2026-12-28)
 
-**Step 1 is built (2026-12-28; owner: "Yes go with your step 1"), on the seven tower jobs. Steps 2 to 4 are not decided.** Mockup: `docs/mockups/2026-12-28-run-acted-out/`.
+**Step 1 is built (2026-12-28; owner: "Yes go with your step 1"), on the seven tower jobs, and on the streets and roofs of the Docks and Old Town (2026-12-29). Steps 2 to 4 are not decided.** Mockup: `docs/mockups/2026-12-28-run-acted-out/`.
 
 The owner: "Is there any way in which we might improve the runs so that they look more visually impressive? Right now, they are just stops on a map where you just move back and forth… Also, it's just dice rolls. I still like the idea of it being generally quite idle and quite just management."
 
