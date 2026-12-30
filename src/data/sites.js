@@ -24,7 +24,7 @@ const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
 
 /** Cover drawn as what it is, told by its colour (ui/tiltStreet.js; the last two in ui/siteart.js too): bamboo scaffolding, an incense burner, cars waiting to be shipped, a bundle of steel pipe. */
-export const BAMBOO = '#4a3c1c', BURNER = '#4a2a1c', PARKED = ['#2f4a63', '#6a2f3a', '#4c5666'], PIPE = '#4d4a46';
+export const BAMBOO = '#4a3c1c', BURNER = '#4a2a1c', PARKED = ['#2f4a63', '#6a2f3a', '#4c5666'], PIPE = '#4d4a46', CLAW = '#3a2450';
 
 const ROAD = [
   { t: 'rect', cls: 'sp-road', x: 0, y: 212, w: 360, h: 28 },
@@ -138,6 +138,18 @@ const NIGHT_MARKET = {
       ],
       labels: [{ x: 178, y: 190, text: 'SIDE LANE' }, { x: 292, y: 236, text: 'VAN' }],
     },
+    {
+      id: 'glow-arcade', added: 4, aria: 'the van down the road and the Glow Street arcade, a walkway under hoops of light between claw machines',
+      van: [250, 224], in: [[250, 224], [198, 224], [198, 196]], inside: [[198, 196], [198, 188], [250, 188], [250, 138], [180, 138]],
+      views: { in: [102, 112, 192, 128], inside: [90, 40, 270, 180] },
+      posts: { in: [218, 184], inside: [140, 138] },
+      shapes: [
+        ...[190, 200, 210].map((y) => ({ t: 'line', cls: 'sp-neon', x1: 170, y1: y, x2: 226, y2: y })),
+        { t: 'rect', cls: 'sp-cover', x: 173, y: 197, w: 13, h: 10, fill: CLAW },
+        { t: 'rect', cls: 'sp-cover', x: 211, y: 197, w: 13, h: 10, fill: CLAW },
+      ],
+      labels: [{ x: 118, y: 206, text: 'GLOW ARCADE' }, { x: 272, y: 236, text: 'VAN' }],
+    },
   ],
   covers: [
     {
@@ -249,6 +261,21 @@ const NIGHT_MARKET = {
         { t: 'rect', cls: 'sp-desk', x: 298, y: 190, w: 20, h: 8 },
       ],
       labels: [{ x: 290, y: 152, text: 'PAWN SHOP', hi: true }],
+    },
+    {
+      id: 'chrome-clinic', added: 4, aria: 'a back-alley implant clinic under the footbridge',
+      point: [174, 52], path: [[180, 138], [103, 138], [103, 78], [103, 52], [174, 52]], view: [84, 20, 180, 120],
+      post: [112, 110],
+      rifle: [[196, 26], [236, 72], [122, 72], [16, 80], [16, 198], [262, 198], [262, 40]],
+      shapes: [
+        { t: 'rect', cls: 'sp-building', x: 126, y: 36, w: 106, h: 32 },
+        { t: 'rect', cls: 'sp-door', x: 123, y: 46, w: 5, h: 12 },
+        { t: 'rect', cls: 'sp-room', x: 182, y: 40, w: 46, h: 24 },
+        { t: 'rect', cls: 'sp-sign', x: 140, y: 70, w: 30, h: 4, fill: '#3de8d8' },
+        { t: 'rect', cls: 'sp-desk', x: 142, y: 40, w: 22, h: 7 },
+        { t: 'rect', cls: 'sp-desk', x: 194, y: 45, w: 18, h: 10 },
+      ],
+      labels: [{ x: 146, y: 62, text: 'CLINIC', hi: true }],
     },
   ],
 };
@@ -1603,7 +1630,7 @@ const stir = (h) => { let v = Math.imul(h ^ (h >>> 16), 0x85ebca6b); v = Math.im
 export const MAPS = 'c';
 /** The letter for work in a district: its own plot's batch where that is newer, so no other district's ids (nor the rolls seeded by them) change. */
 export const mapsFor = (district, { lead = false } = {}) => {
-  const plot = PLOTS[district], late = [plot?.since ?? 1, ...(lead ? [] : (plot?.targets ?? []).flatMap((t) => Object.values(t.also ?? {})))]; // a story's first job (lead) ends where its story says
+  const plot = PLOTS[district], late = [plot?.since ?? 1, ...[...(plot?.approaches ?? []), ...(plot?.covers ?? []), ...(plot?.targets ?? [])].map((p) => p.added ?? 1), ...(lead ? [] : (plot?.targets ?? []).flatMap((t) => Object.values(t.also ?? {})))]; // a story's first job (lead) ends where its story says
   return String.fromCharCode(96 + Math.max(MAPS.charCodeAt(0) - 96, ...late));
 };
 const NEW_MAPS = /^(?:job-\d+|x\d+)([b-e])(?=[-:]|$)/;
@@ -1637,5 +1664,5 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
   const batch = batchOf(jobId), stirred = roof || road || batch > 1;
   const pick = (all, salt) => { const h = hash(`${jobId}:${salt}`), list = all.filter((p) => (p.added ?? 1) <= batch); return list[(stirred ? stir(h) : h) % list.length]; };
   const site = assemble(plot, pick(plot.approaches, 'a'), pick(plot.covers, 'c'), pick(road ? plot.targets : targetsFor(plot, templateId, batch), 't'));
-  return plot.since ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
+  return plot.since || (plot === NIGHT_MARKET && batch >= 4) ? { ...site, dress: 1 + (stir(hash(`${jobId}:dress`)) % 9973) } : site; // the Silt's pictures differ from job to job too (ui/tiltSilt.js)
 }
