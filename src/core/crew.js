@@ -408,6 +408,14 @@ export function wound(op, incoming, { cap = null, days = 0 } = {}) {
   return injury;
 }
 
+/** Pushing on with someone untreated, on Story (owner, 2026-12-30): nobody dies there, so it costs this many more days in bed. */
+export const PUSHED_DAYS = 7;
+/** Someone pushed on for (am.untreated) comes home alive. On Story, finishing the job first makes the wound take longer; pulling out never does. */
+export function pullThrough(state, op) {
+  setInjury(op, 'serious');
+  if (state.difficulty === 'story' && !state.activeMission?.aborted) op.condition.injuryDays += PUSHED_DAYS;
+}
+
 export function setInjury(op, injury) {
   op.condition.injury = injury;
   delete op.condition.patched;

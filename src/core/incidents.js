@@ -8,7 +8,7 @@
 
 import { INCIDENTS, ZONES, ZONE_POOLS, OFF_APPROACH, ALERT_MAX, ALERT_FIGHT } from '../data/incidents.js';
 import { DISTRICT_INCIDENTS } from '../data/districtIncidents.js';
-import { crewRoll, effectiveStat, INJURY_DAYS } from './crew.js';
+import { crewRoll, effectiveStat, INJURY_DAYS, PUSHED_DAYS } from './crew.js';
 import { successChance, rollTarget } from './risk.js';
 import { overwatchKit, baseKit } from './gear.js';
 import { BATTLE } from '../data/battle.js';
@@ -134,7 +134,7 @@ export function decisionChoices(pending, { patient = null, standby = null, raid 
       ...(standby ? [{ id: 'rescue', label: `Send ${standby.handle} in to get ${who} out`, cost: `${standby.handle} drags ${who} clear and takes their place in the fight.` }] : []),
       // The middle way (2026-12-15, owner: "not guaranteed to pull back"): a fight-2 crew with someone still standing drags them into cover and fights on one short.
       ...(engine2 && canClear ? [{ id: 'clear', label: `Get ${who} clear and fight on`, cost: `${who} is dragged into cover, out of danger, and sits out the rest of the job. The rest fight on one short.` }] : []),
-      { id: 'fight', label: `Keep fighting with ${who} down`, cost: story ? `${who} will live, but needs ${INJURY_DAYS.serious} days to heal.` : `${who} could die unless someone stabilises them in time.`, push: true },
+      { id: 'fight', label: `Keep fighting with ${who} down`, cost: story ? `${who} will live, but needs ${INJURY_DAYS.serious + PUSHED_DAYS} days to heal unless someone stabilises them in time.` : `${who} could die unless someone stabilises them in time.`, push: true },
     ]);
   }
   if (pending.kind === 'standoff') {
