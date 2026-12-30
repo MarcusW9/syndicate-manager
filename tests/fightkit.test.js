@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { kitOf, lookOf, wornOf } from '../src/ui/fightkit.js';
 import { createNewGame } from '../src/core/state.js';
 import { loadoutOf } from '../src/core/gear.js';
+import { helpersFor } from '../src/core/ninesMood.js';
 import { fightsClose } from '../src/core/fight.js';
 import { GEAR } from '../src/data/gear.js';
 
@@ -67,4 +68,11 @@ test('a rival on a roof is drawn from their card alone: no gear, no condition on
     const w = wornOf({ id: c.id, name: c.name, role: c.role }, { kit: true, drone: false });
     assert.equal(!!w.wrist, c.role === 'tech');
   }
+});
+
+test('the neighbours who fight beside them in the Nines can be drawn on both screens', () => {
+  const seen = new Map();
+  for (let n = 0; n < 60; n++) for (const o of helpersFor(n, { id: `trip-${n}`, startDay: 1 })) seen.set(o.id, o);
+  assert.ok(seen.size > 1);
+  for (const o of seen.values()) { assert.doesNotThrow(() => { kitOf(o); lookOf(o); wornOf(o, { kit: true }); }, o.id); }
 });

@@ -7,9 +7,13 @@
 //
 // It is open from the first day, as the journey there is (data/expeditions.js EXPEDITION_PLACES; owner, 2026-12-29). Auntie Fung's message only points it out.
 //
-// `state.nines` = { asked, crewIds, log, grew, owed }. Randomness: hashRng from the seed and the day.
+// `mood` is how the Nines feels about the player (core/ninesMood.js): it drifts to the middle every day, and a good day here lifts it.
+//
+// `state.nines` = { asked, crewIds, log, grew, owed, mood }. Randomness: hashRng from the seed and the day.
 
 import { WATCH, WATCH_LINES, WATCH_MAIL } from '../data/ninesWatch.js';
+import { MOOD } from '../data/ninesMood.js';
+import { drifted, feel, moodOf } from './ninesMood.js';
 import { hashRng, d20, pick } from './rng.js';
 import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
@@ -22,7 +26,7 @@ import { typeAt } from './loot.js';
 import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
 
-export const newNines = () => ({ asked: false, crewIds: [], log: [], grew: [], owed: 0 });
+export const newNines = () => ({ asked: false, crewIds: [], log: [], grew: [], owed: 0, mood: 0 });
 export const ninesOf = (state) => state.nines ?? newNines();
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 /** A piece of gear, mid-sentence: "a pistol", "some reflex wiring". */
@@ -62,6 +66,7 @@ function hold(state) { for (const op of crewThere(state)) op.condition.awayUntil
 export function tickNines(state) {
   const n = (state.nines ??= newNines());
   if (!n.asked && state.day >= WATCH.asks) { n.asked = true; if (!n.crewIds.length) ask(state); } // no need once somebody is there
+  n.mood = drifted(moodOf(state));
   n.crewIds = crewThere(state).map((o) => o.id);
   const crew = crewThere(state);
   if (crew.length) playDay(state, n, crew);
@@ -89,6 +94,7 @@ function playDay(state, n, crew) {
     return;
   }
   if (die + roll.value < 10 + WATCH.difficulty) { write('plain', WATCH_LINES.bad); return; }
+  feel(state, MOOD.watch);
   if (rng() < WATCH.findChance) {
     const item = makeItem(state, typeAt('standard', rng()), 'standard');
     item.unseen = true;

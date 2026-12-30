@@ -2,7 +2,7 @@
 // (renewal, a rival's offer, retirement, a specialisation, a raid warning or call, the heat notice).
 import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
-import { expeditionById, fightRead, nextFight } from '../core/expeditions.js';
+import { edgeOf, expeditionById, feelsAt, fightRead, nextFight } from '../core/expeditions.js';
 import { inMaze } from '../core/ninesMaze.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
@@ -20,7 +20,7 @@ import { tierTag, perkList, apexHistory, spoilsCard, spoilsStrip } from './gear.
 import { badgeGlyph, badgeName, badgeColour } from './badges.js';
 import { TIERS } from '../data/gear.js';
 import { raidFacts, raidWhen } from './raidcards.js';
-import { esc, face, districtName, andList, hallLabel } from './shared.js';
+import { esc, face, districtName, andList, hallLabel, riskWord } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
 import { peopleOf, readyFor, roofChance, oddsInTen, duelFor, GO } from '../core/feuds.js';
 import { weaponItemOf } from '../core/battle.js';
@@ -616,7 +616,7 @@ function renderContractCall(m) {
         }).join('')}</ul><p class="muted small">Whoever goes is out today: no job for them. They go home after the fight.</p>` : '<p class="muted small">Nobody free to send.</p>'}
       </div>
       ${choiceCard({ key: m.id, art: faceArt([...ours, ...help.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean)]), faces: true,
-        cap: andList(ours.map((o) => o.handle)), sub: `${ours.length + help.length} of ours against ${them} · ${risk} risk`, when: 'They wait for you',
+        cap: andList(ours.map((o) => o.handle)), sub: `${ours.length + help.length} of ours against ${them} · ${riskWord(risk)} risk`, when: 'They wait for you',
         rows: fightRows(m, { title: 'Give it up', line: 'Everyone comes home unhurt, and we keep the pay so far.', cost: `Trust ${CONTRACT.trust.gaveUp}`, label: 'Give it up and come home' }),
         foot: 'In the fight, a crew on cautious or steady orders never loses anyone without asking you.' })}`;
 }
@@ -634,12 +634,12 @@ function renderExpeditionCall(m) {
   const out = all.filter((o) => !ours.includes(o));
   const hurt = ours.filter((o) => o.condition.injury === 'light');
   const carry = [e.haul.cash ? money(e.haul.cash) : '', e.haul.items.length ? `${e.haul.items.length} ${e.haul.items.length > 1 ? 'pieces' : 'piece'} of gear` : ''].filter(Boolean).join(' and ');
-  const { risk } = fightRead(state, e, fight, e.edge, e.crewIds);
+  const { risk } = fightRead(state, e, fight, edgeOf(state, e, fight), e.crewIds);
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
-  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length} against ${m.payload.enemies} · ${risk} risk`,
+  return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length}${feelsAt(state, e, fight) === 'side' ? ' of yours and 2 neighbours' : ''} against ${m.payload.enemies} · ${riskWord(risk)} risk`,
     when: 'Until you carry on',
     rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) ? 'They fight on steady orders, and you see it from the side.' : undefined),
-    foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they lose half of the ${carry}, and go home without it.` : ' If they are driven off, they go home without it.'}` });
+    foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they go home without it and lose up to half of the ${carry} they are carrying.` : ' If they are driven off, they go home without it.'}` });
 }
 
 function renderRetirement(m) {

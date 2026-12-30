@@ -1,7 +1,7 @@
 // Capture (2026-12-29, the big fight in the Nines from the side; ui/journey.js toYard, ui/ninesMaze.js): the call in the yard, "Let them fight it"
 // tapped, the fight as it plays, and how it ends, for a crew that wins and one that is driven off, on a phone (390x844), on its side (844x390) and
 // on a wide screen. Says so if a page throws, scrolls sideways, a button is under 44px, or the end never comes.
-// Run: node scripts/capture-nines-yard.mjs <out dir>
+// Run: node scripts/capture-nines-yard.mjs <out dir> [mood]
 import { createNewGame } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { sendExpedition, expeditionById } from '../src/core/expeditions.js';
@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
-const [out] = process.argv.slice(2);
+const [out, mood] = process.argv.slice(2); // mood: 9 brings the two neighbours down
 mkdirSync(out, { recursive: true });
 /** A crew standing in the yard, whose fight goes the way asked for. */
 function yard(won) {
@@ -18,7 +18,7 @@ function yard(won) {
     const start = createNewGame({ seed, startCrew: 'fresh' });
     let s = sendExpedition(start, { goal: 'cash', district: 'oldTown', place: 'nines', crewIds: start.crew.slice(0, 3).map((o) => o.id) });
     const id = s.expeditions.active[0].id;
-    while (expeditionById(s, id) && !expeditionById(s, id).waiting) s = advanceDay(s);
+    while (expeditionById(s, id) && !expeditionById(s, id).waiting) { if (mood) s.nines.mood = Number(mood); s = advanceDay(s); }
     const call = s.inbox.find((m) => m.kind === 'expedition' && !m.resolved);
     if (call && !!expeditionById(resolveDecision(s, call.id, 'auto'), id) === won) return s;
   }

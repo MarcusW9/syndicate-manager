@@ -38,5 +38,5 @@ export const WATCH_LINES = {
 /** Auntie Fung's one message. */
 export const WATCH_MAIL = {
   subject: 'Auntie Fung: the Nines needs somebody on the stairs',
-  body: 'Auntie Fung pours the tea first. The Silver Fan\'s loan collectors wait on the stairs of the Nines, a walled block in Old Town, and charge everyone who passes. If her Brass Anchor steps in, it starts a war. A small tong like yours is only neighbours helping out. Leave one or two runners there to keep the stairs clear.',
+  body: 'Auntie Fung pours the tea first. The Silver Fan\'s collectors wait on the stairs of the Nines, a walled block in Old Town, and charge everyone who passes. If her Brass Anchor steps in, it starts a war, but a small tong like yours is only neighbours helping out. Leave one or two runners there to keep the stairs clear.',
 };

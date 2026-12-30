@@ -10,6 +10,7 @@
 
 import { BAYS, MAZE_PLACES } from '../data/ninesMaze.js';
 import { BAY as W, mazeOf, spotOn, placeAt } from '../core/ninesMaze.js';
+import { helpersFor, moodWord, neighbour as local, shopTalk } from '../core/ninesMood.js';
 import { nextFight } from '../core/expeditions.js';
 import { markDays } from '../core/advlog.js';
 import { hash, hashRng } from '../core/rng.js';
@@ -22,6 +23,8 @@ import { state } from './view.js';
 const H = 290, ST = 350, DEEP = 170, ROOM = 230, WELL = 600, SLOPE = Math.atan2(ST, W) * 180 / Math.PI, LONG = Math.round(Math.hypot(W, ST));
 const at = (x, y, z, r = '') => `translate3d(${x}px,${y}px,${z}px) ${r}`, FLAT = 'rotateX(90deg)', SIDE = 'rotateY(-90deg)';
 const NO = Object.fromEntries(BAYS.map((b, i) => [b.id, i]));
+const SHUT = { against: 0.75, stranger: 0.16, side: 0 }; // how many shops have their shutters down, by how the Nines feels
+const TALK_S = 2.6, TALK_GAP = 0.4; // how long a line said in passing stays up, and the quiet after it
 const PACE = 290, FOLK = 25; // how fast they run, and how many neighbours are drawn (`who<n>l`, `who<n>r`)
 
 let pics = null; // the pictures, asked for once
@@ -38,11 +41,12 @@ export function playMaze(e, { show, again, key, over, gone }) {
   const today = Math.max(0, state.day - e.startDay), still = calm(), waiting = e.waiting ? nextFight(e) : null;
   const home = !nextFight(e) && !show, M = mazeOf(state.seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), { out: home });
   const stop = show ? M.stops[Math.min(show.day, M.stops.length - 1)] : M.stops.at(-1), seen = `${e.id}|${stop.day}`;
+  const feels = moodWord(state);
   const roll = (...k) => hashRng('nines-look', state.seed, e.id, ...k)();
 
   const box = document.createElement('div'); box.className = 'jny__stage nz'; box.setAttribute('role', 'group');
-  box.innerHTML = `<div class="nz__sky nz-sky"></div><div class="nz__world" aria-hidden="true"></div><svg class="jny__fx" aria-hidden="true"></svg><div class="jny__say" aria-hidden="true"></div><span class="nz__where"></span><button class="btn jny__skip nz__skip" hidden>Skip</button><button class="btn nz__far" aria-pressed="false">Zoom out</button>`;
-  const $ = (q) => box.querySelector(q), world = $('.nz__world'), sky = $('.nz__sky'), fx = $('.jny__fx'), word = $('.jny__say'), where = $('.nz__where'), skip = $('.nz__skip'), far = $('.nz__far');
+  box.innerHTML = `<div class="nz__sky nz-sky"></div><div class="nz__world" aria-hidden="true"></div><svg class="jny__fx" aria-hidden="true"></svg><div class="jny__say" aria-hidden="true"></div><span class="nz__talk is-${feels}" hidden></span><span class="nz__where"></span><button class="btn jny__skip nz__skip" hidden>Skip</button><button class="btn nz__far" aria-pressed="false">Zoom out</button>`;
+  const $ = (q) => box.querySelector(q), world = $('.nz__world'), sky = $('.nz__sky'), fx = $('.jny__fx'), word = $('.jny__say'), where = $('.nz__where'), bubble = $('.nz__talk'), skip = $('.nz__skip'), far = $('.nz__far');
 
   // ---- the block
   const units = [], slabs = [];
@@ -91,10 +95,17 @@ export function playMaze(e, { show, again, key, over, gone }) {
       (b.who ?? []).forEach(([x, dir], n) => add(u, `who${neighbour(c, s, n)}${dir > 0 ? 'r' : 'l'}`, 200, 220, at(x - 100, -216, -DEEP - 128)));
       add(u, `set${i}`, W, H, at(0, -H, -DEEP - 95)); for (const q of [62, 378]) add(u, '#26222c', 26, 218, at(q, -218, -DEEP - 26, SIDE));
     }
-    add(u, `facade${i}`, W, H, at(0, -H, -DEEP)); if (!b.solid && roll(c, s, 'shut') < 0.16) add(u, 'shutter', 316, 218, at(62, -218, -DEEP + 1));
+    add(u, `facade${i}`, W, H, at(0, -H, -DEEP)); if (!b.solid && roll(c, s, 'shut') < SHUT[feels]) add(u, 'shutter', 316, 218, at(62, -218, -DEEP + 1));
     add(u, `floor${i}`, W + 1, DEEP, at(0, 0, -DEEP, FLAT)); add(u, `ceil${i}`, W + 1, DEEP, at(0, -H, -DEEP, FLAT));
     if (b.solid && roll(c, s, 'by') < 0.6) add(u, `who${neighbour(c, s, 'by')}${c % 2 ? 'l' : 'r'}`, 200, 220, at(30, -215, -150));
     for (const d of [-1, 1]) add(u, `sign${i}`, 66, b.sign, at(0, -H + 34, d < 0 ? -DEEP : -DEEP + 66, `rotateY(${d * 90}deg)`), { side: d });
+  }
+  /** Whoever could speak up in a bay: { x, z, room }, or null: a shop that is open (or shut on purpose), or somebody standing in the hall. */
+  function speaker(c, s) {
+    const k = kindAt(c, s), b = BAYS[NO[k]];
+    if (!b) return null;
+    if (b.solid) return roll(c, s, 'by') < 0.6 ? { x: 130, z: -150, room: k } : null;
+    return b.who?.length && (feels === 'against' || roll(c, s, 'shut') >= SHUT[feels]) ? { x: b.who[0][0], z: -DEEP, room: k } : null;
   }
   function flight(c, s, down) {
     const x = c * W, y = -s * ST;
@@ -138,7 +149,7 @@ export function playMaze(e, { show, again, key, over, gone }) {
     return -(w.s + (w.to - w.s) * Math.max(0, Math.min(1, (x - c * W) / W))) * ST;
   }
   const height = (p) => (p.on == null ? ground(p.x) : -p.on * ST);
-  let clock = 0, travel = 0, meetK = 0, wide = 0, wideTo = 0, cx = 0, cy = 0, face = 1, view = null, raised = 0, waits = [], shots = [], folk = [], mode = 'go', moving = false, talk = false;
+  let clock = 0, travel = 0, meetK = 0, wide = 0, wideTo = 0, cx = 0, cy = 0, face = 1, view = null, raised = 0, waits = [], shots = [], folk = [], mode = 'go', moving = false, talk = false, said = null, quiet = 0, passed = '';
   const after = (s, fn) => waits.push({ at: clock + s, fn });
   function raise(op, held, art, deep, dir) {
     const el = document.createElement('div'), body = document.createElement('div'), sh = document.createElement('i'); el.className = 'nz__at'; sh.className = 'nz__shade'; body.className = 'rd-fig'; el.append(body); world.append(sh, el);
@@ -159,6 +170,8 @@ export function playMaze(e, { show, again, key, over, gone }) {
     Object.assign(f, { foe: true, kind, place0: place, wx: meetK > 0.3 ? slot + 520 : slot, go: slot, ...(kind === 'whiteFan' || kind === 'redPole' ? { big: 1.2 } : {}) });
     folk.push(f); aim(f); return f;
   }
+  /** Neighbours who have come down to the big fight, behind the runners. */
+  const pals = (list) => list.map((op, n) => { const f = raise(op, ...armed(op), [-150, -24][n % 2], 1); Object.assign(f, { op, pal: true, wx: spotOn(M, stop.to).x - (small() ? [92, 128] : [120, 180])[n % 2] }); folk.push(f); aim(f); return f; });
   const aim = (f) => { if (f.hold) f.pose({ gx: f.hold.aim[0], gy: f.hold.aim[1], ga: f.hold.aim[2], rr: 5, legN: 34, legNk: 30, legF: -30, legFk: 12, head: 2 }, 300); };
   const chest = (f) => [f.wx, f.wy - 78, f.deep], muzzle = (f) => { const m = f.at(f.muz); return [f.wx + m[0] - f.x, f.wy + m[1] - f.y, f.deep]; };
   const drop = (f) => { f.out = true; f.clip = null; f.pose(LYING, 120); f.el.classList.add('is-shut'); };
@@ -172,26 +185,43 @@ export function playMaze(e, { show, again, key, over, gone }) {
     a.act([[0, { gx: a.hold.aim[0] - 8, ga: a.hold.aim[2] - 12, rr: 0 }, 1400]], 0.08); hear(SOUND[a.held] ?? 'pistol', a, theirs); land();
   }
 
+  // ---- what the neighbours say as they come by: one line at a time, over whoever says it
+  function chat(c, s, stays) {
+    const who = speaker(c, s), t = who && shopTalk(state.seed, e, c, s, who.room, feels);
+    if (!t) return;
+    said = { x: c * W + who.x, y: -s * ST - 222, z: who.z, until: stays ? Infinity : clock + TALK_S }; quiet = said.until + TALK_GAP;
+    bubble.textContent = t; bubble.hidden = false;
+  }
+  const hush = () => { said = null; bubble.hidden = true; };
+  /** Running past: whoever is in the next bay. The bay they stop in keeps its words for when they are there. */
+  function passing() {
+    const p = spotOn(M, travel + 90), c = Math.floor(p.x / W), w = M.way[c], id = `${c}|${w?.s}`;
+    if (id === passed || p.on != null || w?.t !== 'flat' || w.s > 2 || c === Math.floor(spotOn(M, stop.to).x / W) || clock < quiet) return;
+    passed = id; chat(c, w.s);
+  }
+  /** Where they stop for the night somebody's words stay up, unless the day brought a visitor. */
+  function evening() { const c = Math.floor(spotOn(M, travel).x / W), w = M.way[c]; if (!talk && w?.t === 'flat' && w.s < 3) chat(c, w.s, true); }
+
   // ---- a day: the run, and what is at the end of it
   function arrive() {
-    travel = stop.to; mode = 'stand'; ran.add(seen); lift = M.lift ? 1 : 0;
+    travel = stop.to; mode = 'stand'; ran.add(seen); hush(); lift = M.lift ? 1 : 0;
     if (show) { if (still) return finish(); return fight(); }
-    if (waiting) { mode = 'meet'; waiting.waves[0].slice(0, 4).forEach((kind, n) => addFoe(kind, n)); for (const f of crew) aim(f); }
+    if (waiting) { mode = 'meet'; waiting.waves[0].slice(0, 4).forEach((kind, n) => addFoe(kind, n)); for (const f of crew) aim(f); if (e.feels === 'side') pals(helpersFor(state.seed, e)); }
     else if (home) for (const f of crew) f.pose(CASUAL);
-    else brought();
+    else { brought(); evening(); }
     ui();
   }
   /** What the day brought, in a word, with somebody to tell them if it was good. */
   function brought() {
     const l = e.log.findLast((x) => x.day === today && !x.fight), [m] = l ? markDays([l], 'trip') : [];
-    if (!m || l.day < 2 || l.quiet || e.fights.some((f) => f.day === today)) return;
+    if (!m || l.day < 2 || l.quiet || e.fights.some((f) => f.day === today && !f.past)) return;
     if (m.mark === 'lead') { const f = raise(person(`npc-${e.id}-${l.day}`, 'npc'), 'fists', '', -120, -1); f.wx = spotOn(M, travel).x + (small() ? 215 : 260); f.pose(CASUAL); folk.push(f); talk = true; }
     say(m.word.replace(/ \d+$/, ''), m.mark === 'lead' ? '#3de8d8' : '#e9ecf1');
   }
   function fight() {
-    mode = 'meet'; const ours = show.replay.crew.map((id) => crew.find((f) => f.op.id === id) ?? null);
+    mode = 'meet'; const came = pals(show.replay.crew.map(local).filter(Boolean)), ours = show.replay.crew.map((id) => [...crew, ...came].find((f) => f.op.id === id) ?? null);
     for (const f of crew) if (ours.includes(f)) aim(f); else f.back = true; // too badly hurt to stand in it
-    after(playRounds(show.replay, ours, { long: show.last ? 14 : 8, after, attack, drop, aim, from: 1.1, add: addFoe, flee: (f) => { f.fled = true; f.base = null; } }), finish);
+    after(playRounds(show.replay, ours, { long: show.last ? 14 : 8, after, attack, drop, aim, from: 1.1, add: addFoe, flee: (f) => { f.fled = true; f.base = null; }, leave: (f) => { f.off = true; f.base = null; } }), finish);
     ui();
   }
   let finished = false, fall = 0; // fall: how far back they have run from a yard they lost
@@ -200,8 +230,10 @@ export function playMaze(e, { show, again, key, over, gone }) {
     finished = true; waits = []; mode = 'stand';
     for (const f of folk) if (f.foe && !f.out) { if (show.through || show.beaten) { f.pose(CASUAL); f.go = null; } else { f.fled = true; f.base = null; } }
     for (const f of crew) { f.out = false; f.back = false; f.dashTo = 0; f.base = null; f.clip = null; f.limp = f.tired; f.el.classList.remove('is-shut'); }
+    for (const f of folk) if (f.pal && !f.off) { if (show.beaten) { f.off = true; f.base = null; } else f.pose(CASUAL); }
     if (show.beaten) mode = 'fall';
     say(show.beaten ? 'Driven off' : show.through ? 'Got through' : 'Fight won', show.beaten ? '#ff5c6c' : show.through ? '#f2d541' : '#3de8d8'); if (!still) hear(show.through || show.beaten ? 'lose' : 'win', crew[0] ?? { wx: cx }, false);
+    if (!show.beaten) after(still ? 0 : 1.8, evening);
     over(show); ui();
   }
   skip.addEventListener('click', () => { if (mode === 'meet' && show) finish(); else if (mode === 'go' || mode === 'lift') { arrive(); settle(); } });
@@ -235,6 +267,11 @@ export function playMaze(e, { show, again, key, over, gone }) {
     }
     for (const f of folk) put(f, f.wx, ground(f.wx), dt, cam, ex, ey);
     const seenAt = ([x, y, z]) => { const q = K * P / (P - z); return [(w / 2 + (x - ex) * q).toFixed(1), (h * a + (y - ey) * q).toFixed(1)]; };
+    if (said && (clock > said.until || mode === 'lift')) hush();
+    if (said) { // over their heads, and all of it on the screen
+      const [x, y] = seenAt([said.x, said.y, said.z]), bw = bubble.offsetWidth / 2 + 8, bh = bubble.offsetHeight + (skip.hidden ? 40 : 58); // under the place's name, and under Skip
+      bubble.style.visibility = wide > 0.15 ? 'hidden' : 'visible'; bubble.style.transform = `translate(${Math.max(bw, Math.min(w - bw, x)).toFixed(1)}px,${Math.max(bh, y).toFixed(1)}px) translate(-50%,-100%)`;
+    }
     const had = shots.length; shots = shots.filter((b) => clock - b.t < 0.13);
     if (had || shots.length) fx.innerHTML = shots.map((b) => { const p = seenAt(b.p), q = seenAt(b.q); return `<path d="M${p.join(' ')}L${q.join(' ')}" stroke="#ffe9a8" stroke-width="2.5"/><circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#ffcf5a"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff"/>`; }).join('');
   }
@@ -266,15 +303,17 @@ export function playMaze(e, { show, again, key, over, gone }) {
     if (mode === 'go') {
       const slow = 1 - 0.25 * Math.max(0, ...crew.map((f) => f.limp)), was = placeAt(M, travel); travel += PACE * slow * dt; moving = true;
       if (M.lift && lift < 1 && travel >= M.lift.at) { travel = M.lift.at; mode = 'lift'; moving = false; } else if (travel >= stop.to) arrive();
+      if (mode === 'go') passing();
       if (placeAt(M, travel) !== was) ui();
     } else if (mode === 'lift') { lift = Math.min(1, lift + dt / (1.2 * (3 - M.lift.s))); if (lift === 1) mode = 'go'; }
     if (mode === 'fall' && fall < 1500) { fall += PACE * dt; moving = true; }
     for (const w of waits.filter((x) => x.at <= clock)) { if (!waits.includes(w)) continue; waits.splice(waits.indexOf(w), 1); w.fn(); }
     for (const f of folk) {
+      if (f.off) { f.run = 0.62; f.face = -1; f.wx -= 340 * dt; continue; }
       if (f.out || !f.foe) { f.run = 0; continue; }
       const d = f.fled ? 9999 : (f.go ?? f.wx) - f.wx; f.run = Math.abs(d) > 3 ? 0.62 : 0; f.face = f.fled ? 1 : -1; f.wx += Math.sign(d) * Math.min(Math.abs(d), 340 * dt);
     }
-    folk = folk.filter((f) => { if (!f.fled || f.wx < cx + 900) return true; f.box.remove(); f.sh.remove(); return false; });
+    folk = folk.filter((f) => { if (f.off ? f.wx > cx - 900 : !f.fled || f.wx < cx + 900) return true; f.box.remove(); f.sh.remove(); return false; });
     meetK += ((mode === 'meet' || mode === 'fall' || talk ? 1 : 0) - meetK) * Math.min(1, dt * (still ? 99 : 4));
     const p = spotOn(M, travel), side = lead() + pan(), quick = 1 - Math.exp(-dt * (p.face === face ? 7 : 3));
     cx += (Math.min(p.x + side * p.face, PAD + 140) - cx) * quick; if (Math.abs(p.x + side * p.face - cx) < 9) face = p.face;

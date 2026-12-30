@@ -251,7 +251,7 @@ Object.assign(PAYLOADS, {
     id: 'spotter', name: 'Spotter’s Eye', family: 'mark', word: 'Mark', immune: [],
     pieces: [{ when: 'onHit', who: 'target', what: { apply: 'marked' } }, { when: 'onCrack', who: 'target', what: { apply: 'marked' } }],
     slot: 'payload', needs: { cool: 10 },
-    desc: 'Marks any enemy hit, even when the shot only cracks the armour. A mark does nothing alone, but sets up another runner’s Breacher or Rout. A mark also counts as a status for Spike, Corrosive Rounds and Adrenaline Rush.',
+    desc: 'Marks any enemy hit, even when the shot only cracks the armour. A mark does nothing alone, but sets up another runner’s Breacher or Rout. A mark also counts as a status for Spike and Corrosive Rounds.',
     offer: '{op} could mark targets, giving the crew something to work with.',
   },
   breacher: {
