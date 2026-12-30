@@ -187,8 +187,10 @@ test('a job\'s own target is always its place; every other job in the district g
       }
     }
     for (const m of MISSIONS.filter((x) => x.district === district && !ROOFTOPS.some((r) => r.jobs.includes(x.id)) && !plot.targets.some((t) => t.jobs?.includes(x.id)))) {
-      const usual = new Set(targetsFor(plot, m.id).map((t) => t.id));
-      for (let n = 1; n <= 30; n++) assert.ok(usual.has(pickSite(district, `job-${n}${plot.since ? mapsFor(district) : ''}`, m.id).parts.target), `${m.id} gets a usual target`);
+      for (const [letter, batch] of plot.since ? [[mapsFor(district), Infinity]] : [['', 1], [mapsFor(district), Infinity]]) { // old work and new: new work may have a place of its own (`also`)
+        const usual = new Set(targetsFor(plot, m.id, batch).map((t) => t.id));
+        for (let n = 1; n <= 30; n++) assert.ok(usual.has(pickSite(district, `job-${n}${letter}`, m.id).parts.target), `${m.id} gets a usual target`);
+      }
     }
   }
 });
@@ -272,8 +274,8 @@ test('work offered with the letter c keeps its map, and in the Silt so does all 
   }
 });
 
-test('only Silt work has its own letter: every other district keeps the ids it had, and the rolls seeded by them', () => {
-  for (const d of [...Object.keys(PLOTS), 'nowhere', undefined]) assert.equal(mapsFor(d), d === 'silt' ? 'e' : 'c', d);
+test('only Silt and Night Market work has a letter of its own: every other district keeps the ids it had, and the rolls seeded by them', () => {
+  for (const d of [...Object.keys(PLOTS), 'nowhere', undefined]) assert.equal(mapsFor(d), { silt: 'e', nightMarket: 'd' }[d] ?? 'c', d);
   assert.equal(mapsFor('silt', { lead: true }), 'd'); assert.equal(mapsFor('docks', { lead: true }), 'c');
 });
 
@@ -286,13 +288,20 @@ test('each Silt job ends at its own places, by every way in and past every kind 
   }
 });
 
+test('Counterfeit Chrome, a raid on a back-alley clinic, ends at the clinic when it is new; older offers keep the place they had (2026-12-30)', () => {
+  const ends = (letter, job) => new Set(Array.from({ length: 200 }, (_, n) => pickSite('nightMarket', `job-${n}${letter}`, job).parts.target));
+  assert.deepEqual([...ends('d', 'chrome')], ['chrome-clinic']);
+  for (const letter of ['', 'b', 'c']) for (const job of ['chrome', 'casino']) assert.ok(!ends(letter, job).has('chrome-clinic'), `${job} ${letter}`);
+  assert.equal(ends('d', 'casino').size, 4, 'any other job there may end at any of the four usual places');
+});
+
 test('new work gets every layout of its district, none of them much more than the rest', () => {
   for (const [d, plot] of Object.entries(PLOTS)) {
     const all = plot.approaches.length * plot.covers.length * targetsFor(plot, null).length, seen = {}, N = all * 60;
     for (let n = 1; n <= N; n++) { const v = Object.values(pickSite(d, `job-${n}${mapsFor(d)}`).parts).join('+'); seen[v] = (seen[v] ?? 0) + 1; }
     assert.equal(Object.keys(seen).length, all, `${d}: every layout comes up`);
     assert.ok(Math.max(...Object.values(seen)) < 60 * 1.7, `${d}: ${JSON.stringify(seen)}`);
-    assert.ok(all >= ({ docks: 72, oldTown: 36 }[d] ?? 0), `${d} has ${all} layouts`);
+    assert.ok(all >= ({ docks: 72, oldTown: 36, nightMarket: 36 }[d] ?? 0), `${d} has ${all} layouts`);
   }
 });
 

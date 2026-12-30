@@ -21,7 +21,7 @@ const near = (a, b) => Math.abs(a - b) <= 0.01;
 const rects = (site) => site.shapes.filter((s) => s.t === 'rect' || s.t === 'row').flatMap((s) => rectsOf(s).map((r) => ({ cls: s.cls, x: r.x, y: r.y, w: r.w, h: r.h })));
 
 test('every layout of the six districts drawn so far is here', () => {
-  assert.equal(ALL.length, 168 + 24 + 36 + 27 + 36); // the Docks and Old Town, the Night Market, Glass Heights, the Basin (2026-12-26), the Silt (2026-12-28)
+  assert.equal(ALL.length, 168 + 45 + 36 + 27 + 36); // the Docks and Old Town, the Night Market (45 since 2026-12-30), Glass Heights, the Basin (2026-12-26), the Silt (2026-12-28)
   for (const { site } of ALL) assert.ok(canTilt(site));
 });
 
@@ -146,6 +146,21 @@ test('the Night Market and Glass Heights mix their newer pieces with the old', (
     assert.ok(share > 0.4 && share < 0.6, `${key} ${share}`);
     assert.ok(own.every((k) => k.includes(true) && k.includes(false)), `${key}: every layout has both`);
   }
+});
+
+test('two new Night Market jobs on one layout look different and play the same; older work has no dressing (2026-12-30)', () => {
+  const by = new Map(); for (let n = 1; n <= 150; n++) { const site = pickSite('nightMarket', `job-${n}d`), k = Object.values(site.parts).join('+'); by.set(k, [...(by.get(k) ?? []), site]); assert.equal(pickSite('nightMarket', `job-${n}c`).dress, undefined); }
+  const places = (m) => m.things.filter((q) => q.cover || q.kind === 'block' || q.kind === 'wall').map(({ x, y, w, h }) => [x, y, w, h]);
+  let two = 0;
+  for (const [k, sites] of by) {
+    const maps = sites.map((s) => tiltStreet(s)), pics = maps.map((m) => m.ground + m.things.map((q) => q.svg).join(''));
+    assert.equal(new Set(pics).size, pics.length, `${k}: no two jobs alike`);
+    for (const p of pics) assert.ok(p.length < 150_000, `${k}: ${p.length}`);
+    for (const m of maps) assert.deepEqual(places(m), places(maps[0]), `${k}: the cover does not move`);
+    for (const s of sites) assert.deepEqual(stageSpots(s, 'target', stageNeed(4)), stageSpots(sites[0], 'target', stageNeed(4)), `${k}: nor do the fight spots`);
+    if (sites.length > 1) two++;
+  }
+  assert.ok(two >= 20, `${two}`);
 });
 
 test('two Silt jobs on one layout look different and play the same, and the fishing droids stand in the water (2026-12-28)', () => {

@@ -10,10 +10,12 @@
 // The market's crowd has run: what it dropped is drawn, not people, so nobody in the picture can be taken for someone in the fight.
 // Pure strings, seeded, no DOM. The colours that are lights are the ones in tiltStreet's LIGHTS, so the night leaves them alone.
 import { R, RR, P, L, C, E, op, times, choose, box } from './tiltdraw.js';
+import { CLAW } from '../data/sites.js';
 import { tiles, grid } from './tilt.js';
 import { tallSign, aerial } from './tiltCity.js';
 import { TECH, techAt } from './tiltTech.js';
 import * as MT from './tiltMarketTech.js';
+import * as MN from './tiltMarketNew.js';
 import * as HT from './tiltHeightsTech.js';
 import { stableTech, floatTech, hayTech, feedTech, boothTech, counterTech, railTech, viewPod, oddsHolo } from './tiltBasinTech.js';
 import { silt } from './tiltSilt.js';
@@ -72,6 +74,7 @@ const mahjong = (x, y, w, h) => box(x, y, w, h, 9, '#2f7a58', '#4a2c24', '#c9925
 const counter = (x, y, w, h, [t, f, e], lit) => box(x, y, w, h, 9, t, f, e) + R(x + 1.4, y + h - 7, w - 2.8, 4.6, '#120e18') + L(`M${x + 2.4} ${y + h - 4.8}h${w - 4.8}`, lit, 0.9, 'stroke-dasharray="3 1.4"');
 
 const market = {
+  dress: true, // a job offered since 2026-12-30 has its own dressing (data/sites.js pickSite)
   K: { floor: '#262230', alt: ['#2c2737', '#211d2b'], line: '#1a1722', cell: [15, 10], wall: ['#7a5a78', '#4a3650', '#b48ab0'], inside: ['#46303c', '#523846'], back: ['#5c3f5e', '#765478'], glow: HOT, room: ['#6a2440', '#c9607c'] },
   behind(r) {
     let s = R(-200, -200, 760, 204, '#100a1c') + R(-200, -70, 760, 74, '#2a1238', op(0.7)) + R(-200, -34, 760, 38, '#5a1a48', op(0.35));
@@ -102,13 +105,16 @@ const market = {
     const t = site.parts.target, x = a + 2, k = w - 4, top = y + 6 - Z;
     if (t === 'silk-shop') return R(x, top, k, 15, '#241a2c') + times(k / 3, (j) => R(x + 0.4 + j * 3, top + 1 + (j % 2) * 0.8, 2.4, 13, ['#b8404a', '#c9a04a', '#3f8a8a', '#7a52a8', '#d8cbb0', '#c9607c'][(j + i * 2) % 6])) + R(x, top + 14.4, k, 1.4, '#c9925a');
     if (t === 'tea-house') return R(x, top, k, 15, '#3a2620') + times(3, (j) => R(x, top + 4.4 + j * 5, k, 0.8, '#a06c40') + times(k / 4, (m) => R(x + 0.8 + m * 4, top + 1 + j * 5, 2.6, 3.4, ['#c9a04a', '#7a9a6a', '#b0604a', '#d8cbb0'][(m + j + i) % 4])));
+    if (t === 'chrome-clinic') return MN.clinicWall(x, top, k, i);
     if (t === 'pawn-shop') return R(x, top, k, 15, '#16202a') + times(2, (j) => R(x, top + 7 + j * 7, k, 0.8, '#8a94a6')) + times(k / 5, (m) => C(x + 2.4 + m * 5, top + 4, 1.7, m % 2 ? GOLD : '#c4cad3') + R(x + 0.8 + m * 5, top + 9.6, 3.2, 4, ['#8a6a3c', '#3f5f7a', '#6a4a7a'][m % 3])) + L(times(k / 2.6, (m) => `M${x + 1 + m * 2.6} ${top}v15`), '#aab3c4', 0.35, op(0.8));
     return R(x, top + 9, k, 7, '#3a2030') + L(times(k / 4, (j) => `M${x + 2 + j * 4} ${top + 9}v7`), '#5a3448', 0.7) + (i % 2 ? R(x + 3, top, k - 6, 8, '#120e18') + R(x + 4, top + 1, k - 8, 6, '#5a1226') + L(`M${x + 6} ${top + 2.6}h${k - 12}M${x + 6} ${top + 5}h${(k - 12) * 0.6}`, PINK, 1) : E(x + k * 0.3, top + 3, 2.4, 2.8, HOT) + E(x + k * 0.7, top + 3, 2.4, 2.8, HOT) + E(x + k * 0.3, top + 3, 1, 2.6, PINK) + E(x + k * 0.7, top + 3, 1, 2.6, PINK)); // the parlour
   },
   cover(q, { site, r, light, inside }) {
     const { x, y, w, h } = q, tech = techAt('nightMarket', Object.values(site.parts).join('-'), q);
     if (q.cls === 'sp-stall') return LIGHT[q.fill] ? ['stall', 7, tech ? MT.stallTech(q, r, LIGHT[q.fill]) : openStall(q, r), { up: 10, fades: true, shade: 14 }] : ['stall', 13, tech ? TECH.stall(x, y, w, h, 13, r) : shutStall(q, r), { up: 1, fades: true }];
+    if (q.cls === 'sp-desk' && site.parts.target === 'chrome-clinic') return w === 18 ? ['chair', 5, MN.clinicChair(x, y, w, h), { up: 18, fades: true }] : ['counter', 9, MN.eyeCounter(x, y, w, h), { fades: true }];
     if (q.cls === 'sp-desk') return site.parts.target === 'parlour' ? ['mahjong', 9, tech ? MT.mahjongTech(x, y, w, h) : mahjong(x, y, w, h), { up: tech ? 8 : 0, fades: true }] : ['counter', 9, tech ? MT.counterTech(x, y, w, h, site.parts.target === 'pawn-shop' ? GOLD : PINK) : counter(x, y, w, h, site.parts.target === 'pawn-shop' ? ['#5a6474', '#343c4b', '#aab3c4'] : ['#7a5644', '#42302c', '#c9925a'], site.parts.target === 'pawn-shop' ? GOLD : PINK), { fades: true }];
+    if (q.fill === CLAW) { light(x + w / 2, y + h + 2, 13, 6, PINK, 0.5); return ['claw', 21, MN.clawMachine(x, y, w, h, r), { fades: true }]; }
     if (q.cls !== 'sp-cover' || inside) return null;
     if (site.parts.cover === 'food-court' && w === 20) { light(x + w / 2, y + h, 20, 9, WARM, 0.35); return ['eating', 8, tech ? MT.eatingTech(x, y, w, h, r) : eating(x, y, w, h, r), { up: 2, fades: true }]; }
     if (w === 24 && y >= 190) return null; // a food stall at the gate: the street's own
@@ -124,13 +130,17 @@ const market = {
     put('bridge', { x: q.x - 26, y: b - 1, w: q.w + 52, h: 1 }, z, flight(q.x, -1) + flight(x2, 1) + R(q.x, top, q.w, q.h, '#5a4c6a') + L(times(q.w / 7, (i) => `M${q.x + 3.5 + i * 7} ${top}v${q.h}`), '#463a54', 0.6) + R(q.x, top - 6, q.w, 0.9, '#8b7a9c') + times(q.w / 14 + 1, (i) => R(q.x + Math.min(i * 14, q.w - 1), top - 6, 1, 6, '#6a5a7a')) + perchHere(px, feet)
       + R(q.x, f, q.w, 6, '#372c44') + R(q.x, f, q.w, 0.9, '#a994bc') + R(q.x + 2, f + 2.4, q.w - 4, 1.6, HOT) + R(q.x + 2, f + 2.4, q.w - 4, 0.6, PINK) + L(`M${q.x} ${f - 6}h${px - 15 - q.x}M${px + 15} ${f - 6}H${x2}`, '#a994bc', 0.9) + times(q.w / 14 + 1, (i) => { const x = q.x + Math.min(i * 14, q.w - 1); return Math.abs(x - px) < 14 ? '' : R(x, f - 6, 1, 6, '#8b7a9c'); }) + lanterns(q.x + 4, f + 6, x2 - 4, f + 6, 1.4, () => 0.1, 14, 0.8), { up: 10, fades: false, through: true, shade: 0, low: f + 16 });
     light((q.x + x2) / 2, b + 3, 62, 10, HOT, 0.45);
+    // the arcade: hoops of light over the walkway, and carp made of light swimming through them
+    const hoops = lines.filter((s) => s.cls === 'sp-neon' && s.x2 - s.x1 > 40);
+    hoops.forEach((s, i) => { const k = [VIOLET, CYAN, HOT][i % 3], y = s.y1; put('hoop', { x: s.x1, y: y - 1, w: s.x2 - s.x1, h: 1 }, 42, MN.hoop(s.x1, s.x2, y, 43, k) + (i === 1 ? MN.koi(184, y - 35, 0.9, 1, WARM) + MN.koi(212, y - 30, 0.7, -1, PALE) : ''), { fades: false, through: true, shade: 0, low: y - 24 }); light((s.x1 + s.x2) / 2, y, 36, 7, k, 0.55); });
+    if (site.parts.target === 'chrome-clinic') { put('eye', { x: 98, y: 67, w: 28, h: 1 }, 38, MN.eyeSign(107, 41), { up: 1, fades: true, shade: 0, low: 51 }); light(108, 70, 24, 9, TEAL, 0.6); }
     // the way in: two red posts and a board of light over people's heads
     const posts = lines.filter((s) => s.cls === 'sp-gatepost');
     if (posts.length === 2) { const [a, c] = posts, yb = Math.max(a.y1, a.y2), t = yb - 38, m = (a.x1 + c.x1) / 2;
       for (const p of posts) put('gatepost', { x: p.x1 - 1.6, y: yb - 3, w: 3.2, h: 3 }, 32, box(p.x1 - 1.6, yb - 3, 3.2, 3, 32, '#c9404a', '#8a2436', '#ff8098') + R(p.x1 - 2.2, yb - 3, 4.4, 3, '#3a2c10'), { fades: false, through: true, shade: 12 });
       put('gate', { x: a.x1 - 6, y: yb - 1, w: c.x1 - a.x1 + 12, h: 1 }, 32, P(`M${a.x1 - 8} ${t + 1}Q${m} ${t + 4} ${c.x1 + 8} ${t + 1}l-2.4 -5Q${m} ${t - 2} ${a.x1 - 5.6} ${t - 4}Z`, '#1f6a5a') + L(`M${a.x1 - 8} ${t + 1}Q${m} ${t + 4} ${c.x1 + 8} ${t + 1}`, '#7fd8b0', 0.9) + R(a.x1 - 1, t + 4, c.x1 - a.x1 + 2, 9, '#1a0c16') + L(`M${m - 9} ${t + 6}h5v5h-5ZM${m - 6.5} ${t + 5.4}v6.6M${m - 1.6} ${t + 6}h5M${m + 0.9} ${t + 5.4}v6.4M${m - 1.6} ${t + 9}h5M${m + 6} ${t + 6}l4 6M${m + 10} ${t + 6}l-4 6M${m + 5.4} ${t + 8.6}h5.2`, WARM, 0.9) + E(a.x1 + 1, t + 16.6, 2.4, 2.8, HOT) + E(c.x1 - 1, t + 16.6, 2.4, 2.8, HOT) + E(a.x1 + 1, t + 16.6, 1, 2.6, PINK) + E(c.x1 - 1, t + 16.6, 1, 2.6, PINK), { up: 10, low: t + 20, shade: 0, fades: true });
       light(m, yb, 24, 9, HOT, 0.7); }
-    return { perch: [px, feet - FEET], raise: { FOOTBRIDGE: { x: x2 + 6, y: f - 10 } } };
+    return { perch: [px, feet - FEET], raise: { FOOTBRIDGE: { x: x2 + 6, y: f - 10 }, CLINIC: { x: 93, y: 27 } } };
   },
   /** The strings over the food court are lamps, not washing. */
   strings: (a, b, z, r) => lanterns(a[0], a[1] - z, b[0], b[1] - z, 4, r),
