@@ -1,6 +1,6 @@
 // Mockup (2026-12-29): ranks by ability, a level, and a combat power that only S-ranks have. Drawn on the real game's pages and its rooftop
 // fight (nothing in src/ changes). Levels, combat powers and the odds are SAMPLES: the game has none of the first two yet.
-//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film]   (--film also makes moment-full-body.mp4; needs ffmpeg)
+//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film | --options]   (--options makes only sheet-options.png; --film also makes moment-full-body.mp4; needs ffmpeg)
 import { createNewGame } from '../../../src/core/state.js';
 import { ensureRecord } from '../../../src/core/record.js';
 import { dossierOf } from '../../../src/core/dossier.js';
@@ -80,6 +80,18 @@ const CSS = `
 .sr-t { display: grid; gap: 12px; margin-top: 10px; } .sr-two { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; } .sr-two .sr-lv { grid-template-columns: 1fr; gap: 7px; padding-left: 16px; border-left: 1px solid #34323b; }
 .sr-two .sr-rank .rgrade { font-size: 2.9rem; } .sr-rep { padding: 16px; border-bottom: 1px solid #2a2930; } .sr-rep h3 { margin: 0 0 6px; font: 600 .86rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: #6fb8b0; }
 .sr-rep b { display: block; font: 700 1.5rem/1.15 var(--display); letter-spacing: .03em; color: #e9eef2; } .sr-rep p { margin: 4px 0 12px; color: var(--muted); line-height: 1.4; } .sr-rep .meter { margin: 0; }
+.so .ophd { grid-template-columns: auto minmax(0, 1fr); } .so .ophd__tags { display: none; } .so .ophd__line { font-size: 1rem; } .so .ophd__oathnote { display: none; }
+.so-tiles { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .so-tiles div { padding: 9px 11px; background: #0f0e12; border: 1px solid #2a2930; } .so-tiles small { display: block; font: 600 .78rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.so-tiles b { display: block; margin-top: 5px; font: 700 1.75rem/1 var(--display); color: #e9eef2; } .so-tiles .cp { border-color: #f2d54166; background: #f2d54112; } .so-tiles .cp b, .so .cp { color: #f2d541; }
+.so-star .ophd { position: relative; overflow: hidden; } .so-star .ophd > .face { width: 128px; height: 128px; } .so-star.is-s .ophd { background: linear-gradient(115deg, #f2d54130, #f2d54100 62%); border-left: 3px solid #f2d541; }
+.so-pic { position: relative; } .so-pic .face { width: 128px; height: 128px; } .so-pic .rgrade { position: absolute; left: -2px; bottom: -6px; width: auto; padding: 1px 9px 3px; background: #0b0a0e; font-size: 2.5rem; line-height: 1; } .so-pic.is-s .rgrade { background: #f2d541; color: #0b0a0e; }
+.so-cp { margin: 8px 0 0; font: 700 2.7rem/1 var(--display); color: #f2d541; font-variant-numeric: tabular-nums; } .so-cp small { display: block; margin-bottom: 3px; font: 600 .78rem/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #cfc58a; }
+.so-lv { display: flex; align-items: center; gap: 10px; margin-top: 9px; font: 600 .95rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .so-lv b { color: #e9eef2; font-size: 1.2rem; } .so-lv i { flex: 1; height: 4px; background: linear-gradient(90deg, #6fb8b0 var(--w), #2a2930 0); }
+.so-one { margin: 8px 0 0; display: flex; align-items: baseline; gap: 14px; font: 600 1.2rem/1 var(--display); color: #cfd6dc; white-space: nowrap; } .so-one .rgrade { width: auto; font-size: 1.9rem; line-height: 1; } .so-one b { font-weight: 700; } .so-two .ophd__cond > :nth-child(n+3) { display: none; }
+.so-bare .ophd { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; } .so-bare .ophd > .rgrade { width: auto; font-size: 3.6rem; line-height: 1; padding-right: 4px; } .so-bare .ophd__side { display: none; } .so-ok { margin: 6px 0 0; color: #6fb8b0; }
+.so-r1 .rx-who--graded, .so-r3 .rx-who--graded, .so-r4 .rx-who--graded { grid-template-columns: 1fr; } .so-r3 .rx-row, .so-r4 .rx-row { min-height: 0; padding: 9px 14px; grid-template-areas: 'f n s'; grid-template-columns: 48px minmax(0, 1fr) auto; } .so-r3 :is(.rx-gs, .rx-stats), .so-r4 :is(.rx-gs, .rx-stats) { display: none !important; }
+.so-r4 .rx-row { grid-template-areas: 'f n g'; } .so-r4 .rx-stcell { display: none; } .so-r4 .rx-row > .rgrade { grid-area: g; width: auto; font-size: 2rem; } .so-r .so-line { display: flex; align-items: baseline; gap: 9px; margin-top: 3px; font: 600 1rem/1.1 var(--display); color: #cfd6dc; white-space: nowrap; } .so-r .so-line .rgrade { width: auto; font-size: 1.2rem; }
+.so-r1 .rx-row > .so-pic { grid-area: f; align-self: start; } .so-r1 .so-pic .face { width: 48px; height: 48px; } .so-r1 .so-pic .rgrade { font-size: 1.15rem; padding: 0 5px 1px; bottom: -4px; }
 .sm-hero { position: absolute; z-index: 1; left: 50%; top: 18px; width: 350px; height: 520px; margin-left: -186px; animation: sm-face .5s .1s both; } .sm-hero > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .sm--full .sm-big { z-index: 0; left: 0; right: 0; width: auto; top: -2px; padding: 60px 0; font-size: 640px; line-height: 420px; -webkit-text-stroke: 0; } .sm--full .sm-new { color: #0000; background: linear-gradient(#d2b02a, #7a6212); -webkit-background-clip: text; background-clip: text; } .sm--full .sm-old { color: #2f5552; } .sm--full .sm-rays { top: 33%; }
 .sm--full .sm-txt { z-index: 2; top: 520px; padding: 22px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(#07060a00, #07060a 34px); } .sm--full .sm-txt h2 { font-size: 2.1rem } .sm--full .sm-cp { margin-top: 10px } .sm--full .sm-cp b { font-size: 3.7rem } .sm--full .sm-say { display: none }
@@ -135,6 +147,28 @@ const patchTidy = ({ S, career, el }) => {
   const card = document.querySelector('.pathcard'), col = card.closest('.opcol') ?? card, name = card.querySelector('.pathcard__name').textContent, says = card.querySelector('.infoline .muted').textContent, bar = card.querySelector('.pathbar');
   document.querySelector('.oppanel__tabs').after(el(`<div class="sr-rep"><h3>Known in the city as</h3><b>Respected ${name.toLowerCase()}</b><p>${says}</p>${bar.outerHTML}</div>`));
   const head = [...col.querySelectorAll('*')].find((x) => x.children.length === 0 && /^path$/i.test(x.textContent.trim())); head?.remove(); card.remove(); col.style.paddingTop = '0';
+};
+// Four layouts to choose from (2026-12-30): 1 star card, 2 tiles, 3 one line, 4 barest. All start from the tidied wording.
+const patchOption = ({ n, S, el }) => {
+  el = eval(el); const q = (s) => document.querySelector(s), g = S ? 'S' : 'B', lv = S ? 38 : 22, w = S ? 12 : 60, cp = '10,240', line = q('.ophd__line'), face = q('.ophd > .face'), hd = q('.ophd'), G = `<span class="rgrade rgrade--${g}">${g}</span>`;
+  document.body.classList.add('so', ['so-star', 'so-tile', 'so-two', 'so-bare'][n - 1], S ? 'is-s' : 'is-n');
+  const tw = document.createTreeWalker(q('.oppanel__ph'), NodeFilter.SHOW_TEXT); while (tw.nextNode()) tw.currentNode.data = tw.currentNode.data.replace(/ ?(\/\/ )?Old Town/i, '').replace(/muscle/i, S ? 'Combat hacker' : 'Muscle');
+  line.textContent = line.textContent.replace(/^\s*(rookie|pro|veteran) muscle · /, '').replace(/ · Old Town hall/, ' · Old Town');
+  if (n === 1) { const p = el(`<div class="so-pic ${S ? 'is-s' : ''}"></div>`); face.replaceWith(p); p.append(face, el(G)); line.after(el(`<div>${S ? `<p class="so-cp"><small>Combat power</small>${cp}</p>` : ''}<div class="so-lv">Level <b>${lv}</b><i style="--w:${w}%"></i></div></div>`)); }
+  if (n === 2) q('.ophd__side').before(el(`<div class="so-tiles"><div><small>Rank</small><b>${G.replace('class="', 'style="font-size:inherit;width:auto" class="')}</b></div><div><small>Level</small><b>${lv}</b></div>${S ? `<div class="cp"><small>Power</small><b>${cp}</b></div>` : ''}</div>`));
+  if (n === 3) line.after(el(`<p class="so-one">${G}<span>Level <b>${lv}</b></span>${S ? `<b class="cp">${cp}</b>` : ''}</p>`));
+  if (n === 4) { hd.append(el(G)); line.textContent = `Level ${lv} · ${line.textContent}`; line.after(el('<p class="so-ok">Free, rested and in good spirits ›</p>')); }
+};
+const patchOptionRoster = ({ n, sample, el }) => {
+  el = eval(el); document.body.classList.add('sr-r', 'so-r', `so-r${n}`);
+  document.querySelectorAll('.rx-row').forEach((row) => { const role = Object.keys(sample).find((k) => new RegExp(`\\b${k}\\b`).test(row.textContent)); if (!role) return; const [g, lv, cp] = sample[role], G = `<span class="rgrade rgrade--${g}">${g}</span>`, who = row.querySelector('.rx-who'), sub = row.querySelector('.rx-sub'), job = role === 'muscle' ? 'combat hacker' : role;
+    sub.textContent = n > 2 ? job : sub.textContent.replace('muscle', job); const old = who.querySelector('.rgrade'), face = row.querySelector('.face, .rx-face');
+    if (n === 1) { old?.remove(); const p = el(`<span class="so-pic ${g === 'S' ? 'is-s' : ''}"></span>`); face.replaceWith(p); p.append(face, el(G)); }
+    if (n === 2) old?.replaceWith(el(G));
+    if (n < 3) who.append(el(`<span class="sr-rl">LV <b>${lv}</b>${cp ? ` · <b class="cp">${cp}</b>` : ''}</span>`));
+    if (n === 3) { old?.remove(); who.append(el(`<span class="so-line">${G}<span>Level ${lv}</span>${cp ? `<b class="cp" style="color:#f2d541">${cp}</b>` : ''}</span>`)); }
+    if (n === 4) { old?.remove(); sub.textContent = `${job} · Level ${lv}`; row.append(el(G)); }
+    if (role === 'muscle') { const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() === '20') w.currentNode.data = '18'; } });
 };
 const patchMoment = async ({ op, el, full }) => { // full: 'drawn' (hero.js) or 'fight' (the body the fights use)
   el = eval(el); const { portrait } = await import('/src/ui/art.js');
@@ -195,6 +229,14 @@ try {
     face: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchFace, { o: face, el }); await p.waitForTimeout(900); await snap(p, `3-face-off${tag}`); await p.close(); },
   };
   const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.drawn, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape'], [shot.roster, land, '-landscape'], [shot.tidyS, land, '-landscape']];
+  const options = process.argv.includes('--options');
+  if (options) {
+    jobs.length = 0;
+    for (const n of [1, 2, 3, 4]) {
+      for (const [g, k] of [[S, 's'], [B, 'b']]) jobs.push([async () => { const p = await open(g, tall, true); await p.evaluate(patchOption, { n, S: k === 's', el }); await p.evaluate(() => scrollTo(0, 0)); const a = await p.locator('.oppanel').first().boundingBox(), z = await p.locator('.oppanel__tabs').first().boundingBox(); await p.screenshot({ path: `${here}shots/7-option-${n}-${k}.png`, clip: { x: 0, y: a.y - 6, width: 390, height: z.y + z.height - a.y + 6 } }); await p.close(); }]);
+      jobs.push([async () => { const p = await open(S, tall, false); await p.locator('[data-action="nav"][data-id="crew"]').filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.evaluate(patchOptionRoster, { n, sample: SAMPLE, el }); const a = await p.locator('.rx-rows').first().boundingBox(); await p.screenshot({ path: `${here}shots/7-option-${n}-roster.png`, clip: { x: 0, y: a.y, width: 390, height: 366 } }); await p.close(); }]);
+    }
+  }
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [f, ...a] = jobs.shift(); await f(...a); } }));
   if (film) {
     const dir = mkdtempSync(join(tmpdir(), 'moment-')), FPS = 30, N = 150, frames = Array.from({ length: N }, (_, i) => i);
@@ -207,9 +249,16 @@ try {
     await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 20px system-ui"><div style="display:grid;grid-template-columns:repeat(${figs.length},390px);gap:24px">${figs.map(([t, f]) => `<figure style="margin:0"><figcaption style="margin-bottom:10px">${t}</figcaption><img src="${img(f)}" style="width:100%;display:block"></figure>`).join('')}</div>`);
     await p.waitForTimeout(300); await p.screenshot({ path: `${here}${out}`, fullPage: true }); await p.close();
   };
+  if (options) {
+    const p = await br.newPage({ viewport: { width: 4 * 414 + 24, height: 600 }, deviceScaleFactor: 1.5 });
+    const names = ['A · Star card', 'B · Tiles', 'C · One line', 'D · Barest'], cell = (n, k) => `<img src="${img(`7-option-${n}-${k}`)}" style="width:100%;display:block">`, row = (t, k) => `<div style="grid-column:1/-1;color:#8d969f;font-size:17px;margin-top:8px">${t}</div>${[1, 2, 3, 4].map((n) => cell(n, k)).join('')}`;
+    await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 24px system-ui"><div style="display:grid;grid-template-columns:repeat(4,390px);gap:14px 24px;align-items:start">${names.map((x) => `<div>${x}</div>`).join('')}${row('An S-rank fighter', 's')}${row('Most runners', 'b')}${row('The roster: the same height of screen in each', 'roster')}</div>`);
+    await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet-options.png`, fullPage: true }); await p.close();
+  } else {
   await sheet([['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']], 'sheet.png');
   await sheet([['The roster', '5-roster'], ['Most runners: rank and level', '1-b-rank'], ['An S-rank fighter: combat power too', '2-s-rank-page'], ['Career: fame and the rest', '5-career']], 'sheet-runners.png');
   await sheet([['The roster', '6-tidy-roster'], ['Most runners', '6-tidy-b'], ['An S-rank fighter', '6-tidy-s'], ['Career', '6-tidy-career']], 'sheet-tidy.png');
   await sheet([['S-rank page: first version', '2-s-rank-page'], ['S-rank page: tidied', '6-tidy-s'], ['Career: first version', '5-career'], ['Career: tidied', '6-tidy-career']], 'sheet-tidy-compare.png');
   await sheet([['Before: the portrait', '2-moment'], ['A · A full body drawn for it', '4-full-drawn'], ['B · The body the fights use', '4-full-fight']], 'sheet-full-body.png');
+  }
 } finally { await br.close(); process.kill(-srv.pid); }

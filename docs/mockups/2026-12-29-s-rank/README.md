@@ -5,6 +5,9 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 
 - **`sheet.png`**: 1, a B-rank runner (and the sheet behind a tap on the rank); 2, the moment they reach S (and their page after); 3, two S-ranks
   face off before a rooftop fight. Each on its own in `shots/`, with the moment, the page and the face-off at 844x390 too.
+- **`sheet-options.png`** (2026-12-30; owner: "create alternatives for me to choose from, simplified too"; `build.mjs --options`): four layouts of the runner's page and the
+  roster. A, star card (rank on the portrait, gold card for an S); B, tiles; C, one line (two gauges, no stats on the roster); D, barest (no gauges, no combat power, no
+  status on the roster). Phone upright only; the chosen one still needs checking at 844x390. Waiting for the owner's pick.
 - **`sheet-tidy.png`** and **`sheet-tidy-compare.png`** (2026-12-30; owner asked whether there are too many systems on the page): the tidied version. What a runner does is
   said once, in the bar at the top ("combat hacker" once earned, in place of "muscle"); rank and level share a line; rookie, pro and veteran are gone; Career opens with one
   reputation block, "Known in the city as: Respected enforcer", with one bar. Not agreed to build. The Career shot uses a fighter's record, so the reputation matches.
