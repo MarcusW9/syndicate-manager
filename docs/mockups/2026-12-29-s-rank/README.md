@@ -5,6 +5,9 @@ Levels, combat powers and the odds are samples. Follows `docs/mockups/2026-12-27
 
 - **`sheet.png`**: 1, a B-rank runner (and the sheet behind a tap on the rank); 2, the moment they reach S (and their page after); 3, two S-ranks
   face off before a rooftop fight. Each on its own in `shots/`, with the moment, the page and the face-off at 844x390 too.
+- **`sheet-posters.png`** (2026-12-30; owner: layout F's left side is right, the face could be on a wanted poster, some traditional and some digital; `build.mjs --posters`,
+  `posters.mjs`): 1 police flyer, 2 old bounty, 3 street print, 4 hologram, 5 police scan, 6 glitch billboard, each for a star and a B-rank. Drawn in CSS over the game's own
+  portrait, so any runner works. The posters come from the Harbour Police, 4th Precinct (`WORLD.md`). Check the Chinese (通緝 wanted, 懸賞 reward) before any of it ships. Waiting for a pick.
 - **`sheet-options-2.png`** (2026-12-30; owner: does status or morale need to be on the first view, use a visual hierarchy; then "more alternatives with that in mind";
   `build.mjs --options2`, `options2.mjs`): four more, on one rule. Who, how good, what they do and how experienced; a warning only when something is wrong, and it opens the
   full bars; age small, wage and hall further down. E, big letter; F, poster, with a card grid for the roster; G, rank first; H, centred card, with the roster split into

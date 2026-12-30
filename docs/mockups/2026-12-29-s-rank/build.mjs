@@ -1,6 +1,6 @@
 // Mockup (2026-12-29): ranks by ability, a level, and a combat power that only S-ranks have. Drawn on the real game's pages and its rooftop
 // fight (nothing in src/ changes). Levels, combat powers and the odds are SAMPLES: the game has none of the first two yet.
-//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film | --options | --options2]   (--options and --options2 make only their own sheet; --film also makes moment-full-body.mp4; needs ffmpeg)
+//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film | --options | --options2 | --posters]   (the last three make only their own sheet; --film also makes moment-full-body.mp4; needs ffmpeg)
 import { createNewGame } from '../../../src/core/state.js';
 import { ensureRecord } from '../../../src/core/record.js';
 import { dossierOf } from '../../../src/core/dossier.js';
@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CSS3, POSTERS, patchPoster } from './posters.mjs';
 import { CSS2, patchHead2, patchRoster2 } from './options2.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url)); const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -230,6 +231,13 @@ try {
     face: async (vp, tag) => { const p = await open(S, vp, false); await p.evaluate(patchFace, { o: face, el }); await p.waitForTimeout(900); await snap(p, `3-face-off${tag}`); await p.close(); },
   };
   const jobs = [...Object.values(shot).map((f) => [f, tall, '']), [shot.moment, land, '-landscape'], [shot.drawn, land, '-landscape'], [shot.face, land, '-landscape'], [shot.s, land, '-landscape'], [shot.roster, land, '-landscape'], [shot.tidyS, land, '-landscape']];
+  if (process.argv.includes('--posters')) {
+    const todo = POSTERS.flatMap(([, id]) => [[S, 's', { g: 'S', lv: 38, job: 'Combat hacker', cp: '10,240' }], [B, 'b', { g: 'B', lv: 22, job: 'Muscle' }]].map(([g, k, who]) => async () => { const p = await open(g, tall, true); await p.addStyleTag({ content: CSS2 + CSS3 }); await p.evaluate(patchHead2, { k: 'F', op: g.op, who }); await p.evaluate(patchPoster, { id, op: g.op, star: k === 's' }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(150); const a = await p.locator('.ophd').first().boundingBox(); await p.screenshot({ path: `${here}shots/9-poster-${id}-${k}.png`, clip: { x: 0, y: a.y, width: 390, height: a.height } }); await p.close(); }));
+    await Promise.all([0, 1, 2].map(async () => { while (todo.length) await todo.shift()(); }));
+    const p = await br.newPage({ viewport: { width: 3 * 414 + 24, height: 600 }, deviceScaleFactor: 2 }); const im = (id, k) => `<img src="data:image/png;base64,${readFileSync(`${here}shots/9-poster-${id}-${k}.png`).toString('base64')}" style="width:100%;display:block;margin-bottom:10px">`;
+    await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 24px system-ui"><div style="display:grid;grid-template-columns:repeat(3,390px);gap:26px 24px">${POSTERS.map(([t, id]) => `<div><div style="margin-bottom:10px">${t}</div>${im(id, 's')}${im(id, 'b')}</div>`).join('')}</div>`);
+    await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet-posters.png`, fullPage: true }); await p.close(); jobs.length = 0;
+  }
   if (process.argv.includes('--options2')) {
     const pool = [...S.s.crew, ...[77, 78, 79, 80].flatMap((seed) => createNewGame({ seed, startCrew: 'fresh' }).crew)].filter((o, i, all) => all.findIndex((x) => x.handle === o.handle) === i);
     const trig = pool.splice(pool.indexOf(S.op), 1)[0];
@@ -268,7 +276,7 @@ try {
     const names = ['A · Star card', 'B · Tiles', 'C · One line', 'D · Barest'], cell = (n, k) => `<img src="${img(`7-option-${n}-${k}`)}" style="width:100%;display:block">`, row = (t, k) => `<div style="grid-column:1/-1;color:#8d969f;font-size:17px;margin-top:8px">${t}</div>${[1, 2, 3, 4].map((n) => cell(n, k)).join('')}`;
     await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 24px system-ui"><div style="display:grid;grid-template-columns:repeat(4,390px);gap:14px 24px;align-items:start">${names.map((x) => `<div>${x}</div>`).join('')}${row('An S-rank fighter', 's')}${row('Most runners', 'b')}${row('The roster: the same height of screen in each', 'roster')}</div>`);
     await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet-options.png`, fullPage: true }); await p.close();
-  } else if (!process.argv.includes('--options2')) {
+  } else if (!process.argv.some((a) => a === '--options2' || a === '--posters')) {
   await sheet([['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']], 'sheet.png');
   await sheet([['The roster', '5-roster'], ['Most runners: rank and level', '1-b-rank'], ['An S-rank fighter: combat power too', '2-s-rank-page'], ['Career: fame and the rest', '5-career']], 'sheet-runners.png');
   await sheet([['The roster', '6-tidy-roster'], ['Most runners', '6-tidy-b'], ['An S-rank fighter', '6-tidy-s'], ['Career', '6-tidy-career']], 'sheet-tidy.png');
