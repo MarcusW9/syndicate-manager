@@ -19,7 +19,7 @@ const INSIDE = new URL('./art/block/look-nines-inside.webp', import.meta.url).hr
 const picture = (zone, text = '') => `<div class="ninespic" data-zone="${zone}"><i style="background-image:url('${esc(zone === 'all' ? OUTSIDE : INSIDE)}')"></i>${text}</div>`;
 const up = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Everything there is to know, behind the (i) on the card and the page. */
-const help = () => infoText('nines', `They go deeper every day: ${ZONES.map((z) => `${z.name} from day ${z.from}`).join(', ')}. Finds are worth more there, and the days are harder. They find cash, things to sell, gear, rumours that help on jobs, and rookies who want to join. A light injury is the worst that can happen, but if the same runner is hurt again before healing, the crew is driven out and leaves half of it behind. They train ${names(RUN.stats.map(statName))}, and a rookie learns half as fast again beside a veteran of the same role or anyone with the Veteran trait.`);
+const help = () => infoText('nines', `They go deeper every day: ${ZONES.map((z) => `${z.name} from day ${z.from}`).join(', ')}. Deeper in, finds are worth more but the days are harder. They find cash, things to sell, gear, rumours that help on jobs, and rookies who want to join. Nobody gets worse than a light injury, but if the same runner is hurt again before healing, the crew is driven out and loses half its haul. They train ${names(RUN.stats.map(statName))}, and a rookie learns 50% faster beside a veteran of the same role or anyone with the Veteran trait.`);
 
 const ops = (ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
 const names = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
@@ -31,7 +31,7 @@ const zoneNow = () => zoneOn(Math.max(1, dayIn(state))).id;
 function guides(crew) {
   const by = new Map();
   for (const { op, mentors } of mentoring(crew)) by.set(mentors[0].handle, [...(by.get(mentors[0].handle) ?? []), op.handle]);
-  return [...by].map(([mentor, xs]) => `${names(xs)} learn${xs.length > 1 ? '' : 's'} half as fast again beside ${mentor}.`).join(' ');
+  return [...by].map(([mentor, xs]) => `${names(xs)} learn${xs.length > 1 ? '' : 's'} 50% faster beside ${mentor}.`).join(' ');
 }
 
 /** The card on Jobs › Side. */
@@ -64,7 +64,7 @@ function renderRun() {
     ...bag.items.map((i) => [itemName(i), 'for the stash']),
     ...bag.things.map((x) => [x.name.charAt(0).toUpperCase() + x.name.slice(1), money(x.value)]),
     ...(bag.word ? [[`A rumour about ${NAMES.districtsInText?.[bag.word] ?? NAMES.districts[bag.word]}`, 'helps on jobs there']] : []),
-    ...(bag.lead ? [['Somebody young who wants in', 'you meet them at home']] : []),
+    ...(bag.lead ? [['A rookie who wants to join', 'you meet them at home']] : []),
   ];
   const hurt = crew.filter((o) => o.condition.injury !== 'healthy');
   return `
@@ -73,7 +73,7 @@ function renderRun() {
       <h1>Exploring the Nines</h1>
       ${picture(zoneNow(), `<b>${esc(up(whereNow()))}</b>`)}
       <div class="slotchips postslots">${crew.map((op) => `<div class="slotchip slotchip--on">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${op.condition.injury === 'healthy' ? 'Fit' : 'Light injury'}</small></div>`).join('')}</div>
-      ${hurt.length ? `<p class="small">If ${esc(names(hurt.map((o) => o.handle)))} ${hurt.length > 1 ? 'are' : 'is'} hurt again before healing, they lose half of what they carry.</p>` : ''}
+      ${hurt.length ? `<p class="small">If ${hurt.length > 1 ? 'anyone already hurt' : esc(hurt[0].handle)} is hurt again before healing, the crew is driven out and loses half its haul.</p>` : ''}
       ${guides(crew) ? `<p class="small muted">${esc(guides(crew))}</p>` : ''}
       <h2>What they carry</h2>
       <p class="muted small">Bags ${room.used} of ${room.of}. Yours once they are home.</p>
