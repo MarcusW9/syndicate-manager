@@ -86,14 +86,14 @@ const hpBar = (esc, x) => `<span class="fs-hp">${hpLine(esc, x.hp, x.maxHp, `${x
 const pullsOut = (hp) => (hp === 0 ? 'Never pulls out on its own' : `Pulls out at ${hp} HP or fewer`);
 
 /** The goal track and the clocks: "Hack ●●○○ · alarm 3 · deadline round 7", or the van's. */
-function goalLine(esc, g) {
+function goalLine(esc, g, yard = 'yard') {
   if (g.type === 'hack') {
     const dots = `${'●'.repeat(g.work)}${'○'.repeat(Math.max(0, g.needed - g.work))}`;
     return `<p class="fs-goal"><b>Hack</b> <span class="fs-dots" aria-label="${g.work} of ${g.needed} rounds of work">${dots}</span> <span>alarm ${g.alarm}</span> <span>deadline round ${g.deadline}</span></p>`;
   }
   if (g.type === 'wayOut') return `<p class="fs-goal"><b>Fighting out</b> <span>${g.up} still standing${g.coming ? `, ${g.coming} on the way` : ''}</span></p>`;
   if (g.type === 'hall') return `<p class="fs-goal"><b>Holding the hall</b> <span>${g.up} still at the door</span>${g.cap ? ` <span>they back off after round ${g.cap}</span>` : ''}${g.turret != null ? ` <span>turret ${g.turret} left</span>` : ''}</p>`;
-  if (g.type === 'yard') return `<p class="fs-goal"><b>${esc(g.label ?? 'Hold the yard')}</b> <span>${g.up} still standing</span></p>`;
+  if (g.type === 'yard') return `<p class="fs-goal"><b>${esc(g.label ?? `Hold the ${yard}`)}</b> <span>${g.up} still standing</span></p>`;
   return `<p class="fs-goal">${g.stage === 0 ? `<b>Hold</b> <span>${g.ride} arrives end of round ${g.vanRound}</span>` : `<b>${g.ride.charAt(0).toUpperCase()}${g.ride.slice(1)} here</b> <span>${g.ride === 'lift' ? 'doors close' : 'leaves'} end of round ${g.vanLeaves}</span>${g.held ? ' <span>held</span>' : ''}`}</p>`;
 }
 
@@ -222,7 +222,7 @@ export function renderFightRound(state, esc, face = () => '') {
       ${paceChips(esc, am)}
       <p class="fs-title">Round ${v.round}</p>
       ${helpLine}
-      ${goalLine(esc, v.goal)}
+      ${goalLine(esc, v.goal, String(am.templateId).endsWith(':luckyTide') ? 'deck' : 'yard')}
       <h4 class="fs-h">Enemies</h4>
       <ul class="fs-list">${v.enemies.map((e) => enemyCard(esc, e)).join('')}</ul>
       <h4 class="fs-h">Crew</h4>

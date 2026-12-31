@@ -23,7 +23,8 @@ import { moveCash, startCashDay, money } from './money.js';
 import { advanceAway } from './away.js';
 import { billDue, weekSummary, weekStartOf } from './week.js';
 import { refreshSideBoard, returnSideTasks } from './sidetasks.js';
-import { tickExpeditions } from './expeditions.js';
+import { tickExpeditions, placeOpen } from './expeditions.js';
+import { shipAsks } from './luckyTide.js';
 import { tickNines } from './nines.js';
 import { dailyTraits } from './earned.js';
 import { weeklyRecord } from './record.js';
@@ -146,6 +147,7 @@ export function advanceDay(prev) {
   returnSideTasks(state); // side tasks whose crew is back today resolve
   tickContracts(state); // runners on a post play their day; a hit post calls in (core/contracts.js)
   tickNines(state); // whoever is exploring the Nines plays their day, and may come home (core/nines.js)
+  shipAsks(state, placeOpen(state, 'luckyTide')); // once: somebody aboard the Lucky Tide asks for help (core/luckyTide.js)
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
   tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)

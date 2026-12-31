@@ -146,7 +146,7 @@ export function renderFightOrders(state, esc, face = () => '') {
   const sel = b.runners.find((r) => r.id === draft.sel);
   const aimedAt = (id) => (b.intents ?? []).filter((i) => i.target === id);
   const intents = (b.intents ?? []).filter((i) => standing(b).some((r) => r.id === i.target));
-  const short = (s) => s.replace(/\bguard (\d)/g, 'G$1').replace(/\b(officer|enforcer|collector) (\d)/g, (m, w, d) => `${w[0].toUpperCase()}${d}`).replace(/^The guard\b|\bthe guard\b/, 'guard');
+  const short = (s) => s.replace(/\bguard (\d)/g, 'G$1').replace(/\b(officer|enforcer|collector|wrecker|cutter) (\d)/g, (m, w, d) => `${w[0].toUpperCase()}${d}`).replace(/^The guard\b|\bthe guard\b/, 'guard');
   // One row each: face, name, health, cover, who's aiming, and their order (yours, or the crew's call).
   const row = (r) => {
     const o = draft.orders[r.id];
