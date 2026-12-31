@@ -5,7 +5,9 @@
 import { keyBtn } from './keybtn.js';
 import { GOALS, GOAL_ORDER, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES } from '../data/expeditions.js';
 import { feelsLine } from './journey.js';
-import { expeditionsOut, expeditionOdds, canSend } from '../core/expeditions.js';
+import { TIDES } from '../data/luckyTide.js';
+import { shipSeen } from '../core/luckyTide.js';
+import { expeditionsOut, expeditionOdds, canSend, placeOpen } from '../core/expeditions.js';
 import { availability } from '../core/crew.js';
 import { statIcon } from './icons.js';
 import { esc, infoButton, infoText, face, statName, districtName, statusChip, riskBadge } from './shared.js';
@@ -37,6 +39,15 @@ export function renderExpeditions() {
       </ul>`;
 }
 
+/** Aboard the Lucky Tide: low or high water, and how much of the ship is known. */
+function tidePick(p) {
+  const { found, of } = shipSeen(state);
+  return `<p class="muted small">The ship is laid out the same way on every journey, so you can always look inside a room your runners have already seen. ${found ? `Your tong has seen ${found} of the ship’s ${of} rooms so far.` : 'Nobody in your tong has been aboard yet.'}</p>
+      <h2>The tide</h2>
+      <div class="expwhere" role="group" aria-label="The tide">${Object.entries(TIDES).map(([id, t]) => `<button class="seg ${p.tide === id ? 'is-on' : ''}" data-action="exp-tide" data-id="${id}" aria-pressed="${p.tide === id}">${esc(t.name)}</button>`).join('')}</div>
+      <p class="muted small">${esc(TIDES[p.tide]?.what ?? 'If you don’t pick a tide, your crew will choose for you.')}</p>`;
+}
+
 /** Sending a crew: the goal, where, who goes, and the read (how likely the goal is met). */
 export function renderExpeditionPlan() {
   const p = V.sidePlan;
@@ -63,14 +74,14 @@ export function renderExpeditionPlan() {
       <h2>Where</h2>
       <div class="expwhere" role="group" aria-label="District">
         ${EXPEDITION_DISTRICTS.map((d) => `<button class="seg ${!there && p.district === d ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(d)}" aria-pressed="${!there && p.district === d}">${esc(districtName(d))}</button>`).join('')}
-        ${Object.keys(EXPEDITION_PLACES).map((id) => `<button class="seg ${p.place === id ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(id)}" aria-pressed="${p.place === id}">${esc(NAMES.places[id])}</button>`).join('')}
+        ${Object.keys(EXPEDITION_PLACES).filter((id) => placeOpen(state, id)).map((id) => `<button class="seg ${p.place === id ? 'is-on' : ''}" data-action="exp-district" data-id="${esc(id)}" aria-pressed="${p.place === id}">${esc(NAMES.places[id])}</button>`).join('')}
       </div>
-      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>${feelsLine()}` : ''}
+      ${there ? `<p class="body">${esc(there.pitch)} ${esc(there.more[p.expGoal])}</p>${p.place === 'nines' ? feelsLine() : p.place === 'luckyTide' ? tidePick(p) : ''}` : ''}
       ${odds ? `<h2>The road</h2>
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? odds.counts[odds.fights.indexOf(f)] : ''}</li>`; }).join('')}
       </ol>
-      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.${there ? ' One of the small fights is with a gang that wants a toll. The evening before, you can choose on the journey’s page whether to fight, pay or find a way round.' : ''}</p>
+      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.${p.place === 'nines' ? ' One of the small fights is with a gang that wants a toll. The evening before, you can choose on the journey’s page whether to fight, pay or find a way round.' : ''}</p>
       <p class="road__read"><span>The big fight, if nobody is hurt by then ${riskBadge(odds.last.risk)}</span></p>` : ''}
       <h2>Who goes</h2>
       ${picked.length ? `<div class="slotchips postslots">${picked.map((op) => `<button class="slotchip slotchip--on" data-action="exp-remove" data-id="${esc(op.id)}" aria-label="${esc(op.handle)} is going. Tap to take them off.">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${shown.map((st) => `${statName(st)} ${op.stats[st]}`).join(' · ')}</small></button>`).join('')}</div>` : ''}

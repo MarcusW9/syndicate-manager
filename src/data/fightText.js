@@ -29,11 +29,15 @@ export const FIGHT_TEXT = {
   'kind.riotPolice': 'riot officer', // police variety (2026-12-10): Claude's placeholders, the owner's to word
   'kind.policeDrone': 'police spotter',
   'kind.collector': 'collector', // raids in waves (2026-12-15)
+  'kind.wrecker': 'wrecker', // the Lucky Tide's (2026-12-31)
+  'kind.cutter': 'cutter',
+  'kind.breaker': 'Shipbreaker',
   'kind.redPole': 'Red Pole',
   'kind.whiteFan': 'White Paper Fan',
   'kind.policeGunDrone': 'police gun drone',
   'kind.juggernaut': 'Juggernaut',
   // A boss is one of a kind: the feed names it without a number (core/fighttext.js enemyName).
+  'kind.breaker.one': 'the Shipbreaker',
   'kind.redPole.one': 'the Red Pole',
   'kind.whiteFan.one': 'the White Paper Fan',
   'kind.policeGunDrone.one': 'the police gun drone',
@@ -51,6 +55,8 @@ export const FIGHT_TEXT = {
   'kind.riotPolice.plural': 'riot officers',
   'kind.policeDrone.plural': 'police spotters',
   'kind.collector.plural': 'collectors',
+  'kind.wrecker.plural': 'wreckers',
+  'kind.cutter.plural': 'cutters',
   'kind.policeGunDrone.plural': 'police gun drones',
   'kind.juggernaut.plural': 'Juggernauts',
   // The director's spotlights (DRAFT sentences so the keys read; the owner writes the wording, content question 1; Slice 1). Slots: {who}, {target}, {n}, {round}.

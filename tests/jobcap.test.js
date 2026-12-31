@@ -8,6 +8,8 @@ const { createNewGame, SAVE_VERSION } = await import('../src/core/state.js');
 const M = await import('../src/core/mission.js');
 const { importSave } = await import('../src/save/save.js');
 const { makeRookie } = await import('./develop-sim.js');
+const { sendExpedition, expeditionsOut } = await import('../src/core/expeditions.js');
+const { advanceDay } = await import('../src/core/time.js');
 const { toCrisis, playMission, isExit } = await import('./play.js');
 
 // 28 with no mentor: points land one for one, so banked progress reads as raw points.
@@ -83,5 +85,34 @@ test('a save from before keeps every stat and all banked progress, and a job alr
   const loaded = await importSave({ text: async () => JSON.stringify(s) });
   assert.equal(loaded.version, SAVE_VERSION);
   assert.deepEqual(loaded.crew[0].stats, stats); assert.deepEqual(loaded.crew[0].progress, progress);
+  assert.deepEqual(loaded.activeMission.learned, {});
+});
+
+test('a journey holds to the cap every day, fights included, in a district and aboard the Lucky Tide', () => {
+  for (const where of [{ district: 'docks' }, { district: 'silt', place: 'luckyTide' }]) {
+    let s = createNewGame({ seed: 7, startCrew: 'fresh' });
+    s.siltProgress = 'open';
+    const ids = s.crew.slice(0, 3).map((o) => o.id);
+    for (const op of s.crew) { op.age = 28; op.tier = 'pro'; op.traits = []; op.focus = []; op.progress = {}; for (const k of Object.keys(op.stats)) { op.stats[k] = 16; op.potential[k] = 20; } }
+    s = sendExpedition(s, { goal: 'cash', crewIds: ids, callIn: 'never', ...where });
+    assert.equal(expeditionsOut(s).length, 1, 'they set out');
+    let most = 0;
+    for (let d = 0; d < 9 && expeditionsOut(s).length; d++) {
+      const before = new Map(s.crew.map((o) => [o.id, { ...o.progress }]));
+      s = advanceDay(s);
+      for (const op of s.crew.filter((o) => ids.includes(o.id))) for (const k of Object.keys(op.progress)) most = Math.max(most, op.progress[k] - (before.get(op.id)[k] ?? 0));
+    }
+    assert.ok(Math.abs(most - JOB_CAP.least) < 0.02, `${where.place ?? where.district}: the most a stat banked in a day was ${most}`);
+  }
+});
+
+test('a save from main at v160 (the Lucky Tide) opens, and keeps what has been found aboard', async () => {
+  let s = createNewGame({ seed: 5 });
+  s = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'stealth');
+  s.luckyTide = { ...s.luckyTide, found: { '2,1': 'x|4' } };
+  delete s.activeMission.learned; s.version = 160;
+  const loaded = await importSave({ text: async () => JSON.stringify(s) });
+  assert.equal(loaded.version, SAVE_VERSION);
+  assert.deepEqual(loaded.luckyTide.found, { '2,1': 'x|4' });
   assert.deepEqual(loaded.activeMission.learned, {});
 });

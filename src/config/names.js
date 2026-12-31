@@ -20,8 +20,8 @@ export const NAMES = {
     silt: 'the Silt',
   },
   // Places inside a district a journey can go to by name (data/expeditions.js EXPEDITION_PLACES), and as they read mid-sentence.
-  places: { nines: 'The Nines' },
-  placesInText: { nines: 'the Nines' },
+  places: { nines: 'The Nines', luckyTide: 'The Lucky Tide' },
+  placesInText: { nines: 'the Nines', luckyTide: 'the Lucky Tide' },
   // Districts that aren't playable yet.
   lockedDistricts: {
     amberReach: 'The Amber Reach',

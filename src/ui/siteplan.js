@@ -15,6 +15,7 @@ import { playSound } from './sound.js';
 import { TOWER_ROOMS } from '../data/towers.js';
 import { FEET, tiltSite } from './tilt.js';
 import { tiltNines } from './tiltNines.js';
+import { tiltTide } from './tiltTide.js';
 import { STREETS, tiltStreet } from './tiltStreet.js';
 import { tiltRoof } from './tiltRoof.js';
 import { createBodies, hides, WALK } from './fightbodies.js';
@@ -339,7 +340,7 @@ const tilted = new WeakMap(); // one site object, one drawing a mood
 const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
   const by = tilted.get(site), key = `${mood}|${district}|${city}`;
-  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : site.look === 'nines' ? tiltNines() : tiltSite(site));
+  if (!by.has(key)) by.set(key, onRoof(site) ? tiltRoof(site, { mood, city: city === 'low' ? 'towers' : city }) : onStreet(site) ? tiltStreet(site, { mood, district: district ?? site.look, city }) : site.look === 'nines' ? tiltNines() : site.look === 'tide' ? tiltTide() : tiltSite(site));
   return by.get(key);
 };
 
