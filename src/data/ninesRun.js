@@ -19,9 +19,9 @@ export const RUN = {
 
 /** When they turn back by themselves. The first is what a new run starts with. */
 export const BACKS = {
-  hurt: { name: 'When someone is hurt', what: 'The first injury sends them home with everything they carry.' },
-  full: { name: 'When their bags are full', what: 'They go on through one injury. A second to the same runner before the first heals drives them out.' },
-  call: { name: 'When you call them', what: 'They stay as long as you like, but with full bags they only pick up cash.' },
+  hurt: { name: 'When someone is hurt', what: 'They keep everything.' },
+  full: { name: 'When their bags are full', what: 'They can be driven out and lose half.' },
+  call: { name: 'When you call them', what: 'They can be driven out and lose half.' },
 };
 
 /**
@@ -29,28 +29,28 @@ export const BACKS = {
  * `hurt`: a die this low hurts someone. `things`: what they find there to sell.
  */
 export const ZONES = [
-  { from: 1, name: 'the market', difficulty: 5, hurt: 1, worth: [30, 90], things: ['a tin of good tea', 'a brass scale', 'a crate of dried scallops', 'a box of old coins', 'a pair of jade bangles', 'a carton of cigarettes'],
+  { from: 1, id: 'market', name: 'the market', difficulty: 5, hurt: 1, worth: [30, 90], things: ['a tin of good tea', 'a brass scale', 'a crate of dried scallops', 'a box of old coins', 'a pair of jade bangles', 'a carton of cigarettes'],
     good: [
       '{who} carried crates for the noodle kitchen all morning, and the cook paid them out of the till.',
       'A stallholder was closing down for good. {who} got the last of the shelves for a song.',
       '{who} found the back way behind the roast shop, where people leave what they can’t carry.',
       'Two neighbours fell out over a water pipe. {who} got them to split the bill, and both of them were grateful.',
     ] },
-  { from: 4, name: 'the workshops', difficulty: 6, hurt: 1, worth: [50, 120], things: ['a reel of copper wire', 'a box of watch parts', 'a set of dentist’s tools', 'a case of printer’s ink', 'a bag of servo motors', 'a crate of tin robots'],
+  { from: 4, id: 'works', name: 'the workshops', difficulty: 6, hurt: 1, worth: [50, 120], things: ['a reel of copper wire', 'a box of watch parts', 'a set of dentist’s tools', 'a case of printer’s ink', 'a bag of servo motors', 'a crate of tin robots'],
     good: [
       '{who} held the lamp while the metal shop finished a rush order, and got a share of the pay.',
       'The print shop had bolted its door against the collectors. {who} saw them off, and the printer opened a drawer.',
       '{who} got a stuck lift moving again. Four workshops had been waiting on it, and all four paid.',
       'Behind a false wall in the toy factory, {who} found shelves nobody had touched in years.',
     ] },
-  { from: 8, name: 'the flats', difficulty: 7, hurt: 2, worth: [70, 170], things: ['a wedding chain', 'a camera with no serial number', 'a mahjong set in bone', 'a painted screen', 'a radio that picks up Harbour Security', 'a jar of old banknotes'],
+  { from: 8, id: 'flats', name: 'the flats', difficulty: 7, hurt: 2, worth: [70, 170], things: ['a wedding chain', 'a camera with no serial number', 'a mahjong set in bone', 'a painted screen', 'a radio that picks up Harbour Security', 'a jar of old banknotes'],
     good: [
       '{who} sat up all night with somebody’s grandmother. In the morning the family brought out a box.',
       'The Silver Fan had been keeping its takings under a stairwell on the seventh floor. {who} moved them.',
       '{who} won three hands of mahjong and had the sense to lose the fourth.',
       'A flat had stood empty since the fire. {who} went in through the ceiling.',
     ] },
-  { from: 13, name: 'the cellars', difficulty: 8, hurt: 3, worth: [90, 220], things: ['a rack of memory cores', 'a sealed case of medicine', 'a gold tooth mould', 'a crate marked for Glass Heights', 'a smuggler’s ledger', 'a tank of live grouper'],
+  { from: 13, id: 'cellars', name: 'the cellars', difficulty: 8, hurt: 3, worth: [90, 220], things: ['a rack of memory cores', 'a sealed case of medicine', 'a gold tooth mould', 'a crate marked for Glass Heights', 'a smuggler’s ledger', 'a tank of live grouper'],
     good: [
       '{who} followed the cables down to a room that is on nobody’s plan, and came back up with full pockets.',
       'The boxing gym runs a book on Thursdays. {who} knew which fighter had a bad knee.',
@@ -83,5 +83,5 @@ export const RUN_LINES = {
 /** Auntie Fung's one message. */
 export const RUN_MAIL = {
   subject: 'Auntie Fung: nobody has seen all of the Nines',
-  body: 'Auntie Fung pours the tea first. The Nines is a walled block in Old Town, nine towers grown into one, and people have been hiding things in it for sixty years. The Silver Fan’s collectors only hold the stairs. Send up to three runners in, for as long as you like, and they’ll bring out what they find. She’d send someone who knows the work with someone who is still learning it.',
+  body: 'People have been hiding things in the Nines for sixty years, Auntie Fung says, and nobody has seen all of it. Send up to three runners in and they’ll bring out what they find. She’d send a veteran with someone who is still learning.',
 };
