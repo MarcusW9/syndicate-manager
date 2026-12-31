@@ -5,6 +5,7 @@
 //   node scripts/play-fight-look.mjs [job ...] [--size 390x844,844x390] [--seed 3] [--seeds 1] [--stay hold|run|send] [--shots <dir>]
 //     --streets     jobs in the Docks and Old Town instead (slice 4), or name the jobs: from the van to the end, the layout by the seed
 //     --lift        from the lift up, the walk included (without it: from the way-out call, so there is always a fight on the floor)
+//     --critical stabilise|push|extract   the answer when someone is critical (stabilise if anyone can, else push on)
 //     --pace fast|watch|resolve   --reduced (reduced motion)   --old (the setting off)
 //     --carry deck,medkit+shotgun,bow   what each runner has in their bag, first to last ('-' for nothing)
 //     --at n        how many are played at once (4)            --scale n (pixels to a point)   --every n (a picture of the map every n looks)
@@ -20,7 +21,7 @@ import { join, resolve } from 'node:path';
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const shots = flag('shots') ?? join(tmpdir(), 'fight-look'), pace = flag('pace') ?? 'fast', stay = flag('stay') ?? 'hold', every = Number(flag('every') ?? 0);
+const shots = flag('shots') ?? join(tmpdir(), 'fight-look'), pace = flag('pace') ?? 'fast', stay = flag('stay') ?? 'hold', every = Number(flag('every') ?? 0), critical = flag('critical') ?? 'stabilise';
 const first = Number(flag('seed') ?? 3), seeds = Number(flag('seeds') ?? 1), scale = Number(flag('scale') ?? 1), at = Number(flag('at') ?? 4);
 const sizes = (flag('size') ?? '390x844').split(',').map((z) => z.split('x').map(Number));
 const carry = (flag('carry') ?? '').split(',');
@@ -70,7 +71,7 @@ try {
     const snap = (tag) => page.locator('.watch__map').first().screenshot({ path: join(shots, `${name}-${tag}.png`), timeout: 3000 }).catch(() => {});
     const start = Date.now(); let done = false, paceSet = false, n = 0, nap = 0, fights = 0, before = '';
     while (Date.now() - start < 100000 && !done) {
-      const r = await page.evaluate(({ stay, paceSet, pace }) => {
+      const r = await page.evaluate(({ stay, paceSet, pace, critical }) => {
         const svg = document.querySelector('.siteplan'), out = { tilt: !!svg?.classList.contains('siteplan--tilt'), fight: !!svg?.classList.contains('is-fight'), bodies: svg?.querySelectorAll('.fb').length ?? 0, tokens: [...(svg?.querySelectorAll('.sp-token') ?? [])].map((t) => t.getAttribute('class')), acted: null };
         const vis = (e) => e && !e.disabled && e.getClientRects().length > 0, find = (q) => [...document.querySelectorAll(q)].find(vis);
         const tap = (e) => { out.acted = `${e.dataset.action}:${e.dataset.id ?? ''}`; e.click(); return out; };
@@ -86,11 +87,12 @@ try {
         const way = [...document.querySelectorAll('[data-action="pending"]')].filter(vis);
         if (way.length) out.ways = way.map((e) => e.dataset.id);
         if (way.length) return tap([stay, 'hold', 'fight', 'stayIn', 'clear', 'keep'].map((k) => way.find((e) => e.dataset.id === k)).find(Boolean) ?? way[0]);
+        const hurt = [critical, 'stabilise', 'push', 'extract'].map((k) => find(`[data-action="critical"][data-id="${k}"]`)).find(Boolean); if (hurt) return tap(hurt); // someone is critical (2026-12-30)
         const c = find('[data-action="choose"]') ?? find('[data-action="fs-next"]') ?? find('[data-action="take-command"]'); if (c) return tap(c);
         const quick = find('[data-action="watch-speed"][data-id="4"]'); if (quick && quick.getAttribute('aria-pressed') !== 'true' && !out.fight) return tap(quick);
         out.actions = [...new Set([...document.querySelectorAll('[data-action]')].filter(vis).map((e) => `${e.dataset.action}:${e.dataset.id ?? ''}`))].slice(0, 40);
         return out;
-      }, { stay, paceSet, pace });
+      }, { stay, paceSet, pace, critical });
       if (r.tilt) { seen.tilt++; seen[r.fight ? 'fight' : 'walk']++; seen.bodies = Math.max(seen.bodies, r.bodies); }
       const now = JSON.stringify(r.names);
       if (now === before) for (const l of r.names) if (l.across > 0.1 && l.down > 0.5 && (l.across < 0.97 || l.down < 0.8)) seen.cut.set(l.text, `${l.text} at ${l.x},${l.y}`);

@@ -34,7 +34,7 @@ import { noteInjury } from './earned.js';
 import { nextRng } from './random.js';
 import { HOME_HALL } from '../data/halls.js';
 import { COUNT_BY_THREAT, FIGHT } from '../data/fights.js';
-import { INJURY_DAYS, canStabilise } from './crew.js';
+import { INJURY_DAYS, canStabilise, pullThrough } from './crew.js';
 import { recordSummary, recordFight, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { pickSite } from '../data/sites.js';
@@ -384,7 +384,7 @@ export function finishPost(state) {
     if (!op || deaths.includes(op)) continue;
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }
