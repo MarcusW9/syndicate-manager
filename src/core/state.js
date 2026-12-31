@@ -25,7 +25,7 @@ import { copyState } from './copy.js';
 import { newFeuds } from './feuds.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 158;
+export const SAVE_VERSION = 159;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];
@@ -103,8 +103,8 @@ export function createNewGame({ seed = 1, difficulty = 'standard', startCrew = '
     sideBoard: [], sideOut: [], intel: {}, // side tasks (core/sidetasks.js)
     contracts: { offers: [], active: [], seq: 0 }, // security posts (core/contracts.js, save v84)
     expeditions: { active: [], seq: 0 }, // our own errands (core/expeditions.js, save v87)
-    nines: newNines(), // who keeps order in the Nines (core/nines.js, save v153)
-    sRanks: [], // runners who have just reached S-rank and wait for their full-screen moment (core/rank.js, save v158)
+    nines: newNines(), // who is exploring the Nines, and what they carry (core/nines.js, save v158)
+    sRanks: [], // runners who have just reached S-rank and wait for their full-screen moment (core/rank.js, save v159)
     recruits: [],
     freelancers: [],
     recruitSeq: 0,

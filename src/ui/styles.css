@@ -3691,6 +3691,15 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
    crews-out card's left light and the squad board's dashed slot chips. */
 .postsout { display: grid; gap: 8px; margin-bottom: 12px; }
 .postsout > li.ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; grid-template-columns: 1fr; gap: 4px; }
+.ninespic { position: relative; aspect-ratio: 1320 / 620; max-height: 300px; width: 100%; overflow: hidden; margin: 8px 0 12px; border: 1px solid var(--line); background: #12101c; }
+.ninespic i { position: absolute; inset: 0; background-size: cover; background-position: 50% 62%; }
+.ninespic[data-zone="market"] i { background-size: 260%; background-position: 20% 100%; } .ninespic[data-zone="works"] i { background-size: 260%; background-position: 20% 70%; }
+.ninespic[data-zone="flats"] i { background-size: 260%; background-position: 67% 30%; } .ninespic[data-zone="cellars"] i { background-size: 260%; background-position: 100% 100%; }
+.ninespic b { position: absolute; left: 0; bottom: 0; padding: 7px 12px; background: #0a0c0fd9; font: 700 1.125rem/1.1 var(--display, inherit); }
+@media (min-width: 640px) and (max-height: 520px) { .ninespic { aspect-ratio: auto; height: 150px; } }
+.ninescard > .ninespic { margin: 0; border-bottom: 0; }
+.ninesbag li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ninesbag b { font-weight: 600; text-align: right; white-space: nowrap; }
 .ninescard { margin-bottom: 20px; } .ninescard > .ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; gap: 4px; }
 .ctpost__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ctpost__faces { display: flex; gap: 4px; }

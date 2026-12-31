@@ -1,19 +1,21 @@
-// The Nines between journeys (2026-12-28, drafts/PLAN-the-nines.md; content in data/ninesWatch.js). Pure logic.
+// Exploring the Nines (2026-12-31, drafts/PLAN-the-nines.md "The long way in"; content and numbers in data/ninesRun.js). Pure logic.
 //
-// Keep order: up to two runners stay in the Nines for as long as the player likes. Each day one roll decides the line they send back: a good
-// day pays a little (or, now and then, somebody gives them a Standard piece), a bad one pays nothing, and the worst is a light wound for
-// someone who was fit. They grow a little, as on a security post. It never calls, never stops by itself and never needs an answer; the pay
-// comes on Sunday with the posts'. What it costs is the runners: they can't be sent on anything else until they are brought home.
+// Up to three runners go in and keep going, a little deeper every day, until the player calls them home or their orders turn them back. Each day
+// one roll decides it: on a good day every runner there finds something, on a bad one nobody does, and a low die hurts someone. Deeper in, finds are
+// worth more and the days are harder. They carry it all until they are home. It never asks for anything, and game days are the only clock.
 //
-// It is open from the first day, as the journey there is (data/expeditions.js EXPEDITION_PLACES; owner, 2026-12-29). Auntie Fung's message only points it out.
+// Nothing there is worse than a light injury: whoever is hurt again before the first one heals is not hurt worse, but the crew is driven out and drops half.
+// They learn as they go, a rookie faster beside a veteran (core/development.js mentorsOf). It took the place of keeping order (2026-12-28).
 //
-// `mood` is how the Nines feels about the player (core/ninesMood.js): it drifts to the middle every day, and a good day here lifts it.
-//
-// `state.nines` = { asked, crewIds, log, grew, owed, mood }. Randomness: hashRng from the seed and the day.
+// `state.nines` = { asked, mood, crewIds, since, back, bag: { cash, things: [{ name, value }], items, word, lead }, log, grew, last }.
+// `mood`: how the Nines feels about the player (core/ninesMood.js). `last`: { crewIds, back, text }, for sending the same runners again and what came of it.
+// Randomness: hashRng from the seed and the day.
 
-import { WATCH, WATCH_LINES, WATCH_MAIL } from '../data/ninesWatch.js';
+import { RUN, ZONES, BACKS, RUN_LINES, RUN_MAIL } from '../data/ninesRun.js';
 import { MOOD } from '../data/ninesMood.js';
-import { drifted, feel, moodOf } from './ninesMood.js';
+import { NAMES } from '../config/names.js';
+import { EXPEDITION_DISTRICTS } from '../data/expeditions.js';
+import { feel, drifted, moodOf } from './ninesMood.js';
 import { hashRng, d20, pick } from './rng.js';
 import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
@@ -23,98 +25,174 @@ import { capLog } from './advlog.js';
 import { noteInjury } from './earned.js';
 import { makeItem, itemName } from './gear.js';
 import { typeAt } from './loot.js';
+import { generateRecruit, LEAD_DAYS } from './recruits.js';
+import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
 import { moveCash, money } from './money.js';
 import { copyState } from './copy.js';
 
-export const newNines = () => ({ asked: false, crewIds: [], log: [], grew: [], owed: 0, mood: 0 });
+const emptyBag = () => ({ cash: 0, things: [], items: [], word: null, lead: false });
+export const newNines = () => ({ asked: false, mood: 0, crewIds: [], since: 0, back: Object.keys(BACKS)[0], bag: emptyBag(), log: [], grew: [], last: null });
 export const ninesOf = (state) => state.nines ?? newNines();
 const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 /** A piece of gear, mid-sentence: "a pistol", "some reflex wiring". */
 const thing = (item) => { const n = itemName(item).toLowerCase(); return `${/wiring$/.test(n) ? 'some' : /^[aeiou]/.test(n) ? 'an' : 'a'} ${n}`; };
-const crewThere = (state) => ninesOf(state).crewIds.map((id) => state.crew.find((o) => o.id === id)).filter((o) => o && o.condition.injury !== 'dead');
-/** Can this runner be there tomorrow: free now, or there already. */
-export const canWatch = (state, op) => !!op && !op.freelance && (ninesOf(state).crewIds.includes(op.id) || availability(state, op).ok);
+const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
+const crewOf = (state, ids) => ids.map((id) => state.crew.find((o) => o.id === id)).filter((o) => o && o.condition.injury !== 'dead');
+const placeText = (district) => NAMES.districtsInText?.[district] ?? NAMES.districts[district];
 
-/** The odds of a good day for these runners, over the stats the days take in turn: { chance, risk, reads }, or null for nobody. */
-export function watchOdds(state, crewIds) {
-  const crew = crewIds.map((id) => state.crew.find((o) => o.id === id)).filter(Boolean);
-  if (!crew.length) return null;
-  const reads = WATCH.stats.map((stat) => ({ stat, ...rollOn(crew, stat) }));
-  const chance = reads.reduce((n, r) => n + successChance(r.value, WATCH.difficulty), 0) / reads.length;
-  return { chance, risk: riskLabel(chance), reads };
-}
+/** Can this runner go in today? */
+export const canExplore = (state, op) => !!op && !op.freelance && availability(state, op).ok;
+/** The day of the run: 0 on the day they set out. */
+export const dayIn = (state) => { const n = ninesOf(state); return n.crewIds.length ? state.day - n.since : 0; };
+/** Where that day is spent. */
+export const zoneOn = (day) => ZONES.findLast((z) => z.from <= day) ?? ZONES[0];
+/** How much room their bags have, and how much of it is used. */
+export const bagRoom = (n) => ({ used: n.bag.things.length + n.bag.items.length, of: n.crewIds.length * RUN.bag });
+export const bagWorth = (bag) => bag.cash + bag.things.reduce((sum, x) => sum + x.value, 0);
+
 const rollOn = (crew, stat) => crewRoll(crew, stat, { recommended: 1, job: { side: true, solo: crew.length === 1, district: 'oldTown' } });
+/** The chance of a good day for these runners in each zone, over the stats the days take in turn: { zones: [{ name, from, chance, risk }] }, or null for nobody. */
+export function runOdds(state, crewIds) {
+  const crew = crewOf(state, crewIds);
+  if (!crew.length) return null;
+  const values = RUN.stats.map((stat) => rollOn(crew, stat).value);
+  return { zones: ZONES.map((z) => { const chance = values.reduce((n, v) => n + successChance(v, z.difficulty), 0) / values.length; return { name: z.name, from: z.from, chance, risk: riskLabel(chance) }; }) };
+}
 
-/** Who keeps order from now on: anyone left out comes home today, anyone new goes. An empty list brings everyone home. Returns a new state. */
-export function setWatch(prev, crewIds) {
-  const now = ninesOf(prev);
-  if (crewIds.length > WATCH.slots || new Set(crewIds).size !== crewIds.length) return prev;
-  if (!crewIds.every((id) => canWatch(prev, prev.crew.find((o) => o.id === id)))) return prev;
-  if (crewIds.length === now.crewIds.length && crewIds.every((id) => now.crewIds.includes(id))) return prev;
+/** Send runners in. One crew at a time. Returns a new state, or the same one where it can't be done. */
+export function sendRun(prev, crewIds, back = Object.keys(BACKS)[0]) {
+  if (ninesOf(prev).crewIds.length || !crewIds.length || crewIds.length > RUN.slots || new Set(crewIds).size !== crewIds.length || !BACKS[back]) return prev;
+  if (!crewIds.every((id) => canExplore(prev, prev.crew.find((o) => o.id === id)))) return prev;
   const state = copyState(prev);
-  const n = state.nines;
-  for (const id of n.crewIds) if (!crewIds.includes(id)) { const op = state.crew.find((o) => o.id === id); if (op) op.condition.awayUntil = state.day; }
-  n.crewIds = [...crewIds];
+  state.nines = { ...ninesOf(state), crewIds: [...crewIds], since: state.day, back, bag: emptyBag(), log: [], grew: [] };
   hold(state);
   return state;
 }
 
+/** Change when they turn back, while they are out. Returns a new state. */
+export function setBack(prev, back) {
+  if (!BACKS[back] || !ninesOf(prev).crewIds.length || ninesOf(prev).back === back) return prev;
+  const state = copyState(prev);
+  state.nines.back = back;
+  return state;
+}
+
+/** Call them home: they are back today with everything they carry. Returns a new state. */
+export function callHome(prev) {
+  if (!ninesOf(prev).crewIds.length) return prev;
+  const state = copyState(prev);
+  comeHome(state, state.nines, 'called');
+  return state;
+}
+
 /** Out for as long as they are there: always a day past tomorrow, so nothing takes them for home overnight. */
-function hold(state) { for (const op of crewThere(state)) op.condition.awayUntil = state.day + 2; }
+function hold(state) { for (const op of crewOf(state, state.nines.crewIds)) op.condition.awayUntil = state.day + 2; }
 
 /** Daily (time.js, after posts): Auntie Fung's one message, then the day of whoever is there. Mutates. */
 export function tickNines(state) {
   const n = (state.nines ??= newNines());
-  if (!n.asked && state.day >= WATCH.asks) { n.asked = true; if (!n.crewIds.length) ask(state); } // no need once somebody is there
+  if (!n.asked && state.day >= RUN.asks) { n.asked = true; if (!n.crewIds.length && !n.last) ask(state); } // no need once somebody has been
   n.mood = drifted(moodOf(state));
-  n.crewIds = crewThere(state).map((o) => o.id);
-  const crew = crewThere(state);
+  const crew = crewOf(state, n.crewIds);
+  if (n.crewIds.length) n.crewIds = crew.map((o) => o.id);
   if (crew.length) playDay(state, n, crew);
 }
 
 function ask(state) {
-  state.inbox.unshift({ id: `nines-ask-${state.day}`, type: 'job', kind: 'nines', day: state.day, subject: WATCH_MAIL.subject, body: WATCH_MAIL.body, payload: { tab: 'side' }, blocking: false, read: false });
+  state.inbox.unshift({ id: `nines-ask-${state.day}`, type: 'job', kind: 'nines', day: state.day, subject: RUN_MAIL.subject, body: RUN_MAIL.body, payload: { tab: 'side' }, blocking: false, read: false });
 }
 
 function playDay(state, n, crew) {
-  const stat = WATCH.stats[state.day % WATCH.stats.length];
+  const stat = RUN.stats[state.day % RUN.stats.length], zone = zoneOn(dayIn(state));
   const rng = hashRng(state.seed, 'nines', state.day);
   const roll = rollOn(crew, stat), die = d20(rng);
   hold(state);
   for (const op of crew) {
-    growAway(state, op, crew, stat, WATCH.xpPerDay, trainerRate(state), n.grew, 'keeping order in the Nines');
-    op.condition.fatigue = Math.min(100, op.condition.fatigue + WATCH.fatiguePerDay);
+    growAway(state, op, crew, stat, RUN.xpPerDay, trainerRate(state), n.grew, 'exploring the Nines');
+    op.condition.fatigue = Math.min(100, op.condition.fatigue + RUN.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // it is work: no rest for Burned Out
   }
-  const write = (tone, list, vars = {}, after = '') => { n.log.push({ day: state.day, tone, text: fill(pick(rng, list), { who: roll.op.handle, ...vars }) + after }); capLog(n.log); };
-  if (die === 1 && roll.op.condition.injury === 'healthy') { // never anyone already hurt: a second wound could be a serious one
-    wound(roll.op, 'light');
-    noteInjury(state, roll.op, 'light');
-    write('warn', WATCH_LINES.hurt, {}, ` ${roll.op.handle}: light injury.`);
+  const write = (tone, lines, who = roll.op, vars = {}, after = '') => { n.log.push({ day: state.day, tone, text: fill(pick(rng, lines), { who: who.handle, ...vars }) + after }); capLog(n.log); };
+  if (die <= zone.hurt) {
+    const who = pick(rng, crew);
+    if (who.condition.injury !== 'healthy') { // hurt already: never worse, but the run is over
+      write('bad', RUN_LINES.out, who);
+      comeHome(state, n, 'out');
+      return;
+    }
+    wound(who, 'light');
+    noteInjury(state, who, 'light');
+    write('warn', RUN_LINES.hurt, who, {}, ` ${who.handle}: light injury.`);
+    if (n.back === 'hurt') comeHome(state, n, 'hurt', who);
     return;
   }
-  if (die + roll.value < 10 + WATCH.difficulty) { write('plain', WATCH_LINES.bad); return; }
+  if (die + roll.value < 10 + zone.difficulty) { write('plain', RUN_LINES.bad); return; }
   feel(state, MOOD.watch);
-  if (rng() < WATCH.findChance) {
-    const item = makeItem(state, typeAt('standard', rng()), 'standard');
-    item.unseen = true;
-    item.from = 'the Nines';
-    (state.stash ??= []).push(item);
-    write('good', WATCH_LINES.find, { item: thing(item) });
-    return;
-  }
-  const pay = WATCH.pay * crew.length;
-  n.owed += pay;
-  write('good', WATCH_LINES.good, {}, ` +${money(pay)}.`);
+  goodDay(state, n, crew, zone, rng, write);
+  const room = bagRoom(n);
+  if (n.back === 'full' && room.used >= room.of) comeHome(state, n, 'full');
 }
 
-/** Sunday, with the posts (time.js settleWeek): what the good days earned, and who grew. Returns { total, lines }. Mutates. */
-export function payNines(state) {
-  const n = ninesOf(state), total = n.owed, lines = [];
-  if (total) lines.push(`Keeping order in the Nines ${money(total)}.`);
-  const grew = n.grew.filter((r) => state.crew.some((o) => o.id === r.opId));
-  if (grew.length) lines.push(`Improved in the Nines: ${risesText(grew)}.`);
-  moveCash(state, total, 'Keeping order in the Nines');
-  if (state.nines) { n.owed = 0; n.grew = []; }
-  return { total, lines };
+/** Everyone there finds something, and now and then there is something better. */
+function goodDay(state, n, crew, zone, rng, write) {
+  const { bag } = n, room = () => { const r = bagRoom(n); return r.used < r.of; };
+  const got = [];
+  let cash = 0;
+  for (let i = 0; i < crew.length; i++) {
+    const value = Math.round((zone.worth[0] + rng() * (zone.worth[1] - zone.worth[0])) / 10) * 10;
+    if (rng() < RUN.cashShare || !room()) { cash += value; continue; }
+    const name = pick(rng, zone.things);
+    bag.things.push({ name, value });
+    got.push(name);
+  }
+  bag.cash += cash;
+  const same = got.length > 1 && got.every((x) => x === got[0]) ? [`${got.length} lots of the same: ${got[0]}`] : [...new Set(got)];
+  const found = ` They found ${list([...(cash ? [money(cash)] : []), ...same])}.`;
+  const r = rng();
+  if (r < RUN.gear && room()) {
+    const tier = zone === ZONES.at(-1) && rng() < RUN.custom ? 'custom' : 'standard', item = makeItem(state, typeAt(tier, rng()), tier);
+    bag.items.push(item);
+    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, found);
+  } else if (r >= RUN.gear && r < RUN.gear + RUN.word && !bag.word) {
+    bag.word = pick(rng, EXPEDITION_DISTRICTS);
+    write('good', RUN_LINES.word, undefined, {}, ` It will help on jobs in ${placeText(bag.word)} once they are home.${found}`);
+  } else if (r >= 0.9 && r < 0.9 + RUN.lead && !bag.lead && zone !== ZONES[0]) {
+    bag.lead = true;
+    write('good', RUN_LINES.lead, undefined, {}, found);
+  } else write('good', zone.good, undefined, {}, found);
+}
+
+const WHY = {
+  called: () => 'You called them home.',
+  hurt: (who) => `${who.handle} was hurt, so they turned back as you asked.`,
+  full: () => 'Their bags were full, so they turned back as you asked.',
+  out: () => 'They were driven out, and half of what they carried is still in there.',
+};
+/** The run is over: everything they carry is ours from today, or half of it if they were driven out. Mutates. */
+function comeHome(state, n, how, who) {
+  const crew = crewOf(state, n.crewIds), days = state.day - n.since, { bag } = n, out = how === 'out';
+  for (const op of crew) op.condition.awayUntil = state.day;
+  const half = (xs) => (out ? xs.slice(0, Math.ceil(xs.length * RUN.keeps)) : xs);
+  const cash = out ? Math.round((bag.cash * RUN.keeps) / 10) * 10 : bag.cash, things = half(bag.things), items = half(bag.items);
+  const sold = things.reduce((sum, x) => sum + x.value, 0), lines = [WHY[how](who)];
+  moveCash(state, cash + sold, 'Brought home from the Nines');
+  for (const item of items) (state.stash ??= []).push({ ...item, unseen: true, from: 'the Nines' });
+  if (cash) lines.push(`They brought ${money(cash)} in cash.`);
+  if (things.length) lines.push(`${things.length === 1 ? `One find sold for ${money(sold)}: ${things[0].name}.` : `${things.length} finds sold for ${money(sold)}, among them ${[...things].sort((a, b) => b.value - a.value)[0].name}.`}`);
+  if (items.length) lines.push(`In the stash: ${list(items.map(thing))}.`);
+  if (bag.word) {
+    const until = state.day + INTEL_DAYS;
+    state.intel = { ...(state.intel ?? {}), [bag.word]: { until, source: 'a rumour from the Nines' } };
+    lines.push(`They heard something useful: every roll on jobs in ${placeText(bag.word)} gets +${INTEL_BONUS} until day ${until}.`);
+  }
+  if (bag.lead) {
+    const r = generateRecruit(state, { quality: 'rookie' });
+    (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
+    lines.push(`${r.name} "${r.handle}", ${r.role}, came out with them. Find them in Roster › Leads for the next ${LEAD_DAYS} days.`);
+  }
+  if (lines.length === 1) lines.push('They brought nothing back.');
+  const grew = n.grew.filter((x) => state.crew.some((o) => o.id === x.opId));
+  if (grew.length) lines.push(`Improved: ${risesText(grew)}.`);
+  state.inbox.unshift({ id: `nines-home-${state.day}`, type: 'job', day: state.day, subject: `${list(crew.map((o) => o.handle))} ${crew.length > 1 ? 'are' : 'is'} back from the Nines${days > 0 ? ` after ${days} day${days > 1 ? 's' : ''}` : ''}`, body: lines.join(' '), blocking: false, read: false });
+  Object.assign(n, { last: { crewIds: n.crewIds, back: n.back, text: lines.join(' ') }, crewIds: [], since: 0, bag: emptyBag(), grew: [] });
 }

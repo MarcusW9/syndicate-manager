@@ -3,8 +3,8 @@
 import { takeSeat, oneLastJob, letSeatGo } from '../core/backroom.js';
 import { SEATS } from '../data/backroom.js';
 import { NAMES } from '../config/names.js';
-import { ninesOf, setWatch } from '../core/nines.js';
-import { WATCH } from '../data/ninesWatch.js';
+import { ninesOf, sendRun, setBack, callHome, canExplore } from '../core/nines.js';
+import { RUN, BACKS } from '../data/ninesRun.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { chooseTurn } from '../core/ninesMaze.js';
@@ -551,15 +551,28 @@ export function onClick(e) {
       V.screen = 'jobs'; V.jobsTab = 'side';
       return setState(next);
     }
-    // Keeping order in the Nines (core/nines.js, 2026-12-28): the page starts with whoever is there, so taking one off brings them home.
-    case 'nines-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { nines: true, crew: [...ninesOf(state).crewIds] }; break;
-    case 'nines-add': if (V.sidePlan?.nines && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < WATCH.slots) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
+    // Exploring the Nines (core/nines.js, 2026-12-31): the page starts with whoever went last, if they are free.
+    case 'nines-open': {
+      if (!V.sidePlan) remember(action, id);
+      goHome('sidePlan');
+      const { last } = ninesOf(state);
+      V.sidePlan = { nines: true, crew: (last?.crewIds ?? []).filter((x) => canExplore(state, state.crew.find((o) => o.id === x))), back: last?.back ?? Object.keys(BACKS)[0] };
+      break;
+    }
+    case 'nines-add': if (V.sidePlan?.nines && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < RUN.slots) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
     case 'nines-remove': if (V.sidePlan?.nines) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
-    case 'nines-set': {
-      const next = setWatch(state, V.sidePlan.crew);
+    case 'nines-back': {
+      if (ninesOf(state).crewIds.length) return setState(setBack(state, id));
+      if (V.sidePlan?.nines && BACKS[id]) V.sidePlan.back = id;
+      break;
+    }
+    case 'nines-send':
+    case 'nines-home': {
+      const next = action === 'nines-home' ? callHome(state) : sendRun(state, V.sidePlan?.crew ?? [], V.sidePlan?.back);
       if (next === state) break;
       V.sidePlan = null;
       nav.clear();
+      V.scrollDue = 0; // the card at the top says what came of it
       V.screen = 'jobs'; V.jobsTab = 'side';
       return setState(next);
     }

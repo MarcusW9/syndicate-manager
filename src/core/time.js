@@ -24,7 +24,7 @@ import { advanceAway } from './away.js';
 import { billDue, weekSummary, weekStartOf } from './week.js';
 import { refreshSideBoard, returnSideTasks } from './sidetasks.js';
 import { tickExpeditions } from './expeditions.js';
-import { tickNines, payNines } from './nines.js';
+import { tickNines } from './nines.js';
 import { dailyTraits } from './earned.js';
 import { weeklyRecord } from './record.js';
 import { weeklyLoyalty } from './loyalty.js';
@@ -145,7 +145,7 @@ export function advanceDay(prev) {
 
   returnSideTasks(state); // side tasks whose crew is back today resolve
   tickContracts(state); // runners on a post play their day; a hit post calls in (core/contracts.js)
-  tickNines(state); // whoever keeps order in the Nines plays their day (core/nines.js)
+  tickNines(state); // whoever is exploring the Nines plays their day, and may come home (core/nines.js)
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
   tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)
@@ -172,9 +172,6 @@ export const weeklyBill = (state) => billDue(state);
 function settleWeek(state) {
   const brokered = brokerWeek(state); // the work boards' week, before the bills (core/broker.js)
   const posts = payContracts(state); // the security posts' pay, before the bills (core/contracts.js)
-  const nines = payNines(state); // and what keeping order in the Nines brought in (core/nines.js)
-  posts.total += nines.total;
-  posts.lines.push(...nines.lines);
   const summary = weekSummary(state); // the week's jobs and money, before the bills (core/week.js)
   const { wages, total } = weeklyBill(state);
   moveCash(state, -total, 'Bills: wages and rent');

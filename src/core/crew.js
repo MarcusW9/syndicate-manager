@@ -38,7 +38,7 @@ export const busyIds = (state) => new Set([
   ...(state.sideOut ?? []).flatMap((s) => s.crewIds ?? []),
   ...(state.contracts?.active ?? []).filter((c) => !c.ended).flatMap((c) => c.crewIds ?? []),
   ...(state.expeditions?.active ?? []).flatMap((e) => e.crewIds ?? []),
-  ...(state.nines?.crewIds ?? []), // keeping order in the Nines (core/nines.js)
+  ...(state.nines?.crewIds ?? []), // exploring the Nines (core/nines.js)
 ].filter(Boolean));
 
 /**
@@ -49,7 +49,7 @@ export function availability(state, op) {
   const c = op.condition;
   if (c.injury === 'serious' || c.injury === 'critical') return { ok: false, reason: `${c.injury} injury, ${c.injuryDays}d` };
   if ([state.activeMission, ...(state.awayJobs ?? []).map((j) => j.mission)].some((am) => am && guestsOf(am).includes(op.id))) return { ok: false, reason: 'helping in a fight' };
-  if (state.nines?.crewIds?.includes(op.id)) return { ok: false, reason: 'away in the Nines' }; // no day back: they stay until the player says (core/nines.js)
+  if (state.nines?.crewIds?.includes(op.id)) return { ok: false, reason: 'away in the Nines' }; // no day back: they stay until called or their orders turn them back (core/nines.js)
   if (isAway(state, op)) return { ok: false, reason: `away until day ${c.awayUntil}` };
   if (op.settlingDay === state.day) return { ok: false, reason: 'settling in' }; // moved halls today (core/halls.js)
   if (!op.freelance && ((state.halls ?? []).find((h) => h.district === (op.hall ?? HOME_HALL))?.shutUntil ?? 0) > state.day) return { ok: false, reason: 'lying low (hall shut)' }; // after a raid (core/raids.js)

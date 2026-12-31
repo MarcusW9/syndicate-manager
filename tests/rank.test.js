@@ -128,7 +128,7 @@ test('no lead walks in at S-rank', () => {
 
 test('an older save gets its ranks quietly, and the city its S-ranks', async () => {
   const s = createNewGame({ seed: 11, startCrew: 'fresh', pyramid: true });
-  s.version = 157; delete s.sRanks; for (const op of s.crew) delete op.rankBest; for (const c of s.rivals.cards) delete c.star;
+  s.version = 158; delete s.sRanks; for (const op of s.crew) delete op.rankBest; for (const c of s.rivals.cards) delete c.star;
   s.crew[0].stats = st({ tech: 19 });
   const up = await importSave({ text: async () => JSON.stringify(s) });
   assert.equal(up.version, SAVE_VERSION);

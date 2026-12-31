@@ -1732,12 +1732,21 @@ function migrate(state) {
     state.version = 157;
   }
   if (state.version === 157) {
-    // v158 (2026-12-31; DESIGN.md "Ranks, D to S"): a runner's highest rank (`op.rankBest`; S is for life), set quietly to what they are today so an old
+    // v158 (2026-12-31; DESIGN.md "Exploring the Nines"): keeping order became a run that goes deeper every day. Whoever was there sets out from today,
+    // staying until called as before, with this week's pay in the bag.
+    const { owed = 0, crewIds = [], ...kept } = state.nines ?? {};
+    const fresh = newNines();
+    state.nines = { ...fresh, ...kept, crewIds, ...(crewIds.length ? { since: state.day, back: 'call', bag: { ...fresh.bag, cash: owed } } : {}) };
+    if (!crewIds.length && owed) state.cash += owed;
+    state.version = 158;
+  }
+  if (state.version === 158) {
+    // v159 (2026-12-31; DESIGN.md "Ranks, D to S"): a runner's highest rank (`op.rankBest`; S is for life), set quietly to what they are today so an old
     // save opens with no news of it; S-ranks waiting for their moment (`state.sRanks`); and the other tongs' S-ranks (`card.star`, core/stars.js).
     for (const op of [...(state.crew ?? []), ...seatedOps(state)]) op.rankBest ??= rankFor(op.stats);
     state.sRanks ??= [];
     chooseStars(state);
-    state.version = 158;
+    state.version = 159;
   }
   repairCrewsOut(state);
   return state;
