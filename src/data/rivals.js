@@ -289,6 +289,8 @@ export const WORD_TEXT = {
   cold_shoulder: ['{tong} has stopped nodding at us in the street.', "{tong} will remember who took their runner."],
   warm_nod: ['{tong} has been saying decent things about us.', "People at {tong} nod at us now. It counts."],
   your_name: ['People have started saying your name in {home}.', 'Somebody in {home} asked about your crew by name.', 'Your name came up in {home} today. Nobody said it was bad.'],
+  // A name in another tong reaches S-rank (2026-12-31, core/stars.js): the rarest news on the street.
+  new_star: ['{name} of {tong} is S-rank now. Most people in this city will never meet one.', 'Nobody at the noodle stalls is talking about anything but {name}, the new S-rank runner at {tong}.', 'They say {name} has made S-rank, and that everyone at {tong} is walking a little taller for it.'],
   // C4 threads: one story told in up to three beats (decline, founding, rise). Talk, never results.
   decline_begin: ['{tong} has given up a hall. People are watching to see whether it stops there.', '{tong} let a hall go this week. Nobody says why.', 'One of the halls {tong} used to keep has gone dark.'],
   decline_middle: ['{tong} is taking any work it can get now, and not asking who pays.', 'Word is {tong} has started saying yes to jobs it would have laughed at.', 'People in {home} say {tong} will take anything this month.'],
@@ -423,10 +425,6 @@ export const BOOK = {
   topRank: 10, upBy: 3, // Joss mentions one of ours entering the top ten, or climbing this many places
   leadsMax: 3, leadsLooseMax: 2, leadsMinRung: 0, // Joss's list-day note names up to three people we could get (2026-11-21), from this rung: from the start (2026-12-09; was Street rank)
 };
-// A runner's grade, beside their face (2026-12-13; ours too, and off the face, since 2026-12-22: docs/mockups/2026-12-22-clean-ranks): how good they are now against
-// every runner in the city, by share of the city above them. S the top 5 in 100, A to 20, B to 45, C to 75, D the rest.
-export const SCOUT_GRADE = { grades: ['S', 'A', 'B', 'C', 'D'], cuts: { S: 0.05, A: 0.2, B: 0.45, C: 0.75 } };
-
 export const BOOK_TEXT = {
   moves: { up: 'Up {by}', down: 'Down {by}', new: 'New', returns: 'Back', steady: 'No change' },
   movesLong: { up: 'Up {by} since last month', down: 'Down {by} since last month', new: 'New on the list this month', returns: 'Back on the list this month', steady: 'Same place as last month' },
@@ -459,15 +457,5 @@ export const BOOK_TEXT = {
   line: "Number {rank} on the Anchor's list.",
   off: "Not on the Anchor's list this month.",
   short: '#{rank} on the list',
-  letterNote: 'The letter beside a runner is their grade, from S down to D. A dash means we have not scouted them yet. See what each letter means.',
-};
-// The key that opens when a scout's letter is tapped (2026-12-13).
-export const SCOUT_KEY = {
-  title: 'What the letter means',
-  intro: 'The letter beside a runner is their grade: how good they are right now, compared with every runner in the city. It counts their skills most, then their fame and the jobs they have done.',
-  rows: { S: 'In the top 5 of every 100', A: 'In the top 20 of every 100', B: 'In the top 45 of every 100', C: 'In the top 75 of every 100', D: 'In the lowest 25 of every 100' },
-  short: { S: 'top 5 in 100', A: 'top 20 in 100', B: 'top 45 in 100', C: 'top 75 in 100', D: 'lowest 25 in 100' },
-  only: 'Runners in your tong always have a letter, and most start at D. A runner in another tong shows a dash until you scout them.',
-  list: "The Anchor's list is something else: the elders' ranking of the fifty best, which can put someone a few places too high or too low.",
-  close: 'Close',
+  letterNote: 'The letter beside a runner is their rank, from S down to D. A dash means we have not scouted them yet. See what each letter means.',
 };

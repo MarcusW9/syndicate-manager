@@ -16,7 +16,8 @@ import { fameOf } from './fame.js';
 import { recordOf } from './record.js';
 import { isQuiet, isFailing } from './houses.js';
 import { salesInView } from './overreach.js';
-import { slateMark, isUnsettled, cityRanks, scoutGrade } from './reads.js';
+import { slateMark, isUnsettled, cityRanks } from './reads.js';
+import { scoutRank } from './dossier.js';
 import { rankIndexOf } from './tong.js';
 import { PYRAMID } from '../data/pyramid.js';
 
@@ -217,7 +218,7 @@ export function bookView(state) {
     const op = crew.get(runnerId); const card = cards.get(runnerId);
     const t = op ? null : tongOf(card);
     const mark = !op && card ? slateMark(state, card, rank, city) : null; // E3: only our own read can say the list is wrong (never the Book itself)
-    return { name, role: op?.role ?? card?.role ?? null, yours: !!op, opId: op?.id ?? null, scouted: !op && !!card && !!scoutGrade(state, card, city), mark, id: card ? slug(card.name) : null, tong: op ? null : t?.name ?? null, tongId: t?.id ?? null, style: t?.style ?? null, free: !op && !!card && !card.tongId };
+    return { name, role: op?.role ?? card?.role ?? null, yours: !!op, opId: op?.id ?? null, scouted: !op && !!card && !!scoutRank(state, card, city), mark, id: card ? slug(card.name) : null, tong: op ? null : t?.name ?? null, tongId: t?.id ?? null, style: t?.style ?? null, free: !op && !!card && !card.tongId };
   };
   const all = [...book.entries].sort(byRank).map((e) => ({ ...who(e.runnerId, e.name, e.rank), rank: e.rank, move: e.move, by: e.by ?? 0 }));
   const bands = [];

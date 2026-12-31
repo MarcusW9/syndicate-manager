@@ -66,7 +66,7 @@ test('becoming Elite sends a message, writes history and a highlight', () => {
   weeklyFame(s);
   assert.equal(a.fame, 'elite');
   assert.ok(s.inbox.some((m) => m.id.startsWith(`elite-${a.id}`) && m.subject.includes(a.handle)));
-  assert.ok(a.history.some((h) => h.includes('Renowned (Ghost)')));
+  assert.ok(a.history.some((h) => h.includes('Renowned for never being seen')));
   assert.equal(a.record.highlights[0].weight, 80);
 });
 

@@ -1,6 +1,6 @@
 // Fame and standing (renown slice 3, 2026-11; plan in drafts/PROPOSAL-runner-renown.md sections
 // 2.4 and 2.5). Declarative numbers and words; core/fame.js applies them. Fame and standing never
-// touch a roll, pay, heat or the planning read.
+// touch a roll, pay, heat or the planning read. The trait that comes with a first Renowned does (2026-12-31, data/earnedTraits.js).
 //
 // Fame climbs one tier at a time: unknown, known, respected, elite. Legend (slice 5) comes only
 // from a defining job; this slice shows how close someone is ("ready for their moment").
@@ -40,19 +40,21 @@ export const STANDING_WORDS = [[70, 'At their peak'], [40, 'Steady'], [20, 'Fadi
 // Messages. {op} is the runner's handle, {name} their full name, {path} their path's name.
 // First-pass wording for the owner to rewrite.
 export const ELITE_TEXT = {
-  ghost: { subject: '{op} is Renowned', body: 'People talk about jobs {name} was on, and can never say who did them. Renowned now: a Ghost.' },
-  enforcer: { subject: '{op} is Renowned', body: 'The street knows {name} by reputation: when it turns into a fight, they finish it. Renowned now: an Enforcer.' },
-  earner: { subject: '{op} is Renowned', body: '{name} has been on enough of the big ones that clients ask whether they\'re coming. Renowned now: an Earner.' },
-  iron: { subject: '{op} is Renowned', body: '{name} keeps walking out of jobs that should have put them in the clinic. The street has noticed. Renowned now: Iron.' },
-  lifer: { subject: '{op} is Renowned', body: '{name} has been at it longer than most crews last. Renowned now: a Lifer.' },
+  ghost: { subject: '{op} is Renowned', body: 'People talk about jobs {name} was on, and can never say who did them.' },
+  enforcer: { subject: '{op} is Renowned', body: 'The street knows {name} by reputation: when it turns into a fight, they finish it.' },
+  earner: { subject: '{op} is Renowned', body: '{name} has been on enough of the big ones that clients ask whether they\'re coming.' },
+  iron: { subject: '{op} is Renowned', body: '{name} keeps walking out of jobs that should have put them in the clinic. The street has noticed.' },
+  lifer: { subject: '{op} is Renowned', body: '{name} has been at it longer than most crews last.' },
 };
+/** Added to the message the first time: the trait that comes with it (data/paths.js `trait`). */
+export const TITLE_TEXT = ' That earned them a trait they keep for good: {path}. {effect}';
 export const ELITE_BACK = { subject: '{op} is Renowned again', body: '{name} has the street talking again. Back to Renowned.' };
 export const ELITE_LOST = { subject: '{op} has lost their edge', body: 'Two weeks without the work to back it up, and the street has stopped saying {name}\'s name. Respected, no longer Renowned. They can win it back.' };
 export const FAME_HISTORY = {
   known: 'people on the street know the name now',
   respected: 'respected on the street',
-  elite: 'Renowned ({path})',
-  eliteBack: 'Renowned again ({path})',
+  elite: 'Renowned for {for}',
+  eliteBack: 'Renowned again, for {for}',
   eliteLost: 'no longer Renowned: respected now',
 };
 export const ELITE_HIGHLIGHT_WEIGHT = 80; // proposal 2.10: legend 100, elite 80

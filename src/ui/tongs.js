@@ -5,7 +5,9 @@
 import { keyBtn } from './keybtn.js';
 import { rivalView } from '../core/rivals.js';
 import { bookView, bookEntry } from '../core/book.js';
-import { scoutGrade, ownGrade } from '../core/reads.js';
+import { scoutRank } from '../core/dossier.js';
+import { ownRank } from '../core/rank.js';
+import { RANK_KEY } from '../data/rank.js';
 import { V } from './view.js';
 import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
@@ -27,7 +29,7 @@ import { tongPlace, ordinal, divName } from '../core/pyramid.js';
 import { PYRAMID_TEXT } from '../data/pyramid.js';
 import { INTAKE_TEXT } from '../data/intake.js';
 import { originLine } from '../core/intake.js';
-import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, SCOUT_KEY, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
+import { HEAD_DEAL, PERSUADE_TEXT, BOOK_TEXT, SCREEN_TEXT, HABITS, HABIT_NOTE, RATING_WORDS, FAME_LINE, STYLE_TEXT, ELDER_LINE, POTENTIAL_TEXT, SCOUT_LEVEL_TEXT, SIGN_REASON, HOUSE_STATE, HOUSE_UNKNOWN, HOUSE_READ_TEXT, READ_AGE, OTHERS_LINE, QUIET_LINE, UNSETTLED_LINE, LOOKING, GREAT_HALL, SLATE_MARK, CHANGED_LINE, WATCH_TEXT, fill, wordLine } from '../data/rivals.js';
 import { statLabel, statShort, STAT_INFO, STAT_GROUPS, STAT_LINE, judgementWord } from '../data/stats.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -146,7 +148,7 @@ export function bookLine(state, runnerId) {
   return e ? `${fill(BOOK_TEXT.line, { rank: e.rank })} ${fill(BOOK_TEXT.movesLong[e.move] ?? '', { by: e.by === 1 ? '1 place' : `${e.by} places` })}.` : '';
 }
 
-/** A runner's grade in its own place beside the face (2026-12-22): a plain letter in its colour; `dash` shows – when we don't know it. */
+/** A runner's rank in its own place beside the face (2026-12-22): a plain letter in its colour; `dash` shows – when we don't know it. */
 export function gradeMark(g, dash = false) {
   return g || dash ? `<span class="rgrade rgrade--${g ?? 'none'}" aria-hidden="true">${g ?? '–'}</span>` : '';
 }
@@ -156,7 +158,7 @@ const graded = (face, g, dash) => { const m = gradeMark(g, dash); return m ? `<s
 /** The key to our scout's letters, opened by a tap (iOS: nothing on hover). '' when shut. */
 export function scoutKeySheet(open) {
   if (!open) return '';
-  const K = SCOUT_KEY;
+  const K = RANK_KEY;
   return `<div class="scrim" data-action="close-scout-key"></div>
     <div class="sheet scoutkey" role="dialog" aria-modal="true" aria-label="${esc(K.title)}">
       <div class="sheet__head"><h2 class="sheet__title">${esc(K.title)}</h2><button class="btn btn--ghost sheet__x" data-action="close-scout-key" aria-label="${esc(K.close)}">✕</button></div>
@@ -173,10 +175,10 @@ function faceOfCard(state, ref, size = 48, { grade = true, dash = false } = {}) 
   if (!card) return '';
   const cls = size >= 100 ? ' face--lg' : size <= 32 ? ' face--sm' : '';
   const pic = `<span class="face${cls}">${portrait(dossierOf(state, card), { size })}</span>`;
-  return grade ? graded(pic, scoutGrade(state, card), dash) : pic; // only a name we have scouted has a letter
+  return grade ? graded(pic, scoutRank(state, card), dash) : pic; // only a name we have scouted has a letter
 }
-/** The Grade readout on a name's page: the letter and what it means; a tap opens the key. */
-const gradeRead = (g) => `<button class="cx-read cx-read--tap" data-action="scout-key" aria-label="Grade: ${g ? `${g}, ${SCOUT_KEY.short[g]}` : 'not scouted yet'}. What it means"><span class="cx-read__l">Grade ›</span><span class="cx-read__v">${gradeMark(g, true)}<small>${g ? esc(SCOUT_KEY.short[g]) : 'not scouted'}</small></span></button>`;
+/** The Rank readout on a name's page: the letter and what it means; a tap opens the key. */
+const gradeRead = (g) => `<button class="cx-read cx-read--tap" data-action="scout-key" aria-label="Rank: ${g ? `${g}, ${RANK_KEY.short[g]}` : 'not scouted yet'}. What it means"><span class="cx-read__l">Rank ›</span><span class="cx-read__v">${gradeMark(g, true)}<small>${g ? esc(RANK_KEY.short[g]) : 'not scouted'}</small></span></button>`;
 /** Their place on the Anchor's list and the month's move; a tap opens the list. */
 function listRead(state, runnerId) {
   const e = bookEntry(state, runnerId);
@@ -186,7 +188,7 @@ function listRead(state, runnerId) {
 /** Someone of ours in Names on the street: their own face. */
 function faceOfOurs(state, name, size = 48) {
   const op = state.crew.find((o) => o.name === name);
-  return op ? graded(`<span class="face${size <= 32 ? ' face--sm' : ''}">${portrait(op, { size })}</span>`, ownGrade(state, op)) : '';
+  return op ? graded(`<span class="face${size <= 32 ? ' face--sm' : ''}">${portrait(op, { size })}</span>`, ownRank(op)) : '';
 }
 
 const ratingLine = (n) => fill(RATING_WORDS[n.word] ?? '', { role: n.role, home: inText(n.home) });
@@ -426,7 +428,7 @@ function namePanel(state, card, r, k, back, readHere = true) {
     ${panelHead(back, `<span aria-hidden="true">Name // </span><b>${esc(where)}</b>`)}
     <div class="namehead cx-name__head">${faceOfCard(state, card.id, 104, { grade: false })}<div><h1 class="cityhead">${badge}${esc(r.name)}</h1><div class="cx-name__bar" aria-hidden="true"></div>
       ${from ? `<p class="small muted">${esc(from.replace(/^./, (c) => c.toUpperCase()))}.</p>` : ''}<p class="small">${esc(word)}.</p></div></div>
-    <div class="cx-reads">${gradeRead(scoutGrade(state, card))}${listRead(state, card.runnerId ?? card.id)}${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
+    <div class="cx-reads">${gradeRead(scoutRank(state, card))}${listRead(state, card.runnerId ?? card.id)}${readout('Role', cap(r.role))}${readout('Age', esc(card.age ?? '?'))}${readout('Standing', cap(FAME_LINE[r.fame]))}${readout('Tong', esc(r.tong ?? 'Between tongs'))}</div>
     ${readHere ? `<div class="cx-file__body">${readBody(r, k)}</div>` : ''}
   </section>`;
 }

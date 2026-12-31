@@ -3,7 +3,7 @@
 // From a staged seed-1234 save with a spread of names scouted. Run: node scripts/capture-top50.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { weeklyRivals } from '../src/core/rivals.js';
-import { cityRanks, scoutGrade } from '../src/core/reads.js';
+import { scoutRank } from '../src/core/dossier.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -20,9 +20,8 @@ for (const c of r.cards.filter((x) => x.tongId === tong.id)) r.scouted[c.id] = {
 for (const c of r.cards) if (r.scouted[c.id]) r.scouted[c.id].band = undefined; // let the band be read fresh (no "changed since")
 const { bandOfCard } = await import('../src/core/reads.js');
 for (const c of r.cards) if (r.scouted[c.id]) r.scouted[c.id].band = bandOfCard(c);
-const city = cityRanks(s);
 const top = r.cards.filter((c) => r.scouted[c.id]).sort((a, b) => b.rating - a.rating)[0];
-console.log('tong', tong.name, 'name', top.name, scoutGrade(s, top, city));
+console.log('tong', tong.name, 'name', top.name, scoutRank(s, top));
 
 const out = process.argv[2]; mkdirSync(out, { recursive: true });
 const root = new URL('..', import.meta.url).pathname;

@@ -40,7 +40,7 @@ import { specEffect } from './specialisations.js';
 import { DILEMMAS } from '../data/dilemmas.js';
 import { lineText, kindWord as kindWordOf, enemyName, nameList } from './fighttext.js';
 import { effectiveStat, loneWolf, bornFx, grenadier, canStabilise, steadyHands, isPatched, patchedRisk } from './crew.js';
-import { earnedOf } from './earned.js';
+import { earnedOf, titleOn } from './earned.js';
 import { weaponOf, armourOf, fightChance } from './battle.js';
 import { BATTLE } from '../data/battle.js';
 import { patchBonus, seriousGuard, sutureOf, counted, carried as carriedOf } from './gear.js';
@@ -194,6 +194,7 @@ export function runnerOf(op, approach, seat = 0, crew = []) {
     stringer: !melee && !!w.bow && !!specEffect(op, 'stringer'), // a Stringer with a bow in hand (2026-12-07): First arrow and Ghost kills read it
     aim: melee ? null : w.aim ?? null, closeRange: melee ? 0 : w.closeRange ?? 0, // a rifle inside (2026-12-02, save v100): Marksmanship, and its penalty at close range (atClose)
     fuse: earnedOf(op, 'short_fuse') ? 1 : 0, corner: earnedOf(op, 'corner_fighter') ? 1 : 0, // +1 to the attack roll, either weapon (owner, 2026-12-01)
+    openAim: titleOn([op], 'hammer')?.openAim ?? 0, // The Hammer (2026-12-31): enemies' shots in round 1 (rattled)
     lone: loneWolf(op) ? { hit: loneWolf(op).loneHit, nerve: loneWolf(op).loneNerve } : null, // Lone Wolf (2026-12-09): read by aloneIn
     grenadier: grenadier(op), // Grenadier (a born trait, 2026-12-11): their Frost Grenade goes off twice ('throw' in playRound)
     born: bornFight(op), // Pack Animal, Machine Hater, Finisher (2026-12-10): packIn, bornHit
@@ -607,6 +608,9 @@ export const leaderNerve = (b, r) => {
   return l && present(l) ? b.lead.nerve : 0;
 };
 
+/** The Hammer (an earned trait, 2026-12-31): how much less every enemy shot has in the first round, off the chance as it stands, so it counts at the ceiling too. The best one in the fight, never two together. */
+const rattled = (b) => (b.round === 1 ? Math.max(0, ...b.runners.map((r) => (present(r) ? r.openAim ?? 0 : 0))) : 0);
+
 /**
  * The chance a shot hits a runner: clamp((11 + aimStep - (dodge - base) - cover - hunkerStep) / 20), dodge from dodgeOf. The
  * one function previews and the round both use (shown = used). open: they are making for the van, in the
@@ -616,7 +620,7 @@ export function aimChance(b, r, { hunker = false, open = false } = {}) {
   let cover = open ? 'open' : r.cover;
   if (hunker) cover = better(cover);
   const cool = dodgeOf(r, b) - b.diff;
-  return clamp((11 + FIGHT.aimStep - cool - FIGHT.cover[cover] - (hunker ? FIGHT.hunkerStep : 0)) / 20, FIGHT.aimFloor, FIGHT.aimCeil);
+  return Math.max(FIGHT.aimFloor, clamp((11 + FIGHT.aimStep - cool - FIGHT.cover[cover] - (hunker ? FIGHT.hunkerStep : 0)) / 20, FIGHT.aimFloor, FIGHT.aimCeil) - rattled(b) / 20);
 }
 
 /**

@@ -22,6 +22,8 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-31 | Career tidied and the Renowned traits | (this change) | The full set, plus: Career with the reputation line and the three big numbers `80`, the sheet behind the line `81`, the full record `82`, a Renowned trait on Overview `83`, Career sideways `84` and on a desktop `85`, and the five badges `86` | `2026-12-31-career-traits` |
+| 2026-12-31 | Ranks, the runner's poster page and the roster cards | (this change) | The full set (`18`, `19`, `25`, `46` to `49` changed most), plus the new screens with an S-rank on the crew at 390×844 (`-phone`) and 844×390 (`-side`): the roster `80`, a runner `81`, why they hold the rank `82`, one who is hurt `83`, Career `84`, the S-rank moment `85` | [2026-12-31-ranks](2026-12-31-ranks/) |
 | 2026-12-31 | Explore the Nines, closer in | (this change) | The picture from the air moved in, so the block runs off the edges | `2026-12-31-explore-the-nines-closer/` |
 | 2026-12-31 | Explore the Nines, as a picture | (this change) | The same screens as the set below, once the writing had made way for a picture of the block | `2026-12-31-explore-the-nines-picture/` |
 | 2026-12-31 | Explore the Nines | (this change) | Only the Nines' screens, at 390×844 (`-phone`) and 844×390 (`-side`), from `node scripts/capture-nines-run.mjs <dir>`: nobody there (`60`), picking who goes (`61`, `61b`), the card and the run nine days in (`62`, `63`, `63b`), home again (`66`), Auntie Fung's message (`65`), Today (`67`) and a journey's plan (`64`) | `2026-12-31-explore-the-nines/` |

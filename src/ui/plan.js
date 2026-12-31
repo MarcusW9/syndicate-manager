@@ -14,7 +14,7 @@ import { PARTNER } from '../data/partner.js';
 import { statGlyph } from './icons.js';
 import { LEGEND_TEXT } from '../data/legend.js';
 import { NAMED_TEXT } from '../data/fame.js';
-import { jobView, greedyBonus } from '../core/jobs.js';
+import { jobView, greedyBonus, rainBonus } from '../core/jobs.js';
 import { trustLabel, clientById } from '../core/clients.js';
 import { ratedStat, traitMods, availability, effectiveStat, APPROACHES, maxCrew, crewSizeRead } from '../core/crew.js';
 import { rollTarget, riskLabel, successChance } from '../core/risk.js';
@@ -275,8 +275,11 @@ export function renderPlan() {
   const led = planLeaders(V.plan, state.crew); // the Command strip's leaders (slice 3): their effects are in the read
   const { level: toughest, read, cov } = planRead(state, job, { crew: picked, approach: V.plan.approach, overwatch: owOp, kit: V.plan.kit, wheels: wheelsOp, leader: picked.find((o) => o.id === led.inside) ?? null, chair: led.chair ? owOp : null });
   // A Greedy runner on the plan (2026-12-24): what the job will pay on top, by the rule the run pays by (core/jobs.js greedyBonus).
-  const greedyOp = greedyBonus([...picked, owOp, wheelsOp, state.crew.find((o) => o.id === V.plan.standby)].filter(Boolean));
-  const greedyHtml = greedyOp ? `<p class="named small">${esc(`${greedyOp.op.handle} is Greedy: finish this job with them and it pays ${Math.round(greedyOp.bonus * 100)}% more.`)}</p>` : '';
+  const going = [...picked, owOp, wheelsOp, state.crew.find((o) => o.id === V.plan.standby)].filter(Boolean);
+  const greedyOp = greedyBonus(going);
+  const rainOp = rainBonus(going, v.threat); // The Rainmaker (2026-12-31), the same way
+  const rainHtml = rainOp ? `<p class="named small">${esc(`${rainOp.op.handle} is The Rainmaker: finish this job with them and it pays ${Math.round(rainOp.bonus * 100)}% more.`)}</p>` : '';
+  const greedyHtml = rainHtml + (greedyOp ? `<p class="named small">${esc(`${greedyOp.op.handle} is Greedy: finish this job with them and it pays ${Math.round(greedyOp.bonus * 100)}% more.`)}</p>` : '');
   // What moved since the last change to the plan (2026-11-05): each encounter's risk and the bar's.
   // The read before the change is kept until the plan changes again, so a fold or a tap elsewhere
   // doesn't lose it; the flash only plays on the first draw after a change.
