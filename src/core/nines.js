@@ -141,18 +141,17 @@ function goodDay(state, n, crew, zone, rng, write) {
   for (let i = 0; i < crew.length; i++) {
     const value = Math.round((zone.worth[0] + rng() * (zone.worth[1] - zone.worth[0])) / 10) * 10;
     if (rng() < RUN.cashShare || !room()) { cash += value; continue; }
-    const name = pick(rng, zone.things);
+    const name = pick(rng, zone.things.filter((x) => !got.includes(x))); // no two alike in a day
     bag.things.push({ name, value });
     got.push(name);
   }
   bag.cash += cash;
-  const same = got.length > 1 && got.every((x) => x === got[0]) ? [`${got.length} lots of the same: ${got[0]}`] : [...new Set(got)];
-  const found = ` They found ${list([...(cash ? [money(cash)] : []), ...same])}.`;
+  const finds = list([...(cash ? [money(cash)] : []), ...got]), found = ` They found ${finds}.`;
   const r = rng();
   if (r < RUN.gear && room()) {
     const tier = zone === ZONES.at(-1) && rng() < RUN.custom ? 'custom' : 'standard', item = makeItem(state, typeAt(tier, rng()), tier);
     bag.items.push(item);
-    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, found);
+    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, ` They also found ${finds}.`);
   } else if (r >= RUN.gear && r < RUN.gear + RUN.word && !bag.word) {
     bag.word = pick(rng, EXPEDITION_DISTRICTS);
     write('good', RUN_LINES.word, undefined, {}, ` It will help on jobs in ${placeText(bag.word)} once they are home.${found}`);
@@ -166,7 +165,7 @@ const WHY = {
   called: () => 'You called them home.',
   hurt: (who) => `${who.handle} was hurt, so they turned back as you asked.`,
   full: () => 'Their bags were full, so they turned back as you asked.',
-  out: () => 'They were driven out, and half of what they carried is still in there.',
+  out: (who, lost) => (lost ? 'They were driven out, and half of what they carried is still in there.' : 'They were driven out.'),
 };
 /** The run is over: everything they carry is ours from today, or half of it if they were driven out. Mutates. */
 function comeHome(state, n, how, who) {
@@ -174,7 +173,7 @@ function comeHome(state, n, how, who) {
   for (const op of crew) op.condition.awayUntil = state.day;
   const half = (xs) => (out ? xs.slice(0, Math.ceil(xs.length * RUN.keeps)) : xs);
   const cash = out ? Math.round((bag.cash * RUN.keeps) / 10) * 10 : bag.cash, things = half(bag.things), items = half(bag.items);
-  const sold = things.reduce((sum, x) => sum + x.value, 0), lines = [WHY[how](who)];
+  const sold = things.reduce((sum, x) => sum + x.value, 0), lost = cash < bag.cash || things.length < bag.things.length || items.length < bag.items.length, lines = [WHY[how](who, lost)];
   moveCash(state, cash + sold, 'Brought home from the Nines');
   for (const item of items) (state.stash ??= []).push({ ...item, unseen: true, from: 'the Nines' });
   if (cash) lines.push(`They brought ${money(cash)} in cash.`);
@@ -188,7 +187,7 @@ function comeHome(state, n, how, who) {
   if (bag.lead) {
     const r = generateRecruit(state, { quality: 'rookie' });
     (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
-    lines.push(`${r.name} "${r.handle}", ${r.role}, came out with them. Find them in Roster › Leads for the next ${LEAD_DAYS} days.`);
+    lines.push(`${r.name} "${r.handle}", ${r.role}, came out with them and wants to join. See Roster › Leads within ${LEAD_DAYS} days.`);
   }
   if (lines.length === 1) lines.push('They brought nothing back.');
   const grew = n.grew.filter((x) => state.crew.some((o) => o.id === x.opId));

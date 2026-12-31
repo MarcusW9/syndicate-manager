@@ -8,6 +8,8 @@ import { RUN, BACKS } from '../data/ninesRun.js';
 import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contracts.js';
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { chooseTurn } from '../core/ninesMaze.js';
+import { aboard, chooseWay } from '../core/luckyTide.js';
+import { TIDES } from '../data/luckyTide.js';
 import { answerMeeting } from '../core/ninesMood.js';
 import { lookNow, pickLook } from './lookpreviews.js';
 import { seeAgain, leaveJourney, toYard } from './journey.js';
@@ -579,12 +581,14 @@ export function onClick(e) {
     case 'pull-post': return setState(pullOff(state, id));
     // Expeditions (core/expeditions.js, slice 2): planned on the side plan's home too.
     case 'exp-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: id, district: EXPEDITION_DISTRICTS[0], crew: [] }; break;
+    case 'exp-ship': remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: 'cash', district: EXPEDITION_PLACES.luckyTide.district, place: 'luckyTide', crew: [] }; break; // from the message aboard (core/luckyTide.js shipAsks)
     case 'exp-district': if (V.sidePlan?.expGoal && (EXPEDITION_DISTRICTS.includes(id) || EXPEDITION_PLACES[id])) { V.sidePlan.place = EXPEDITION_PLACES[id] ? id : null; V.sidePlan.district = EXPEDITION_PLACES[id]?.district ?? id; } break;
+    case 'exp-tide': if (V.sidePlan?.expGoal && TIDES[id]) V.sidePlan.tide = V.sidePlan.tide === id ? null : id; break; // aboard the Lucky Tide; the same one again leaves it to them
     case 'exp-add': if (V.sidePlan?.expGoal && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < EXPEDITION.maxCrew) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;
     case 'exp-remove': if (V.sidePlan?.expGoal) V.sidePlan.crew = V.sidePlan.crew.filter((x) => x !== id); break;
     case 'exp-send': {
       const p = V.sidePlan;
-      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, place: p.place ?? null, crewIds: p.crew });
+      const next = sendExpedition(state, { goal: p.expGoal, district: p.district, place: p.place ?? null, tide: p.tide ?? null, crewIds: p.crew });
       if (next === state) break;
       V.sidePlan = null;
       nav.clear();
@@ -598,7 +602,7 @@ export function onClick(e) {
     case 'road-open': remember(action, id); leaveRoad(); goHome('road'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = null; V.road = id; break;
     case 'road-again': seeStopAgain(...id.split('|')); V.scrollDue = 0; break;
     case 'journey-meet': { const [trip, choice] = id.split('|'); return setState(answerMeeting(state, trip, choice)); } // a gang or a neighbour in the Nines (core/ninesMood.js)
-    case 'journey-turn': { const [trip, turn] = id.split('|'); return setState(chooseTurn(state, trip, turn)); } // which way at a crossing in the Nines (core/ninesMaze.js)
+    case 'journey-turn': { const [trip, turn] = id.split('|'); return setState((aboard(state.expeditions?.active.find((e) => e.id === trip)) ? chooseWay : chooseTurn)(state, trip, turn)); } // which way at a crossing in the Nines or aboard the ship (core/ninesMaze.js, core/luckyTide.js)
     case 'journey-again': { const [trip, d] = id.split('|'); seeAgain(trip, d); V.scrollDue = 0; break; }
     case 'post-help': { const [msgId, opId] = id.split('|'); return setState(toggleHelp(state, msgId, opId)); }
     case 'toggle-side-crew': {
