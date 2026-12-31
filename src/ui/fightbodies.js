@@ -10,6 +10,7 @@ import { figure } from './figure.js';
 import { gearArt } from './art.js';
 import { Fighter } from './fightrig.js';
 import { WEAR, SMG, SHIELD, MACHINE, bareMachine } from './fightwear.js';
+import { kitOf, lookOf, slungArt, DECK_HELD, KIT_HELD, DRONE, STREET_PIECE } from './fightkit.js';
 import { createActs, KNEE, DUCK } from './fightacts.js';
 import { FEET, TILT } from './tilt.js';
 import { paint } from './tiltdraw.js';
@@ -18,8 +19,16 @@ const NS = 'http://www.w3.org/2000/svg';
 /** A body's size against the figure's own drawing, and the machines' share of theirs (the mockup's 0.74; the owner is asked again once it can be played). */
 export const SIZE = 0.74;
 const S = 0.178 * SIZE;
+/** A runner's own gun is drawn this much larger than life, so which one it is can be seen (2026-12-29). */
+const GRIP = 1.32;
 /** How far apart two people walking in file are, in map units. */
 export const FILE_GAP = 13;
+/** How fast people go when nobody is fighting, in map units a second: one steady jog, however far it is (owner, 2026-12-29: "run around really quick and slow down occasionally"). CATCH_UP: whoever is out of line comes back into it a little quicker. */
+export const WALK = 80;
+export const CATCH_UP = 105;
+const ASIDE = 60; // how fast a body steps aside for another in a fight, and off the line they walked in on: a step, not a hop
+/** One step of `most` at the furthest from a to b. */
+export const stepTo = (a, b, most) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return d <= most ? [...b] : [a[0] + ((b[0] - a[0]) * most) / d, a[1] + ((b[1] - a[1]) * most) / d]; };
 const DEG = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const inner = (s) => s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>'));
@@ -50,9 +59,10 @@ export const hides = (q, x, feet) => feet < q.base && (q.low == null || feet - 2
 /**
  * Bind the bodies to a tilted map. things: ui/tilt.js tiltSite's, in the order they are drawn in `.tm-stand`. op(id): a runner, or null.
  * team(): the ids walking with the crew. perch: the id of whoever is at the next tower's window, or null. walked(): the points walked so far.
+ * pace(): the watch's speed (1 normal, lower faster), for the walk.
  * pits: [{ x, y, w, h }] nobody is thrown into (the drop between two roofs). reduced(): hold every pose.
  */
-export function createBodies(svg, { things, op, team, perch = null, pits = [], walked, reduced }) {
+export function createBodies(svg, { things, op, team, perch = null, pits = [], walked, reduced, pace = () => 1 }) {
   const tokens = svg.querySelector('.sp-tokens'), stand = svg.querySelector('.tm-stand'), windowed = svg.querySelector('.tm-perch');
   const nodes = [...stand.children], tall = things.map((q, i) => ({ q, g: nodes[i], hid: false })).filter((x) => x.q.fades);
   const all = new Map(), fallen = [], later = [];
@@ -90,11 +100,11 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
         u.hull = body.querySelector('.hull');
       }
     } else {
-      const wear = WEAR[kind], w = who?.gear?.weapon, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', ...(kind === 'passer' ? {} : { wear: wear ?? WEAR.hired }) };
+      const wear = WEAR[kind], kit = who ? kitOf(who) : null, w = kit?.weapon, piece = !!who && !w, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', ...(kind === 'passer' ? {} : { wear: wear ?? WEAR.hired }) };
       const own = who ? w && gearArt(w, { carrier: who, bare: true, detail: false }) : kind === 'drone' ? gearArt({ type: 'assault' }, { bare: true, detail: false }) : null;
       const hold = w?.type === 'bow' || w?.type === 'pistol' ? w.type : 'long', fig = figure(person, { id: `fb${n}-${Math.round(time * 1000)}`, build: 'sd', style: 'cool', kit: wear?.armour ? 'armour' : 'street' }).replace('<svg ', '<svg x="-60" y="-200" width="120" height="210" ');
-      const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : SMG, own ? hold : 'long');
-      u.w = w?.type ?? 'smg'; f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
+      const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : piece ? STREET_PIECE : SMG, own ? hold : piece ? 'pistol' : 'long');
+      u.w = w?.type ?? (piece ? 'pistol' : 'smg'); if (kit) dress(u, kit, own, who); f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
       u.bare = kind === 'passer'; if (u.bare) f.w.gun.style.display = 'none'; // staff, a passer-by: nothing in their hands
       if (wear?.shield) f.j.root.g.append(el('g', '', SHIELD));
     }
@@ -103,6 +113,48 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     // Already on the ground as the map is drawn: lying there, with no fall to watch.
     if (u.f && g.classList.contains('is-down')) { u.down = true; u.f.pose(LYING, 240); u.f.update(0, 0, true); body.classList.add('is-shut'); u.dx = u.face * 9; }
     all.set(id, u);
+  }
+
+  // ---- what a runner carries (ui/fightkit.js): their tool in their hands until there is a fight, their weapon then; the other one is on their
+  // back or hip meanwhile. Whoever has no weapon walks with empty hands and pulls a small gun, or puts their fists up, when it comes to it.
+  function dress(u, kit, own, who) {
+    const f = u.f, root = f.j.root.g, put = (html, before) => { if (!html) return null; const g = el('g', 'fk', html); root.insertBefore(g, before); return g; }, k = u.kit = { fists: kit.fists, tool: f.kind === 'nun' && kit.tool === 'deck' ? (kit.medkit ? 'medkit' : null) : kit.tool, medkit: kit.medkit, piece: !kit.weapon, hold: f.hold, mode: 'gun' };
+    const first = root.firstChild; put(kit.back, first);
+    k.deckBack = put(kit.deck, first); k.kitHip = put(kit.kit, f.j.armN.g); put(kit.front, f.j.armN.g);
+    if (own && k.tool && !['pistol', 'nunchaku'].includes(kit.weapon.type)) k.slung = put(slungArt(paint(inner(own))), first);
+    if (f.w.gun) { k.arms = el('g', 'fk-gun'); if (f.hold !== 'bow') k.arms.setAttribute('transform', `scale(${GRIP})`); k.arms.append(...f.w.gun.childNodes); f.w.gun.append(k.arms); if (k.tool === 'deck') { k.deck = el('g', 'fk', DECK_HELD); f.w.gun.append(k.deck); } }
+    if (kit.medkit) { k.bag = el('g', 'fk', KIT_HELD); f.j.armNe.g.append(k.bag); }
+    if (kit.drone) { k.drone = el('g', 'fk fk-drone', DRONE); u.el.append(k.drone); }
+    const look = lookOf(who), on = (host, html) => { if (!html) return null; const g = el('g', 'fk', html); host.append(g); return g; }, face = f.j.head.g.querySelector('.pf-face').parentNode;
+    on(face, look.face); k.up = on(face, look.up); k.down = on(face, look.down); on(f.j.armNe.g, look.wrist); on(f.j.armN.g, look.upper); put(look.spine, f.j.armN.g);
+    if (k.bag) f.j.armNe.g.append(k.bag);
+    wield(u, 'gun', true); goggles(u, false);
+  }
+  /** A tech's goggles: over the eyes while they work, up on the forehead otherwise. */
+  function goggles(u, down) { const k = u.kit; if (!k.up || k.eyes === down) return; k.eyes = down; k.up.style.display = down ? 'none' : ''; k.down.style.display = down ? '' : 'none'; }
+  /** mode: 'gun' (their weapon, or fists), 'deck', 'medkit', or 'free' (nothing in their hands). */
+  function wield(u, mode, first = false) {
+    const k = u.kit; if (k.mode === mode && !first) return; k.mode = mode;
+    const show = (g, on) => { if (g) g.style.display = on ? '' : 'none'; }, away = mode === 'deck' || mode === 'medkit', f = u.f;
+    show(k.arms, mode === 'gun' && !k.fists); show(k.deck, mode === 'deck'); show(k.deckBack, mode !== 'deck'); show(k.bag, mode === 'medkit'); show(k.kitHip, mode !== 'medkit'); show(k.slung, away);
+    const hold = mode === 'deck' ? 'tool' : k.hold; if (f.hold !== hold) { f.hold = hold; if (f.w.gun) { f.w.gun.setAttribute('transform', ''); f.was?.delete(f.w.gun); } }
+  }
+  /** What is in their hands now. */
+  function hands(u, lying) {
+    const k = u.kit; if (!k) return;
+    const act = actOf(u), drawn = fighting() || u.perch || u.armed > time || !!played.get(u.id)?.foe;
+    wield(u, lying ? 'free' : drawn ? 'gun' : k.tool === 'deck' && act === 'work' ? 'deck' : k.medkit ? 'medkit' : k.piece ? 'free' : 'gun');
+    goggles(u, act === 'work' && !lying);
+    if (k.drone) { const t = still() ? 0 : time + u.off; k.drone.style.display = lying ? 'none' : ''; k.drone.setAttribute('transform', `translate(${(-44 + 3 * Math.sin(t * 1.3)).toFixed(1)} ${(-158 + 5 * Math.sin(t * 2.4)).toFixed(1)}) rotate(${(u.f.run * 10).toFixed(1)})`); }
+  }
+  /** The arms that go with it, over whatever the legs do; null where their weapon has them. */
+  function carrying(u) {
+    const k = u.kit, act = actOf(u), f = u.f; if (!k || k.mode === 'gun' || f.kind === 'nun') return null;
+    const b = Math.sin((time + u.off) * 5.2), s = f.run ? Math.sin(f.phase) : 0;
+    if (k.mode === 'deck') return { gx: 9 + (f.run ? 0 : b * 0.4), gy: 27 + b * 0.5, ga: -6, head: 12 };
+    if (act && act !== 'hide') return null;
+    const free = act === 'hide' ? { armN: 44, armNe: 74, armF: 36, armFe: 80 } : f.run ? { armN: 8 - 42 * s, armNe: 72, armF: 8 + 42 * s, armFe: 72 } : { armN: 6 + 2 * b, armNe: 14, armF: -4, armFe: 16 };
+    return { ...FREE, ...free, ...(k.mode === 'medkit' ? { armN: f.run ? 6 - 14 * s : 5, armNe: f.run ? 10 : 6 } : {}) };
   }
 
   // ---- what a body does. Where the rules say someone has cover, they use it: down on a knee behind it, coming up now and then to aim at
@@ -188,6 +240,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
   const spin = (u, from, ms) => after(ms, () => { if (out(u) || still()) return; const way = Math.sign(u.at[0] - from[0]) || 1; turn(u, way * 5); u.sx += way * 3; });
   function swing(u, ms) {
     if (out(u) || !u.f || still()) return;
+    u.armed = time + 1.6;
     if (u.f.kind !== 'nun') { u.f.act([[0, { gx: 2, ga: -50, rr: -14 }, 1400], [0.12, { gx: 20, ga: 30, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200]], 0.2); return; }
     u.swinging = true; u.f.whirl = 1500;
     after(ms * 0.35, () => { u.f.whirl = 0; u.f.nv = -1300; u.f.act([[0, { armN: 160, armNe: 30, rr: -14 }, 1500], [0.09, { armN: 40, armNe: 0, armF: 20, rr: 24, legN: 58, legNk: 50, legF: -42 }, 2200], [0.24, { armN: 118, armNe: 10, rr: 12, legN: 58, legNk: 50, legF: -42 }, 1800]], 0.14); });
@@ -240,7 +293,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     if (lying && !u.down) { if (still() || hold) { u.fall = 0; f.pose(LYING, 240); f.el.classList.add('is-shut'); } else { u.fall = 0.0001; f.clip = null; f.whirl = 0; f.pose({ d: 1, rr: -72, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 160); } }
     if (!lying && u.down) { f.base = null; f.el.classList.remove('is-shut'); u.fall = 0; }
     u.down = lying;
-    if (f.w?.gun && !u.bare) f.w.gun.style.display = u.dropped || (lying && !u.fall) || EMPTY.has(actOf(u)) ? 'none' : ''; // whoever fell has dropped it
+    if (f.w?.gun && !u.bare) f.w.gun.style.display = u.dropped || (lying && !u.fall) || (EMPTY.has(actOf(u)) && u.kit?.mode !== 'deck') ? 'none' : ''; // whoever fell has dropped it
     let air = 0;
     if (lying) {
       f.run = 0;
@@ -255,6 +308,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       if (go || !(u.aimed > time)) f.base = null;
       if (go && EMPTY.has(actOf(u))) f.pose({ ...FREE, ...armsOf(actOf(u) === 'work' ? 'talk' : actOf(u), time) }, 400);
     }
+    hands(u, lying);
+    const held = lying || f.clip || u.aimed > time ? null : carrying(u); if (held) f.pose({ ...f.base, ...held, ...(u.kit.mode === 'deck' ? { fn: 0, ff: 0 } : {}) }, 420);
     if (!u.iced || lying) f.update(dt, still() ? 0 : time + u.off, still());
     f.el.classList.toggle('is-left', f.face < 0);
     // Over a shoulder: they ride at the carrier's back, feet first.
@@ -300,7 +355,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       const dx = b.at[0] - a.at[0], side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx);
       if (gap > 0) { a.want -= (side * gap) / 2; b.want += (side * gap) / 2; }
     }
-    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease); }
+    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease, still() ? 1e3 : (ASIDE / Math.max(0.05, pace())) * dt); }
     const target = middle([...all.values()].filter((u) => !u.ours && !u.down && !u.hidden).map((u) => u.id));
     for (const u of all.values()) {
       if (u.down || u.hidden) continue;
@@ -317,9 +372,15 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const x = u.sx + u.kx, y = u.sy + u.ky, v = x || y ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : '';
     if (v !== u.moved) { u.moved = v; u.g.style.translate = v; }
   }
-  function shift(u, ease) {
-    u.sx += ((u.want ?? 0) - u.sx) * ease; u.sy += ((u.high ?? 0) - u.sy) * ease;
+  function shift(u, ease, most) {
+    u.sx += clamp(((u.want ?? 0) - u.sx) * ease, -most, most); u.sy += clamp(((u.high ?? 0) - u.sy) * ease, -most, most);
     follow(u);
+  }
+  /** Back into line at a jog from wherever they are, never in a dash; put somewhere else altogether (a new map, a long way off), they are simply there. */
+  function fallIn(u, dt) {
+    const to = [u.at[0] + u.want, u.at[1] + u.high], from = u.stood ?? to, far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const q = still() || far > 170 ? to : stepTo(from, to, (CATCH_UP / Math.max(0.05, pace())) * dt);
+    u.sx = q[0] - u.at[0]; u.sy = q[1] - u.at[1]; follow(u);
   }
   // Out of a fight the game walks the crew as a tight knot, which bodies would turn into a heap: they go in file instead, back along the way the
   // first of them came. Whoever went down in the fight is carried.
@@ -333,7 +394,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const lame = crew.filter((u) => u.carry || u.g.classList.contains('is-down')), able = crew.filter((u) => !lame.includes(u));
     fileSpots(trail, able.length || crew.length).forEach((q, i) => { const u = (able.length ? able : crew)[i]; u.want = q[0] - u.at[0]; u.high = q[1] - u.at[1]; });
     lame.forEach((u, i) => { u.by = able.length ? able[i % able.length] : null; });
-    for (const u of crew) if (!u.by) { u.foe = null; if (!played.get(u.id)?.way) shift(u, ease); }
+    for (const u of crew) if (!u.by) { u.foe = null; if (!played.get(u.id)?.way) fallIn(u, dt); }
   }
   /** Whoever the crew meets on a street, out of a fight (siteplan.js spawn): they turn to the nearest of them; a guard close by has their gun up. */
   function meet() {
@@ -381,7 +442,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     if (fight) apart(dt, ease); else { file(dt, ease); meet(); playParts(); }
     for (const u of all.values()) if (u.by) shoulder(u);
     for (const u of all.values()) {
-      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = !fight && played.get(u.id)?.way ? u.sy - old.get(u)[1] : 0, dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
+      u.stood = [u.at[0] + u.sx, u.at[1] + u.sy];
+      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = fight ? 0 : u.sy - old.get(u)[1], dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
       u.way = Math.hypot(dx, rise) > 0.05 ? Math.atan2(rise, dx) : null;
       u.v += (v - u.v) * Math.min(1, dt * 18);
       const struck = u.g.classList.contains('is-struck');
@@ -438,12 +500,12 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     step, marks, glass, tick,
     /** The end of this one's gun, toward `to`: where their shot leaves from. Null where there is no gun to see (a machine, bare hands, the window). */
     muzzle: (id, to) => {
-      const u = all.get(id); if (!u?.f || u.perch || u.bare || u.f.kind !== 'gun' || out(u)) return null;
-      const x = u.at[0] + u.sx, y = u.at[1] + u.sy, d = Math.hypot(to[0] - x, to[1] - y) || 1, r = u.f.hold === 'long' ? 11 : 9;
+      const u = all.get(id); if (!u?.f || u.perch || u.bare || u.kit?.fists || u.f.kind !== 'gun' || out(u)) return null;
+      const x = u.at[0] + u.sx, y = u.at[1] + u.sy, d = Math.hypot(to[0] - x, to[1] - y) || 1, r = (u.f.hold === 'long' ? 11 : 9) * (u.kit ? 1.2 : 1);
       return [x + ((to[0] - x) / d) * r, y + ((to[1] - y) / d) * r * 0.8 + (u.low ? 3 : -1)];
     },
     /** What they fire: a key of ui/fightrounds.js GUNS, or null for whoever shoots nothing (nunchaku, bare hands). */
-    gun: (id) => { const u = all.get(id); return !u || u.bare || u.f?.kind === 'nun' ? null : u.w ?? 'smg'; },
+    gun: (id) => { const u = all.get(id); return !u || u.bare || u.kit?.fists || u.f?.kind === 'nun' ? null : u.w ?? 'smg'; },
     /** Free to fire between moves: up, in the fight, and not keeping down, on the move, frozen or busy with something else. */
     idle: (id) => { const u = all.get(id); return !!u && !u.hidden && !u.perch && !out(u) && acts.free(u) && u.v < 12 && !u.f?.clip && !u.g.classList.contains('fs-hunker') && !u.g.classList.contains('is-ducked'); },
     aim: (id, at) => { const u = all.get(id); if (u) aim(u, at, 0.9); },

@@ -6,6 +6,7 @@
 //     --streets     jobs in the Docks and Old Town instead (slice 4), or name the jobs: from the van to the end, the layout by the seed
 //     --lift        from the lift up, the walk included (without it: from the way-out call, so there is always a fight on the floor)
 //     --pace fast|watch|resolve   --reduced (reduced motion)   --old (the setting off)
+//     --carry deck,medkit+shotgun,bow   what each runner has in their bag, first to last ('-' for nothing)
 //     --at n        how many are played at once (4)            --scale n (pixels to a point)   --every n (a picture of the map every n looks)
 //
 // The floor comes from the job's id, and a new game always hands out the same first id, so the job is offered `seed` times and the last one
@@ -22,6 +23,7 @@ const has = (n) => { const i = args.indexOf(`--${n}`); if (i >= 0) args.splice(i
 const shots = flag('shots') ?? join(tmpdir(), 'fight-look'), pace = flag('pace') ?? 'fast', stay = flag('stay') ?? 'hold', every = Number(flag('every') ?? 0);
 const first = Number(flag('seed') ?? 3), seeds = Number(flag('seeds') ?? 1), scale = Number(flag('scale') ?? 1), at = Number(flag('at') ?? 4);
 const sizes = (flag('size') ?? '390x844').split(',').map((z) => z.split('x').map(Number));
+const carry = (flag('carry') ?? '').split(',');
 const lift = has('lift'), streets = has('streets'), old = has('old'), reduced = has('reduced');
 const { INSIDE_FIGHTS } = await import('../src/data/towers.js');
 const { templateById, addOffer } = await import('../src/core/jobs.js');
@@ -33,6 +35,7 @@ mkdirSync(shots, { recursive: true });
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { createNewGame } = await import('../src/core/state.js');
 const M = await import('../src/core/mission.js');
+const { loadoutOf } = await import('../src/core/gear.js');
 const { autoStep } = await import('../src/core/autorun.js');
 
 const repo = resolve(new URL('..', import.meta.url).pathname), port = 5300 + Math.floor(Math.random() * 600);
@@ -45,6 +48,7 @@ try {
   const play = async ([job, seed, [width, height]]) => {
     const name = `${job}-${seed}-${width}x${height}`;
     let s = createNewGame({ seed, startCrew: 'fresh' });
+    s.crew.forEach((o, i) => { if (carry[i] && carry[i] !== '-') o.gear = loadoutOf(s, carry[i].split('+')); });
     s.inbox = s.inbox.filter((m) => m.id !== 'welcome'); s.jobs = [];
     for (let i = 0; i < Math.max(1, seed); i++) { s.jobs = []; addOffer(s, job); }
     const street = onStreet(job) && !INSIDE_FIGHTS[job];

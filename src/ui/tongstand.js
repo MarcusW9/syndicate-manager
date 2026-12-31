@@ -23,7 +23,7 @@ function peopleLine(p) {
 }
 function skillLine(k) {
   const sub = k.hurt ? `${k.hurt.op.handle} (${k.hurt.value}) is hurt. Next best: ${k.op.handle} (${k.value})` : `Our best at it is ${k.op.handle} (${k.value})`;
-  return line(`Thinnest job skill: ${statLabel(k.stat)}`, sub, 'data-action="leads-open"', k.hurt ? 'warn' : '');
+  return line(`Weakest job skill: ${statLabel(k.stat)}`, sub, 'data-action="leads-open"', k.hurt ? 'warn' : '');
 }
 function hallLine(h, many) {
   const title = !h.defences ? `${cap(hallLabel(h.district))} has no defences` : many ? `Most at risk: ${hallLabel(h.district)}` : `${cap(hallLabel(h.district))} has ${h.defences} defence${h.defences === 1 ? '' : 's'}`;

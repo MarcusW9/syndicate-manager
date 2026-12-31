@@ -3,6 +3,7 @@
 // their own speeds, moved and never repainted; the people are the rooftop duel's bodies (ui/roofrig.js). What happens on it is each screen's.
 import { weaponItemOf } from '../core/battle.js';
 import { figure } from './figure.js';
+import { wornOf } from './fightkit.js';
 import { gearArt } from './art.js';
 import { WEAR, MACHINE, bareMachine } from './fightwear.js';
 import { foeFace } from './fightsides.js';
@@ -33,8 +34,17 @@ export const crewStrip = (ops) => `<div class="jny__crew">${ops.map((o) => `<but
 // The Silver Fan's collectors (WORLD.md: charcoal suits): the suit of the fights' uniforms, darker.
 const wearOf = (kind) => (kind === 'collector' ? { ...WEAR.corp, light: '#c9d3e6', clothes: { ...WEAR.corp.clothes, jacket: '#2b2f39', pants: '#1f222a' } } : WEAR[kind] ?? WEAR.hired);
 
+/** One of the other side on foot, as `body` takes them: { who, held, art }. */
+export function foeParts(kind, seed, n) {
+  const held = kind === 'enforcer' ? 'shotgun' : kind === 'secforce' || kind === 'drone' ? 'assault' : 'pistol';
+  const who = person(`foe-${seed}-${n}`, `${kind} ${n}`, wearOf(kind));
+  return { who, held, art: inner(gearArt({ type: held, tier: 'standard' }, { carrier: who, bare: true, detail: false }) ?? '<svg></svg>') };
+}
+
 class Walker extends RoofFighter { get y() { return this.z * 46; } get s() { return 0.94 + this.z * 0.1; } }
 let uid = 0;
+/** A runner's or an enemy's figure, side on, for a body to move (ui/roofrig.js): no two on a page share an id. */
+export const rigged = (op) => figure(op, { id: `jny${++uid}`, build: 'sd', style: 'cool', kit: op.wear?.armour ? 'armour' : 'street', worn: op.gear?.bag ? wornOf(op, { kit: true }) : null });
 
 /**
  * A street to stand on. sections, close: picture names; light: ui/journeyStreet.js LIGHTS; skip: an attribute for a Skip button, or nothing;
@@ -62,7 +72,7 @@ export function streetStage({ district, sections, light, close, skip = null, gon
 
   /** A place on the ground: its shadow and what stands on it. */
   S.stand = () => { const sh = document.createElement('i'), el = document.createElement('div'); sh.className = 'jny__shade'; el.className = 'rd-fig'; figs.append(sh, el); return { sh, el }; };
-  S.body = (op, held, art, z, x, dir) => { const b = S.stand(); const f = new Walker(b.el, figure(op, { id: `jny${++uid}`, build: 'sd', style: 'cool', kit: op.wear?.armour ? 'armour' : 'street' }), held, art); f.reset(x, z, dir); f.phase = uid * 1.9; return Object.assign(f, b); };
+  S.body = (op, held, art, z, x, dir) => { const b = S.stand(); const f = new Walker(b.el, rigged(op), held, art); f.reset(x, z, dir); f.phase = uid * 1.9; return Object.assign(f, b); };
   /** One of the other side, in the fights' uniforms or a machine: its kind, a number of its own, which one of them it is, and where it stands. */
   S.foe = (kind, seed, n, z, x) => {
     const mach = MACHINE[kind];
@@ -75,9 +85,8 @@ export function streetStage({ district, sections, light, close, skip = null, gon
       Object.assign(f.el.firstElementChild.style, { left: `${-size / 2}px`, top: `${-size * 0.93}px`, width: `${size}px`, height: `${size}px` });
       return f;
     }
-    const held = kind === 'enforcer' ? 'shotgun' : kind === 'secforce' || kind === 'drone' ? 'assault' : 'pistol';
-    const who = person(`foe-${seed}-${n}`, `${kind} ${n}`, wearOf(kind));
-    const f = S.body(who, held, inner(gearArt({ type: held, tier: 'standard' }, { carrier: who, bare: true, detail: false }) ?? '<svg></svg>'), z, x, -1);
+    const { who, held, art } = foeParts(kind, seed, n);
+    const f = S.body(who, held, art, z, x, -1);
     if (kind === 'redPole' || kind === 'whiteFan') Object.defineProperty(f, 's', { get() { return (0.94 + this.z * 0.1) * 1.2; } });
     return f;
   };

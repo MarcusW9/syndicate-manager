@@ -21,7 +21,7 @@ export async function boot(over = {}) {
   const api = {
     root, win,
     html: () => root.innerHTML,
-    click(action, id = '') { handlers.click({ target: { closest: () => ({ dataset: { action, id }, disabled: false }) } }); return api; },
+    click(action, id = '', more = {}) { handlers.click({ target: { closest: () => ({ dataset: { action, id, ...more }, disabled: false }) } }); return api; },
     /** The active tab's id, read from the nav bar. */
     tab: () => (root.innerHTML.match(/class="nav__btn is-active" data-action="nav" data-id="([^"]+)"/) ?? [])[1],
     hasBack: () => /data-action="back"/.test(root.innerHTML),

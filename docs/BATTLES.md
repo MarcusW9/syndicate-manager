@@ -331,6 +331,7 @@ The stat line's slice 3 (owner's calls: `drafts/PROPOSAL-stats.md` section 12; n
 - **Who** (`nearby`): free, unhurt, fatigue 60 or less, not on the job in any seat, and living in the job's district or, from the next one, passing through that day (40%, a hash of the day). A partner (`crew_anchor`) of someone in the fight goes first.
 - **Chance:** 25%, +5% for each more who is near (two at most), +20% with a partner near. A hash of the seed, the job and the step, never the run's rolls: a fight without one plays as it did before the rule, and a reload draws the same.
 - **In the fight** they are `guest` on the runner. They drag anyone down clear (stable) as they come in and fight from the next round. They pull out on their own at the crew's risk level, at steady's on Committed, and no call-in asks about them. At 0 HP they break off (`shotGuest`), never down. When none of the crew is left in it, they go too: never dead or left behind. `outcomeOf` caps the wound at light.
+- **Neighbours in the Nines** (2026-12-29, `core/ninesMood.js helpersFor`) are guests too, there from the start of a journey's big fight. `until` on the runner is their last round (3), after which they go indoors.
 - **While it lasts** they can't be sent elsewhere or let go (`core/crew.js guestsOf`).
 - **After:** they are not in `am.crewIds`, so no pay, days away or later fights. `finish()` keeps what they learned, adds 10 fatigue and a line in their history, and gives them a row on the report.
 - **On the map:** the stage step `uncalled` (the gold banner, `ui/watch.js showBanner`, two seconds at Watch), then `enter`, at their line. No banner at Resolve. What they say is picked by the fight's seed as well as their name (`uncalledSay`), so it varies and a replay reads the same.
@@ -463,4 +464,4 @@ A hack fight (type `holdHack`) has two stages. Stage 0 is the hack: the technici
 
 | | Engine 2 (the new fights) | Engine 1 (the old fights) |
 | --- | --- | --- |
-| Plays | Every job, `FIGHT_JOBS` (all 116 on 2026-12-25; every job since 2026-11-19; 26 by 2026-11-17; started as five: `data_pull`, `data_scrub`, `quiet_hours`, `warehouse`, `protection`), `data/fights.js`; and since 2026-11-17 every raid on a hall (type `holdHall`, built by `core/raids.js startRaidFight`). | Every other fight (and a raid saved mid-fight before that date). |
+| Plays | Every job, `FIGHT_JOBS` (all 119 on 2026-12-29; every job since 2026-11-19; 26 by 2026-11-17; started as five: `data_pull`, `data_scrub`, `quiet_hours`, `warehouse`, `protection`), `data/fights.js`; and since 2026-11-17 every raid on a hall (type `holdHall`, built by `core/raids.js startRaidFight`). | Every other fight (and a raid saved mid-fight before that date). |

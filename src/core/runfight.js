@@ -14,6 +14,7 @@
 //     dead (am.fightDead, finished in mission.js finish), and runners left behind (am.missing, slice 1:
 //     missing for FIGHT.missingDays, back with a serious injury; slice 4 builds the rescue and the ransom).
 
+import { oppositionOf } from './endings.js';
 import { seriousGuard } from './gear.js';
 import { nextRng } from './random.js';
 import { hashRng, hash01 } from './rng.js';
@@ -67,7 +68,7 @@ export const callinFight = (b) => {
 export const fightSnapshot = (b) => ({
   // hpExact/maxExact (2026-11-19): the HP itself, for the map's draining bar; hp/max stay in whole hpUnits for older readers and saved reports.
   guards: b.enemies.map((e) => ({ n: e.n, hp: Fight.hpUnits(e.hp), max: Fight.hpUnits(e.max), hpExact: Math.max(0, e.hp), maxExact: e.max, out: e.out || e.fled, ...(e.absorb > 0 ? { plate: e.absorb } : {}), ...(e.infected && !e.out && !e.fled ? { infected: true } : {}), ...statusesOf(e) })),
-  runners: b.runners.map((r) => ({ id: r.id, handle: r.handle, hp: Fight.hpUnits(r.hp), max: Fight.hpUnits(r.max), hpExact: Math.max(0, r.hp), maxExact: r.max, down: r.down || r.dead })),
+  runners: b.runners.map((r) => ({ id: r.id, handle: r.handle, hp: Fight.hpUnits(r.hp), max: Fight.hpUnits(r.max), hpExact: Math.max(0, r.hp), maxExact: r.max, down: r.down || r.dead, ...(r.withdrawn ? { gone: true } : {}) })),
 });
 /**
  * Where everyone stands on the site map, for the live battle view (ui/fightstage.js): core/fightmap.js layoutFight,
@@ -177,7 +178,7 @@ export function buildBreakout(state, am, tpl, id, zone, diff, able, { ambush = f
     const op = overwatchOp(state, am); ow.max = Fight.maxHp(op); ow.guard = seriousGuard(op); ow.hp = Math.max(1, ow.max - (op.condition?.injury === 'light' ? FIGHT.lightWoundHp : 0));
   }
   const b = Fight.buildFight({
-    type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: tpl.opposition ?? null,
+    type, diff: Fight.fightDiff(diff), closed: ZONES[zone]?.open === false, threat: am.threat ?? tpl.threat, site: tpl.district, opposition: oppositionOf(tpl, am.jobId),
     job: breakout || (tpl.finaleFight && id !== 'finaleFight') ? null : tpl.id, waveKey: am.jobId, crew: able, approach: am.approach, ride: tpl.pickup ?? null,
     overwatch: ow, wheels: wheels ? { id: wheels.id, handle: wheels.handle, value: effectiveStat(wheels, 'piloting', { approach: am.approach }).value, ...(canStabilise(wheels) ? { keeps: true } : {}) } : null,
     standbyOp: sb, risk: ['cautious', 'steady', 'committed'].includes(am.orders) ? am.orders : 'steady', lead: fightLead(state, am, able),

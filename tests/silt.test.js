@@ -4,9 +4,9 @@ import { createNewGame } from '../src/core/state.js';
 import { homeHall, openHall, syncHalls } from '../src/core/halls.js';
 import { districtOpen, jobUnlocked, postJobs, tickJobs, SILT_HALLS } from '../src/core/jobs.js';
 import { exitRun, fillBrief, fill, startMission } from '../src/core/mission.js';
-import { endingOf } from '../src/core/endings.js';
+import { beatFor, behindOf, endingOf, oppositionOf } from '../src/core/endings.js';
 import { checkJob } from '../src/core/jobcheck.js';
-import { addOffer, templateById } from '../src/core/jobs.js';
+import { addOffer, jobAvailable, templateById } from '../src/core/jobs.js';
 import { pickSite } from '../src/data/sites.js';
 import { autoRun, sendOff } from '../src/core/autorun.js';
 import { definingTemplates } from '../src/core/legend.js';
@@ -110,4 +110,36 @@ test('the job checker reads the endings', () => {
   const tpl = templateById(FILTERS), bad = { ...tpl, endings: { ...tpl.endings, 'battery-shed': { beats: { 9: 'x' }, words: {} } } };
   assert.deepEqual(checkJob({ ...tpl, crises: tpl.crises.slice(0, 6) }).errors, []);
   assert.ok(checkJob(bad).errors.some((e) => /no beat 9/.test(e))); assert.ok(checkJob(bad).errors.some((e) => /unknown token \{goal\}/.test(e)));
+});
+
+const THREE = ['heron_walked_off', 'short_on_the_count', 'high_water_full_house'];
+
+test('the Silt\'s other work comes after the Ferryman\'s filters', () => {
+  for (const id of THREE) for (const [stage, open] of [[null, false], ['filters', false], ['survey', true], ['open', true]]) assert.equal(jobAvailable({ siltProgress: stage }, templateById(id)), open, `${id} ${stage}`);
+});
+
+test('each of the three draws who is behind it, and the run always gives that answer and no other (2026-12-29)', () => {
+  const base = openHall(nearPromotion(), 'heights');
+  for (const id of THREE) {
+    const tpl = templateById(id), tied = tpl.crises.filter((c) => c.behind), told = {}, stories = new Set();
+    for (let n = 0; n < 120; n++) {
+      base.jobs = []; addOffer(base, id, { rng: () => 0.5 });
+      const job = base.jobs[0], who = behindOf(tpl, job.id), am = startMission(base, job.id, crew(base), 'stealth').activeMission;
+      const seen = [...am.queue, ...(am.finale ?? [])].filter((q) => q.type === 'crisis').map((q) => tied.find((c) => c.id === q.id)?.behind).filter(Boolean);
+      assert.deepEqual(seen, [who.id], `${id} ${job.id}`); told[who.id] = (told[who.id] ?? 0) + 1;
+      const run = { ...base, activeMission: am }, beats = tpl.beats.map((_, i) => fill(beatFor(tpl, i, job.id, job.variant), run, am));
+      for (const b of beats) assert.doesNotMatch(b, /[{}]|undefined/); stories.add(beats.join('|'));
+      assert.equal(oppositionOf(tpl, job.id), who.opposition ?? null);
+    }
+    assert.deepEqual(Object.keys(told).sort(), tpl.behind.map((b) => b.id).sort()); for (const n of Object.values(told)) assert.ok(n >= 24, `${id}: ${JSON.stringify(told)}`);
+    assert.ok(stories.size >= 50, `${id}: ${stories.size} ways of telling it in 120`);
+  }
+  assert.equal(behindOf(templateById(SURVEY), 'job-3e'), null); assert.equal(oppositionOf({ opposition: 'police' }, 'job-3e'), 'police');
+});
+
+test('the job checker wants one crisis for each answer', () => {
+  const tpl = templateById('heron_walked_off'), own = tpl.crises.filter((c) => /^heron/.test(c.id));
+  assert.deepEqual(checkJob({ ...tpl, crises: own }).errors, []);
+  assert.ok(checkJob({ ...tpl, crises: own.filter((c) => c.behind !== 'scrap') }).errors.some((e) => /behind scrap/.test(e)));
+  assert.ok(checkJob({ ...tpl, crises: own, behind: tpl.behind.slice(1) }).errors.some((e) => /nobody called "scrap"/.test(e)));
 });

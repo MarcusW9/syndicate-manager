@@ -16,8 +16,8 @@
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built, in the game (2026-12-29)** |
 | 1b. Keep order | One or two runners stay in the Nines on their own | Small | **Built, in the game (2026-12-29)** |
-| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | After the owner has played step 1 and says journeys are worth it |
-| 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | |
+| 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Merged 2026-12-29 (#482)** |
+| 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | **Merged (#485)** |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
 | 5. Balance and phones | Fair rewards, smooth on a real phone | Medium | |
 
@@ -37,12 +37,18 @@
 
 ### Step 2, the run
 
+As built: a stretch a day, a crossing on some days whose turning the player may pick (it changes only what they pass, before step 3), small fights where the day stops, the way out over the roofs after a win.
+
 - The road's days in the Nines become one run through a maze, seeded from the save and the journey, so it is the same if you look again.
 - `core/` decides the way, the rooms and what happens; `ui/` draws it. The pictures (about 1.3 MB) load only when someone goes in.
 - Every stop has **Turn back**: they come home with what they carry, as on any journey.
 - Left alone, the crew runs it on steady orders. Reduced motion steps from stop to stop.
 
+- **Let them fight it** plays the big fight in the yard from the side (2026-12-29), win or lose; **Go in and watch** is still the map.
+
 ### Step 3, gangs and neighbours
+
+As built (2026-12-29, `core/ninesMood.js`; numbers in `docs/sims/nines-gangs-2026-12-29.md`): one gang a journey in place of a small fight, a favour on some days, both answered the evening before or left to the crew. Two neighbours stay three rounds of the big fight. The talk in the shops followed the same day (`data/ninesTalk.js`).
 
 - One saved number for how the Nines feels about you, shown as three words: had enough of you, don't know you, on your side. It drifts back to the middle, as trust does.
 - Gangs at a stair or a crossing: fight (the small fights journeys have now), pay a toll, or a way round that depends on the neighbours. Social lowers the toll, stealth helps you slip past, medical helps with favours.

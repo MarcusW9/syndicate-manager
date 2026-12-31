@@ -25,5 +25,6 @@ function offline() {
 // and later inside an iOS app shell (Capacitor loads files locally).
 export default defineConfig({
   base: './',
+  build: { assetsInlineLimit: (file) => (/\/art\/nines\//.test(file) ? true : undefined) }, // the Nines' 336 small pictures ride in one file, asked for when somebody goes in (ui/ninesPics.js)
   plugins: [offline()],
 });

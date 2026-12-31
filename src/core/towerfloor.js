@@ -482,7 +482,8 @@ export const meetsBar = (s) => covered(s.crew) >= BAR.crew && covered(s.guards) 
  * null. The tower (unless the job names one) and the floor (unless its brief does) are hashes of the job's id, so the same job is always in
  * the same building, on the same floor. 2026-12-20 (the floor is the job's, from the walk inside): every fight from the zone inside on is
  * fought on it, Run and gun included, and the floor is laid out for that (`lay: 2`: core/towerfloor.js layFloor). `mode` is kept for old
- * callers and no longer matters. lay 3 (2026-12-20): no enemy spot by the lift. lay 4 (2026-12-20): panes in the glass rooms (`panes`).
+ * callers and no longer matters. plan (2026-12-29): which layout of a floor its brief names (`layouts`), 1 and up; a floor saved without one
+ * is laid out as it was. lay 3 (2026-12-20): no enemy spot by the lift. lay 4 (2026-12-20): panes in the glass rooms (`panes`).
  */
 export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disable-line no-unused-vars
   const x = INSIDE_FIGHTS[templateId];
@@ -491,7 +492,7 @@ export function insideFloorFor(templateId, jobId, mode = null) { // eslint-disab
   if (!towers.length || !TOWERS[towers[0]]) return null;
   const tower = towers.length === 1 ? towers[0] : towers[Math.floor(hashRng('tower', templateId, jobId ?? '')() * towers.length)];
   const room = { ...(x.room && x.room !== 'server' ? { room: x.room } : {}), ...(x.home ? { home: true } : {}) }; // the target, when the job names one other than the server room; a home
-  if (x.floor != null) return { tower, floor: x.floor, lay: 4, ...room };
+  if (x.floor != null) return { tower, floor: x.floor, lay: 4, ...room, ...(x.layouts ? { plan: 1 + Math.floor(hashRng('plan', templateId, jobId ?? '')() * x.layouts) } : {}) };
   const [lo, hi] = x.floors;
   return { tower, floor: lo + Math.floor(hash01('floor', jobId ?? '') * (hi - lo + 1)), lay: 4, ...room };
 }
@@ -531,7 +532,7 @@ export function runSpots(site, spots) {
 }
 
 /** The site of a job's floor as `am.insideFloor` holds it (a floor saved before lay 2 is laid out as it was then). */
-export const floorSite = (f) => towerFloor(f.tower, f.floor, f.room, f.lay ?? 1, !!f.home);
+export const floorSite = (f) => towerFloor(f.tower, f.floor, f.room, f.lay ?? 1, !!f.home, f.plan ?? 0);
 
 /** The point halfway along a route, by its length. */
 function midRoute(route) {
@@ -549,21 +550,21 @@ const made = new Map(); // floors already laid out: the same tower and floor alw
  *  `room`: the target's kind (data/towers.js TOWER_ROOMS; the server room unless the job names another, 2026-12-20). `lay`: 1, the
  *  dig-in's floor (slices 1–4); 2, the job's floor (2026-12-20: the target away from the lift, the ground reaching it); 3, no enemy spot by
  *  the lift; 4, panes in the glass rooms on the fight's ground (half cover, `panes`). `home`: a penthouse,
- *  no desks (homeFloor; Penthouse Heist, 2026-12-20). */
-export function towerFloor(towerId, floor, room = 'server', lay = 1, home = false) {
+ *  no desks (homeFloor; Penthouse Heist, 2026-12-20). `plan`: another layout of the same floor (0: the first one). */
+export function towerFloor(towerId, floor, room = 'server', lay = 1, home = false, plan = 0) {
   room ??= 'server';
-  const k = `${towerId}#${floor}#${room}#${lay}#${home ? 'home' : 'office'}`;
-  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor, room, lay, home)); }
+  const k = `${towerId}#${floor}#${room}#${lay}#${home ? 'home' : 'office'}#${plan}`;
+  if (!made.has(k)) { if (made.size > 64) made.clear(); made.set(k, layOut(towerId, floor, room, lay, home, plan)); }
   return made.get(k);
 }
 
-function layOut(towerId, floor, room, layN, home) {
+function layOut(towerId, floor, room, layN, home, plan) {
   const T0 = TOWERS[towerId];
   if (!T0) throw new Error(`no tower ${towerId}`);
   let best = null;
   let firstMet = null; // lay 4 with PANE_PREFER: the first roll that met the bar, kept unless one with glass among the first spots follows
-  for (let n = 0; n < (layN >= 2 ? TRIES * 4 : TRIES); n++) { // a job's floor (lay 2) has fewer rooms the target can be, so it gets more rolls
-    const lay = layFloor(T0, `${floor}#${n}`, room, layN, home);
+  for (let n = 0; n < (plan ? TRIES * 12 : layN >= 2 ? TRIES * 4 : TRIES); n++) { // a job's floor (lay 2) has fewer rooms the target can be, so it gets more rolls
+    const lay = layFloor(T0, plan ? `${floor}/${plan}#${n}` : `${floor}#${n}`, room, layN, home);
     const spots = lay && stage(lay);
     if (!spots || wanders(lay, spots)) continue;
     const score = barScore(spots);

@@ -17,9 +17,9 @@ import { FEET, tiltSite } from './tilt.js';
 import { tiltNines } from './tiltNines.js';
 import { STREETS, tiltStreet } from './tiltStreet.js';
 import { tiltRoof } from './tiltRoof.js';
-import { createBodies, hides } from './fightbodies.js';
+import { createBodies, hides, WALK } from './fightbodies.js';
 import { createScenes } from './runscenes.js';
-import { planOf } from './runplaces.js';
+import { planOf, walkOf, walkStops, postFor, along, lengthOf } from './runplaces.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 360;
@@ -333,6 +333,8 @@ export function tiltedTowerSvg(site) {
 const onRoof = (site) => site?.look === 'rooftop'; // data/rooftops.js, drawn by ui/tiltRoof.js in a street's layers
 const onStreet = (site) => !site?.inside && !!site?.parts && (STREETS.has(site.look) || onRoof(site));
 export const canTilt = (site) => (!!site?.inside && !!site.fight?.ground) || onStreet(site);
+/** The streets where a run's moments are acted out (2026-12-29), beside every tower floor; the other districts keep the face-off card. */
+const ACTED = new Set(['docks', 'oldTown', 'rooftop']);
 const tilted = new WeakMap(); // one site object, one drawing a mood
 const tiltOf = (site, mood = 'plain', district = site.look, city = 'low') => {
   if (!tilted.has(site)) tilted.set(site, new Map());
@@ -447,9 +449,9 @@ const later = (ms) => new Promise((r) => setTimeout(r, reduced() ? 0 : ms));
  * A live plan bound to an <svg> from sitePlanSvg. team: the inside crew [{ id, handle, color }];
  * overwatch: { op, kit } or null; wheels and standby: operatives waiting at the van (slice 3);
  * out: people already back at the van hurt. speed: a function giving the current pace (1 normal, lower faster).
- * site: the district's site plan (data/sites.js).
+ * site: the district's site plan (data/sites.js). foes: who guards the street (ui/runscenes.js foesOf).
  */
-export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, banner = null, say = null, sides = null, crew = null }) {
+export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = null, standby = null, out = [], zone = 'start', speed = () => 1, site: given = SITES.generic, pace = () => 'watch', caption = null, banner = null, say = null, sides = null, crew = null, foes: guards = null }) {
   const site = gridSite(given); // walk the line as drawn
   const team = [...inside];
   const tilt = svg.classList.contains('siteplan--tilt') ? tiltOf(given, 'plain', given.look, svg.dataset.city) : null; // the new fight look (2026-12-22): small people on a tilted floor
@@ -537,12 +539,12 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     if (tilt) svg.insertBefore(darkwrap, svg.querySelector(fight ? '.sp-nexttower, .sp-alarm' : '.sp-cmd')); // in a fight the dark is on the floor; on the walk it is over the walls too
     darkwrap.innerHTML = fight ? tilt?.dark ?? darkInner(site, H) : walkDarkInner(site, walkSeen(site, r), H, !!tilt).replace('</g></mask>', `${[...holes.values()].join('')}</g></mask>`);
   };
-  const walkTo = (pt) => {
+  const walkTo = (pt, took = 450) => {
     if (!darkwrap) return;
     const to = Math.max(reach, walkReach(site, pt));
     if (to <= reach) return drawDark();
     const from = reach; reach = to;
-    const ms = 450 * speed();
+    const ms = took * speed();
     if (!(ms > 0) || typeof requestAnimationFrame !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return drawDark(to);
     const t0 = performance.now(); const me = ++tween;
     const step = (now) => { if (me !== tween) return; const k = Math.min(1, (now - t0) / ms); drawDark(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
@@ -550,7 +552,7 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   };
   const roofs = tilt ? site.shapes.filter((q) => q.cls === 'sp-roof') : []; // two roofs have the street between them
   const bodies = tilt ? createBodies(svg, {
-    things: tilt.things, pits: roofs.length > 1 ? [{ x: roofs[0].x + roofs[0].w, y: -200, w: roofs[1].x - roofs[0].x - roofs[0].w, h: 900 }] : [], op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced,
+    things: tilt.things, pits: roofs.length > 1 ? [{ x: roofs[0].x + roofs[0].w, y: -200, w: roofs[1].x - roofs[0].x - roofs[0].w, h: 900 }] : [], op: (id) => ops.get(id) ?? null, team: () => team.map((o) => o.id), perch: overwatch?.op?.id ?? null, reduced, pace: speed,
     walked: () => {
       if (street) { const way = zoneNow === 'out' ? [] : [...PATHS.in, ...PATHS.inside.slice(1), ...PATHS.target.slice(1)], i = way.findIndex((p) => Math.hypot(p[0] - here[0], p[1] - here[1]) < 1); return i < 0 ? [here] : way.slice(0, i + 1); }
       const seen = walkSeen(site, walkReach(site, here)); return seen.walked.length ? seen.walked : [here];
@@ -561,11 +563,15 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     new MutationObserver(() => drawDark()).observe(svg, { attributes: true, attributeFilter: ['class'] }); // a fight's start and end (here and ui/fightstage.js)
   }
 
-  function moveGroup(pt) {
+  // Small people walk at one steady pace, so a stretch takes as long as it is (ui/fightbodies.js WALK); tokens glide each one in the same time.
+  const legMs = (a, b) => (Math.hypot(b[0] - a[0], b[1] - a[1]) / WALK) * 1000;
+  let walking = false, hurry = false; // a tap ends the walk: straight to where it was going
+  const stride = async (ms) => { if (reduced()) return; const end = performance.now() + ms * speed() - 16; for (let left; !hurry && (left = end - performance.now()) > 0;) await new Promise((r) => setTimeout(r, Math.min(60, left))); };
+  function moveGroup(pt, ms = null) {
     here = pt;
-    if (darkwrap && !svg.classList.contains('is-fight')) walkTo(pt);
+    if (darkwrap && !svg.classList.contains('is-fight')) walkTo(pt, ms ?? 450);
     // In a fight, whoever has a fight spot stays on it, and the camera keeps everyone in view.
-    team.forEach((op, i) => { const t = tok(op.id); if (t) place(t, fightAt.get(op.id) ?? slot(i, pt)); });
+    team.forEach((op, i) => { const t = tok(op.id); if (!t) return; t.style.transitionDuration = ms == null ? '' : `${Math.round(ms * speed())}ms, 0.5s`; place(t, fightAt.get(op.id) ?? slot(i, pt)); });
     if (svg.classList.contains('is-fight')) { const box = fightBox(); if (box) panTo(box); }
   }
 
@@ -915,13 +921,46 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
   // Guards on their posts: the guards the run will meet (core/battle.js guardPosts), waiting in their
   // zone with how many there are, until the crew comes to them. One token per incident, keyed by its
   // step in the queue; a post whose moment has come fades out (the incident or the fight takes over).
-  // On a floor of small people the run's moments are acted out where the crew stands (ui/runscenes.js), and whoever waits on a post has a torch.
-  const scenes = tilt && site.inside && ground ? createScenes(svg, {
-    site, tilt, bodies, tok, lit, shot, drone, pulse, speed, reduced, hurt: (id, severity) => markHurt(tok(id), severity),
+  // On a floor of small people, and on the streets of ACTED (2026-12-29), the run's moments are acted out where the crew stands (ui/runscenes.js), and whoever waits on a post has a torch.
+  // A street has no dark to open: while a scene is on, its ground dims a little under the people, so a torch and a lamp read.
+  const dusk = street && ACTED.has(site.look) ? el('rect', { class: 'rs-dusk', x: -200, y: -200, width: 760, height: 720, 'aria-hidden': 'true' }) : null, dim = new Set();
+  if (dusk) svg.insertBefore(dusk, svg.querySelector('.fs-panes'));
+  const shade = (key, on) => { if (key.startsWith('post')) return; if (on) dim.add(key); else dim.delete(key); dusk.classList.toggle('is-on', dim.size > 0); };
+  const scenes = tilt && ((site.inside && ground) || dusk) ? createScenes(svg, {
+    foes: guards, site, tilt, bodies, tok, lit: dusk ? shade : lit, shot, drone, pulse, speed, reduced, hurt: (id, severity) => markHurt(tok(id), severity),
     crew: () => team.map((o) => o.id).filter((id) => bodies.spot(id) && !tok(id)?.classList.contains('is-down')), here: () => here,
     spawn: (at, cls, kind) => spawn(at, cls, '', { kind }),
     frame: (points) => { const box = frameOn(points.flatMap(([x, y]) => [[x, y], [x, y - 22]]), { tight: true }); framed = null; if (box) panTo(box, 500); }, wide: () => panTo(zoneNow, 500),
   }) : null;
+  // The walk to the target's door, with a stop for each moment on it (2026-12-29, ui/runplaces.js walkStops): the crew walks on to the next one
+  // when its moment comes, and the rest of the way before anything else. Picture only. walkedTo runs ahead of the picture: how far they will
+  // have come once everything already lined up has played. On a street the walk starts at the van (walkOf).
+  const { way: WALKED, ends: LEGS } = walkOf(site), walkLen = lengthOf(WALKED);
+  let stops = null, nextUp = 0, walkedTo = zone === 'start' ? 0 : zone === 'in' ? LEGS.in ?? 0 : 1e9, there = zone === 'target' || zone === 'out';
+  /** The stretch of the walk from where they will be to `d` along it, as points. */
+  function onward(d) {
+    const from = walkedTo, to = Math.min(d, walkLen); if (to <= from + 1) return [];
+    walkedTo = to >= walkLen - 1 ? 1e9 : to;
+    let at = 0; const out = [];
+    for (let i = 1; i < WALKED.length; i++) { at += Math.hypot(WALKED[i][0] - WALKED[i - 1][0], WALKED[i][1] - WALKED[i - 1][1]); if (at > from + 1 && at < to - 1) out.push(WALKED[i]); }
+    out.push(to >= walkLen - 1 ? WALKED.at(-1) : along(WALKED, to));
+    return out;
+  }
+  /** Back to the van from partway: the way they came. */
+  function homeward() {
+    const from = Math.min(walkedTo, walkLen); let at = walkLen; const out = [];
+    for (let i = WALKED.length - 1; i >= 0; i--) { if (at < from - 1) out.push(WALKED[i]); if (i) at -= Math.hypot(WALKED[i][0] - WALKED[i - 1][0], WALKED[i][1] - WALKED[i - 1][1]); else if (!out.length) out.push(WALKED[0]); }
+    return out;
+  }
+  const lengthMs = (pts, from) => pts.reduce((t, p, i) => t + legMs(i ? pts[i - 1] : from, p), 0);
+  async function stroll(pts) {
+    if (!pts.length) return;
+    if (!tilt || svg.classList.contains('is-fight')) { for (const pt of pts) { moveGroup(pt); await wait(420); } return; }
+    hurry = false; walking = true;
+    for (const pt of pts) { const ms = hurry ? 0 : legMs(here, pt); moveGroup(pt, ms); await stride(ms); }
+    if (hurry) moveGroup(here, 0);
+    walking = false; hurry = false;
+  }
   const postLights = new Map(); let lastPost = null;
   const postNodes = new Map();
   function setPosts(list) {
@@ -938,8 +977,8 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
       const i = (nth[p.zone] = (nth[p.zone] ?? -1) + 1);
       const spot = site.posts?.[p.zone];
       if (!spot || postNodes.has(p.step)) continue;
-      const plan = scenes ? planOf(site, tilt) : null, want = [spot[0] + i * (tilt ? 18 : 15), spot[1] - (street ? 9 : 0)], at = plan ? plan.at(plan.cell(want)) : want; // on a floor, never in the furniture
-      const node = spawn(at, 'sp-enemy sp-enemy--post', String(p.guards), scenes ? { kind: 'corp', act: 'torch' } : {});
+      const plan = scenes ? planOf(site, tilt) : null, own = scenes && LEGS[p.zone] != null && stops?.[p.step] != null, want = own ? postFor(site, stops, p.step, tilt) : [spot[0] + i * (tilt ? 18 : 15), spot[1] - (street ? 9 : 0)], at = plan ? plan.at(plan.cell(want)) : want; // on a floor, never in the furniture
+      const node = spawn(at, 'sp-enemy sp-enemy--post', String(p.guards), scenes ? { kind: guards?.[0] ?? 'corp', act: 'torch' } : {});
       if (scenes) { node.rsAt = at; postLights.set(p.step, scenes.post(node.dataset.met, at)); }
       node.setAttribute('aria-hidden', 'true');
       postNodes.set(p.step, node);
@@ -967,19 +1006,43 @@ export function bindSitePlan(svg, { team: inside, overwatch = null, wheels = nul
     /** The fight as it stands, drawn at once (a page that mounts mid-fight). */
     syncFight: (c) => (c?.stage ? (runBars(c), staged().snap(c)) : c ? showFight(c) : (stage?.reset(), clearFight())),
     /** Walk the group into a zone and pan the camera there. */
-    async enter(zone) {
+    async enter(zone, way = null) {
       zoneNow = zone;
       panTo(zone);
       const path = PATHS[zone];
       if (!path) return;
       if (here === ZONE_END[zone]) return; // already there (all aboard after a fight out to the van)
-      for (const pt of path.slice(1)) { moveGroup(pt); await wait(420); }
+      if (!way && zone === 'out' && street && scenes && !there) way = homeward(); // the job ended on the way in
+      if (way) return stroll(way);
+      await stroll(path.slice(1));
     },
+    /** The moments ahead on the walk, [{ step, incident, zone }] (told once, before the walk): where each will happen. salt: the job's id. */
+    moments(list, salt) { if (scenes && !stops) stops = walkStops(site, list, salt); },
+    /** The next walk, worked out now and played later: into a zone (to its first moment from step `at` on), or with no zone on to
+     *  where the next moment on the walk happens. Gives { way: the points for enter or stroll, ms: how long at normal speed }, or null when
+     *  there is nothing of ours to plan. */
+    next({ zone: to = null, at = 0 } = {}) {
+      if (!scenes || !stops) return null;
+      const was = there ? P.target : walkedTo >= 1e9 ? WALKED.at(-1) : along(WALKED, walkedTo);
+      let way;
+      const order = Object.keys(stops).map(Number).sort((a, b) => a - b);
+      if (!to) { const s = order[nextUp++]; way = s == null ? [] : onward(stops[s]); }
+      else if (LEGS[to] != null) { nextUp = order.filter((s) => s < at).length; const s = stops[order[nextUp]] ?? 1e9; way = onward(s > LEGS[to] + 0.5 ? LEGS[to] : s); } // the next one may be in the zone after
+      else if (to === 'target') { way = [...onward(1e9), ...PATHS.target.slice(1)]; there = true; }
+      else if (to === 'out') way = street && !there ? homeward() : [...onward(1e9), ...PATHS.out.slice(1)]; // called off on the way in: back the way they came
+      else return null;
+      return { way, ms: lengthMs(way, was) };
+    },
+    /** On to where the next moment happens. */
+    stroll,
     /** Is this card's roll acted out here, with the dice over the runner, instead of the face-off? */
     acts: (cue) => !!scenes && !!(cue?.incident || cue?.crisis) && !!tok(cue.actor),
     /** Act it out. False when it can't be (whoever rolled is being carried): the face-off then, as everywhere else. */
-    async act(cue, duel) { const from = lastPost; lastPost = null; return scenes.play(cue, duel, from); },
-    skip: () => scenes?.skip() ?? false,
+    async act(cue, duel, own = '') { const from = lastPost; lastPost = null; return scenes.play(cue, duel, from, own); },
+    /** A tap: the scene or the walk that is on ends now. */
+    skip: () => { if (walking) hurry = true; return scenes?.skip() ?? false; },
+    /** How long the walk into a zone takes (ms at normal speed), so the next step waits for it. */
+    walkMs: (zone) => { const path = PATHS[zone] ?? []; return tilt ? path.slice(1).reduce((t, p, i) => t + legMs(path[i], p), 0) : Math.max(0, path.length - 1) * 420; },
     /** Play one feed card's moment (core/feed.js cue). */
     async play(cue) {
       if (!cue) return;
