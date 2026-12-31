@@ -35,7 +35,7 @@ export const CONTAINER = {
   // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
   behind: [
     { id: 'passenger', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and so is the man who was inside it. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
-    { id: 'clerk', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and the board at the gate says nothing is missing. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
+    { id: 'clerk', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and nobody at Aether-Harbour knows where it went. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
     { id: 'lanterns', beats: { 3: 'Dawn turns the harbour grey. The crate is gone, and the two Red Lanterns have left their flask of tea behind. A wet canvas bag of coins lands at your feet. "{ferryman:approve}"' } },
   ],
   crises: [
@@ -164,10 +164,10 @@ export const CONTAINER = {
       choices: [
         { id: 'out_of_the_light', label: '{op} covers the number before he gets there', kind: 'push', stat: 'stealth', difficulty: 5,
           success: '{op} throws a wet tarpaulin over the number and slips away. The clerk shines his torch along the row and walks past.', failure: '{op} gets a tarpaulin over the number, but the clerk lifts it, sees {op} and reaches for his radio.', failureInjury: 'none', failureCost: { heat: 1 },
-          report: { success: '{op} hid the number, and the clerk walked past.', failure: 'The clerk found {op} beside the container and radioed it in. Heat +1.' } },
-        { id: 'make_it_add_up', label: '{op} shows him how to make the count add up', kind: 'adapt', stat: 'social', difficulty: 6,
+          report: { success: '{op} covered the number on Container 409, and the clerk looking for it walked past.', failure: 'The clerk found {op} beside the container and radioed it in. Heat +1.' } },
+        { id: 'make_it_add_up', label: '{op} tells him to leave 409 off his list', kind: 'adapt', stat: 'social', difficulty: 6,
           success: '"If 409 was never on your list, you never lost it," {op} says. He thinks it over and goes back to his desk.', failure: 'He very nearly agrees. Then he asks {op} for a name to put on the form.', failureInjury: 'none', failureCost: { heat: 1 },
-          report: { success: '{op} talked a clerk into correcting his count.', failure: 'The clerk wanted a name for his form and took down {op}\'s description. Heat +1.' } },
+          report: { success: '{op} talked a clerk into leaving Container 409 off his list.', failure: 'The clerk wanted a name for his form and took down {op}\'s description. Heat +1.' } },
         { id: 'abort', label: 'Abort: let him have his container', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'He finds the number and sits down against the door, relieved. You leave him there, radioing in that he\'s found it.', failure: '', failureInjury: 'none',
           report: { success: 'The crew let the clerk find his container. Pay -100%, trust -5.' } },

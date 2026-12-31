@@ -1,17 +1,18 @@
-// Capture (2026-12-28, core/nines.js, ui/ninesWatch.js): keeping order in the Nines at 390x844 (-phone) and 844x390 (-side): the card with nobody there,
-// the page with two picked, the card after nine days with its log open, Today's line, the message, and a journey's plan with the Nines picked.
-// Taps through it all as a player would and prints anything wrong. Run: node scripts/capture-nines-watch.mjs <out dir>
+// Capture (2026-12-31, core/nines.js, ui/ninesRun.js): exploring the Nines at 390x844 (-phone) and 844x390 (-side): the card with nobody there, the page with
+// three picked, the card and the run after nine days with its log open, home again with its message, Today's line, Auntie Fung's message, and a
+// journey's plan with the Nines picked. Taps through it all as a player would and prints anything wrong. Run: node scripts/capture-nines-run.mjs <out dir>
 import { createNewGame } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { availability } from '../src/core/crew.js';
-import { setWatch } from '../src/core/nines.js';
+import { sendRun } from '../src/core/nines.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
 const [out] = process.argv.slice(2); mkdirSync(out, { recursive: true });
 let start = createNewGame({ seed: 5, startCrew: 'fresh' }); while (start.day < 8) start = advanceDay(start);
-let on = setWatch(start, start.crew.filter((o) => availability(start, o).ok).slice(0, 2).map((o) => o.id));
+const vet = start.crew[0]; vet.tier = 'veteran'; vet.traits = ['veteran'];
+let on = sendRun(start, start.crew.filter((o) => availability(start, o).ok).slice(0, 3).map((o) => o.id), 'call');
 for (let i = 0; i < 9; i++) on = advanceDay(on);
 const root = new URL('..', import.meta.url).pathname, bad = [];
 const srv = spawn(`${root}node_modules/.bin/vite`, ['--port', '5196', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
@@ -29,11 +30,15 @@ try {
       if (f.wide > 0 || f.small.length) say(`${n} ${JSON.stringify(f)}`);
     };
     const side = async () => { await tap('[data-action="nav"][data-id="jobs"]'); await tap('[data-action="jobs-tab"][data-id="side"]'); };
+    const top = () => p.evaluate(() => window.scrollTo(0, 0)), low = () => p.evaluate(() => window.scrollTo(0, 9999));
     await load(start); await side(); await shot('60-nobody');
-    await tap('[data-action="nines-open"]'); await tap('[data-action="nines-add"]:not([disabled])'); await tap('[data-action="nines-add"]:not([disabled])'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('61-pick');
-    await tap('[data-action="nines-set"]'); if (!(await p.locator('text=Change who is there').count())) say('sending did not put them there');
-    await load(on); await side(); await p.evaluate(() => document.querySelector('.ninescard details')?.setAttribute('open', '')); await shot('62-there');
-    await tap('[data-action="nines-open"]'); for (let i = 0; i < 2; i++) await tap('[data-action="nines-remove"]'); await p.evaluate(() => window.scrollTo(0, 0)); await shot('63-bring-home');
+    await tap('[data-action="nines-open"]'); for (let i = 0; i < 3; i++) await tap('[data-action="nines-add"]:not([disabled])'); await top(); await shot('61-pick'); await low(); await shot('61b-pick-low');
+    await tap('[data-action="nines-back"][data-id="full"]'); if (!(await p.locator('[data-action="nines-back"][data-id="full"].is-on').count())) say('the order was not picked');
+    await tap('[data-action="nines-send"]'); if (!(await p.locator('text=See the run').count())) say('sending did not put them there');
+    await load(on); await side(); await shot('62-there');
+    await tap('[data-action="nines-open"]'); await shot('63-run'); await p.evaluate(() => document.querySelector('.ninesrun details')?.setAttribute('open', '')); await low(); await shot('63b-run-low');
+    await tap('[data-action="nines-home"]'); if (!(await p.locator('text=went last').count())) say('calling them home did not bring them back'); await shot('66-home');
+    await tap('[data-action="nines-open"]'); if ((await p.locator('.slotchip--on').count()) < 2) say('the last crew was not picked again');
     await tap('[data-action="back"]'); await tap('[data-action="jobs-tab"][data-id="expeditions"]'); await tap('[data-action="exp-open"]'); await tap('[data-action="exp-district"][data-id="nines"]'); await p.evaluate(() => document.querySelector('.expwhere').scrollIntoView({ block: 'center' })); await shot('64-journey');
     await load(on); await shot('67-today');
     for (const [n, s, re] of [['65-first-message', start, 'nines-ask']]) {

@@ -14,7 +14,7 @@ const DATA = new URL('../src/data/', import.meta.url), PASSED = new URL('../docs
 export const hashOf = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12);
 
 /** Prose, not an id, a class list or a drawing: four words or more. */
-const isCopy = (s) => (s.match(/[A-Za-z]{2,}/g) ?? []).length >= 4 && !/^[ML]-?\d|<\w+ |url\(|^#/.test(s);
+const isCopy = (s) => s.includes(' ') && (s.match(/[A-Za-z]{2,}/g) ?? []).length >= 4 && !/^[ML]-?\d|<\w+ |url\(|^#/.test(s);
 
 /** Every line in the game's data: Map of text to where it was first found. */
 export async function copyLines() {

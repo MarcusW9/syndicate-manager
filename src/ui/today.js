@@ -170,7 +170,7 @@ export function renderOutLine({ crews = true } = {}) {
     </button>` : ''}
     ${nines ? `<button class="outnow outnow--posts" data-action="goto" data-id="jobs:side">
       <span class="outnow__light" aria-hidden="true"></span>
-      <span>${nines} keeping order in the Nines</span>
+      <span>${nines} exploring the Nines</span>
       <span class="outnow__go">Side ›</span>
     </button>` : ''}`;
 }

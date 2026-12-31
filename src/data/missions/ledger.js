@@ -34,7 +34,7 @@ export const LEDGER = {
   ],
   // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
   behind: [
-    { id: 'page', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. She opens it where Ah-Wah\'s mother\'s page belongs, and takes her time closing it.' } },
+    { id: 'page', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. She opens it where Ah-Wah cut out his mother\'s debt, and takes her time closing it.' } },
     { id: 'buyer', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. She asks how much the man on the stairs was offering, and writes the figure down.' } },
     { id: 'tickets', beats: { 3: 'Dawn bleeds pink through the smog as you lay the ledger on Rao\'s desk. The first ferry of the morning sounds its horn, and she asks who the second ticket was for.' } },
   ],
@@ -171,8 +171,8 @@ export const LEDGER = {
         { id: 'keep_walking', label: '{op} walks past him with the ledger', kind: 'push', stat: 'cool', difficulty: 6,
           success: 'He raises his offer on every landing. {op} doesn\'t turn round, and he gives up at the street door.', failure: 'He makes a call as you leave. On the next corner, somebody steps out and photographs you.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} walked the ledger past a man who wanted to buy it.', failure: 'The man on the stairs had the crew photographed. Heat +1.' } },
-        { id: 'ask_for_a_name', label: '{op} asks what name to give Madam Rao', kind: 'adapt', stat: 'social', difficulty: 7,
-          success: 'He thinks about Rao hearing of this, puts the envelope back in his coat and stands aside.', failure: 'He only smiles and hands {op} a card, and gets a good look at the ledger while he does it.', failureInjury: 'none', failureCost: { clientTrust: -5 },
+        { id: 'ask_for_a_name', label: '{op} asks for his name, to pass on to Madam Rao', kind: 'adapt', stat: 'social', difficulty: 7,
+          success: 'He doesn\'t want Rao to find out. He puts the envelope back in his coat and stands aside.', failure: 'He only smiles and hands {op} a card. It gets him close enough for a good look at the ledger.', failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} frightened off a man who wanted to buy the ledger.', failure: 'The man on the stairs got a good look at the ledger. Trust -5.' } },
         { id: 'abort', label: 'Abort: put the ledger down and walk away', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You leave the ledger on the stairs. He has it under his coat before you reach the door.', failure: '', failureInjury: 'none',
@@ -181,7 +181,7 @@ export const LEDGER = {
     },
     {
       id: 'ledger_tickets', behind: 'tickets', situations: ['escape'], after: 2, order: 2,
-      text: 'Two ferry tickets fall out of the ledger, for the first boat this morning. Ah-Wah took the money to leave town with someone.',
+      text: 'Two tickets for this morning\'s first ferry fall out of the ledger. Ah-Wah took the money to leave town with someone.',
       choices: [
         { id: 'under_the_door', label: '{op} slips the tickets back under Ah-Wah\'s door', kind: 'push', stat: 'stealth', difficulty: 5,
           success: 'Somebody pulls the tickets through from the other side. A moment later you hear a suitcase zip.', failure: 'The door flies open while {op} is still bending down, and a suitcase hits {op} in the face.', failureInjury: 'light',

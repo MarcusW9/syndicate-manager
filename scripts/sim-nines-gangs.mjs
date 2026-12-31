@@ -3,7 +3,7 @@
 //   HELPERS='{"rounds":3}' and GANG='{"sizes":[6,5]}' try other numbers. TEMPER=fixed holds the mood where it started. SIZE=2 sends two. 'watch' as the first word: eight weeks of keeping order, the mood at the end.
 import { createNewGame } from '../src/core/state.js';
 import { sendExpedition, expeditionById, fightRead, edgeOf, planFights } from '../src/core/expeditions.js';
-import { setWatch } from '../src/core/nines.js';
+import { sendRun } from '../src/core/nines.js';
 import { GOALS } from '../src/data/expeditions.js';
 import { MOOD, GANG, HELPERS } from '../src/data/ninesMood.js';
 import { advanceDay } from '../src/core/time.js';
@@ -11,7 +11,7 @@ if (process.env.HELPERS) Object.assign(HELPERS, JSON.parse(process.env.HELPERS))
 if (process.env.GANG) Object.assign(GANG, JSON.parse(process.env.GANG));
 const [a1, moods = '-7,0,7', says = '', division = '0', goal = 'cash'] = process.argv.slice(2);
 if (a1 === 'watch') {
-  for (const size of [1, 2]) { const end = []; for (let seed = 1; seed <= 40; seed++) { let s = createNewGame({ seed, startCrew: 'fresh' }); s = setWatch(s, s.crew.slice(0, size).map((o) => o.id)); let on = 0; for (let d = 0; d < 56; d++) { s = advanceDay(s); on += s.nines.mood >= MOOD.word; } end.push([s.nines.mood, on]); } console.log(`${size} keeping order, 8 weeks: mood ${(end.reduce((n, x) => n + x[0], 0) / 40).toFixed(1)}, on your side ${(end.reduce((n, x) => n + x[1], 0) / 40).toFixed(0)} days of 56`); }
+  for (const size of [1, 2]) { const end = []; for (let seed = 1; seed <= 40; seed++) { let s = createNewGame({ seed, startCrew: 'fresh' }); s = sendRun(s, s.crew.slice(0, size).map((o) => o.id), 'call'); let on = 0; for (let d = 0; d < 56; d++) { s = advanceDay(s); on += s.nines.mood >= MOOD.word; } end.push([s.nines.mood, on]); } console.log(`${size} exploring, 8 weeks: mood ${(end.reduce((n, x) => n + x[0], 0) / 40).toFixed(1)}, on your side ${(end.reduce((n, x) => n + x[1], 0) / 40).toFixed(0)} days of 56`); }
 } else if (a1 === 'read') { // the big fight alone, nobody hurt
   for (const mood of moods.split(',')) { let w = 0; for (let seed = 1; seed <= 60; seed++) { const s = createNewGame({ seed, startCrew: 'fresh' }); s.pyramid.division = Number(division); s.nines.mood = Number(mood); const ids = s.crew.slice(0, 3).map((o) => o.id), trip = { id: 'x1', goal, district: 'oldTown', place: 'nines', size: 3 }, f = planFights(s, trip).at(-1); w += fightRead(s, trip, f, edgeOf(s, trip, f), ids).win; } console.log(`division ${division}, mood ${mood}: big fight ${Math.round(100 * w / 60)}%`); }
 } else for (const mood of moods.split(',')) for (const say of says.split(',')) {

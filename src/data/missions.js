@@ -141,12 +141,12 @@ const BASE_MISSIONS = [
     beats: [
       [
         'The pickup is a noodle bar back room. The drive is warm, like someone just pulled it.',
-        'The pickup is a barber\'s with the lights off. The drive comes wrapped in a cold towel, and it\'s still hot.',
-        'The pickup is a key-cutter\'s stall under the flyover. The drive hangs on a hook among two hundred keys, still warm.',
+        'The pickup is a barber\'s with the lights off. The drive comes wrapped in a towel, still warm, like someone just unplugged it.',
+        'The pickup is a key-cutter\'s stall under the flyover. The drive hangs among two hundred keys, and it\'s warm, like someone just unplugged it.',
       ],
       [
         'Old Town traffic crawls. {driver} takes the alleys.',
-        'A funeral procession has closed the main road. {driver} folds in the mirrors and takes the back lanes, under the washing.',
+        'A funeral procession has closed the main road. {driver} folds in the mirrors and takes the narrow back lanes.',
       ],
       [
         'Two blocks from the drop, a black van has been behind you for six turns.',
@@ -157,7 +157,7 @@ const BASE_MISSIONS = [
     // What is really going on (core/endings.js behindOf): one for each offer. The crisis tied to it always comes up, so the run gives the answer.
     behind: [
       { id: 'seller', beats: { 3: 'In the laundromat, the contact counts the cash twice. When you come out, the black van is gone, and so is the man who sold the drive.' } },
-      { id: 'othercrew', beats: { 3: 'In the laundromat, the contact counts the cash twice. Nobody told him to expect two crews.' } },
+      { id: 'othercrew', beats: { 3: 'You leave the laundromat with your pay. The two tired runners are back in the black van, already half asleep.' } },
       { id: 'decoy', beats: { 3: 'The contact counts the cash twice, then drops the empty drive in a drawer behind the washing machines, with a dozen others just like it.' } },
     ],
     crises: [
@@ -270,10 +270,10 @@ const BASE_MISSIONS = [
         choices: [
           { id: 'sold_is_sold', label: '{op} tells him it\'s too late', kind: 'push', stat: 'social', difficulty: 11,
             success: 'He looks at the drive, then pulls his sleeve down over the empty port. "Be careful with it," he says.', failure: 'A friend of his climbs out of the van with a wrench and hits {op} across the ribs.', failureInjury: 'light',
-            report: { success: '{op} told the man who sold the drive it was too late, and he let the crew pass.', failure: 'The seller\'s friend hit {op} with a wrench.' } },
+            report: { success: '{op} told the man who sold the drive it was too late, and he let the crew pass.', failure: 'A friend of the man who sold the drive hit {op} with a wrench.' } },
           { id: 'copy_his_work', label: '{op} copies his work for him', kind: 'adapt', stat: 'tech', difficulty: 10,
             success: '{op} copies all nine years onto a spare drive. The man takes it in both hands.', failure: 'The copy fails halfway, and the drive logs it. The client will notice.', failureInjury: 'none', failureCost: { payCut: 0.2 },
-            report: { success: '{op} gave the seller a copy of his own work.', failure: 'The client saw that {op} tried to copy the drive, and docked the crew. Pay -20%.' } },
+            report: { success: '{op} gave the man who sold the drive a copy of the work on it.', failure: 'The client saw that {op} tried to copy the drive, and docked the crew. Pay -20%.' } },
           { id: 'abort', label: 'Abort: sell it back to him', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 0.8, clientTrust: -10 },
             success: 'He hands you everything he was paid for the drive. It isn\'t much.', failure: '', failureInjury: 'none',
             report: { success: 'The crew sold the drive back to the man it came from. Pay -80%, trust -10.' } },
@@ -296,7 +296,7 @@ const BASE_MISSIONS = [
       },
       {
         id: 'drive_decoy', behind: 'decoy', situations: ['threat', 'escape'], after: 2, order: 3,
-        text: 'The contact plugs in the drive. "Empty," he says. "Someone else has the real one. You\'re the decoy." Outside, the black van pulls up.',
+        text: 'In the laundromat, the contact plugs in the drive. "It\'s empty. Someone else has the real one, and you\'re the decoy." Outside, the black van pulls up.',
         choices: [
           { id: 'show_them', label: '{op} takes the empty drive out to the van', kind: 'push', stat: 'cool', difficulty: 11,
             success: '{op} holds it up to the windscreen. The driver checks it, swears, hands it back and pulls away.', failure: 'They believe {op}, but one of them throws a punch for the wasted evening.', failureInjury: 'light',

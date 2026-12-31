@@ -306,6 +306,12 @@ export function aimCityModel(el, v) {
 }
 const put = (c, b) => { c.style.left = `${b.x}px`; c.style.top = `${b.y}px`; c.style.width = `${b.w}px`; c.style.height = `${b.h}px`; };
 
+/** Today's feed map fills its box, whatever its shape (2026-12-30): a taller or wider box shows the same city with more water over it and mainland under it. */
+export function feedView(aspect) {
+  const [x, y, w, h] = wholeView(), W = Math.max(w, h * aspect), H = Math.max(h, w / aspect);
+  return [x - (W - w) / 2, y - (H - h) / 2, W, H];
+}
+
 let lastPicked = null;
 /** After a draw: put the painted city in each map's holder under `root` (City's map, or Today's small ones, which get a copy). */
 export function mountCityModel(root) {
@@ -314,8 +320,17 @@ export function mountCityModel(root) {
   let copy = false;
   for (const el of holders) {
     const box = el.parentElement, svg = box?.querySelector?.('svg.citymap'), world = el.querySelector?.('.cm-model__world');
-    if (!svg || !world || world.firstChild || !box.clientWidth) continue;
-    const v = svg.getAttribute('viewBox').split(' ').map(Number), looks = JSON.parse(el.dataset.looks), picked = el.dataset.picked || null, feed = !!box.closest('.dfeed__map');
+    if (!svg || !world || !box.clientWidth) continue;
+    const feed = !!box.closest('.dfeed__map'), size = `${box.clientWidth}x${box.clientHeight}`;
+    if (feed && world.firstChild && el.dataset.size !== size) world.replaceChildren(); // the window changed size: paint it for the new box
+    if (world.firstChild) continue;
+    el.dataset.size = size;
+    if (feed && box.clientHeight) {
+      const fit = feedView(box.clientWidth / box.clientHeight);
+      svg.setAttribute('viewBox', fit.map((n) => n.toFixed(2)).join(' '));
+      box.style.setProperty('--spare', `${(((fit[3] - wholeView()[3]) / 2 / fit[3]) * 100).toFixed(2)}%`); // the mainland under the city, which fades out
+    }
+    const v = svg.getAttribute('viewBox').split(' ').map(Number), looks = JSON.parse(el.dataset.looks), picked = el.dataset.picked || null;
     const px = (box.clientWidth / v[2]) * (window.devicePixelRatio || 1);
     const made = paintedCity(el.dataset.looks, looks, box.clientWidth / box.clientHeight, feed ? px : px * 2);
     if (!made) return;
