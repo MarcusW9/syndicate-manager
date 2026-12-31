@@ -1756,9 +1756,15 @@ function migrate(state) {
     state.version = 160;
   }
   if (state.version === 160) {
-    // v161 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
-    if (state.feuds) state.feuds.shown ??= {};
+    // v161 (2026-12-31; DESIGN.md "The even climb to S"): a job keeps what it has taught each runner (`learned`: runner id -> stat -> points,
+    // core/development.js JOB_CAP). One already out starts from nothing. Nobody's stats or banked progress change.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) m.learned ??= {};
     state.version = 161;
+  }
+  if (state.version === 161) {
+    // v162 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
+    if (state.feuds) state.feuds.shown ??= {};
+    state.version = 162;
   }
   repairCrewsOut(state);
   return state;

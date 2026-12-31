@@ -6,7 +6,7 @@
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
 // State (save v144): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
 // 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts) }], asked, done: [pair ids that
-// had their last round: these two are never drawn together again], shown: { rival's id: the ability they used on a roof (save v161) } }.
+// had their last round: these two are never drawn together again], shown: { rival's id: the ability they used on a roof (save v162) } }.
 // Message kind 'rooftop'. Pure logic.
 
 import { FEUD, FEUD_TEXT, fill } from '../data/feuds.js';
@@ -250,7 +250,7 @@ function settle(state, p, who, call) {
   const c = op.condition;
   c.awayUntil = state.day + 1; // out tonight: no job today
   c.fatigue = Math.min(100, c.fatigue + FEUD.fatigue);
-  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof');
+  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof', {});
   if (won) op.standing = clampStanding(standingOf(op) + FEUD.standing);
   else {
     if (c.injury === 'healthy' || c.injury === 'light') { const had = c.injuryDays; setInjury(op, 'light'); c.injuryDays = Math.max(had, c.injuryDays); }

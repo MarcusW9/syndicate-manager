@@ -219,8 +219,8 @@ test('an ability used on a roof is remembered, only then, and is in the saved ga
   assert.ok(shown > 0 && kept > 0, `${shown} shown, ${kept} not`);
 });
 
-test('v161: a save from before gets an empty list of what rivals have shown', async () => {
-  const s = game(); s.version = 160; delete s.feuds.shown; const up = await importSave({ text: async () => JSON.stringify(s) });
+test('v162: a save from before gets an empty list of what rivals have shown', async () => {
+  const s = game(); s.version = 161; delete s.feuds.shown; const up = await importSave({ text: async () => JSON.stringify(s) });
   assert.equal(up.version, SAVE_VERSION); assert.deepEqual(up.feuds.shown, {});
 });
 
