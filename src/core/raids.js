@@ -37,7 +37,7 @@ import { enemyName } from './fighttext.js';
 import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
-import { setInjury, availability, canStabilise } from './crew.js';
+import { pullThrough, availability, canStabilise } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
 import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
@@ -523,7 +523,7 @@ export function finishRaid(state) {
     if (!op) continue;
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else {
       deaths.push(op);
