@@ -53,6 +53,8 @@ import { copyState } from './copy.js';
 import { MOOD, GANG, FAVOUR, HELPERS, NINES_LINES } from '../data/ninesMood.js';
 import { TIDES } from '../data/luckyTide.js';
 import { sail } from './luckyTide.js';
+import { meetsFor, shipDay } from './shipPeople.js';
+import { SHIP_LINES, TOLL } from '../data/shipPeople.js';
 import { answerFor, favourRoll, feel, helpersFor, lastWord, meetingOn, moodWord, neighbour, slipRoll } from './ninesMood.js';
 
 const districtText = (d) => NAMES.districtsInText?.[d] ?? NAMES.districts?.[d] ?? d;
@@ -230,7 +232,10 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null, ti
   if (goal === 'recruit') prize.recruit = generateRecruit(state, { quality: rng() < (there?.veteran ?? 0.25) ? 'veteran' : 'pro' });
   const e = { id, goal, district, ...(there ? { place } : {}), crewIds: [...crewIds], startDay: state.day, days: g.days, endDay: state.day + g.days, progress: 0, prize, facts: startFacts(state.seed, id, linesOf({ place, district })), log: [], finds: [], grew: [], waiting: false, fights: planFights(state, { id, goal, district, place, size: crewIds.length }), edge: 0, haul: { cash: 0, items: [] } };
   if (place === 'nines') e.favour = favourOf(state.seed, e);
-  if (place === 'luckyTide' && TIDES[tide]) e.tide = tide; // else as they find it (core/luckyTide.js tideOf)
+  if (place === 'luckyTide') {
+    e.meets = meetsFor(state.seed, id, g.fights);
+    if (TIDES[tide]) e.tide = tide; // else as they find it (core/luckyTide.js tideOf)
+  }
   ex.active.push(e);
   for (const opId of crewIds) state.crew.find((o) => o.id === opId).condition.awayUntil = e.endDay;
   const crew = crewOf(state, e);
@@ -306,6 +311,7 @@ function playDay(state, e, d, crew) {
     (op.track ??= {}).lastWorked = state.day; // an expedition is work: no rest for Burned Out
   }
   sail(state, e, d);
+  const met = shipDay(state, e, d, crew); // aboard the Lucky Tide: who or what is in their way, and the wading (core/shipPeople.js)
   if (d === 1) {
     const l = line(state, e, d, crew, 'open');
     write(e, { day: d, tone: 'plain', text: l?.text ?? 'The crew set out.' });
@@ -314,7 +320,7 @@ function playDay(state, e, d, crew) {
   if (d >= e.days) { closeExpedition(state, e, e.fights.length ? tripOutcome(e) : 'met'); return; }
   const fight = nextFight(e);
   if (fight && d >= fight.day) {
-    if (ableOf(crew).length) { if (!pastGang(state, e, d, ableOf(crew), fight)) (fight.last ? callIn : streetFight)(state, e, d, crew, fight); }
+    if (ableOf(crew).length) { if (met?.id === 'pay') paidOff(state, e, d, ableOf(crew), fight); else if (!pastGang(state, e, d, ableOf(crew), fight)) (fight.last ? callIn : streetFight)(state, e, d, crew, fight); }
     else closeExpedition(state, e, tripOutcome(e), { text: 'Nobody was fit for another fight, so they turned for home with what they had.' });
     return;
   }
@@ -322,6 +328,9 @@ function playDay(state, e, d, crew) {
 
   const asked = meetingOn(state.seed, e, d);
   if (asked?.kind === 'favour' && asked.met && ableOf(crew).length && answerFor(state, e, 'favour', d).id === 'help') { favour(state, e, d, ableOf(crew), rng); return; }
+
+  if (met && aDayAboard(state, e, d, ableOf(crew), met)) return;
+  const loud = e.edge; // a door blown open this morning brings one more to the next fight, whatever the day does
 
   // A find on the side, instead of a progress roll.
   if (rng() < EXPEDITION.findChance) { find(state, e, d, crew, rng); return; }
@@ -335,9 +344,9 @@ function playDay(state, e, d, crew) {
   const back = rng() < 0.35 ? (e.facts.met ? 'callbackContact' : e.facts.placed ? 'callbackPlace' : null) : null;
   if (success) {
     e.progress += 1;
-    e.edge = -1;
+    e.edge = loud - 1;
     const l = (eve && line(state, e, d, crew, 'turn.good')) || (back && line(state, e, d, crew, `${back}.lead`)) || line(state, e, d, crew, 'lead', { pairOk: true });
-    write(e, { day: d, tone: 'good', text: `${l?.text ?? 'A step closer.'} The next fight will have one enemy fewer.`, stat, ...(eve ? { turn: true } : {}) });
+    write(e, { day: d, tone: 'good', text: `${l?.text ?? 'A step closer.'} ${loud ? 'That makes up for the noise of blowing the door open, so the next fight will have the usual number of enemies.' : 'The next fight will have one enemy fewer.'}`, stat, ...(eve ? { turn: true } : {}) });
     return;
   }
   if (eve) {
@@ -346,7 +355,7 @@ function playDay(state, e, d, crew) {
     return;
   }
   if (die <= EXPEDITION.snagDie) {
-    e.edge = 1;
+    e.edge = loud + 1;
     const l = (back && line(state, e, d, crew, `${back}.snag`)) || line(state, e, d, crew, 'snag', { local: 'snag' });
     snag(state, e, d, crew, l, rng);
     return;
@@ -369,6 +378,27 @@ function favour(state, e, d, crew, rng) {
   for (const op of crew) growAway(state, op, crew, FAVOUR.stat, EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${whereText(e)}`);
   const text = fillLine(NINES_LINES.favours[e.favour.ask][good ? 'good' : 'poor'], { who: roll.op.handle });
   write(e, { day: d, tone: 'good', text: text + felt(state, MOOD.favour[good ? 0 : 1]), mark: 'lead', word: 'A favour' });
+}
+
+const shipLine = (state, e, d, list, vars) => fillLine([list].flat()[Math.floor(hashRng(state.seed, 'ship-line', e.id, d)() * [list].flat().length)], vars);
+/** A neighbour's favour or a stuck door aboard the Lucky Tide: true if it takes the day. Blown open, the door leaves them the rest of it, and one more wrecker hears. Mutates. */
+function aDayAboard(state, e, d, crew, { kind, wet, id, favour }) {
+  if (id === 'on') return false;
+  const who = crew[d % crew.length].handle;
+  if (id === 'blow') { e.edge = 1; write(e, { day: d, tone: 'warn', text: shipLine(state, e, d, SHIP_LINES.blown, { who }), mark: 'plain', word: 'A stuck door' }); return false; }
+  for (const op of crew) growAway(state, op, crew, kind === 'favour' ? 'social' : 'tech', EXPEDITION.xpPerDay, trainerRate(state), (e.grew ??= []), `a journey to ${whereText(e)}`);
+  if (kind === 'favour') {
+    if (!wet) e.edge = -1;
+    write(e, { day: d, tone: 'good', text: fillLine(favour.log, { who }), mark: 'lead', word: 'A favour' });
+  } else write(e, { day: d, tone: 'plain', text: shipLine(state, e, d, wet ? SHIP_LINES.forcedWet : SHIP_LINES.forced, { who }), mark: 'plain', word: 'A stuck door' });
+  return true;
+}
+/** The wreckers paid to stand aside: no fight, and nothing to pick up. Mutates. */
+function paidOff(state, e, d, crew, fight) {
+  moveCash(state, -TOLL, 'Paid to the wreckers');
+  e.spent = (e.spent ?? 0) + TOLL;
+  fight.past = 'pay';
+  carryOn(state, e, fight, { tone: 'plain', text: shipLine(state, e, d, SHIP_LINES.paid, { who: crew[0].handle, cash: money(TOLL) }), word: 'Paid' });
 }
 
 /** The gang's day: true if they got past without a fight (paid, shown round, slipped by or through a shop). Mutates. */
@@ -411,7 +441,7 @@ function snag(state, e, d, crew, l, rng) {
     e.spent = (e.spent ?? 0) + amount;
     cost = amount ? `−${money(amount)}.` : '';
   }
-  write(e, { day: d, tone: 'warn', text: [l?.text ?? 'Something went against them.', cost, 'The next fight will have one more enemy.'].filter(Boolean).join(' ') });
+  write(e, { day: d, tone: 'warn', text: [l?.text ?? 'Something went against them.', cost, e.edge > 1 ? 'Between this and the noise of blowing the door open, the next fight will have two more enemies.' : 'The next fight will have one more enemy.'].filter(Boolean).join(' ') });
 }
 
 /** A find on the side: cash or a Standard piece for the haul, or a rumour (intel on the district for a week). */
@@ -446,7 +476,7 @@ export const tripOutcome = (e) => (e.fights.length && !nextFight(e) ? 'met' : 'f
  * as the big one, so the wounds are real ones. Mutates.
  */
 function streetFight(state, e, d, crew, fight) {
-  const met = fight.caught ? NINES_LINES.caught : fight.gang ? ninesLine(state, e, d, NINES_LINES.meet, { who: crew[0].handle }) : roadLine(state, e, e.place === 'nines' && fight.force === 'hired' ? NINES_LINES.hired : ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
+  const met = fight.caught ? NINES_LINES.caught : fight.gang ? ninesLine(state, e, d, NINES_LINES.meet, { who: crew[0].handle }) : e.met?.[d]?.kind === 'toll' ? shipLine(state, e, d, SHIP_LINES.toll, { who: crew[0].handle }) : roadLine(state, e, e.place === 'nines' && fight.force === 'hired' ? NINES_LINES.hired : ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
   write(e, { day: d, tone: 'bad', text: met, street: true, ...(fight.gang ? { mark: 'call', word: 'A gang' } : {}) });
   startExpeditionFight(state, e, { auto: true, street: true });
   const done = closeMission(autoRun(state, 'steady'));

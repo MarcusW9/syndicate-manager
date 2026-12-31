@@ -30,7 +30,7 @@ export const DECK_NAMES = ['the holds', 'the homes deck', 'the cabin deck', 'the
 export const SHIP_PLACES = { mud: 'The mudflats', boat: 'On the boat', hull: 'The split in the hull', stairs: 'The stairs', deck: 'The open deck', off: 'Off the ship' };
 /** The two ways to go: what each is called and what it means. */
 export const TIDES = {
-  low: { name: 'Low water', what: 'Your crew walks across the mud and climbs into the holds through a split in the hull, with the water rising behind them.' },
+  low: { name: 'Low water', what: 'Your crew walks across the mud and climbs into the holds through a split in the hull, with the water rising behind them. Every day they spend wading through the holds tires them more than usual.' },
   high: { name: 'High water', what: 'Most of the holds are flooded, so a boat takes your crew to the homes deck, one deck higher.' },
 };
 

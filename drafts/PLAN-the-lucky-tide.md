@@ -1,6 +1,6 @@
 # Plan: the Lucky Tide
 
-2026-12-30. The owner liked the mockup (`docs/mockups/2026-12-30-lucky-tide/`), asked for a cyberpunk look, and agreed the rest. The owner picked option B on 2026-12-30: the whole journey aboard first, not the streets of the Silt. Part 1, the journey aboard, is done: step 2 below. Part 2, the wreckers and the open deck (step 1), is done (2026-12-31), with a message from somebody aboard when the ship opens. Both merged 2026-12-31 (owner: "Yes, merge it"; save v160). Next is part 3, the people aboard (step 3).
+2026-12-30. The owner liked the mockup (`docs/mockups/2026-12-30-lucky-tide/`), asked for a cyberpunk look, and agreed the rest. The owner picked option B on 2026-12-30: the whole journey aboard first, not the streets of the Silt. Part 1, the journey aboard, is done: step 2 below. Part 2, the wreckers and the open deck (step 1), is done (2026-12-31), with a message from somebody aboard when the ship opens. Both merged 2026-12-31 (owner: "Yes, merge it"; save v160). Part 3, the people aboard (step 3), is built on `claude/lucky-tide-people` (2026-12-31) and waits for the owner to see it. After it: step 4, worth finding.
 
 **The idea:** a second place a journey can go, after the Nines. A ferry the 1994 Great Signal 10 threw onto the mud, with people living in it. The Nines is the same block every time you hear of it and a new way through each trip. The Lucky Tide is one ship you slowly get to know, and the water decides how you get in.
 
@@ -52,6 +52,8 @@
 - **A stuck door:** at low water, force it and the water gains, or blow it up and the next fight has one more wrecker. At high water it only needs forcing, because there would be nothing to weigh up.
 - **Wreckers:** fight, and a runner may be hurt, or pay and nobody is.
 - Deep water has to cost something small and shown beforehand (tired runners, not wounds), or the tide is only scenery.
+
+**As built (2026-12-31):** what counts is whether they are wading, not the tide by itself, because at low water only the holds are wet. In the holds a neighbour holds back the tide and a door is a choice; on any dry deck, at either tide, a neighbour keeps a wrecker busy and a door is only forced. One small fight a journey is with wreckers who take money.
 
 ### Step 4, worth finding
 

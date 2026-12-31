@@ -1755,6 +1755,11 @@ function migrate(state) {
     state.luckyTide ??= newShip();
     state.version = 160;
   }
+  if (state.version === 160) {
+    // v161 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
+    // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
+    state.version = 161;
+  }
   repairCrewsOut(state);
   return state;
 }
