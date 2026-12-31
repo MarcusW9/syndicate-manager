@@ -37,11 +37,15 @@ const MS = { uncalled: 2000, cone: 420, pellet: 150, slug: 160, knock: 420, supp
 /**
  * How fast people cross the map in a fight, in the plan's units a second at Watch (owner, 2026-12-30: "snapping around the map"). A move used to
  * take the same time however far it was, so someone coming in crossed the whole floor in half a second. Now it takes as long as the way is, and
- * the MS above are the least it takes. dash: a Counter's rush at whoever shot. Walking out of a fight is slower (ui/fightbodies.js WALK, 80).
+ * the MS above are the least it takes. The same at every pace (owner, 2026-12-31: "super quick across the screen"): Fast shortens the holds and
+ * the shots, never the running; only the watch's speed chips do that. A little over the walk out of a fight (ui/fightbodies.js WALK, 80).
+ * dash: a Counter's rush at whoever shot.
  */
-export const RUN = 130;
-const DASH = 300;
-/** The time a run from a to b takes at Watch, in ms, never less than `least`. Pure. */
+export const RUN = 90;
+const DASH = 200;
+/** How long whoever held a shield waits beside the one they covered, in ms: past the hold before Fast's next round (ui/watch.js FAST_HOLD), so covering them again is not a run home and back. */
+const STAY = 1300;
+/** The time a run from a to b takes, in ms, never less than `least`. Pure. */
 export const runMs = (a, b, least = 0, speed = RUN) => Math.max(least, a && b ? Math.round((Math.hypot(b[0] - a[0], b[1] - a[1]) / speed) * 1000) : 0);
 const HIDDEN = new Set(['aboard', 'gone', 'fled']);
 // A runner falling (owner, 2026-11-28, the Ability Lab's "slow motion, camera pushes in", docs/mockups/ability-lab/abilities/death.js):
@@ -96,7 +100,7 @@ function during(u, before, van) {
  * already played this fight, for the director's budget). Returns { steps, end, final, spent }: steps in time order,
  * each { t, dur, do, ... }; final, everyone's place and stance when the round is over (the same at every pace).
  */
-export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0, small = false } = {}) { // small: the new fight look's people (ui/fightbodies.js)
+export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent = 0, spentWatch = spent, clock = 0, small = false, held = {} } = {}) { // small: the new fight look's people (ui/fightbodies.js)
   const stage = holdFallen(prev, cue.stage);
   const units = stage.units;
   const K = PACE_K[pace] ?? 1;
@@ -107,6 +111,10 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
   let tw = clock; // the fight's clock, in Watch time whatever the pace, so the commentary's times read the same at every pace
   const push = (s) => { steps.push({ t, ...s, dur: tween ? s.dur ?? 0 : 0 }); };
   const adv = (x, k = 1) => { t += ms(x * k); tw += x; }; // k: a shorter play at this pace (a special move in Fast); the clock still counts Watch time
+  // A run from a to b: `d` how long it is drawn for (the same at every pace), `w` what the fight's clock counts, which reads the same at every pace too.
+  const foot = (a, b, least, speed = RUN) => ({ d: K > 0 ? Math.max(ms(least), runMs(a, b, 0, speed)) : 0, w: runMs(a, b, least, speed) });
+  const longer = (p, q) => ({ d: Math.max(p.d, q.d), w: Math.max(p.w, q.w) }), none = { d: 0, w: 0 };
+  const until = (f) => { t += f.d; tw += f.w; };
   const final = Object.fromEntries(Object.entries(units).map(([id, u]) => [id, { at: HIDDEN.has(u.stance) ? (u.side === 'enemy' ? u.entrance ?? u.at : stage.van) : u.at, stance: u.stance, hidden: HIDDEN.has(u.stance) }]));
   const fresh = !Object.keys(prev ?? {}).length;
   const starting = cue.phase === 'start'; // the enemies were caught where they stood; the crew runs to cover from the walk
@@ -145,7 +153,9 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     return c ? [c[0] + CARRY_AT[0], c[1] + CARRY_AT[1]] : during(u, prev[id], stage.van);
   };
   // 1. Re-stance: arrivals run in from their door (enemies) or the van (the standby); everyone else takes the round's place.
-  let moved = 0;
+  // held: whoever still stands beside the one they covered last round ({ id: { to, on, at } }): they stay if they cover them again, else run from there.
+  const stays = (id) => { const h = held[id], u = units[id]; return !!h && u?.stance === 'up' && u.act?.kind === 'shield' && u.act.target === h.to && same(units[h.to]?.at, h.on); };
+  let moved = none;
   for (const [id, u] of Object.entries(units)) {
     const before = prev[id];
     if (id === cameId && !before && K > 0) continue; // they come in at their own line, as the round ends
@@ -154,32 +164,32 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     if (!before && starting) { push({ do: 'place', id, at, stance: u.stance, hidden: HIDDEN.has(u.stance) }); continue; }
     if (!before) {
       if (u.stance === 'fled') { push({ do: 'place', id, at: final[id].at, stance: u.stance, hidden: true }); continue; }
-      const fromAt = u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, took = runMs(fromAt, at, MS.enter);
-      push({ do: 'enter', id, fromAt, at, stance: 'up', dur: ms(took) });
-      moved = Math.max(moved, took);
-    } else if (!same(before.at, at) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
-      const took = runMs(before.at, at, MS.move);
-      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: ms(took) }); // the carried stay down, over a shoulder
-      moved = Math.max(moved, took);
+      const fromAt = u.side === 'enemy' ? u.entrance ?? at : helpers.has(id) ? stage.door ?? stage.van : stage.van, took = foot(fromAt, at, MS.enter);
+      push({ do: 'enter', id, fromAt, at, stance: 'up', dur: took.d });
+      moved = longer(moved, took);
+    } else if ((!same(before.at, at) || (held[id] && !stays(id))) && !(before.stance === 'aboard' && u.stance === 'aboard')) {
+      const took = foot(held[id]?.at ?? before.at, at, MS.move);
+      push({ do: 'move', id, at, stance: u.carried ? u.stance : u.stance === 'hunker' ? 'hunker' : 'up', dur: took.d }); // the carried stay down, over a shoulder
+      moved = longer(moved, took);
     } else if (u.stance === 'hunker' && before.stance !== 'hunker') push({ do: 'stance', id, stance: 'hunker' });
   }
-  adv(moved);
+  until(moved);
   if (stage.panes) push({ do: 'glass' }); // the panes, lit in front of whoever now stands at one
   // The raiders nearest the help falter as it comes in: a shudder, no word (their card is spent, so no threat line points from them).
   for (const l of (cue.lines ?? []).filter((x) => x.key === 'helpFalter')) push({ do: 'falter', ids: (l.enemies ?? []).map(enemyId).filter((id) => units[id]) });
   if (helpShot) { push({ do: 'camera', focus: [...helpers].filter((id) => units[id]) }); adv(MS.helpReveal); push({ do: 'camera', focus: null }); }
   if (helping) push({ do: 'helpDone', dur: 0 });
   // Orders in motion: a protector leans towards who they cover, a medic towards the patient (a gesture, not a new spot).
-  let leant = 0; // how long the longest of them takes
+  let leant = none; // how long the longest of them takes
   let domes = false; // a shield's dome stands over the exchange and goes at its end
   for (const [id, u] of Object.entries(units)) {
     const a = u.act;
     if (!a || !['shield', 'patch', 'stabilise'].includes(a.kind) || typeof a.target !== 'string' || !units[a.target]) continue;
     push({ do: 'lean', id, toward: a.target, kind: a.kind === 'shield' ? 'shield' : 'heal', dur: ms(MS.lean) });
-    leant = Math.max(leant, MS.lean);
-    if (a.kind === 'shield') { const took = runMs(units[id].at, units[a.target].at, MS.dome); push({ do: 'dome', id, to: a.target, dur: ms(took) }); domes = true; if (took > MS.dome) leant = Math.max(leant, took); }
+    leant = longer(leant, { d: ms(MS.lean), w: MS.lean });
+    if (a.kind === 'shield') { const took = foot(units[id].at, stays(id) ? units[id].at : units[a.target].at, MS.dome); push({ do: 'dome', id, to: a.target, dur: took.d }); domes = true; if (took.w > MS.dome || took.d > ms(MS.dome)) leant = longer(leant, took); }
   }
-  adv(leant);
+  until(leant);
 
   // 2. The exchange: each line in the order the rules resolved it. Beats hold where the director says.
   const lines = cue.lines ?? [];
@@ -216,7 +226,8 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     const rule = l.rule ?? l.kind;
     if (l === came && K > 0 && units[cameId] && !prev[cameId]) { // the banner holds, then they run in
       push({ do: 'uncalled', id: cameId, slots: l.slots ?? {}, hold: ms(MS.uncalled) }); adv(MS.uncalled);
-      push({ do: 'enter', id: cameId, fromAt: stage.door ?? stage.van, at: units[cameId].at, stance: 'up', dur: ms(runMs(stage.door ?? stage.van, units[cameId].at, MS.enter)) }); adv(runMs(stage.door ?? stage.van, units[cameId].at, MS.enter));
+      const took = foot(stage.door ?? stage.van, units[cameId].at, MS.enter);
+      push({ do: 'enter', id: cameId, fromAt: stage.door ?? stage.van, at: units[cameId].at, stance: 'up', dur: took.d }); until(took);
     }
     // Commentary: the director's beat, said as it starts (the strip and the log read it; a fight can be followed without watching).
     const opening = beatAt.get(i);
@@ -488,14 +499,14 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
 
   if (domes) push({ do: 'domeEnd' });
   // 3. Settle: into the van, out of the fight, the fled run for their door.
-  let settled = 0;
+  let settled = none;
   for (const [id, u] of Object.entries(units)) {
     if (!HIDDEN.has(u.stance) || prev[id]?.stance === u.stance) continue;
-    const took = runMs(prev[id]?.at, final[id].at, MS.settle);
-    push({ do: 'leave', id, at: final[id].at, stance: u.stance, dur: ms(took) });
-    settled = Math.max(settled, took);
+    const took = foot(prev[id]?.at, final[id].at, MS.settle);
+    push({ do: 'leave', id, at: final[id].at, stance: u.stance, dur: took.d });
+    settled = longer(settled, took);
   }
-  adv(settled);
+  until(settled);
   // Whatever the lines left out, as the rules have it (a fall nobody saw, a stance).
   for (const [id, u] of Object.entries(units)) push({ do: 'final', id, at: final[id].at, stance: u.stance, hidden: final[id].hidden });
   return { steps, end: t, final, spent: budget, spentWatch: wBudget, clock: tw };
@@ -785,12 +796,22 @@ export function createStage(svg, deps) {
     g.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
   }
   // From one place to another on foot: an even pace, where a gesture (a lunge, a knock) starts fast.
-  const onFoot = (g, at, ms) => put(g, at, ms, 'cubic-bezier(.3,.15,.7,.9)');
+  const onFoot = (g, at, ms) => put(g, at, ms, 'linear');
   /** Back to their own spot at a run, from wherever they are now; it goes on past the step it follows if the way is long. */
   function home(id, least = 260) {
     const g = host(id), at = drawn[id]?.at; if (!g || !at) return;
-    const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(g).transform)?.[1].split(',').map(Number);
-    onFoot(g, at, runMs(m ? [m[4], m[5]] : at, at, least) * (PACE_K[deps.pace()] ?? 1) * rate);
+    onFoot(g, at, Math.max(least * (PACE_K[deps.pace()] ?? 1), runMs(placeOf(g) ?? at, at)) * rate);
+  }
+  /** Where a token is drawn this moment, on its way or not. */
+  function placeOf(g) { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(g).transform)?.[1].split(',').map(Number); return m ? [m[4], m[5]] : null; }
+  // Whoever held a shield, still beside the one they covered: { to, on: where that one stands, timer }. They run home when no round follows (STAY).
+  const beside = new Map();
+  /** The next round starts: where each of them stands, for the script (stageScript `held`). */
+  function takeBeside() {
+    const held = {};
+    for (const [id, b] of beside) { clearTimeout(b.timer); const g = host(id), at = g && placeOf(g); if (at) held[id] = { to: b.to, on: b.on, at }; }
+    beside.clear();
+    return held;
   }
   // A swarm (data/fightLooks.js ENEMY_LOOKS): one rules enemy drawn as a knot of small bodies, one group, so it is shot,
   // flashes, moves and falls as the one unit it is. How many bodies and where is hash01 of the fight's seed (the same every replay).
@@ -1060,7 +1081,7 @@ export function createStage(svg, deps) {
   const gone = (el, ms) => { fx.append(el); setTimeout(() => el.remove(), ms); return el; };
   const toward = (a, b, k) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k]; };
   const domeOf = new Map(); // protector id -> the dome's group, while the exchange plays
-  const clearDomes = () => { for (const g of domeOf.values()) { g.remove(); if (g._back) put(host(g._back), drawn[g._back]?.at, 0); } domeOf.clear(); };
+  const clearDomes = (cut = false) => { for (const g of domeOf.values()) { g.remove(); if (g._back) { if (cut) put(host(g._back), drawn[g._back]?.at, 0); else home(g._back); } } domeOf.clear(); };
   /** A curved path from a to b, bowing to one side (the arcs of the hop, the shield and the jam). */
   const arcPath = (a, b, bow = 0.28) => { const m = mid(a, b); const dx = b[0] - a[0]; const dy = b[1] - a[1]; return { d: `M${a[0]} ${a[1]} Q${m[0] - dy * bow} ${m[1] + dx * bow} ${b[0]} ${b[1]}`, c: [m[0] - dy * bow, m[1] + dx * bow] }; };
   /** A point on that arc (t 0..1), so an orb can follow it. */
@@ -1894,7 +1915,7 @@ export function createStage(svg, deps) {
         put(g, [a[0] + ((b[0] - a[0]) / d) * k, a[1] + ((b[1] - a[1]) / d) * k], s.dur);
         const link = node('line', { class: `fs-link fs-link--${s.kind}`, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
         fx.append(link);
-        setTimeout(() => { link.remove(); if (!domeOf.has(s.id)) home(s.id); }, Math.max(500, s.dur * 3));
+        setTimeout(() => { link.remove(); if (!domeOf.has(s.id) && !beside.has(s.id)) home(s.id); }, Math.max(500, s.dur * 3));
         break;
       }
       case 'fire': {
@@ -2229,12 +2250,17 @@ export function createStage(svg, deps) {
         if (s.id !== s.to) onFoot(host(s.id), [t[0] + ux * 9, t[1] + uy * 9], s.dur);
         const g = node('g', { class: 'fs-dome', transform: `translate(${t[0] + ux * 19} ${t[1] + uy * 19}) rotate(${deg})` });
         g.append(node('path', { class: 'fs-dome__plate', d: 'M0 -11 Q8 0 0 11' }));
-        g._back = s.id;
+        g._back = s.id; g._to = s.to;
         fx.append(g); domeOf.set(s.id, g);
         break;
       }
       case 'domeEnd': {
-        for (const g of domeOf.values()) { g.classList.add('is-end'); setTimeout(() => g.remove(), 340); if (g._back) home(g._back, 300); }
+        for (const g of domeOf.values()) { g.classList.add('is-end'); setTimeout(() => g.remove(), 340); const id = g._back; if (!id) continue;
+          // At Fast the next round is a moment away, and most often they cover the same one again: they wait there instead of running home and back.
+          if (deps.pace() !== 'fast' || g._to === id || !drawn[g._to] || drawn[id]?.stance !== 'up') { home(id, 300); continue; }
+          clearTimeout(beside.get(id)?.timer);
+          beside.set(id, { to: g._to, on: drawn[g._to].at, timer: setTimeout(() => { if (beside.delete(id)) home(id, 300); }, STAY * rate) });
+        }
         domeOf.clear();
         break;
       }
@@ -2336,7 +2362,8 @@ export function createStage(svg, deps) {
       if (cue.phase === 'round' && vanFx) vanTick(cue.round ?? stage.round);
       if ((cue.phase === 'end' || cue.phase === 'retreat') && vanFx) vanEnd();
       if (cue.phase === 'start') { clock = 0; deps.say?.(null); }
-      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock, small: !!deps.bodies });
+      const held = takeBeside();
+      const script = stageScript(drawn, cue, { pace, reduced: deps.reduced(), spent, spentWatch, clock, small: !!deps.bodies, held });
       // A runner nobody sent for isn't shown (cover mark, card) before their banner: the strip and the marks are drawn again as it comes up.
       const late = script.steps.find((s) => s.do === 'uncalled')?.id;
       const before = late ? { ...stage, units: Object.fromEntries(Object.entries(stage.units).filter(([id]) => id !== late)) } : stage;
@@ -2388,7 +2415,7 @@ export function createStage(svg, deps) {
     reset(full = true) {
       playing += 1;
       stopAmbient();
-      clearDomes(); unspot(); ricoClear(); vanClose(true);
+      clearDomes(true); takeBeside(); unspot(); ricoClear(); vanClose(true);
       for (const g of foes.values()) g.remove();
       foes.clear();
       ground.replaceChildren();
