@@ -15,7 +15,8 @@
 | Step | What the player gets | Size | State |
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built, in the game (2026-12-29)** |
-| 1b. Keep order | One or two runners stay in the Nines on their own | Small | **Built, in the game (2026-12-29)** |
+| 1b. Keep order | One or two runners stay in the Nines on their own | Small | Built 2026-12-29, replaced by the long way in |
+| 1c. The long way in | Up to three runners explore on their own, deeper every day, and bring back what they find | Medium | **Built 2026-12-31**; watching it in the maze is next |
 | 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Merged 2026-12-29 (#482)** |
 | 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | **Merged (#485)** |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
@@ -34,6 +35,16 @@
 - **The busy side:** the journey of step 1, open any time (owner, 2026-12-29; for a day it opened about once a week).
 - **Later, with step 3:** keeping the stairs clear should count with the neighbours, and so should giving the collectors' cash back.
 - Numbers: `docs/sims/nines-watch-2026-12-28.md`.
+
+### The long way in (owner, 2026-12-31; in place of Keep order)
+
+- **The owner's idea:** "a run too like the expeditions on" Fallout Shelter: lots of loot and money, and training, at a slower idle rate.
+- **As built (`core/nines.js`):** one crew of up to three, no end date. A roll a day; on a good day everyone there finds something. The market, the workshops, the flats, the cellars: finds are worth more and days get harder. Cash, things sold on the way home, gear, a rumour (+1 on one district's jobs for a week), a rookie lead. They keep it all if they come home by choice or by their orders, and half if driven out.
+- **When they turn back:** hurt (the default), bags full, or only when called.
+- **Light injuries at most,** no calls, game days only.
+- **A veteran beside rookies** is the crew it is made for: mentoring works there as on jobs.
+- Numbers: `docs/sims/nines-run-2026-12-31.md`.
+- **Next:** watch them in the maze (`ui/ninesMaze.js` draws journeys only; a run has no fights and no last day). **Later, for big tongs:** a second crew.
 
 ### Step 2, the run
 

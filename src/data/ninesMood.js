@@ -8,12 +8,12 @@ export const MOOD = {
   gang: 2, // a gang beaten
   back: 2, // the cash it was carrying handed back, on top
   smash: -5, // through somebody's shop
-  watch: 1, // a good day keeping order (core/nines.js)
+  watch: 1, // a good day exploring (core/nines.js)
 };
 /** The three words, low to high, and what each is worth. */
 export const MOOD_WORDS = {
   against: { name: 'Had enough of you', what: 'Tolls cost more, you can’t slip past a gang, and a journey’s big fight has one more enemy. Their anger wears off in time, or sooner if you do favours and beat the gangs.' },
-  stranger: { name: 'Don’t know you', what: 'Win them over and they show you a way past the gangs, and help in a journey’s big fight. Do them favours, beat the gangs or keep order in the Nines.' },
+  stranger: { name: 'Don’t know you', what: 'Win them over and they show you a way past the gangs, and help in a journey’s big fight. Do them favours, beat the gangs or send runners to explore the Nines.' },
   side: { name: 'On your side', what: 'They show you a back way past any gang, and two of them help for the first rounds of a journey’s big fight. Their goodwill fades unless you keep helping.' },
 };
 export const GANG = {

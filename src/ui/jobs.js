@@ -19,7 +19,7 @@ import { jobRead, readKey, keptRead } from '../core/squad.js';
 import { canWork, ask, hurry, NOW, LATER } from './boardwork.js';
 import { intelFor, SIDE_TRUST, sideReward, sideTaskById, sideOdds, sidePitch, sideCost } from '../core/sidetasks.js';
 import { ROLL_STATS } from '../core/development.js';
-import { renderNinesCard, renderNinesPlan } from './ninesWatch.js';
+import { renderNinesCard, renderNinesPlan } from './ninesRun.js';
 import { contractsOf, contractOdds, slotTotal, postsOut, kindOf, CONTRACT } from '../core/contracts.js';
 import { clientRival } from '../core/rivals.js';
 import { renderExpeditions, renderExpeditionPlan } from './expeditions.js';
