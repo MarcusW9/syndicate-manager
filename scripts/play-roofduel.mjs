@@ -60,6 +60,7 @@ const repo = resolve(new URL('..', import.meta.url).pathname), port = 5300 + Mat
 const server = spawn(join(repo, 'node_modules', '.bin', 'vite'), ['--port', String(port), '--strictPort', '--bypass-lock'], { cwd: repo, stdio: 'pipe' });
 await new Promise((ok, fail) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); server.on('exit', (c) => fail(new Error(`vite exited ${c}`))); });
 const browser = await chromium.launch(); let bad = 0;
+{ const p = await browser.newPage(); await p.route(/fonts\.g/, (r) => r.abort()); await p.goto(`http://localhost:${port}/`, { timeout: 60000 }); await p.close(); } // the dev server's first load is slow
 const play = async ([ours, theirs], [width, height]) => {
   const name = `${ours}-${theirs}-${width}x${height}`, s = sought(ours, theirs), msg = s.inbox.find((m) => m.kind === 'rooftop');
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: reduced ? 'reduce' : 'no-preference' }); const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(6000);
