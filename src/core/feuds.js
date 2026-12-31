@@ -235,7 +235,7 @@ function settle(state, p, who, call) {
   const c = op.condition;
   c.awayUntil = state.day + 1; // out tonight: no job today
   c.fatigue = Math.min(100, c.fatigue + FEUD.fatigue);
-  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof');
+  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof', {});
   if (won) op.standing = clampStanding(standingOf(op) + FEUD.standing);
   else {
     if (c.injury === 'healthy' || c.injury === 'light') { const had = c.injuryDays; setInjury(op, 'light'); c.injuryDays = Math.max(had, c.injuryDays); }

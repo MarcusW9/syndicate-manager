@@ -31,7 +31,8 @@ const STAT_NAME = (s) => statLabel(s);
  */
 export function grow(state, am, op, stat, points) {
   if (isFreelancer(op)) return; // they learn on someone else's payroll
-  const { events, graduated } = gainXp(op, crewOf(state, am), stat, points, state.day, trainerRate(state));
+  const learned = ((am.learned ??= {})[op.id] ??= {}); // what this job has taught them so far (core/development.js JOB_CAP)
+  const { events, graduated } = gainXp(op, crewOf(state, am), stat, points, state.day, trainerRate(state), learned);
   for (const e of events) {
     am.growth = [...(am.growth ?? []), e];
     am.log.push({ kind: 'growth', text: `▲ ${e.handle}: ${STAT_NAME(e.stat)} ${e.from} → ${e.to}` });

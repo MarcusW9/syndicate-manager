@@ -1748,6 +1748,12 @@ function migrate(state) {
     chooseStars(state);
     state.version = 159;
   }
+  if (state.version === 159) {
+    // v160 (2026-12-31; DESIGN.md "The even climb to S"): a job keeps what it has taught each runner (`learned`: runner id -> stat -> points,
+    // core/development.js JOB_CAP). One already out starts from nothing. Nobody's stats or banked progress change.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) m.learned ??= {};
+    state.version = 160;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -357,7 +357,7 @@ export function startPostFight(state, c, helpIds = [], { auto = false } = {}) {
     queue: [{ type: 'battle' }], step: 0, log: [{ kind: 'bad', text }],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched: 0, startedDay: state.day, zone: 'target',
     critical: null, stabiliseFailed: false, untreated: [],
-    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [text],
+    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], learned: {}, report: [text],
     events: [{ kind: 'battle', phase: 'start', from: 'post', zone: 'target', text, report: text, ...fightSnapshot(b), stage: stageOf(b) }],
   };
   return state;
