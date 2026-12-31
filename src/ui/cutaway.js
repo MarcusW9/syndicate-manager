@@ -169,9 +169,9 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
     const turn = (S.lean ?? 0) * Math.PI / 180, [co, si] = [Math.cos(turn), Math.sin(turn)];
     const seenAt = ([x, y, z]) => { const q = K * P / (P - z), X = x - ex, Y = y - ey; return [(w / 2 + (X * co + Y * si) * q).toFixed(1), (h * a + (Y * co - X * si) * q).toFixed(1)]; };
     if (said && (clock > said.until || mode === 'lift')) hush();
-    if (said) { // over their heads, and all of it on the screen
+    if (said) { // over their heads, and all of it on the screen, for as long as whoever says it is
       const [x, y] = seenAt([said.x, said.y, said.z]), bw = bubble.offsetWidth / 2 + 8, bh = bubble.offsetHeight + (skip.hidden ? 40 : 58); // under the place's name, and under Skip
-      bubble.style.visibility = wide > 0.15 || y > h - 4 ? 'hidden' : 'visible'; bubble.style.transform = `translate(${Math.max(bw, Math.min(w - bw, x)).toFixed(1)}px,${Math.max(bh, y).toFixed(1)}px) translate(-50%,-100%)`;
+      bubble.style.visibility = wide > 0.15 || y > h - 4 || x < 0 || x > w ? 'hidden' : 'visible'; bubble.style.transform = `translate(${Math.max(bw, Math.min(w - bw, x)).toFixed(1)}px,${Math.max(bh, y).toFixed(1)}px) translate(-50%,-100%)`;
     }
     const had = shots.length; shots = shots.filter((b) => clock - b.t < 0.13); const wet = S.fx?.(seenAt, [...crew, ...folk], view, clock) ?? '';
     if (had || shots.length || wet || wetWas) fx.innerHTML = wet + shots.map((b) => { const p = seenAt(b.p), q = seenAt(b.q); return `<path d="M${p.join(' ')}L${q.join(' ')}" stroke="#ffe9a8" stroke-width="2.5"/><circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#ffcf5a"/><circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff"/>`; }).join('');

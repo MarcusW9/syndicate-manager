@@ -23,7 +23,7 @@ const load = () => (pics ??= import('./luckyTidePics.js').catch(() => { pics = n
 /** A journey aboard: ui/cutaway.js's scene in the ship. */
 export const playShip = (e, opts) => playCutaway(e, opts, ship);
 
-function ship({ e, home, today, still, world, plane: paint }) {
+function ship({ e, show, home, today, still, world, plane: paint }) {
   const { seed } = state, found = foundOf(state), S = shipOf(seed), way = wayOf(seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), found, { out: home });
   const { stairs, stops, tide } = way, roll = (...k) => hashRng('tide-look', seed, ...k)();
   const units = [], slabs = [], cells = {}, plane = (pic, w, h) => paint(pic[0] === '#' || pic.includes('(') ? pic : pic.startsWith('who') ? `nz-${pic}` : `lt-${pic}`, w, h);
@@ -169,14 +169,14 @@ function ship({ e, home, today, still, world, plane: paint }) {
   }
   const roomAt = (c) => c >= 0 && !stairs[c] && cells[S.cell(c, deckAt(c * W + 220))];
   /** Whoever speaks up: one room a day, and no line twice until all of them have been said on this journey. */
-  const now = home ? stops.at(-1) : stops[Math.min(today, stops.length - 1)];
+  const now = show ? stops[Math.min(show.day, stops.length - 1)] : stops.at(-1);
   let talker; // once the rooms are there
-  const speaks = () => { const bays = []; for (let c = Math.max(0, Math.floor(now.from / W)); c <= Math.floor(now.to / W); c++) if (roomAt(c)?.room?.who.length) bays.push(c); return bays[Math.floor(roll('says', e.id, today) * bays.length)] ?? -1; };
-  const line = SHIP_TALK.map((t, i) => [roll('what', e.id, i), t]).sort((a, b) => a[0] - b[0])[Math.max(0, today - 1) % SHIP_TALK.length][1];
+  const speaks = () => { const bays = []; for (let c = Math.max(0, Math.floor(now.from / W)); c <= Math.floor(now.to / W); c++) if (roomAt(c)?.room?.who.length) bays.push(roomAt(c).id); return bays[Math.floor(roll('says', e.id, now.day) * bays.length)]; };
+  const line = SHIP_TALK.map((t, i) => [roll('what', e.id, i), t]).sort((a, b) => a[0] - b[0])[Math.max(0, now.day - 1) % SHIP_TALK.length][1];
   function near({ x }) {
     const c = Math.floor(x / W), u = roomAt(c);
     if (!u?.room?.who.length) return null;
-    return { id: u.id, line: () => (c === (talker ??= speaks()) ? { x: u.x + u.room.who[0][0], y: -u.s * ST - 205, z: -D + 50, t: line } : null) };
+    return { id: u.id, line: () => (u.id === (talker ??= speaks()) ? { x: u.x + u.room.who[0][0], y: -u.s * ST - 232, z: -D + 50, t: line } : null) };
   }
   /** Rings and splashes round whoever is standing in the water. */
   function fx(seenAt, bodies, { K, P }, t) {
