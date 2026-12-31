@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-31 | Explore the Nines, closer in | (this change) | The picture from the air moved in, so the block runs off the edges | `2026-12-31-explore-the-nines-closer/` |
 | 2026-12-31 | Explore the Nines, as a picture | (this change) | The same screens as the set below, once the writing had made way for a picture of the block | `2026-12-31-explore-the-nines-picture/` |
 | 2026-12-31 | Explore the Nines | (this change) | Only the Nines' screens, at 390×844 (`-phone`) and 844×390 (`-side`), from `node scripts/capture-nines-run.mjs <dir>`: nobody there (`60`), picking who goes (`61`, `61b`), the card and the run nine days in (`62`, `63`, `63b`), home again (`66`), Auntie Fung's message (`65`), Today (`67`) and a journey's plan (`64`) | `2026-12-31-explore-the-nines/` |
 | 2026-12-30 | More maps for the Night Market | (this change) | The usual screens, then the market's new parts in a fight at 390×844 and 844×390 (`-land`): the Glow Street arcade by evening and at night, the chrome clinic past the food court and in the rain. From `node scripts/capture-streets.mjs <dir> --only nightMarket:<way in>+<cover>+<target> --looks new` | `2026-12-30-night-market-more-maps` |
