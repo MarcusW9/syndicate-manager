@@ -179,7 +179,7 @@ function resolve(state, { taskId, crewIds, log = [] }) {
   const points = Math.max(1, Math.round(perDay * task.days * (success ? 1 : 0.5)));
   const rises = [];
   for (const op of crew) {
-    const { events, graduated } = gainXp(op, crew, task.stat, points, state.day, trainerRate(state));
+    const { events, graduated } = gainXp(op, crew, task.stat, points, state.day, trainerRate(state), {}); // a task counts as one job (development.js JOB_CAP)
     rises.push(...events.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`));
     if (graduated) noteGraduation(state, op, task.name);
   }

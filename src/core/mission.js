@@ -311,7 +311,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
     critical: null, stabiliseFailed: false, untreated: [], patched, patchedDown: [], // playing hurt: sent patched up, and which of them went down (core/runfight.js knockedDown)
-    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [],
+    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], learned: {}, report: [],
     events: [], // the run as recorded facts, for the report's full log (save v16)
   };
   return state;
@@ -1469,6 +1469,9 @@ function finish(state) {
       for (const stat of tpl.keyStats) grow(state, am, op, stat, XP.job);
       grow(state, am, op, primaryStat(op), XP.craft);
     }
+  } else {
+    // Pulled out: half the craft, once the job had taught them something (nothing for turning round at the door).
+    for (const op of survivors) if (Object.keys(am.learned?.[op.id] ?? {}).length) grow(state, am, op, primaryStat(op), XP.craftOut);
   }
   // Leaders grow from the record (slice 3; data/leadership.js LEAD.growth): Leadership for the job led, more if everyone came home and if it
   // went clean; Judgement for each hard call the inside leader took that held (core/autorun.js leadHeld).

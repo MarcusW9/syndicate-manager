@@ -54,7 +54,16 @@ export const XP = {
   // crisis roll, a save (or patching someone up on the spot) half. Nobody learns by watching an incident.
   incident: 1,
   save: 2,
+  // Pulling out (2026-12-31): half the craft of a finished job, for anyone who had learned something on it by then. Before, a medic or a
+  // loud crew, who pull out most, learned nothing at the end of four jobs in ten.
+  craftOut: 1.5,
 };
+// The even climb (2026-12-31; docs/sims/climb-2026-12-31.md): the most raw points one stat can bank from one job, side task or journey's
+// fight, before age, mentors and the Trainer. It shrinks as the stat grows (`step` for each point below `from`, never under `least`), so a
+// rookie still learns plenty from one big night and an expert needs many. Faster to 15 than it is after: rookies who turn pro late have more jobs
+// at their level, and too many are Renowned by week 52 (tests/fame-sim.test.js). A training focus stretches it by `focus`. A quiet day away (a post, a journey, the
+// Nines) holds to `day` of it: good for a newcomer or a weak stat, while mastery comes from jobs.
+export const JOB_CAP = { from: 16.5, step: 2, least: 1.65, focus: 1.1, day: 0.25 };
 export const MENTOR_RATE = 1.5;
 export const GRADUATE_AT = 15; // rookie -> pro when their main stat gets here
 // Pro -> veteran (renown slice 3, 2026-11-03): main stat 16 and 50 jobs with the crew. Set from a
@@ -278,6 +287,23 @@ export function focusSplit(op, stat, points) {
   return [[stat, points - moved], ...to.map((s) => [s, moved / to.length])];
 }
 
+/** The most raw points a job can bank in this stat for them (JOB_CAP). */
+export const jobCap = (op, stat) => Math.max(JOB_CAP.least, (JOB_CAP.from - (op.stats[stat] ?? 0)) * JOB_CAP.step) * (focusOf(op).includes(stat) ? JOB_CAP.focus : 1);
+
+/**
+ * focusSplit held to `share` of jobCap. `learned`: stat -> raw points this job has banked for them so far; added to here. What a full focus stat can't
+ * take stays with the stat that earned it; what that can't take either is lost.
+ */
+function heldSplit(op, stat, raw, learned, share) {
+  const room = (s) => Math.max(0, jobCap(op, s) * share - (learned[s] ?? 0));
+  const [[, own], ...moved] = focusSplit(op, stat, raw);
+  const out = moved.map(([s, p]) => [s, Math.min(p, room(s))]);
+  const spare = moved.reduce((n, [, p]) => n + p, 0) - out.reduce((n, [, p]) => n + p, 0);
+  out.unshift([stat, Math.min(own + spare, room(stat))]);
+  for (const [s, p] of out) learned[s] = (learned[s] ?? 0) + p;
+  return out;
+}
+
 /** Set a runner's training focus (the player's pick on their page). Returns new state; unknown stats are dropped. */
 export function setFocus(state, opId, stats) {
   const focus = FOCUS_STATS.filter((s) => (stats ?? []).includes(s)).slice(0, FOCUS.max);
@@ -295,15 +321,16 @@ export function toggleFocus(state, opId, stat) {
 
 /**
  * Grow one stat from raw points right now (age and mentoring applied). `trainer`: the back room's Trainer (core/seats.js trainerRate), on the
- * points that land in a focus stat. Mutates op; returns { events: [{ opId, handle, stat, from, to, wall }], graduated }.
+ * points that land in a focus stat. `learned`: what this job has already taught them, which holds it to JOB_CAP; leave it out for no cap. `share`: of the cap (a quiet day). Mutates op; returns { events: [{ opId, handle, stat, from, to, wall }], graduated }.
  * wall: this rise reached their ceiling in their main stat (growth slows from here).
  */
-export function gainXp(op, crew, stat, raw, day, trainer = 1) {
+export function gainXp(op, crew, stat, raw, day, trainer = 1, learned = null, share = 1) {
   prepareOperative(op);
   const rate = ageRate(op.age) * (mentorsOf(op, crew).length ? MENTOR_RATE : 1) * ((op.traits ?? []).includes('learner') ? TRAITS.learner.effects.learnRate : 1); // Learner, a born trait (2026-12-11)
   const events = [];
   const focus = focusOf(op);
-  for (const [s, points] of focusSplit(op, stat, raw * rate)) {
+  const split = learned ? heldSplit(op, stat, raw, learned, share).map(([s, p]) => [s, p * rate]) : focusSplit(op, stat, raw * rate);
+  for (const [s, points] of split) {
     const from = op.stats[s];
     if (!growStat(op, s, focus.includes(s) ? points * trainer : points)) continue;
     logChange(op, s, from, op.stats[s], day);
@@ -323,10 +350,11 @@ export function gainXp(op, crew, stat, raw, day, trainer = 1) {
  * Growth away from a job (an expedition's day, a post's day; owner 2026-11-26, "the trip report says who grew"): gainXp, the
  * rises added to `into` (one entry per runner and stat, first `from` to latest `to`, for the report), and a graduation gets
  * its message and history line, as side tasks do. `after` finishes "After ..., nobody on the crew calls them the new kid".
+ * `learned`: for a fight, what it has taught them already, held to the whole JOB_CAP; without it this is a quiet day, held to JOB_CAP.day of it.
  * Mutates op, into and state.inbox.
  */
-export function growAway(state, op, crew, stat, raw, trainer, into, after) {
-  const { events, graduated } = gainXp(op, crew, stat, raw, state.day, trainer);
+export function growAway(state, op, crew, stat, raw, trainer, into, after, learned = null) {
+  const { events, graduated } = gainXp(op, crew, stat, raw, state.day, trainer, learned ?? {}, learned ? 1 : JOB_CAP.day);
   for (const e of events) {
     const had = into.find((r) => r.opId === e.opId && r.stat === e.stat);
     if (had) had.to = e.to;
