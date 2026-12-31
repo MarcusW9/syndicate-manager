@@ -11,30 +11,33 @@
 // the crew won with them standing in it, and hard crisis rolls they made on combat.
 // The wording is a first pass for the owner to rewrite.
 
+// `trait`: the earned trait they get for good the first time they are Renowned on this path (data/earnedTraits.js; 2026-12-31). `for`: what they
+// are known for, in a few words.
+
 export const PATHS = [
   {
-    id: 'ghost', name: 'Ghost', line: 'In and out, and nobody remembers the face.',
+    id: 'ghost', name: 'The Shadow', trait: 'shadow', for: 'never being seen', line: 'In and out, and nobody remembers the face.',
     conditions: [
-      { field: 'clean', label: 'clean jobs', elite: 15, legend: 30 },
-      { field: 'bestCleanStreak', label: 'best clean streak', elite: 5, legend: 10 },
+      { field: 'clean', label: 'clean jobs (no heat drawn)', elite: 15, legend: 30 },
+      { field: 'bestCleanStreak', label: 'most clean jobs in a row', elite: 5, legend: 10 },
     ],
   },
   {
-    id: 'enforcer', name: 'Enforcer', line: 'When it turns into a fight, the crew wants them in it.',
+    id: 'enforcer', name: 'The Hammer', trait: 'hammer', for: 'winning fights', line: 'When it turns into a fight, the crew wants them in it.',
     conditions: [
       { field: 'fightsWon', label: 'fights won', elite: 20, legend: 40 },
-      { field: 'carriesByStat.combat', label: 'hard calls on shooting', elite: 8, legend: 16 },
+      { field: 'carriesByStat.combat', label: 'hard Shooting rolls won in a crisis', elite: 8, legend: 16 },
     ],
   },
   {
-    id: 'earner', name: 'Earner', line: 'On the big jobs, and on the ones that pay.',
+    id: 'earner', name: 'The Rainmaker', trait: 'rainmaker', for: 'landing the big jobs', line: 'On the big jobs, and on the ones that pay.',
     conditions: [
-      { field: 'bigScores', label: 'big scores', elite: 6, legend: 12 },
+      { field: 'bigScores', label: 'jobs completed at threat 4 or higher', elite: 6, legend: 12 },
       { field: 'wins', label: 'jobs completed', elite: 30, legend: 60 },
     ],
   },
   {
-    id: 'iron', name: 'Iron', as: 'survivor', // `as`: how it reads after their fame on Career, when the name alone doesn't ("Respected survivor")
+    id: 'iron', name: 'The Survivor', trait: 'survivor', for: 'surviving anything',
     line: 'Walks out of jobs that put others in the clinic.',
     conditions: [
       { field: 'unscathed', label: 'jobs without a scratch', elite: 20, legend: 40 },
@@ -42,10 +45,10 @@ export const PATHS = [
     ],
   },
   {
-    id: 'lifer', name: 'Lifer', line: 'Always there. Week in, week out.',
+    id: 'lifer', name: 'The Mainstay', trait: 'mainstay', for: 'showing up', line: 'Always there. Week in, week out.',
     conditions: [
-      { field: 'activeWeeks', label: 'active weeks', elite: 26, legend: 52 },
-      { field: 'jobs', label: 'jobs', elite: 40, legend: 80 },
+      { field: 'activeWeeks', label: 'weeks with a job', elite: 26, legend: 52 },
+      { field: 'jobs', label: 'jobs in all', elite: 40, legend: 80 },
     ],
   },
 ];

@@ -6,13 +6,13 @@ import { statGlyph } from './icons.js';
 import { traitArt } from './traitart.js';
 import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
-import { recordOf } from '../core/record.js';
+import { recordOf, TIER_LEVEL, BIG_SCORE_THREAT } from '../core/record.js';
 import { bookRank } from '../core/book.js';
 import { ownRank, rankOf, rankFor, callingOf, rankParts, related, waysUp } from '../core/rank.js';
 import { RANKS, RANK_NEAR, RANK_TEXT } from '../data/rank.js';
 import { portrait } from './art.js';
-import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
-import { FAME_RULES } from '../data/fame.js';
+import { fameOf, fameName, fameNext, titleOf, legendProgress } from '../core/fame.js';
+import { NAMED_OFFER } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
 import { feudsOf } from '../core/feuds.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
@@ -30,7 +30,7 @@ import { changesSince, primaryStat, progressShare, declineChance, ageRate, poten
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere, gradeMark } from './tongs.js';
 import { renderSkills } from './skills.js';
-import { esc, statName, face, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
+import { esc, statName, face, daysLeft, subTabs, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { STAT_INFO, STAT_GROUPS, STAT_LINE, statLabel, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
 
@@ -193,7 +193,7 @@ const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const posterHead = (who, { rank = null, rankId = null, age = who.age, warn = '', under = '', cls = '' }) => `<div class="ophd${rank === 'S' ? ' is-s' : ''}${cls ? ` ${cls}` : ''}">
       <div class="ophd__pic" aria-hidden="true">${portrait(who, { size: 238 })}</div>
       ${rank ? `<button class="ophd__rank" data-action="${rankId ? 'rank-why' : 'scout-key'}"${rankId ? ` data-id="${esc(rankId)}"` : ''} aria-label="${rank}-rank. ${rankId ? 'How it is worked out' : 'What the letter means'}">${gradeMark(rank)}<span aria-hidden="true">›</span></button>` : ''}
-      <div class="ophd__who"><h1>${esc(who.handle)}</h1><p class="ophd__line">${esc(who.name)}${age ? ` · ${age}` : ''}</p></div>
+      <div class="ophd__who"><h1${Math.max(...who.handle.split(' ').map((w) => w.length)) > 8 ? ' class="is-long"' : ''}>${esc(who.handle)}</h1><p class="ophd__line">${esc(who.name)}${age ? ` · ${age}` : ''}</p></div>
     </div>${warn}${under ? `<div class="ophd__under">${under}</div>` : ''}`;
 const opCol = (label, inner, cls = '') => `<div class="opcol${cls ? ` ${cls}` : ''}"><div class="opcol__h"><h2>${esc(label)}</h2></div>${inner}</div>`;
 /** A small heading inside a column, ruled to its end; `more` (a button) sits after the rule. */
@@ -490,18 +490,21 @@ function recordParts(op, nameOf, label = 'Record') {
   const r = recordOf(op);
   if (!r.jobs && !r.fights) return { grid: '', highs: '' };
   const top = Object.entries(r.with).filter(([id]) => nameOf(id)).sort((a, b) => b[1] - a[1])[0];
-  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n}</span></div>`;
-  const info = `rec-${op.id}`;
+  const of = (n, all) => (all ? `${n} of ${all}` : n);
+  const row = (text, n, show = n) => (n ? `<li><span>${esc(text)}</span><b>${show}</b></li>` : ''); // nothing that is still zero
+  const group = (title, rows) => (rows.some(Boolean) ? `<h4>${title}</h4><ul>${rows.join('')}</ul>` : '');
+  const open = V.recordOpen === op.id;
+  const big = (n, what, small) => `<div><b>${n}</b><span>${what}</span><small>${small}</small></div>`;
+  // The third number suits the runner: fights won, or clean jobs for someone who is seldom in a fight.
+  const fighter = r.fights >= r.jobs * RECORD_FIGHTER;
   return {
-    grid: `${opSub(label, infoButton(info, 'What the record counts'))}
-    ${infoText(info, 'Clean: no heat and nobody went loud. Flawless: nobody was critically wounded. Carries: hard crisis rolls they pulled off.')}
-    <div class="recgrid">
-      ${stat('jobs', r.jobs)}${stat('at their level', r.atLevel)}${stat('completed', r.wins)}
-      ${stat('clean', r.clean)}${stat('flawless', r.flawless)}${stat('best clean streak', r.bestCleanStreak)}
-      ${stat('carries', r.carries)}${stat('fights', r.fights)}${stat('fights won', r.fightsWon)}${stat('brought home', r.broughtHome)}
-      ${stat('unscathed', r.unscathed)}${stat('big scores', r.bigScores)}${stat('active weeks', r.activeWeeks)}
-    </div>
-    ${r.estimated ? '<p class="opnote">Counts from before records began are estimates.</p>' : ''}`,
+    grid: `${opSub(label)}
+    <div class="recbig">${big(r.jobs, r.jobs === 1 ? 'job' : 'jobs', `${r.wins} completed`)}${fighter ? big(r.fightsWon, r.fightsWon === 1 ? 'fight won' : 'fights won', `out of ${r.fights}`) : big(r.clean, r.clean === 1 ? 'clean job' : 'clean jobs', `out of ${r.jobs}`)}${big(r.activeWeeks, r.activeWeeks === 1 ? 'week' : 'weeks', 'with a job')}</div>
+    <button class="h2link recmore" data-action="op-record" data-id="${esc(op.id)}" aria-expanded="${open}">${open ? 'Less ‹' : 'Full record ›'}</button>
+    ${open ? `<div class="reclist">${group('Work', [row('Jobs completed', r.wins, of(r.wins, r.jobs)), row('Jobs at their level or harder', r.atLevel), row('Clean jobs', r.clean), row('Most clean jobs in a row', r.bestCleanStreak), row('Big scores', r.bigScores), row('Hard calls pulled off', r.carries)])}
+      ${group('Fights', [row('Fights won', r.fights, of(r.fightsWon, r.fights))])}
+      ${group('Staying alive', [row('Jobs without a scratch', r.unscathed), row('Jobs completed with nobody critically hurt', r.flawless), row('Lives saved', r.broughtHome)])}
+      <p class="opnote">A clean job is one completed with no heat and without going loud. A big score is a job completed at threat ${BIG_SCORE_THREAT} or higher. A hard call is a difficult crisis roll they won.${r.estimated ? ' Counts from before records began are estimates.' : ''}</p></div>` : ''}`,
     highs: `${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
     ${top ? `<p class="opnote">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}`,
   };
@@ -510,6 +513,7 @@ function recordParts(op, nameOf, label = 'Record') {
 // The Career tab in three columns (2026-12-11, the owner's pick C-A of docs/mockups/2026-12-11-person-tabs/): their path and the
 // record's numbers; highlights and trust; then history, the newest ten with All behind a tap. A fallen runner's page shares it.
 const HISTORY_SHOWN = 10;
+const RECORD_FIGHTER = 0.2; // a fight in one job of five or more: their record leads with fights won, not clean jobs
 function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '', others = '' }) {
   const rec = recordParts(op, nameOf, path ? 'Record' : 'Numbers');
   const trust = Object.entries(op.trust ?? {}).map(([id, v]) => `<li>${esc(nameOf(id))}: ${v > 0 ? '+' : ''}${v}</li>`).join('');
@@ -539,35 +543,48 @@ function feudBlock(op) {
       ${f.word ? `<button class="btn btn--ghost" data-action="feud-word" data-id="${esc(f.id)}">${esc(feudFill(FEUD_TEXT.word, f))} <span class="muted small">· ${esc(feudFill(FEUD_TEXT.wordLine, { ...f, n }))}</span></button>` : ''}</div>`).join('')}</div>`;
 }
 
+/** How well known they are, as a line: "Respected in the city". */
+const fameLine = (op) => { const f = fameOf(op); return f === 'unknown' ? 'Not known yet' : `${f === 'legend' ? 'A Legend' : fameName(f)} in the city`; };
+const stepName = (to) => (to === 'legend' ? 'a Legend' : fameName(to));
+
 /**
- * Their name in the city, in one block on Career (2026-12-31): fame and path as one description, one bar to the next step (Renowned, then
- * Legend), the numbers behind a tap. Fame left the header and the roster when ranks came in: it never changes a roll.
+ * How well known they are, on Career (2026-12-31): one line, one bar to the next step up, and everything that step asks for behind a tap
+ * (fameSheet). What they are known for is no label here: it is the trait a first Renowned brings (core/fame.js grantTitle), on Overview.
  */
 function renderPath(op) {
-  if (op.freelance || !recordOf(op).jobs) return '';
-  const p = pathOf(op); const fame = fameOf(op);
-  const legend = legendProgress(op);
-  const elite = fame === 'elite' || fame === 'legend';
-  const e = FAME_RULES.elite;
-  const numbers = p.conditions.map((c) => `${c.label}: ${c.value} so far. Renowned needs ${c.elite}, Legend ${c.legend}.`).join(' ');
-  const todo = legend.checks.filter((x) => !x.met && !(elite && x.label === 'Renowned')).map((x) => x.label);
-  const info = `A runner's reputation follows what their record shows most. ${numbers} `
-    + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} weeks with a job in them, ${p.id === 'lifer' ? `${e.liferJobs} jobs ` : `${e.atLevel} jobs as hard as they are good `}and a standing of ${e.standing}. `)
-    + (op.legend ? '' : legend.ready ? 'They have done everything a Legend needs. ' : `Still to come for Legend: ${todo.join(', ')}. `)
-    + 'Standing is how the street rates them now, out of 100: hard jobs raise it, and time without work wears it down. '
-    + 'Reputation never changes their odds on a job, but clients pay more when they ask for a Renowned runner by name.';
+  if (op.freelance) return '';
+  const next = fameNext(op);
   const slate = bookRank(state, op.runnerId ?? op.id);
-  const [to, share] = elite ? ['To Legend', p.toLegend] : ['To Renowned', p.toElite];
-  const pct = Math.round(share * 100);
+  const pct = next ? Math.floor(next.share * 100) : 0;
+  const ready = next?.to === 'legend' && legendProgress(op).ready;
   return `<div class="riskcard pathcard">
-      <div class="infoline"><p class="pathcard__known">In the city</p>${infoButton(`path-${op.id}`, `About ${op.handle}'s reputation`)}</div>
-      <p class="pathcard__name">${esc(fame === 'unknown' ? 'Not known yet' : `${fameName(fame)} ${p.as ?? p.name.toLowerCase()}`)}</p>
-      <p class="muted small">${esc(p.line)}</p>
-      ${infoText(`path-${op.id}`, info)}
+      <button class="fameline" data-action="fame-why" data-id="${esc(op.id)}" aria-haspopup="dialog">${esc(fameLine(op))}<span aria-hidden="true"> ›</span></button>
       ${op.legend ? `<p class="pathcard__ready">A Legend since day ${op.legend.day}.</p>`
-    : `<div class="meter pathbar"><span class="meter__label">${to}</span><span class="meter__track"><span class="meter__fill" style="width:${pct}%"></span></span><span class="meter__value">${pct}%</span></div>
-      ${legend.ready ? `<p class="pathcard__ready">${op.legendCall?.offerId ? 'The job that could make them a Legend is on the board.' : 'Ready to become a Legend. The right job will come.'}</p>` : ''}`}
-      ${elite || slate ? `<p class="muted small">${[elite ? `Standing ${standingOf(op)} of 100: ${standingWord(op)}.` : '', slate ? `Number ${slate} on the Anchor's list.` : ''].filter(Boolean).map(esc).join(' ')}</p>` : ''}
+    : next ? `<div class="meter pathbar"><span class="meter__label">To ${esc(fameName(next.to))}</span><span class="meter__track"><span class="meter__fill" style="width:${pct}%"></span></span><span class="meter__value">${pct}%</span></div>
+      ${ready ? `<p class="pathcard__ready">${op.legendCall?.offerId ? 'The job that could make them a Legend is on the board.' : 'Ready to become a Legend. The right job will come.'}</p>` : ''}` : ''}
+      ${slate ? `<p class="muted small">Number ${slate} on the Anchor's list.</p>` : ''}
+    </div>`;
+}
+
+/** What the next step in their reputation asks for, and what it brings, opened by a tap on it (`id`: our runner). '' when shut. */
+export function fameSheet(id) {
+  const op = id && state.crew.find((o) => o.id === id);
+  if (!op || op.freelance) return '';
+  const next = fameNext(op); const held = titleOf(op);
+  const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+  const say = !next ? 'Nobody in the city needs telling who they are. A Legend is a Legend for life.'
+    : next.to === 'legend' ? 'When everything here is done, a job that can make them a Legend will come up. Finish it with them along and they are a Legend for life.'
+      : `${next.to === 'elite' ? '' : 'Renowned is what to aim for. '}Once a runner is Renowned, clients sometimes ask for them by name and pay ${Math.round(NAMED_OFFER.payBonus * 100)}% more if they go.`;
+  const row = (c) => `<li><span>${esc(cap1(c.label))}</span><b>${c.value == null ? (c.met ? '✓' : 'Not yet') : `${Math.min(c.value, c.need)} of ${c.need}${c.met ? ' ✓' : ''}`}</b></li>`;
+  const trait = held ? { head: `${EARNED_TRAITS[held].name} is theirs for good`, text: EARNED_TRAITS[held].desc }
+    : next && next.to !== 'legend' ? { head: recordOf(op).jobs ? `As Renowned, they would earn ${next.path.name}` : 'As Renowned, they would earn a trait', text: `${recordOf(op).jobs ? `Known for ${next.path.for}. ` : ''}They would keep it for good. Which trait they earn depends on what they do most.` } : null;
+  return `<div class="scrim" data-action="fame-close"></div>
+    <div class="sheet ranksheet" role="dialog" aria-modal="true" aria-label="${esc(fameLine(op))}">
+      <div class="sheet__head"><h2 class="sheet__title">${esc(fameLine(op))}</h2><button class="btn btn--ghost sheet__x" data-action="fame-close" aria-label="Close">✕</button></div>
+      <p class="small">${esc(say)}</p>
+      ${next ? `<p class="ranksheet__next"><strong>To be ${esc(stepName(next.to))}</strong></p><ul class="list list--plain ranksheet__sum">${next.checks.map(row).join('')}</ul>` : ''}
+      ${trait ? `<p class="ranksheet__next"><strong>${esc(trait.head)}</strong>${esc(trait.text)}</p>` : ''}
+      ${next?.checks.some((c) => /^standing/.test(c.label)) ? `<p class="small muted">${op.tier === 'rookie' ? '' : `A job is at their level at threat ${TIER_LEVEL[op.tier] ?? 1} or higher. `}Standing is how the street rates them now, out of 100. Hard jobs raise it, and time without work wears it down.</p>` : ''}
     </div>`;
 }
 
@@ -709,8 +726,8 @@ export function renderFallen() {
 /** The short record a Wall entry always keeps (core/record.js recordSummary). */
 function shortRecord(r, { bare = false } = {}) {
   if (!r || (!r.jobs && !r.fightsWon)) return '';
-  const stat = (label, n) => `<div class="recstat"><span class="recstat__l">${esc(label)}</span><span class="recstat__n">${n ?? 0}</span></div>`;
-  return `${bare ? '' : '<h2>Record</h2>'}<div class="recgrid">${stat('jobs', r.jobs)}${stat('completed', r.wins)}${stat('clean', r.clean)}${stat('best clean streak', r.bestCleanStreak)}${stat('carries', r.carries)}${stat('fights won', r.fightsWon)}${stat('active weeks', r.activeWeeks)}</div>`;
+  const row = (label, n) => (n ? `<li><span>${esc(label)}</span><b>${n}</b></li>` : '');
+  return `${bare ? '' : '<h2>Record</h2>'}<div class="reclist"><ul>${row('Jobs', r.jobs)}${row('Jobs completed', r.wins)}${row('Clean jobs', r.clean)}${row('Most clean jobs in a row', r.bestCleanStreak)}${row('Hard crisis rolls won', r.carries)}${row('Fights won', r.fightsWon)}${row('Weeks with a job', r.activeWeeks)}</ul></div>`;
 }
 
 /** The skills they held, as a line of icons and names (no buttons: nothing is learned here). */

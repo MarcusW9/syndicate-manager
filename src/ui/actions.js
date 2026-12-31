@@ -279,6 +279,9 @@ export function onClick(e) {
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'rank-why': V.rankOpen = id; break;
     case 'rank-close': V.rankOpen = null; break;
+    case 'fame-why': V.fameOpen = id; break;
+    case 'fame-close': V.fameOpen = null; break;
+    case 'op-record': V.recordOpen = V.recordOpen === id ? null : id; break;
     case 's-seen': return setState(seenS(state, id));
     case 'op-cond': V.opTab = 'overview'; V.condDue = true; break; // the strip under a runner's header: down to their condition
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;

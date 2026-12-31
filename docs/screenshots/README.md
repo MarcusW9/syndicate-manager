@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-31 | Career tidied and the Renowned traits | (this change) | The full set, plus: Career with the reputation line and the three big numbers `80`, the sheet behind the line `81`, the full record `82`, a Renowned trait on Overview `83`, Career sideways `84` and on a desktop `85`, and the five badges `86` | `2026-12-31-career-traits` |
 | 2026-12-31 | Ranks, the runner's poster page and the roster cards | (this change) | The full set (`18`, `19`, `25`, `46` to `49` changed most), plus the new screens with an S-rank on the crew at 390×844 (`-phone`) and 844×390 (`-side`): the roster `80`, a runner `81`, why they hold the rank `82`, one who is hurt `83`, Career `84`, the S-rank moment `85` | [2026-12-31-ranks](2026-12-31-ranks/) |
 | 2026-12-30 | More maps for the Night Market | (this change) | The usual screens, then the market's new parts in a fight at 390×844 and 844×390 (`-land`): the Glow Street arcade by evening and at night, the chrome clinic past the food court and in the rain. From `node scripts/capture-streets.mjs <dir> --only nightMarket:<way in>+<cover>+<target> --looks new` | `2026-12-30-night-market-more-maps` |
 | 2026-12-30 | Techs look like techs everywhere (design session) | this commit | 90 the hall; 91 its raid day, gear on; 92 a long job; 93 the Nines; 94 and 95 a rooftop duel between two techs, upright and sideways | `2026-12-30-tech-everywhere` |

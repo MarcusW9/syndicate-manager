@@ -3,6 +3,8 @@
 // An offer is a mission template plus variations: a client, pay +/-25%,
 // threat +/-1, and sometimes a hidden twist (usually hinted on the board).
 
+import { titleOn } from './earned.js';
+import { BIG_SCORE_THREAT } from './record.js';
 import { mapsFor } from '../data/sites.js';
 import { fixerJobs } from './seats.js';
 import { raidTemplate } from '../data/raids.js';
@@ -315,6 +317,12 @@ export const namedBonus = (am, onJobIds) => (am.askedFor && onJobIds.includes(am
 export function greedyBonus(ops) {
   const op = ops.find((o) => bornFx(o, 'greedy'));
   return op ? { op, bonus: bornFx(op, 'greedy').jobPay } : null;
+}
+
+/** What a Rainmaker on the job adds to its pay (an earned trait, 2026-12-31): { op, bonus } on a job this hard, once however many are along, or null. */
+export function rainBonus(ops, threat) {
+  const on = threat >= BIG_SCORE_THREAT ? titleOn(ops, 'rainmaker') : null;
+  return on ? { op: on.op, bonus: on.pay } : null;
 }
 
 /**

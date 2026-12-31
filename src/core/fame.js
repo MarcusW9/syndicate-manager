@@ -1,6 +1,6 @@
 // Fame, standing and paths (renown slice 3, 2026-11; plan in drafts/PROPOSAL-runner-renown.md
 // sections 2.3-2.5). Pure logic. Fame is earned from the record (core/record.js); standing is
-// how the street rates someone right now. Neither touches a roll, pay, heat or the planning read:
+// how the street rates someone right now. Neither touches a roll, pay, heat or the planning read (the trait a first Renowned brings does, 2026-12-31):
 // nothing in crew.js, risk.js or squad.js reads them.
 //
 // op.fame ('unknown' | 'known' | 'respected' | 'elite') and op.standing (0-100) are written the
@@ -10,7 +10,7 @@
 import { PATHS } from '../data/paths.js';
 import {
   FAME_TIERS, FAME_NAMES, FAME_RULES, ELITE_LAPSE, STANDING, STANDING_START, STANDING_WORDS,
-  ELITE_TEXT, ELITE_BACK, ELITE_LOST, FAME_HISTORY, ELITE_HIGHLIGHT_WEIGHT, FAME_RAISE, FAME_RAISE_TEXT,
+  ELITE_TEXT, TITLE_TEXT, ELITE_BACK, ELITE_LOST, FAME_HISTORY, ELITE_HIGHLIGHT_WEIGHT, FAME_RAISE, FAME_RAISE_TEXT,
 } from '../data/fame.js';
 import { hashRng, pick } from './rng.js';
 import { postPayAsk, payAskPending } from './renewals.js';
@@ -19,6 +19,8 @@ import { money } from './money.js';
 import { isFreelancer } from './freelance.js';
 import { recordOf, workedThisWeek } from './record.js';
 import { addHighlight } from './milestones.js';
+import { earn, earnedOf } from './earned.js';
+import { EARNED_TRAITS } from '../data/earnedTraits.js';
 
 export const fameOf = (op) => op.fame ?? 'unknown';
 export const standingOf = (op) => op.standing ?? STANDING_START;
@@ -47,9 +49,9 @@ const ratio = (conds, key) => conds.reduce((n, c) => n + Math.min(1, c.value / c
 export function pathProgress(op) {
   const r = recordOf(op);
   return PATHS.map((p) => {
-    const conditions = p.conditions.map((c) => ({ label: c.label, value: valueOf(r, c.field), elite: c.elite, legend: c.legend }));
+    const conditions = p.conditions.map((c) => ({ label: c.label, field: String(c.field), value: valueOf(r, c.field), elite: c.elite, legend: c.legend }));
     return {
-      id: p.id, name: p.name, ...(p.as ? { as: p.as } : {}), line: p.line, conditions,
+      id: p.id, name: p.name, trait: p.trait, for: p.for, line: p.line, conditions,
       toElite: ratio(conditions, 'elite'), toLegend: ratio(conditions, 'legend'),
       eliteMet: conditions.every((c) => c.value >= c.elite), legendMet: conditions.every((c) => c.value >= c.legend),
     };
@@ -66,6 +68,45 @@ function elitePath(op) {
   const all = pathProgress(op);
   const mine = pathOf(op);
   return mine.eliteMet ? mine : all.find((p) => p.eliteMet) ?? null;
+}
+
+/** The Renowned trait they hold (data/earnedTraits.js), or null. One each, for good, even when they lose Renowned. */
+export const titleOf = (op) => PATHS.map((p) => p.trait).find((id) => earnedOf(op, id)) ?? null;
+
+/** The trait for what they are known for, the first time they are Renowned. `quiet`: the message about it says so. Mutates; returns its id or null. */
+export function grantTitle(state, op, { quiet = false } = {}) {
+  if (isFreelancer(op) || titleOf(op)) return null;
+  const { trait } = elitePath(op) ?? pathOf(op);
+  earn(state, op, trait, {}, null, { quiet });
+  return trait;
+}
+
+/**
+ * The next step up for a runner and everything it asks for (2026-12-31, the sheet behind their reputation on Career): { from, to, checks:
+ * [{ label, value, need, met }], share (0-1: every check counts the same, and it is 1 only when all are met), path }. `value` null: a yes or no.
+ * null for a Legend: there is nothing above. Uses the same numbers as fameTarget and legendProgress.
+ */
+export function fameNext(op) {
+  const from = fameOf(op);
+  if (from === 'legend' || op.legend) return null;
+  const to = FAME_TIERS[FAME_TIERS.indexOf(from) + 1] ?? 'legend';
+  const r = recordOf(op), rule = FAME_RULES[to];
+  const paths = pathProgress(op);
+  const path = (to === 'legend' ? paths.find((p) => p.legendMet) : elitePath(op)) ?? pathOf(op);
+  const rows = new Map(); // by record field: a number asked for twice is asked for once, at the higher of the two
+  const ask = (field, label, value, need) => { if (need > (rows.get(field)?.need ?? 0)) rows.set(field, { label, value, need }); };
+  if (rule.jobs) ask('jobs', 'jobs in all', r.jobs, rule.jobs);
+  if (rule.activeWeeks) ask('activeWeeks', 'weeks with a job', r.activeWeeks, rule.activeWeeks);
+  if (rule.standing) ask('standing', 'standing in the city', standingOf(op), rule.standing);
+  if (to === 'elite' || to === 'legend') for (const c of path.conditions) ask(c.field, c.label, c.value, c[to]);
+  // Someone known for showing up may do jobs of any kind in place of ones that match them: whichever they are nearer to.
+  const byJobs = path.id === 'lifer' && (to === 'legend' ? path.legendMet : to === 'elite' && r.jobs / rule.liferJobs >= r.atLevel / rule.atLevel);
+  if (byJobs && rule.liferJobs) ask('jobs', 'jobs in all', r.jobs, rule.liferJobs);
+  else if (rule.atLevel && !byJobs) ask('atLevel', 'jobs at their level or harder', r.atLevel, rule.atLevel);
+  if (rule.tier) rows.set('tier', { label: 'a veteran', value: null, need: null, met: op.tier === rule.tier });
+  const checks = [...rows.values()].map((c) => ({ ...c, met: c.met ?? c.value >= c.need }));
+  const done = checks.reduce((n, c) => n + (c.value == null ? Number(c.met) : Math.max(0, Math.min(1, c.value / c.need))), 0) / checks.length;
+  return { from, to, checks, share: checks.every((c) => c.met) ? 1 : Math.min(0.99, done), path };
 }
 
 /** Does the record (and standing) meet the Elite rule right now? */
@@ -100,7 +141,7 @@ export function legendProgress(op) {
     { label: 'Renowned', met: fameOf(op) === 'elite' },
     { label: 'a veteran', met: op.tier === l.tier },
     { label: `${l.activeWeeks} weeks with a job in them`, met: r.activeWeeks >= l.activeWeeks },
-    { label: `${l.atLevel} jobs as hard as they are good`, met: r.atLevel >= l.atLevel || lifer.legendMet },
+    { label: `${l.atLevel} jobs at their level or harder`, met: r.atLevel >= l.atLevel || lifer.legendMet },
     { label: 'the Legend numbers above', met: !!pathMet },
   ];
   return { checks, ready: checks.every((c) => c.met), path: pathMet };
@@ -125,16 +166,17 @@ function stepFame(state, op) {
   }
   const path = elitePath(op) ?? pathOf(op);
   const back = !!r?.wasElite;
-  const vars = { op: op.handle, name: op.name, path: path.name };
+  const vars = { op: op.handle, name: op.name, path: path.name, for: path.for };
+  const title = back ? null : grantTitle(state, op, { quiet: true });
   const msg = back ? ELITE_BACK : ELITE_TEXT[path.id];
   op.history.push(`Day ${state.day}: ${fill(back ? FAME_HISTORY.eliteBack : FAME_HISTORY.elite, vars)}`);
   if (r) {
     r.lowWeeks = 0;
-    if (!back) addHighlight(r, { id: 'elite', day: state.day, text: `${op.handle} became Renowned: a ${path.name}.`, weight: ELITE_HIGHLIGHT_WEIGHT });
+    if (!back) addHighlight(r, { id: 'elite', day: state.day, text: `${op.handle} became Renowned for ${path.for}.`, weight: ELITE_HIGHLIGHT_WEIGHT });
   }
   state.inbox.unshift({
     id: `elite-${op.id}-${state.day}`, type: 'crew', day: state.day,
-    subject: fill(msg.subject, vars), body: fill(msg.body, vars), blocking: false, read: false,
+    subject: fill(msg.subject, vars), body: fill(msg.body + (title ? TITLE_TEXT : ''), { ...vars, effect: title ? EARNED_TRAITS[title].desc.replace(/^Renowned for [^.]+\. /, '') : '' }), blocking: false, read: false,
   });
   if (!back) fameRaise(state, op); // only the first time they become Elite
   return next;
@@ -192,7 +234,8 @@ export function afterJobFame(state, people, { outcome, facts, milestones, retrea
     op.fame = fameOf(op);
     op.standing = clampStanding(standingOf(op) + jobStanding({ outcome, atLevel: f.atLevel, carries: f.carries, milestones: earned, retreat, seriousInjury: hurt }));
     const rose = stepFame(state, op);
-    if (rose === 'elite') lines.push({ opId: op.id, fame: rose, text: `${op.handle} is Renowned now (${(elitePath(op) ?? pathOf(op)).name}).` });
+    if (rose === 'elite') lines.push({ opId: op.id, fame: rose, text: `${op.handle} is Renowned now, for ${(elitePath(op) ?? pathOf(op)).for}.` });
+    else if (fameOf(op) === 'elite' || fameOf(op) === 'legend') grantTitle(state, op); // Renowned before these traits came in, or signed that way
   }
   return lines;
 }
@@ -226,7 +269,7 @@ export function weeklyFame(state) {
         continue; // no climbing back the same Sunday
       }
     } else r.lowWeeks = 0;
-    stepFame(state, op);
+    if (stepFame(state, op) !== 'elite' && (op.fame === 'elite' || op.fame === 'legend')) grantTitle(state, op);
   }
 }
 

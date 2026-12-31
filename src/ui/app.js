@@ -27,7 +27,7 @@ import { renderLeadName, wordLines, scoutKeySheet } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
-import { renderRecruit, renderOperative, renderCrew, fitRoster, rankSheet, sMomentScreen } from './crew.js';
+import { renderRecruit, renderOperative, renderCrew, fitRoster, rankSheet, fameSheet, sMomentScreen } from './crew.js';
 import { sMoment } from '../core/rank.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
@@ -88,6 +88,7 @@ export function mountApp(el, initialState) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
     if (e.key === 'Escape' && root.querySelector('.smom')) { root.querySelector('.smom [data-action="s-seen"]').click(); return; }
+    if (e.key === 'Escape' && V.fameOpen) { V.focusNext = { action: 'fame-why', id: V.fameOpen }; V.fameOpen = null; render(); return; }
     if (e.key === 'Escape' && V.rankOpen) { V.focusNext = { action: 'rank-why', id: V.rankOpen }; V.rankOpen = null; render(); return; }
     if (e.key === 'Escape' && V.scoutKeyOpen) { V.scoutKeyOpen = false; render(); return; }
     if (e.key === 'Escape' && V.lookOpen) { V.focusNext = { action: 'look-open', id: V.lookOpen.kind }; V.lookOpen = null; render(); return; }
@@ -232,7 +233,7 @@ export function render() {
     ${cashSheet()}
     ${V.lookOpen && V.screen === 'settings' ? lookSheet(V.lookOpen) : ''}
     ${scoutKeySheet(V.scoutKeyOpen)}
-    ${rankSheet(V.rankOpen)}
+    ${rankSheet(V.rankOpen)}${fameSheet(V.fameOpen)}
     ${starNow ? sMomentScreen(starNow, V.sShown === starNow.id) : ''}
   `;
   if (starNow && V.sShown !== starNow.id) { V.sShown = starNow.id; root.querySelector('.smom button')?.focus({ preventScroll: true }); }
