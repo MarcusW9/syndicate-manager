@@ -266,7 +266,7 @@ const BASE_MISSIONS = [
       },
       {
         id: 'drive_seller', behind: 'seller', situations: ['threat'], after: 2, order: 1,
-        text: 'The black van has beaten you to the drop, and the man who gets out keeps his hands in sight. That drive came out of his own arm tonight, he says. He sold it with nine years of his work on it, and now he wants to buy it back.',
+        text: 'The man from the black van has an empty port in his arm. He sold this drive tonight, with nine years of his work on it, and he wants to buy it back.',
         choices: [
           { id: 'sold_is_sold', label: '{op} tells him that it is too late', kind: 'push', stat: 'social', difficulty: 11,
             success: 'He looks at the drive for a while, and then he pulls his sleeve down over the empty port. "Be careful with it," he says.', failure: 'Somebody else gets out of the van, and that one hasn\'t come to ask. {op} takes a wrench across the ribs.', failureInjury: 'light',
@@ -281,7 +281,7 @@ const BASE_MISSIONS = [
       },
       {
         id: 'drive_othercrew', behind: 'othercrew', situations: ['escape', 'threat'], after: 2, order: 1,
-        text: 'The black van pulls up at the drop, and two tired runners climb out with a drive exactly like yours. They were hired for the same run, and they have been told that only the first crew through the door gets paid.',
+        text: 'Two tired runners climb out of the black van at the drop, with a drive exactly like yours. They\'ve been told that only the first crew through the door gets paid.',
         choices: [
           { id: 'race_to_the_door', label: '{op} races them to the door', kind: 'push', stat: 'agility', difficulty: 10,
             success: '{op} gets a hand to the door first, and then holds it open for them. One of them laughs.', failure: 'Everybody reaches the door at once, and {op} goes into the frame. By the time you are inside, the contact has split the money.', failureInjury: 'light', failureCost: { payCut: 0.2 },
@@ -296,7 +296,7 @@ const BASE_MISSIONS = [
       },
       {
         id: 'drive_decoy', behind: 'decoy', situations: ['threat', 'escape'], after: 2, order: 3,
-        text: 'The contact plugs the drive in and turns the screen round. The drive passes every check, but it\'s empty. Somebody else carried the real one, and you were sent across Old Town to be followed. Outside, the black van has just parked.',
+        text: 'The contact plugs in the drive, and it\'s empty. Somebody else carried the real one while you were followed. The black van has just parked outside.',
         choices: [
           { id: 'show_them', label: '{op} takes the empty drive out to the van', kind: 'push', stat: 'cool', difficulty: 11,
             success: '{op} holds it up to the windscreen and explains. The driver swears at somebody on the phone, hands the drive back and pulls away.', failure: 'They believe {op}, and then they decide that somebody should pay for their wasted evening.', failureInjury: 'light',

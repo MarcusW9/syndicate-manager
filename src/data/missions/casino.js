@@ -139,7 +139,7 @@ export const CASINO = {
     },
     {
       id: 'rigged_house', behind: 'house', situations: ['corp-tech'], after: 1, order: -1, focusRole: 'tech',
-      text: '{tech} finds out why the developer kept losing. The shuffler has a second setting that makes a guest lose, and somebody on the floor switches it on for anyone rich enough. It has just been switched on for {face}.',
+      text: '{tech} finds a second setting on the shuffler, the one that has been making the developer lose. Somebody has just switched it on for {face}.',
       choices: [
         { id: 'switch_it_back', label: '{op} switches it off and hides the change', kind: 'push', stat: 'tech', difficulty: 12, neural: 10,
           success: '{op} turns the setting off, and the screen on the floor still says it is on. The house goes on feeling confident.', failure: 'The setting goes off, but a light comes on in the security room.', failureInjury: 'none', failureCost: { heat: 1 },
@@ -154,7 +154,7 @@ export const CASINO = {
     },
     {
       id: 'rigged_dealer', behind: 'dealer', situations: ['crowd', 'threat'], after: 2, order: -1, focusRole: 'face',
-      text: '{tech} isn\'t the only one listening to the shuffler. A quiet woman at the table has an earpiece too. She and the dealer have been splitting the developer\'s money behind the house\'s back, and she has just noticed {face} winning.',
+      text: '{tech} spots a quiet woman at the table with a hidden earpiece. She and the dealer have been cheating the developer, and she has noticed {face} winning.',
       choices: [
         { id: 'touch_one_ear', label: '{op} lets her know that she has been seen', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} raises a glass to her and touches one ear. She finishes her drink, finds her coat and leaves the table to you.', failure: 'She smiles and touches her own ear, and the next six hands go to her.', failureInjury: 'none', failureCost: { payCut: 0.3 },
@@ -169,7 +169,7 @@ export const CASINO = {
     },
     {
       id: 'rigged_nobody', behind: 'himself', situations: ['crowd'], after: 2, order: -1, focusRole: 'face',
-      text: 'The developer steps off the cage lift, sits by {face} and loses four hands in a row. Nobody has been cheating him: he is just very bad at this. Now he tells the table his luck has changed, because somebody here is winning his money back.',
+      text: 'Nobody cheated the developer: he\'s just very bad at cards. Now he has sat down by {face}, telling the table that somebody here is winning his money back.',
       choices: [
         { id: 'luckier_table', label: '{op} sends him to a luckier table', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} tells him that the luck is always better by the window. He believes it at once, which explains a great deal.', failure: 'He won\'t leave his lucky friends, and he shakes {op}\'s hand in front of everybody.', failureInjury: 'none', failureCost: { heat: 1 },

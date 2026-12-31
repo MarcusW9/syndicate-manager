@@ -264,6 +264,7 @@ and combat across the job; keep social, cool and tech together to about half the
   scene or repeat them in the label. success/failure lines are one sentence each.
 - Quality (lessons from the first batches of jobs; follow these as well):
   - Brief: under 320 characters, 2-3 sentences that flow when read aloud, sized for a phone screen.
+  - Call-in (a crisis's text): about 20-30 words, 2-3 sentences: what is happening, and what the player has to decide about. Backstory that changes no choice is cut (owner, 2026-12-31: "so long and sort of unnecessary").
     - Voice: a grounded street fixer sending a short brief by phone: direct, slightly
       wry, spoken like a person, not an SOP or a security manual. No stiff bureaucratic
       words ("authorised", "utilise", "approaches", "report trouble").

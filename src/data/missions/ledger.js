@@ -151,7 +151,7 @@ export const LEDGER = {
     },
     {
       id: 'ledger_page', behind: 'page', situations: [], after: 2, order: 2,
-      text: 'One page has been cut out of the ledger and left on the kitchen table. It lists what Ah-Wah\'s mother owes Madam Rao. The debt is eleven years old, and by the look of it, Rao stopped asking for the money nine years ago.',
+      text: 'One page has been cut out of the ledger and left on the kitchen table. It\'s Ah-Wah\'s mother\'s debt, and Rao stopped asking for the money years ago.',
       choices: [
         { id: 'tell_rao', label: 'Put the page back, and {op} rings Rao about it', kind: 'push', stat: 'cool', difficulty: 5,
           success: 'Rao is quiet on the phone for a long time. "He might have asked," she says. "And you didn\'t see that page, beta."', failure: '"You have been reading my book," Rao says. She takes the reading out of your pay.', failureInjury: 'none', failureCost: { payCut: 0.1 },
@@ -166,7 +166,7 @@ export const LEDGER = {
     },
     {
       id: 'ledger_buyer', behind: 'buyer', situations: ['threat'], after: 2, order: 2,
-      text: 'A man in a good coat sits on Ah-Wah\'s stairs. His lending company wants the ledger, because it names everybody who owes Madam Rao. He had an envelope of cash ready for Ah-Wah, and he offers you the same price instead.',
+      text: 'A man in a good coat is waiting on the stairs with an envelope of cash. He wants to buy the ledger, because it names everyone who owes Rao.',
       choices: [
         { id: 'keep_walking', label: '{op} walks past him with the ledger', kind: 'push', stat: 'cool', difficulty: 6,
           success: 'He names a higher price on every landing. By the street door it is a very good price, and nobody has turned round.', failure: 'He makes a call before you reach the street. On the next corner, somebody takes your photograph.', failureInjury: 'none', failureCost: { heat: 1 },
@@ -181,7 +181,7 @@ export const LEDGER = {
     },
     {
       id: 'ledger_tickets', behind: 'tickets', situations: ['escape'], after: 2, order: 2,
-      text: 'Two ferry tickets are tucked inside the ledger, both for the first boat of the morning. Ah-Wah only wanted the fares, and he took the book so that nobody could look up what he owed.',
+      text: 'Two ferry tickets are tucked inside the ledger, for the first boat of the morning. Ah-Wah only took the money to get away.',
       choices: [
         { id: 'under_the_door', label: '{op} slips the tickets back under Ah-Wah\'s door', kind: 'push', stat: 'stealth', difficulty: 5,
           success: 'The tickets are pulled through from the other side, and after a moment somebody in there starts packing again.', failure: 'The door opens while {op} is still bending down, and a suitcase comes out of it at head height.', failureInjury: 'light',

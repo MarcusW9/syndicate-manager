@@ -145,7 +145,7 @@ export const CONTAINER = {
     },
     {
       id: 'crate_passenger', behind: 'passenger', situations: ['escape'], after: 1, order: 1,
-      text: 'Something knocks inside Container 409, three times, and then a man\'s voice asks whether this is the boat. He used to do Aether-Harbour\'s books, he says, and he would rather not be found by them.',
+      text: 'Something knocks inside Container 409, and a man asks if this is the boat. He used to do Aether-Harbour\'s books, and he\'s running from them.',
       choices: [
         { id: 'ease_the_bolts', label: '{op} opens the door without a sound', kind: 'push', stat: 'tech', difficulty: 6,
           success: '{op} eases the bolts back one at a time. The man inside is holding a briefcase and one shoe, and he says thank you four times.', failure: 'The last bolt goes off like a gunshot, and a torch comes on two rows away.', failureInjury: 'none', failureCost: { heat: 1 },
@@ -160,7 +160,7 @@ export const CONTAINER = {
     },
     {
       id: 'crate_clerk', behind: 'clerk', situations: ['corp-tech'], after: 1, order: 1,
-      text: 'A young Aether-Harbour clerk comes along the row with a torch, reading numbers under his breath. He typed one digit wrong this afternoon and lost Container 409, and he has until the morning shift to find it.',
+      text: 'A young Aether-Harbour clerk comes along the row with a torch. He typed one digit wrong and lost Container 409, and now he\'s looking for it.',
       choices: [
         { id: 'out_of_the_light', label: '{op} covers the number before he gets there', kind: 'push', stat: 'stealth', difficulty: 5,
           success: '{op} hangs a wet tarpaulin over the door and is gone again. The clerk reads the number before it and the number after it, and moves on.', failure: 'He lifts the tarpaulin and finds {op} behind it, and he is on his radio before he has thought about it.', failureInjury: 'none', failureCost: { heat: 1 },
@@ -175,7 +175,7 @@ export const CONTAINER = {
     },
     {
       id: 'crate_lanterns', behind: 'lanterns', situations: ['threat', 'fight'], after: 1, order: 1,
-      text: 'Two Red Lanterns are sitting on the next stack with a flask of tea, watching the same container. Whoever sent it paid them to guard it, and they have just decided that you are the thieves.',
+      text: 'Two Red Lanterns sit on the next stack with a flask of tea, guarding the same container. They think you\'re here to steal it.',
       choices: [
         { id: 'get_there_first', label: '{op} jumps across and squares up to them', kind: 'push', stat: 'combat', difficulty: 7,
           success: '{op} is on their stack before the lid is back on the flask. They decide that the container can look after itself.', failure: 'One of them swings the lid of a toolbox, and {op} is on the end of it.', failureInjury: 'light',

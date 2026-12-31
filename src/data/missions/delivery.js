@@ -111,7 +111,7 @@ export const DELIVERY = {
     },
     {
       id: 'crate_medicine', behind: 'medicine', situations: ['injury'], after: 2, order: 1,
-      text: 'A woman in a clinic apron runs up beside the trike. The crate is full of medicine that has to stay cold, she says, and she needs one pack of it now, for a patient who can\'t wait until it\'s delivered.',
+      text: 'A woman in a clinic apron runs up beside the trike. There\'s medicine in that crate, and her patient needs a pack of it now.',
       choices: [
         { id: 'find_the_pack', label: '{op} opens the crate and finds her pack', kind: 'push', stat: 'medical', difficulty: 6,
           success: '{op} reads the labels, hands her the right one and has the lid shut before the cold gets out. She is running before anyone can say "you\'re welcome".', failure: 'The lid stays open too long while {op} reads the labels, and the top layer starts to warm.', failureInjury: 'none', failureCost: { payCut: 0.2 },
@@ -126,7 +126,7 @@ export const DELIVERY = {
     },
     {
       id: 'crate_garoupa', behind: 'garoupa', situations: ['crowd'], after: 2, order: 1,
-      text: 'A chef in whites walks beside the trike, sniffing. There\'s a garoupa in there as long as his arm, he says, the only big one off the pier this month, and he\'ll pay you double to take it to his kitchen instead.',
+      text: 'A chef in whites has smelled the garoupa in your crate. He\'ll pay you double to take it to his kitchen instead.',
       choices: [
         { id: 'only_fish_balls', label: '{op} tells him it is only fish balls', kind: 'push', stat: 'social', difficulty: 6,
           success: '{op} says it\'s forty kilos of fish balls. The chef is so insulted that he forgets to look in the crate.', failure: 'He knows his fish. He walks the whole way beside the trike, telling every stall what is in it.', failureInjury: 'none', failureCost: { heat: 1 },
@@ -141,7 +141,7 @@ export const DELIVERY = {
     },
     {
       id: 'crate_rival', behind: 'rival', situations: ['crowd'], after: 1, order: 1,
-      text: 'The label says Auntie Kam, who tells the whole market that Mrs. Ip\'s fish balls are mostly flour. Kam\'s cold store died this morning, so Mrs. Ip is sending her some. Two of Kam\'s regulars have read the label, and soon everyone will know.',
+      text: 'Mrs. Ip is secretly sending fish balls to Auntie Kam, her biggest rival, who has none to sell tonight. Two of Kam\'s regulars have just read the label.',
       choices: [
         { id: 'swap_the_label', label: '{op} swaps the label for another one', kind: 'adapt', stat: 'stealth', difficulty: 5,
           success: '{op} peels it off and sticks on one from a crate of cabbages. By the next corner, nobody can prove a thing.', failure: 'The label tears, the regulars keep half each to show people, and {ip} takes the gossip out of your pay.', failureInjury: 'none', failureCost: { payCut: 0.15 },
