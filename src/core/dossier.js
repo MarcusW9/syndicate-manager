@@ -23,7 +23,9 @@ import { HOME_HALL } from '../data/halls.js';
 import { crewLead } from './lead.js';
 import { pyramidOn, ourPlace, formOf, YOU } from './pyramid.js';
 import { isSelling, isFailing } from './houses.js';
-import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark, scoutGrade } from './reads.js';
+import { levelInEffect, readOf, ageOf, changedSince, raisedRead, raisedHouseRead, houseLevel, isUnsettled, slateMark } from './reads.js';
+import { rankFor, rankOf } from './rank.js';
+import { suits, fitRank, starFor } from './stars.js';
 import { JUDGE, byTable } from '../data/jobStats.js';
 import { scoutCut, fixerPrice } from './seats.js';
 import { bookRank } from './book.js';
@@ -119,14 +121,19 @@ function statsFor(card, career, rng, seed) {
   const profile = ROLE_PROFILES[card.role];
   const [sec1, sec2] = profile.secondary;
   const { fits, best } = fitOf(card, career);
-  const stats = { ...(fits.length ? fits[Math.floor(rng() * fits.length)] : best.stats) };
+  const draw = rng(); // drawn once, whichever set it picks, so the handle and the face never move
+  let stats = { ...(fits.length ? fits[Math.floor(draw * fits.length)] : best.stats) };
+  if (!suits(card, stats)) { // ranks (2026-12-31): a chosen name is S-rank, everyone else A at most, by another set that fits as well when there is one
+    const right = fits.filter((s) => suits(card, s));
+    if (right.length) stats = { ...right[Math.floor(draw * right.length)] };
+  }
   // The stats outside the role's own: low, never above the second-best one. Endurance (save v61) draws
   // from its own hash when it is one of them, so the card's other stats and handle stay as they were.
   const cap = Math.min(8, stats[sec2]);
   const low = (r) => clamp(2 + Math.floor(r() * (cap - 1)), 1, cap);
   for (const k of STAT_KEYS) if (k !== 'endurance' && ![profile.primary, sec1, sec2].includes(k)) stats[k] = low(rng);
   if (![profile.primary, sec1, sec2].includes('endurance')) stats.endurance = low(hashRng(seed, 'dossier-endurance', card.id));
-  return stats;
+  return fitRank(card, stats);
 }
 
 /**
@@ -142,6 +149,22 @@ export function scoutErrorAt(state, card, level) {
 /** The level of our read of a name in effect today, 0 to 3 (it falls with time and with change: core/reads.js). */
 export const scoutLevel = (state, card) => levelInEffect(state, card);
 
+/**
+ * A rank can ask for a point or two more or less than the card's rating does (fitRank). Their name on the street makes up the difference:
+ * the career's standing, then its jobs, moved until the rating is back within a point. Returns the career, the same one when it already fits.
+ */
+function balance(card, full) {
+  const rated = (career) => ratingOf({ role: full.role, tier: full.quality, stats: full.stats, ...career });
+  const want = cardRating(card); let { career } = full;
+  for (let i = 0; i < 60 && Math.abs(rated(career) - want) > 1; i++) {
+    const up = rated(career) < want; const { standing, record } = career;
+    if (up ? standing < 100 : standing > 0) career = { ...career, standing: clamp(standing + (up ? 5 : -5), 0, 100) };
+    else if (!up && record.jobs > 0) { const jobs = Math.max(0, record.jobs - 5); career = { ...career, record: { ...record, jobs, clean: Math.round(jobs * 0.6), wins: Math.round(jobs * 0.8) } }; }
+    else break;
+  }
+  return career;
+}
+
 /** The full runner for a card: same card, same runner, every time. Not saved. Recruit-shaped, so signing reuses recruitToOperative. */
 export function dossierOf(state, card) {
   const rng = hashRng(state.seed, 'dossier', card.id);
@@ -152,7 +175,7 @@ export function dossierOf(state, card) {
   const district = NAMES.districtsInText?.[card.home] ?? NAMES.districtsInText?.oldTown;
   const tong = tongOf(state.rivals, card.tongId);
   const potential = rollPotential(hashRng(state.seed, 'dossier-pot', card.id), stats, tier, card.role);
-  return fillStatLine({
+  const full = fillStatLine({
     id: `x${card.id}`, name: card.name, handle, age: card.age, role: card.role, stats, quality: tier, potential,
     traits: pickTraits(hashRng(state.seed, 'dossier-traits', card.id)),
     color: pick(rng, BADGE_COLORS), culture: 'rival',
@@ -160,7 +183,12 @@ export function dossierOf(state, card) {
     wage: marketWage({ role: card.role, stats }), haggled: true, brings: [],
     scoutError: 0, career,
   }, hashRng(state.seed, 'dossier-statline', card.id));
+  const fitted = fitRank(card, full.stats);
+  return { ...full, stats: fitted, career: balance(card, { ...full, stats: fitted }), potential: Object.fromEntries(Object.entries(full.potential).map(([k, n]) => [k, Math.max(n, fitted[k] ?? 0)])) }; // a ceiling never under the stat
 }
+
+/** A name's rank (core/rank.js), only once we have scouted them: their read shows their true stats, so the letter is exact. Else null. */
+export const scoutRank = (state, card) => (!card || levelInEffect(state, card) < 1 ? null : rankFor(dossierOf(state, card).stats));
 
 // --- Scouting ---
 
@@ -282,7 +310,7 @@ export function readFor(state, card) {
   // E3: how old our read is (a word), whether they have changed since we looked, whether the house has told us they are unsettled, and the slate against what we saw.
   out.age = ageOf(state, read); out.changed = changedSince(card, read); out.unsettled = isUnsettled(state, card);
   out.slate = slateMark(state, card, bookRank(state, card.runnerId ?? card.id));
-  out.scout = scoutGrade(state, card); // our scout's letter, S to D (2026-12-13), only once scouted
+  out.scout = scoutRank(state, card); // their rank, D to S, only once scouted
   if (level >= 1) {
     const house = tong ?? from;
     out.note = house?.habit === 'workshop' || house?.habit === 'oldhouse' ? house.habit : null; // E1: what a watched name's house says about them
@@ -430,7 +458,8 @@ export function cardToOperative(state, card, { wage, level = scoutLevel(state, c
 /** A runner as a card (part D: someone leaving): the same rating within a point or two. */
 export function operativeToCard(state, op) {
   const rating = ratingOf(op);
-  return { id: `op:${op.id}`, name: op.name, tongId: null, home: op.hall ?? HOME_HALL, role: op.role, rating, age: op.age, peak: clamp(rating + 8, rating, 95), form: 0, fame: op.fame ?? 'unknown', since: state.day, runnerId: op.runnerId ?? op.id, formerOf: null };
+  const star = starFor(op);
+  return { id: `op:${op.id}`, name: op.name, tongId: null, home: op.hall ?? HOME_HALL, role: op.role, rating, ...(star ? { star } : {}), age: op.age, peak: clamp(rating + 8, rating, 95), form: 0, fame: op.fame ?? 'unknown', since: state.day, runnerId: op.runnerId ?? op.id, formerOf: null };
 }
 
 /**

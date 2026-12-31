@@ -27,7 +27,8 @@ import { renderLeadName, wordLines, scoutKeySheet } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
-import { renderRecruit, renderOperative, renderCrew, fitRoster } from './crew.js';
+import { renderRecruit, renderOperative, renderCrew, fitRoster, rankSheet, fameSheet, sMomentScreen } from './crew.js';
+import { sMoment } from '../core/rank.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
 import { journeyCall, jobCall } from './messages.js';
@@ -86,6 +87,9 @@ export function mountApp(el, initialState) {
     if (e.key === 'Enter' && e.target.id === 'tongname' && V.tongNaming !== null) { e.preventDefault(); root.querySelector('[data-action="tong-name-save"]')?.click(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
+    if (e.key === 'Escape' && root.querySelector('.smom')) { root.querySelector('.smom [data-action="s-seen"]').click(); return; }
+    if (e.key === 'Escape' && V.fameOpen) { V.focusNext = { action: 'fame-why', id: V.fameOpen }; V.fameOpen = null; render(); return; }
+    if (e.key === 'Escape' && V.rankOpen) { V.focusNext = { action: 'rank-why', id: V.rankOpen }; V.rankOpen = null; render(); return; }
     if (e.key === 'Escape' && V.scoutKeyOpen) { V.scoutKeyOpen = false; render(); return; }
     if (e.key === 'Escape' && V.lookOpen) { V.focusNext = { action: 'look-open', id: V.lookOpen.kind }; V.lookOpen = null; render(); return; }
     if (e.key === 'Escape' && V.billPop) { V.billPop = false; V.focusNext = { action: 'bill-pop' }; render(); return; }
@@ -197,6 +201,7 @@ export function render() {
   // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
   const readerBox = root.querySelector('.dsp-reader .reader__body');
   const readerKept = readerBox ? { id: readerBox.dataset.msg, top: readerBox.scrollTop } : null;
+  const starNow = state.activeMission || state.founding || cue || leaving ? null : sMoment(state); // a runner of ours has reached S-rank: the moment waits for a quiet screen
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
@@ -228,7 +233,10 @@ export function render() {
     ${cashSheet()}
     ${V.lookOpen && V.screen === 'settings' ? lookSheet(V.lookOpen) : ''}
     ${scoutKeySheet(V.scoutKeyOpen)}
+    ${rankSheet(V.rankOpen)}${fameSheet(V.fameOpen)}
+    ${starNow ? sMomentScreen(starNow, V.sShown === starNow.id) : ''}
   `;
+  if (starNow && V.sShown !== starNow.id) { V.sShown = starNow.id; root.querySelector('.smom button')?.focus({ preventScroll: true }); }
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
   musicScene(sceneOf(state)); // the music follows the player: the tabs, a job, a fight (ui/music.js)
@@ -256,6 +264,7 @@ export function render() {
   if (screenNow !== shownScreen && V.scrollDue === null) V.scrollDue = 0;
   shownScreen = screenNow;
   if (V.scrollDue !== null) { window.scrollTo?.(0, V.scrollDue); V.scrollDue = null; } // Back puts the scroll back; a new page starts at the top
+  if (V.condDue) { V.condDue = false; root.querySelector('#op-cond')?.scrollIntoView?.({ block: 'center' }); }
   if (V.mapTo) { animateMap(root.querySelector('.citymap__view'), V.mapView, V.mapTo); V.mapView = V.mapTo; V.mapTo = null; }
   refitCityMap(root); // the faces placed for the map's real width (ui/city.js); a no-op elsewhere
   if (V.raidCardDue) { const d = V.raidCardDue; V.raidCardDue = null; root.querySelector(`#threat-${d}`)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }

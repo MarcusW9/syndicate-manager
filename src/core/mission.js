@@ -12,6 +12,8 @@
 // leaves them dying, and any exit after that still brings them home.
 
 import { insideFloorFor } from './towerfloor.js';
+import { noteRanks } from './rank.js';
+import { RANK_TEXT } from '../data/rank.js';
 import { FLOOR_WORDS } from '../data/towers.js';
 import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
@@ -25,7 +27,7 @@ import { jobGrudge, addGrudge, grudgeOf, GANGS } from './gangs.js';
 import { finishRaid, followHome } from './raids.js';
 import { leadersFor } from './lead.js';
 import { LEAD } from '../data/leadership.js';
-import { templateById, twistById, jobView, namedBonus, greedyBonus, baseDays, finishSiltLead } from './jobs.js';
+import { templateById, twistById, jobView, namedBonus, greedyBonus, rainBonus, baseDays, finishSiltLead } from './jobs.js';
 import { legendResult } from './legend.js';
 import { rivalForJob, noteRivalEncounter } from './rivals.js';
 import { NAMED_OFFER, NAMED_TEXT } from '../data/fame.js';
@@ -50,7 +52,7 @@ import { moveCash, money } from './money.js';
 import { summariseRun, reportEvent, peopleOf, REPORT_LOGS_KEPT } from './report.js';
 import { EARNED_TRAITS } from '../data/earnedTraits.js';
 import { intelFor } from './sidetasks.js';
-import { afterJob, noteInjury, spendSecondWind, earnedOf } from './earned.js';
+import { afterJob, noteInjury, spendSecondWind, earnedOf, titleOn } from './earned.js';
 import { overwatchKit, carried } from './gear.js';
 import { TEAMWORK, CHARGES, AWARE, JUDGE } from '../data/jobStats.js';
 import { softerInjury, judgementHolds } from './judgement.js';
@@ -479,12 +481,13 @@ const startDay = (state, am) => (am.raid || am.post || am.expedition ? null : am
 /** The report's pay line. When the job's costs or bonuses moved the pay off the card's price, it says how,
  *  so the number on the job card, the report and the cash in the header can be matched (first-run walkthrough, 2026-11-26).
  *  offered: the card's price; bonus: the by-name bonus on it; greedy: { extra, handle }, what a Greedy runner added. No pay keeps the plain "Paid ¥0.": an abort or a pull-out already says why. */
-export function paidLine(pay, offered, bonus = 0, greedy = null) {
+export function paidLine(pay, offered, bonus = 0, greedy = null, rain = null) {
   if (pay <= 0) return `Paid ${money(pay)}.`;
-  const moved = pay - offered - bonus - (greedy?.extra ?? 0); // what the job's own costs and bonuses did
+  const moved = pay - offered - bonus - (greedy?.extra ?? 0) - (rain?.extra ?? 0); // what the job's own costs and bonuses did
   const parts = [
     bonus > 0 && `+${money(bonus)} because the client asked for a runner by name`,
     greedy?.extra > 0 && `+${money(greedy.extra)} because ${greedy.handle} is Greedy`,
+    rain?.extra > 0 && `+${money(rain.extra)} because ${rain.handle} is The Rainmaker`,
     moved < 0 && `${money(-moved)} lost to what went wrong`,
     moved > 0 && `+${money(moved)} for what went right`,
   ].filter(Boolean);
@@ -641,7 +644,17 @@ export function runIncident(prev) {
       event.report = `${event.report} ${line}`;
       am.report = am.report.map((r, i) => (i === reportAt ? event.report : r));
     }
-    am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (inc.fail.alert ?? 0) + nosy);
+    const up = (inc.fail.alert ?? 0) + nosy;
+    // The Shadow (an earned trait, 2026-12-31): the first failed Stealth roll raises nothing, whoever made it, once a job however many are along.
+    const shade = up > 0 && h.stat === 'stealth' && !am.shaded ? titleOn(onJob(state, am).filter((o) => o.condition.injury !== 'critical'), 'shadow') : null;
+    if (shade) {
+      am.shaded = true;
+      const line = `${shade.op.handle}, The Shadow, covers for the mistake, so the alert stays where it was.`;
+      am.log.push({ kind: 'good', text: line });
+      event.report = `${event.report} ${line}`;
+      am.report = am.report.map((r, i) => (i === reportAt ? event.report : r));
+    }
+    am.alert = Math.min(ALERT_MAX, (am.alert ?? 0) + (shade ? shade.alert : up));
   }
   event.alert = am.alert;
   am.extraHeat += inc.fail.heat ?? 0;
@@ -1383,8 +1396,10 @@ function finish(state) {
   // A Greedy runner who finishes it gets the job to pay more (2026-12-24, core/jobs.js greedyBonus): once, however many are along.
   const greedyOp = am.aborted ? null : greedyBonus(onJob(state, am).filter((o) => !deaths.includes(o)));
   const payAt = (bonus) => Math.round((basePay * (1 + bonus) * Math.max(0, 1 - am.payCut)) / 50) * 50;
-  const pay = payAt(named + (greedyOp?.bonus ?? 0));
-  const greedy = greedyOp ? { extra: pay - payAt(named), handle: greedyOp.op.handle } : null;
+  const rainOp = am.aborted ? null : rainBonus(onJob(state, am).filter((o) => !deaths.includes(o)), threat); // The Rainmaker (2026-12-31)
+  const pay = payAt(named + (greedyOp?.bonus ?? 0) + (rainOp?.bonus ?? 0));
+  const greedy = greedyOp ? { extra: payAt(named + greedyOp.bonus) - payAt(named), handle: greedyOp.op.handle } : null;
+  const rain = rainOp ? { extra: pay - payAt(named + (greedyOp?.bonus ?? 0)), handle: rainOp.op.handle } : null;
   // The card's price and the by-name bonus on it, before the job's costs and bonuses, for the report's Paid line (2026-11-26).
   const offered = Math.round(basePay / 50) * 50;
   const namedPay = Math.round((basePay * (1 + named)) / 50) * 50 - offered;
@@ -1503,6 +1518,9 @@ function finish(state) {
       body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
   }
 
+  // Ranks (core/rank.js): anyone whose stats now earn a higher letter than they have had before. An S also waits for its full-screen moment.
+  const rankUps = noteRanks(state, [...survivors, ...uncalled.map((u) => u.op)]).map(({ op, from, to }) => ({ id: op.id, handle: op.handle, from, to }));
+
   // Growth can mean a pay rise: graduation or main stat +2 since the last deal (core/renewals.js).
   for (const op of survivors) if (!isFreelancer(op)) checkRenewal(state, op, graduatedOps.includes(op));
 
@@ -1529,9 +1547,10 @@ function finish(state) {
   }
 
   const injuries = [];
+  const mainstay = titleOn(survivors, 'mainstay'); // The Mainstay (2026-12-31): the others come back less tired
   for (const op of survivors) {
     const c = op.condition;
-    c.fatigue = Math.min(100, c.fatigue + 10 + threat * 6);
+    c.fatigue = Math.min(100, c.fatigue + 10 + threat * 6 - (mainstay && mainstay.op !== op ? mainstay.fatigue : 0));
     c.awayUntil = (am.startedDay ?? state.day) + (am.days ?? tpl.days); // a hands-off job finishes on the day they're back
     // Morale holds under a leader who came home (slice 3; LEAD.moraleLoss, LEAD.moraleGain): half the loss of a bad job, more after a good one.
     const base = deaths.length ? -20 : am.aborted ? -3 : 5;
@@ -1578,7 +1597,7 @@ function finish(state) {
   const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
   const found = outcome === 'completed' ? curiousFindFor(state, am.jobId, survivors.filter((o) => !isFreelancer(o)), { threat: am.threat }) : null; // Curious (2026-12-11)
   const client = clientById(am.clientId);
-  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
+  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), ...(rankUps.length ? { ranks: rankUps } : {}), client: client?.name ?? null, trustChange };
   am.done = true;
   finishSiltLead(state, tpl.id, outcome);
 
@@ -1588,7 +1607,7 @@ function finish(state) {
   // Each outcome line has a tone so the screen can colour it (good, bad, warn, plain).
   const steps = [...(am.report ?? [])];
   const results = [
-    { tone: pay > 0 ? 'good' : 'plain', text: paidLine(pay, offered, namedPay, greedy) },
+    { tone: pay > 0 ? 'good' : 'plain', text: paidLine(pay, offered, namedPay, greedy, rain) },
     ...(named ? [{ tone: 'good', text: NAMED_TEXT.report.replace('{client}', clientById(am.clientId)?.name ?? 'The client').replace('{op}', opById(state, am.askedFor)?.handle ?? state.memorial.find((m) => m.id === am.askedFor)?.handle ?? 'them').replace('{pct}', Math.round(NAMED_OFFER.payBonus * 100)) }] : []),
     ...(cuts ? [{ tone: 'plain', text: `Freelancers took ${money(cuts)}.` }] : []),
     ...(am.bribe ? [{ tone: 'plain', text: `Props and bribes cost ${money(am.bribe)} up front.` }] : []),
@@ -1598,6 +1617,7 @@ function finish(state) {
     injuries.length ? { tone: 'bad', text: `Injured: ${injuries.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' },
     ...(deaths.length ? [{ tone: 'bad', text: 'Their names go on the wall.' }] : []),
     ...(growthLines.length ? [{ tone: 'good', text: `Improved: ${growthLines.join(', ')}.` }] : []),
+    ...rankUps.map((u) => ({ tone: 'milestone', text: RANK_TEXT.report.replace('{name}', u.handle).replace('{rank}', u.to) })),
     ...milestoneLines.map((m) => ({ tone: 'milestone', text: `Milestone: ${m.text}` })),
     ...fameLines.map((f) => ({ tone: 'milestone', text: `Fame: ${f.text}` })),
     ...legendLines,
@@ -1627,6 +1647,7 @@ function finish(state) {
   const statWord = (st) => statLabel(st);
   for (const g of growthEvents) (grew[g.opId] ??= []).push({ text: `${statWord(g.stat)} ${g.from}→${g.to}` });
   for (const op of graduatedOps) (grew[op.id] ??= []).push({ text: 'Not a rookie any more' });
+  for (const u of rankUps) (grew[u.id] ??= []).push({ text: RANK_TEXT.tag.replace('{rank}', u.to) });
   for (const op of promotedOps) (grew[op.id] ??= []).push({ text: 'A veteran now' });
   for (const op of levelled) if (survivors.some((o) => o.id === op.id)) (grew[op.id] ??= []).push({ text: 'Ready to learn something new' });
   const earnedBefore = new Map(survivors.map((op) => [op.id, new Set(op.earned ?? [])]));

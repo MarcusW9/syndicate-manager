@@ -15,7 +15,9 @@ import { rankOf } from './tong.js';
 import { publishBook } from './book.js';
 import { overreachStep, noteBooks, wageBill, upkeepOf, inSale, addToSale, salesInView } from './overreach.js';
 import { pickHabit, topTierFor, carryCap, floorOf, tierIndexOf, noteBest, releaseFor, placeFor, wants, pushPath, ceilingOf, rosterOf, seasonOf, stalled, isQuiet, quietStep, houseShape, lookingFor, unsettledOf } from './houses.js';
-import { houseLevel, houseReadOf, ageOf as readAge, scoutGrade } from './reads.js';
+import { houseLevel, houseReadOf, ageOf as readAge } from './reads.js';
+import { scoutRank } from './dossier.js';
+import { chooseStars, starsStep } from './stars.js';
 import { fameOf } from './fame.js';
 import { TONG_RANKS } from '../data/tong.js';
 import { NAMES } from '../config/names.js';
@@ -123,6 +125,7 @@ export function seedRivals(state) {
     r.cards.push(makeCard(r, rng, takenPeople, { home: pick(rng, RIVAL_HOMES), day: state.day ?? 1, young: rng() < 0.6, base: 24 + rng() * 26 }));
   }
   r.nextOfferDay = (state.day ?? 1) + offerGap(state, r);
+  chooseStars(state, r); // the city's ten or so S-ranks (core/stars.js); its own order, no roll
   return r;
 }
 
@@ -356,6 +359,9 @@ export function weeklyRivals(state) {
 
   // 4c. The recruit intake (2026-12-06, the pyramid only): new names go up monthly and the houses sign them (core/intake.js).
   if (state.pyramid) intakeStep(state, r, day, { makeCard: (o) => { const c = makeCard(r, hashRng(state.seed, 'intake-card', r.seq + 1), takenNames(state, r), o); r.cards.push(c); return c; }, moveCard, say: (kind, refs) => say(r, day, kind, refs) });
+
+  // 4d. The city's S-ranks (2026-12-31): when it is short of them, a promising name may step up.
+  starsStep(state, r, day, say);
 
   // 5. The player's own name, now and then, once a runner of theirs is talked about.
   if (!r.word.some((w) => w.kind === 'your_name' && day - w.day < 28)) {
@@ -731,7 +737,7 @@ function fileOf(state, t, head, level) {
   const ids = new Set(cards.map((c) => c.id));
   const track = [...r.word].reverse().filter((w) => w.kind !== BOOK_LEAD && (w.refs.includes(t.id) || w.refs.some((x) => ids.has(x))))
     .map((w) => { const e = wordFor(state, w); return e ? { ...e, when: whenWord(state.day - w.day) } : null; }).filter(Boolean).slice(0, 6);
-    const table = [...cards].sort((a, b) => (a.name < b.name ? -1 : 1)).map((c) => ({ id: slug(c.name), name: c.name, role: c.role, head: c === head, scout: scoutGrade(state, c), former: !!c.formerOf, quiet: level >= 1 && isQuiet(c), unsettled: unsettled.has(c.id) }));
+    const table = [...cards].sort((a, b) => (a.name < b.name ? -1 : 1)).map((c) => ({ id: slug(c.name), name: c.name, role: c.role, head: c === head, scout: scoutRank(state, c), former: !!c.formerOf, quiet: level >= 1 && isQuiet(c), unsettled: unsettled.has(c.id) }));
   return { track, table, others, cards };
 }
 

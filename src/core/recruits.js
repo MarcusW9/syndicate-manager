@@ -13,6 +13,7 @@ import { nextRng } from './random.js';
 import { pick, d20, hashRng } from './rng.js';
 import { fillStatLine } from './statline.js';
 import { bestFor } from './crew.js';
+import { fitRank } from './stars.js';
 import { marketWage, round50 } from './pricing.js';
 import { wageStep } from './stakes.js';
 import { ECONOMY } from '../data/economy.js';
@@ -187,7 +188,7 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
 
   state.recruitSeq = (state.recruitSeq ?? 0) + 1;
   // The ten stats added in save v94 come from their own hash, so no roll above moved (core/statline.js); a background (2026-12-01) from another.
-  return bornLeader(withBackground(fillStatLine({
+  return belowS(bornLeader(withBackground(fillStatLine({
     id: `r${state.recruitSeq}`,
     name,
     handle,
@@ -208,7 +209,13 @@ export function generateRecruit(state, { role: forcedRole, quality: forcedQualit
     haggled: false,
     brings,
   }, hashRng(state.seed, 'statline', `r${state.recruitSeq}`)), hashRng(state.seed, 'background', `r${state.recruitSeq}`), { district, young: quality.id === 'rookie' }),
-  hashRng(state.seed, 'born-leader', `r${state.recruitSeq}`));
+  hashRng(state.seed, 'born-leader', `r${state.recruitSeq}`)));
+}
+
+/** No lead walks in at S-rank (2026-12-31): it is reached in a tong, ours or another's. One in about 140 would; they stop a point short, their ceilings as they were. */
+function belowS(r) {
+  const stats = fitRank({}, r.stats);
+  return Object.keys(stats).every((k) => stats[k] === r.stats[k]) ? r : { ...r, stats };
 }
 
 /** A line added to the scout's read of a born leader (owner's to rewrite: drafts/writing-tasks.md B11). */

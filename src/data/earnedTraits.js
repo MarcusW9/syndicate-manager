@@ -52,6 +52,43 @@ export const EARNED_TRAITS = {
     note: '{op} and {partner} have learned each other\'s pauses, bad habits and emergency signals. That is almost trust.',
     history: 'Formed a dependable partnership with {partner}.',
   },
+  // The five that come with being Renowned (2026-12-31, core/fame.js grantTitle): one each, by what they are known for (data/paths.js). `fx` holds
+  // the numbers. Two of the same on a job count once.
+  hammer: {
+    name: 'The Hammer', kind: 'lasting', icon: 'closeCombat', fx: { openAim: 3 },
+    desc: 'Renowned for winning fights. In the first round of a fight, every enemy has −3 to hit.',
+    tip: 'Worth bringing when a fight is likely. The effect stops if they go down, and a second Hammer on the same job adds nothing.',
+    note: 'The other side saw {op} walk in and forgot what they were holding. That is what a name is for.',
+    history: 'The street learned what happens to people who fight them.',
+  },
+  shadow: {
+    name: 'The Shadow', kind: 'lasting', icon: 'stealth', fx: { alert: 0 },
+    desc: 'Renowned for never being seen. The first failed Stealth roll on a job leaves the alert where it is, whoever made it.',
+    tip: 'Best on quiet jobs, where the alert matters most. A second Shadow on the same job adds nothing.',
+    note: 'People keep asking me what {op} looks like. I tell them I have no idea. It is nearly true.',
+    history: 'Everyone knows the work, and nobody can describe the runner.',
+  },
+  rainmaker: {
+    name: 'The Rainmaker', kind: 'lasting', icon: 'coin', fx: { pay: 0.05 },
+    desc: 'Renowned for landing the big jobs. A job at threat 4 or higher pays 5% more when this runner helps finish it.',
+    tip: 'Save them for the biggest jobs on the board. A second Rainmaker on the same job adds nothing.',
+    note: 'Clients hear {op} is coming and find a little more in the envelope. I have stopped asking how.',
+    history: 'Clients started paying for the name as well as the work.',
+  },
+  survivor: {
+    name: 'The Survivor', kind: 'lasting', icon: 'heart', fx: { heal: 0.2 },
+    desc: 'Renowned for surviving anything. New wounds take about 20% less time to heal.',
+    tip: 'Back at work sooner after getting hurt, but wounds are as dangerous as ever while a job is on.',
+    note: 'The clinic keeps a bed for {op}, and {op} keeps leaving it early.',
+    history: 'Walked out of jobs that should have finished them.',
+  },
+  mainstay: {
+    name: 'The Mainstay', kind: 'lasting', icon: 'person', fx: { fatigue: 5 },
+    desc: 'Renowned for showing up. Everyone else who comes back from a job with this runner gains 5 less fatigue.',
+    tip: 'Good on hard jobs, which tire a crew the most. A second Mainstay on the same job adds nothing.',
+    note: 'New runners settle down when {op} is on the job. {op} has seen worse, and it shows.',
+    history: 'The runner the others hope to see on the job.',
+  },
   shaky: {
     name: 'Shaky', kind: 'temporary', icon: 'wave', setback: true,
     desc: 'Still shaken from getting hurt. −1 Nerve. −1 more on every roll when sent alone on side work, a post or a journey.',

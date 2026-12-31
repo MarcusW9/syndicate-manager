@@ -1,5 +1,7 @@
 # Plan: runner levels
 
+**Never built. `PROPOSAL-ranks-levels-power.md` (2026-12-29) is written to replace it, and waits for the owner.**
+
 Agreed 2026-11-27 (decision log, same date). Mockup: `docs/mockups/2026-11-27-levels.html`. Background: `drafts/REVIEW-research-2026-11-26.md`.
 
 **What's agreed**

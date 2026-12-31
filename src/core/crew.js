@@ -3,7 +3,7 @@
 import { HOME_HALL } from '../data/halls.js';
 import { TRAITS } from '../data/traits.js';
 import { statusRollMods } from './statuses.js';
-import { ownMods, jobMods, HURT_NOTE } from './earned.js';
+import { ownMods, jobMods, titleOn, HURT_NOTE } from './earned.js';
 export { HURT_NOTE };
 import { APPROACHES } from '../data/approaches.js';
 import { ALERT_MAX } from '../data/incidents.js';
@@ -412,6 +412,9 @@ export function setInjury(op, injury) {
   op.condition.injury = injury;
   delete op.condition.patched;
   // Scarred (an earned trait): wounds take a day longer to heal.
+  // The Survivor (2026-12-31): a share less, never under a day. Before Scarred's day.
+  const quick = injury !== 'healthy' ? titleOn([op], 'survivor')?.heal ?? 0 : 0;
+  const base = INJURY_DAYS[injury] ?? 0;
   const scarred = injury !== 'healthy' && (op.earned ?? []).some((e) => e.id === 'scarred');
-  op.condition.injuryDays = (INJURY_DAYS[injury] ?? 0) + (scarred && INJURY_DAYS[injury] ? 1 : 0);
+  op.condition.injuryDays = (base ? Math.max(1, Math.round(base * (1 - quick))) : 0) + (scarred && base ? 1 : 0);
 }

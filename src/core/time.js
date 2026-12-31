@@ -12,6 +12,7 @@ import { driftTrust } from './clients.js';
 import { scoutWeek } from './recruits.js';
 import { refreshFreelancers } from './freelance.js';
 import { ageCrew } from './development.js';
+import { dailyRanks } from './rank.js';
 import { nextRng } from './random.js';
 import { expireStatuses } from './statuses.js';
 import { checkRenewal } from './renewals.js';
@@ -148,6 +149,7 @@ export function advanceDay(prev) {
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
   tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)
+  dailyRanks(after); // whoever grew into a higher rank away from a main job (core/rank.js)
   checkRaids(after); // a raid due today knocks (after the crews due back are home); a hot district with a hall may draw a warning (core/raids.js)
   return after;
 }

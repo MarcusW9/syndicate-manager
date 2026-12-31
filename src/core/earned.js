@@ -64,6 +64,12 @@ export function earnedOf(op, id, where = {}) {
   return (op.earned ?? []).find((e) => e.id === id && Object.entries(where).every(([k, v]) => e[k] === v)) ?? null;
 }
 
+/** What one of the Renowned traits does on this job (data/earnedTraits.js `fx`): { op, ...fx } for the first of them who has it, or null: two never add up. */
+export function titleOn(ops, id) {
+  const op = ops.find((o) => earnedOf(o, id));
+  return op ? { op, ...EARNED_TRAITS[id].fx } : null;
+}
+
 /** The trait's text with its district, client or partner filled in. */
 export function earnedText(state, entry, field = 'desc') {
   const partner = entry.partner ? state.crew.find((o) => o.id === entry.partner)?.handle ?? 'an old partner' : '';
@@ -86,8 +92,8 @@ const RESTART = {
   client_favourite: (t, { client }) => { t.clientJobs = { ...t.clientJobs, [client]: 0 }; },
 };
 
-/** They become something. Mutates the (cloned) state. */
-export function earn(state, op, id, extra = {}, job = null) {
+/** They become something (`quiet`: no note from Joss). Mutates the (cloned) state. */
+export function earn(state, op, id, extra = {}, job = null, { quiet = false } = {}) {
   if (earnedOf(op, id, extra)) return;
   if (id === 'short_fuse') {
     const t = track(op);
@@ -103,6 +109,7 @@ export function earn(state, op, id, extra = {}, job = null) {
   op.earned = [...(op.earned ?? []), entry];
   RESTART[id]?.(track(op), extra); // a temporary trait comes back only after a fresh run of the same
   op.history.push(`Day ${state.day}: ${def.name}. ${earnedText(state, entry, 'history')}`);
+  if (quiet) return; // the message that comes with it says so already (core/fame.js)
   // Crew news of one day shares one message (owner, 2026-11-12): a single note reads as before,
   // two or more become "Crew updates (n)". A Synergy is one line for the pair, not one each.
   const about = extra.partner ? ` with ${state.crew.find((o) => o.id === extra.partner)?.handle ?? 'a partner'}`
