@@ -5055,6 +5055,34 @@ button.pbar__step { cursor: pointer; } button.pbar__step:hover, button.pbar__ste
   .dfeed__mapwrap:has(.dfeed__out) { grid-template-columns: 1fr; }
   .dfeed__mapwrap:has(.dfeed__out) .dfeed__map { width: min(100%, 300px); margin: 0 auto; }
   .dfeed__out.dsp-out { border-left: 0; border-top: 1px solid var(--dsp-hair); }
+  .dfeed__out .outrow__row { padding-right: 100px; } /* clear of "Watch them" (2026-12-30) */
+}
+/* A long name or day takes a second line here rather than being cut. */
+.dfeed__out :is(.outrow__name, .outrow__sub) { white-space: normal; }
+/* Beside each other, the map and the rows fill the slide, which is as tall as the feed's tallest (2026-12-30): the map runs down to the
+   link with more sea over the city and the mainland under it fading out (ui/cityModel.js feedView), the rows share the height up to a cap, and a row's link has a line
+   of its own under the track, so the name and the day get the whole width. The map does the same on Where they went today. */
+@media (min-width: 640px) {
+  .dfeed__slide > .dfeed__mapwrap:not(:has(.dfeed__out)) { flex: 1 0 auto; }
+  .dfeed__mapwrap .dfeed__map { aspect-ratio: auto; }
+  .dfeed__mapwrap .dfeed__map::before { content: ''; display: block; padding-top: 113.9%; } /* never shorter than the map's own shape (1 / 0.878) */
+  .dfeed__mapwrap .dfeed__map > svg.citymap--feed { position: absolute; inset: 0; } /* over .has-model's own position */
+  .dfeed__mapwrap .dfeed__map::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--spare, 0%); pointer-events: none; background: linear-gradient(rgba(11, 13, 16, 0.35), #0b0d10 75%); }
+  .dfeed__list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; } /* the pay under the job, so its name has the room */
+  .dfeed__list li > :first-child { grid-row: 1 / 3; }
+  .dfeed__list .dfeed__when { grid-column: 2; }
+}
+@media (min-width: 1100px) {
+  .dfeed__slide > .dfeed__mapwrap { flex: 1 0 auto; } /* under 1100px Out now has its rows under the map */
+  .dfeed__out.dsp-out { display: flex; }
+  .dfeed__out .outrows { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .dfeed__out .outrow { flex: 1 0 auto; max-height: 132px; display: flex; flex-direction: column; justify-content: center; }
+  .dfeed__out .outrow.is-open { flex: none; max-height: none; }
+  .dfeed__out .outrow__row { padding: 8px 10px 4px; }
+  .dfeed__out .outrow:not(.is-open) .outrow__row::after { content: ''; position: absolute; inset: 0; } /* the whole row still opens it */
+  .dfeed__out .outrow__act, .dfeed__out .outrow__back { position: relative; right: auto; top: auto; align-self: flex-start; margin: -4px 0 -4px 121px; padding: 0 10px 0 0; } /* 121: under the name, past the faces */
+  .dfeed__out .outrow__back { min-height: 32px; margin-top: 0; }
+  .dfeed__out .outrow.is-open :is(.outrow__act, .outrow__back) { margin-left: 10px; } /* open: still the last line, under the details */
 }
 .dsp-out .outrow__faces .face { box-shadow: 0 0 0 2px #1a191e; }
 .cx-tonight .tonight { gap: 0; padding: 0 0 8px; }
