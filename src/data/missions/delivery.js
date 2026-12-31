@@ -135,7 +135,7 @@ export const DELIVERY = {
           success: 'The trike squeezes through a gap in the crowd. By the time the chef gets round, you\'re out of sight.', failure: 'The gap is narrower than it looked, and {op} skins an arm along the edge of a stall.', failureInjury: 'light',
           report: { success: '{op} got away from a chef who wanted the fish in the crate.', failure: '{op} skinned an arm on a stall getting away from a chef.' } },
         { id: 'abort', label: 'Abort: take him back to {ip} and let them argue', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1 },
-          success: 'You leave the chef and {ip} arguing across the fish balls. Both of them seem to be enjoying it.', failure: '', failureInjury: 'none',
+          success: 'You leave the chef and {ip} arguing over the crate. Both of them seem to be enjoying it.', failure: '', failureInjury: 'none',
           report: { success: 'The crew took the chef and the fish back to {ip}. Pay -100%.' } },
       ],
     },

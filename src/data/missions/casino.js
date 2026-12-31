@@ -158,7 +158,7 @@ export const CASINO = {
       choices: [
         { id: 'touch_one_ear', label: '{op} lets her know she\'s been spotted', kind: 'push', stat: 'social', difficulty: 12,
           success: '{op} catches her eye and taps one ear. She finishes her drink, picks up her coat and leaves.', failure: 'She smiles, taps her own ear and wins the next six hands.', failureInjury: 'none', failureCost: { payCut: 0.3 },
-          report: { success: '{op} frightened a cheat away from the table.', failure: 'A woman cheating at the same table won the next six hands. Pay -30%.' } },
+          report: { success: '{op} frightened a cheat away from the table.', failure: 'The crew got played by a cheat, who won six hands in a row at the casino table. Pay -30%.' } },
         { id: 'leave_a_note', label: '{op} tips off the pit boss without being seen', kind: 'adapt', stat: 'stealth', difficulty: 11,
           success: '{op} leaves a note under the pit boss\'s coffee. A new dealer takes over mid-hand, and the woman leaves soon after.', failure: 'The pit boss reads the note, then looks round the room for whoever left it.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} tipped off the pit boss about a crooked dealer.', failure: 'The pit boss started looking for whoever wrote the note. Heat +1.' } },

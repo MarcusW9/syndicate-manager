@@ -172,7 +172,7 @@ export const LEDGER = {
           success: 'He raises his offer on every landing. {op} doesn\'t turn round, and he gives up at the street door.', failure: 'He makes a call as you leave. On the next corner, somebody steps out and photographs you.', failureInjury: 'none', failureCost: { heat: 1 },
           report: { success: '{op} walked the ledger past a man who wanted to buy it.', failure: 'The man on the stairs had the crew photographed. Heat +1.' } },
         { id: 'ask_for_a_name', label: '{op} asks for his name, to pass on to Madam Rao', kind: 'adapt', stat: 'social', difficulty: 7,
-          success: 'He doesn\'t want Rao to find out. He puts the envelope back in his coat and stands aside.', failure: 'He only smiles and hands {op} a card. It gets him close enough for a good look at the ledger.', failureInjury: 'none', failureCost: { clientTrust: -5 },
+          success: 'He doesn\'t want Rao to find out. He puts the envelope back in his coat and stands aside.', failure: 'He only smiles and steps in close to hand {op} a card, taking a good look at the ledger as he does.', failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} frightened off a man who wanted to buy the ledger.', failure: 'The man on the stairs got a good look at the ledger. Trust -5.' } },
         { id: 'abort', label: 'Abort: put the ledger down and walk away', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You leave the ledger on the stairs. He has it under his coat before you reach the door.', failure: '', failureInjury: 'none',
