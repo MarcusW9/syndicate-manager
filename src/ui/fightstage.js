@@ -187,7 +187,7 @@ export function stageScript(prev, cue, { pace = 'watch', reduced = false, spent 
     if (!a || !['shield', 'patch', 'stabilise'].includes(a.kind) || typeof a.target !== 'string' || !units[a.target]) continue;
     push({ do: 'lean', id, toward: a.target, kind: a.kind === 'shield' ? 'shield' : 'heal', dur: ms(MS.lean) });
     leant = longer(leant, { d: ms(MS.lean), w: MS.lean });
-    if (a.kind === 'shield') { const took = foot(units[id].at, stays(id) ? units[id].at : units[a.target].at, MS.dome); push({ do: 'dome', id, to: a.target, dur: took.d }); domes = true; if (took.w > MS.dome || took.d > ms(MS.dome)) leant = longer(leant, took); }
+    if (a.kind === 'shield') { const took = foot(units[id].at, stays(id) ? units[id].at : units[a.target].at, MS.dome); push({ do: 'dome', id, to: a.target, dur: took.d }); domes = true; leant = longer(leant, { d: took.d > ms(MS.dome) ? took.d : 0, w: took.w > MS.dome ? took.w : 0 }); }
   }
   until(leant);
 
