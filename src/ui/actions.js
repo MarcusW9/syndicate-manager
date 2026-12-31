@@ -573,6 +573,7 @@ export function onClick(e) {
     case 'pull-post': return setState(pullOff(state, id));
     // Expeditions (core/expeditions.js, slice 2): planned on the side plan's home too.
     case 'exp-open': if (!V.sidePlan) remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: id, district: EXPEDITION_DISTRICTS[0], crew: [] }; break;
+    case 'exp-ship': remember(action, id); goHome('sidePlan'); V.sidePlan = { expGoal: 'cash', district: EXPEDITION_PLACES.luckyTide.district, place: 'luckyTide', crew: [] }; break; // from the message aboard (core/luckyTide.js shipAsks)
     case 'exp-district': if (V.sidePlan?.expGoal && (EXPEDITION_DISTRICTS.includes(id) || EXPEDITION_PLACES[id])) { V.sidePlan.place = EXPEDITION_PLACES[id] ? id : null; V.sidePlan.district = EXPEDITION_PLACES[id]?.district ?? id; } break;
     case 'exp-tide': if (V.sidePlan?.expGoal && TIDES[id]) V.sidePlan.tide = V.sidePlan.tide === id ? null : id; break; // aboard the Lucky Tide; the same one again leaves it to them
     case 'exp-add': if (V.sidePlan?.expGoal && !V.sidePlan.crew.includes(id) && V.sidePlan.crew.length < EXPEDITION.maxCrew) V.sidePlan.crew = [...V.sidePlan.crew, id]; break;

@@ -7,7 +7,7 @@
 //
 // Bays are `BAY` wide and decks `DECK` high; deck 0 is the holds, 3 the promenade. y is up when it is less. The ship leans, the sea doesn't.
 
-import { DECK_NAMES, SHIP_ROOMS } from '../data/luckyTide.js';
+import { DECK_NAMES, SHIP_MAIL, SHIP_ROOMS } from '../data/luckyTide.js';
 import { copyState } from './copy.js';
 import { hashRng } from './rng.js';
 
@@ -18,7 +18,7 @@ const NIGHTS = { 6: [1, 3, 5], 8: [2, 5, 7], 10: [3, 6, 9] };
 
 /** Does this journey run through the ship? */
 export const aboard = (e) => e?.place === 'luckyTide' && (e.fights?.length ?? 0) > 0;
-export const newShip = () => ({ found: {} }); // { 'bay,deck': 'journey|day' }: who saw it first, and when
+export const newShip = () => ({ found: {}, asked: null }); // found: { 'bay,deck': 'journey|day' }, who saw it first, and when; asked: the day somebody aboard asked for help
 export const foundOf = (state) => state.luckyTide?.found ?? {};
 /** Is there a deck here to have a room on? */
 export const inShip = (c, s) => (s === 0 ? c >= 1 && c < END : s < 3 ? c >= 0 && c < COLS : s === 3 && c >= SUPER[0] && c <= SUPER[1]);
@@ -131,6 +131,15 @@ export function pastOn(seed, way, day) {
     for (const s of st && !ahead ? [st.lo, st.lo + 1] : [Math.round(-heightAt(way.points, Math.min(c * BAY + 220, ahead ? stop.to + 10 : Infinity)) / DECK)]) if (inShip(c, s)) out.add(cell(c, s));
   }
   return [...out];
+}
+
+/** Once, when the ship can be reached (`open`: core/expeditions.js placeOpen): somebody aboard asks for help. A save that was already past the Silt's story gets it too. Mutates. */
+export function shipAsks(state, open) {
+  const ship = (state.luckyTide ??= newShip());
+  if (!open || ship.asked) return;
+  ship.asked = state.day;
+  if (Object.keys(ship.found).length) return; // they have been aboard already
+  state.inbox.unshift({ id: `ship-ask-${state.day}`, type: 'job', kind: 'ship', day: state.day, subject: SHIP_MAIL.subject, body: SHIP_MAIL.body, blocking: false, read: false });
 }
 
 /** The crossing they stand at tonight, for tomorrow: { day, options, chosen: id or null }, or null. */

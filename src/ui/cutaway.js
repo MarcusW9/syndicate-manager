@@ -18,7 +18,7 @@ import { neighbour as local } from '../core/ninesMood.js';
 import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { RoofFighter } from './roofrig.js';
-import { armed, calm, foeParts, person, rigged, CASUAL } from './streetStage.js';
+import { armed, bigFoe, calm, foeParts, person, rigged, CASUAL } from './streetStage.js';
 import { LYING, PUNCH, SOUND, playRounds } from './journeyFight.js';
 import { playSound } from './sound.js';
 import { state } from './view.js';
@@ -62,12 +62,12 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
   const crew = [...ops].sort((a, b) => hurt(a) - hurt(b)).map((o, i) => Object.assign(raise(o, ...armed(o), [-72, -104, -40][i], 1), { op: o, i, tired: hurt(o), limp: show ? 0 : hurt(o) }));
   const small = () => box.clientWidth < 600, big = !!waiting || !!show?.last; // big: the yard's fight, up to a dozen of them
   function addFoe(kind, n) { // the first of them are there already; the rest come running
-    const { who, held, art } = foeParts(kind, hash(`${e.id}|${n}`) % 997, n), tall = big && (kind === 'whiteFan' || kind === 'redPole'), taken = folk.filter((f) => f.foe && !f.out && !f.fled).map((f) => f.place0), place = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((k) => !taken.includes(k) && (!tall || k % 3 === 2)) ?? 0;
+    const { who, held, art } = foeParts(kind, hash(`${e.id}|${n}`) % 997, n), tall = big && bigFoe(kind), taken = folk.filter((f) => f.foe && !f.out && !f.fled).map((f) => f.place0), place = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((k) => !taken.includes(k) && (!tall || k % 3 === 2)) ?? 0;
     const deep = big ? [-40, -130, -220][place % 3] : [-60, -112, -34, -88][place % 4], from = S.spot(stop.to).x, first = small() ? 235 : 330;
     const mid = lead() + pan(true), slot = from + (big ? mid + (first - mid + place * (small() ? 28 : 44)) * (1 - deep / 620) : first + place * (small() ? 58 : 78)); // further back looks nearer the middle, so they stand wider
     const f = raise(who, held, art, deep, -1);
     if (big) f.box.style.zIndex = 150300 + f.deep; // three rows deep, the near ones in front
-    Object.assign(f, { foe: true, kind, place0: place, wx: meetK > 0.3 ? slot + 520 : slot, go: slot, ...(kind === 'whiteFan' || kind === 'redPole' ? { big: 1.2 } : {}) });
+    Object.assign(f, { foe: true, kind, place0: place, wx: meetK > 0.3 ? slot + 520 : slot, go: slot, ...(bigFoe(kind) ? { big: 1.2 } : {}) });
     folk.push(f); aim(f); return f;
   }
   /** Neighbours who have come down to the big fight, behind the runners. */

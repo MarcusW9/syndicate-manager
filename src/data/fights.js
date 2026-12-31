@@ -179,6 +179,11 @@ export const ENEMIES = {
   // The White Paper Fan (the Silver Fan Circle): stands in cover and calls; while the Fan stands, each collector's shot hits `rally.hit`
   // harder, and a call that gets through brings the next wave a round sooner (or, with none left, one more collector).
   whiteFan: { hp: 30, cover: 'full', deck: ['alarm', 'aim', 'alarm'], heavy: true, foeTags: ['boss'], rally: { kinds: ['collector'], hit: 3 }, callsIn: 'collector' },
+  // The wreckers (2026-12-31, drafts/PLAN-the-lucky-tide.md): a salvage crew who want to cut up the Lucky Tide, met nowhere else. First values
+  // (scripts/sim-lucky-tide.mjs). The cutters come in close with a plasma torch, behind a plate; the Shipbreaker is their boss.
+  wrecker: { hp: 20, cover: 'half', deck: ['aim', 'flank', 'aim'], fleeBelow: 0.4 },
+  cutter: { hp: 20, cover: 'half', deck: ['flank', 'aim', 'flank'], absorb: 1, fleeBelow: 0.4, foeTags: ['armoured'] },
+  breaker: { hp: 40, cover: 'half', deck: ['flank', 'aim', 'flank'], absorb: 1, heavy: true, bossExtra: { hp: 0, absorb: 1 }, foeTags: ['armoured', 'boss'] },
   // The police gun drone (owner: "give police their own version"): the gun drone in police colours, the police raids' boss.
   policeGunDrone: { hp: 30, cover: 'open', deck: ['aim', 'aim', 'aim'], absorb: 2, heavy: true, foeTags: ['synthetic', 'armoured', 'boss'] },
   // The Juggernaut (Veridian-Apex security, Glass Heights): the heavier one, `bossExtra` over the division's boss.
@@ -188,7 +193,7 @@ export const ENEMIES = {
 // does nothing to a body that has it. 'synthetic' is the first: machines, which the Cytotoxic Vector cannot touch. 'armoured' (2026-11-19):
 // a kind that starts behind a plate; drones count too (owner, 2026-11-19). No piece lists it as immune yet; the build read names it.
 // HP a shot of each kind takes (20 is the most any shot does).
-export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10, collector: 10, redPole: 20, whiteFan: 10, policeGunDrone: 20, juggernaut: 20 };
+export const ENEMY_HIT = { hired: 10, drone: 10, corp: 20, enforcer: 20, police: 10, secforce: 10, gunDrone: 20, houndDrone: 20, swarmDrone: 10, riotPolice: 10, policeDrone: 10, collector: 10, wrecker: 10, cutter: 20, breaker: 20, redPole: 20, whiteFan: 10, policeGunDrone: 20, juggernaut: 20 };
 // Who a site (a district id, data/incidents.js ZONES aside: names.js districts) sends, in rotation by slot.
 // Each body draws one entry. Glass Heights (2026-12-11, owner: "Do all four", the drone variety in the district's own mix): a quarter
 // corporate guards, the rest scouts, one in twelve a hound and one in twelve a gun platform; fewer guards pay for the heavy drones

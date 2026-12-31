@@ -48,7 +48,7 @@ import { makeItem, itemName } from './gear.js';
 import { typeAt } from './loot.js';
 import { generateRecruit, LEAD_DAYS } from './recruits.js';
 import { INTEL_DAYS, INTEL_BONUS } from './sidetasks.js';
-import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays } from './advlog.js';
+import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays, DISTRICT_LINES } from './advlog.js';
 import { copyState } from './copy.js';
 import { MOOD, GANG, FAVOUR, HELPERS, NINES_LINES } from '../data/ninesMood.js';
 import { TIDES } from '../data/luckyTide.js';
@@ -505,7 +505,8 @@ export function replayOf(events, runnerIds) {
 
 /** The big fight is about to start: the call. It never blocks (tickExpeditions fights it the next day if nobody answers). */
 function callIn(state, e, d, crew, fight) {
-  const text = line(state, e, d, crew, 'call')?.text ?? roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
+  const own = DISTRICT_LINES[linesOf(e)]?.call; // aboard the Lucky Tide it is always the wreckers on the open deck
+  const text = own ? roadLine(state, e, own, crew, fightsBehind(e)) : line(state, e, d, crew, 'call')?.text ?? roadLine(state, e, ROAD_LINES.meet[fight.force], crew, fightsBehind(e));
   if (e.place === 'nines') e.feels = lastWord(state); // as the page said last night, and held until it is fought
   const with2 = e.feels === 'side' ? ` ${fillLine(NINES_LINES.helpers, { who: helpersFor(state.seed, e).map((o) => `the ${o.handle.toLowerCase()}`).join(' and ').replace(/^t/, 'T') })}` : e.feels === 'against' ? ` ${NINES_LINES.against} That brings one more enemy to this fight.` : '';
   write(e, { day: d, tone: 'bad', text: text + with2 });

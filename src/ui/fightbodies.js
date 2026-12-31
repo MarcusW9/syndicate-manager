@@ -9,7 +9,7 @@
 import { figure } from './figure.js';
 import { gearArt } from './art.js';
 import { Fighter } from './fightrig.js';
-import { WEAR, SMG, SHIELD, MACHINE, bareMachine } from './fightwear.js';
+import { WEAR, SMG, GUNS, SHIELD, MACHINE, bareMachine } from './fightwear.js';
 import { kitOf, lookOf, slungArt, DECK_HELD, KIT_HELD, DRONE, STREET_PIECE } from './fightkit.js';
 import { createActs, KNEE, DUCK } from './fightacts.js';
 import { FEET, TILT } from './tilt.js';
@@ -103,7 +103,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       const wear = WEAR[kind], kit = who ? kitOf(who) : null, w = kit?.weapon, piece = !!who && !w, person = who ?? { id: art, name: `${kind} ${id.slice(2)}`, age: 30, traits: [], stats: {}, gear: {}, role: 'combat', ...(kind === 'passer' ? {} : { wear: wear ?? WEAR.hired }) };
       const own = who ? w && gearArt(w, { carrier: who, bare: true, detail: false }) : kind === 'drone' ? gearArt({ type: 'assault' }, { bare: true, detail: false }) : null;
       const hold = w?.type === 'bow' || w?.type === 'pistol' ? w.type : 'long', fig = figure(person, { id: `fb${n}-${Math.round(time * 1000)}`, build: 'sd', style: 'cool', kit: wear?.armour ? 'armour' : 'street' }).replace('<svg ', '<svg x="-60" y="-200" width="120" height="210" ');
-      const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : piece ? STREET_PIECE : SMG, own ? hold : piece ? 'pistol' : 'long');
+      const f = u.f = new Fighter(w?.type === 'nunchaku' ? 'nun' : 'gun', body, paint(fig), own ? paint(inner(own)) : piece ? STREET_PIECE : GUNS[kind] ?? SMG, own ? hold : piece ? 'pistol' : 'long');
       u.w = w?.type ?? (piece ? 'pistol' : 'smg'); if (kit) dress(u, kit, own, who); f.face = u.face; f.phase = n; f.idle = (o, t) => idle(u, o, t);
       u.bare = kind === 'passer'; if (u.bare) f.w.gun.style.display = 'none'; // staff, a passer-by: nothing in their hands
       if (wear?.shield) f.j.root.g.append(el('g', '', SHIELD));

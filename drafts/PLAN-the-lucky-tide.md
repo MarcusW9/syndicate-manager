@@ -1,6 +1,6 @@
 # Plan: the Lucky Tide
 
-2026-12-30. The owner liked the mockup (`docs/mockups/2026-12-30-lucky-tide/`), asked for a cyberpunk look, and agreed the rest. **Being built on `claude/lucky-tide-deck`, not merged** (owner, 2026-12-30: straight to the ship, option B). Part 1, the journey aboard, is done: step 2 below, with stand-in wreckers and a stand-in map for the big fight. Part 2 is the wreckers and the open deck (step 1), part 3 the people aboard (step 3).
+2026-12-30. The owner liked the mockup (`docs/mockups/2026-12-30-lucky-tide/`), asked for a cyberpunk look, and agreed the rest. **Being built on `claude/lucky-tide-deck`, not merged** (owner, 2026-12-30: straight to the ship, option B). Part 1, the journey aboard, is done: step 2 below. Part 2, the wreckers and the open deck (step 1), is done (2026-12-31), with a message from somebody aboard when the ship opens. Next is part 3, the people aboard (step 3).
 
 **The idea:** a second place a journey can go, after the Nines. A ferry the 1994 Great Signal 10 threw onto the mud, with people living in it. The Nines is the same block every time you hear of it and a new way through each trip. The Lucky Tide is one ship you slowly get to know, and the water decides how you get in.
 

@@ -19,6 +19,7 @@ import { buildShapes } from './hallBuild.js';
 import { placeSite } from './places.js';
 import { ROOFTOPS } from './rooftops.js';
 import { NINES_YARD } from './nines.js';
+import { TIDE_DECK } from './tideDeck.js';
 
 const CONTAINER_TONES = ['#1b2433', '#2a1d26', '#1d2a24', '#2b2618'];
 const STALL_TONES = ['#ff3d5f', '#3de8d8', '#f2d541', '#b48cff'];
@@ -1655,6 +1656,7 @@ export function pickSite(district, jobId = '', templateId = null, build = null, 
     return { ...hall, ...(way && hall.ways?.[way.id]), shapes: [...hall.shapes, ...parts, ...buildShapes(build)] };
   }
   if (String(templateId).startsWith('exp:') && String(templateId).endsWith(':nines')) return NINES_YARD; // a journey's big fight in the Nines (core/expeditions.js)
+  if (String(templateId).startsWith('exp:') && String(templateId).endsWith(':luckyTide')) return TIDE_DECK; // and aboard the Lucky Tide
   if (placeKind != null) return placeSite(placeKind, jobId, district);
   const roof = ROOFTOPS.find((p) => p.jobs.includes(templateId)), plot = roof ?? PLOTS[district];
   if (!plot || (plot.since ?? 1) > batchOf(jobId)) return SITES[district] ?? SITES.generic;

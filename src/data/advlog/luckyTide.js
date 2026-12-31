@@ -48,4 +48,13 @@ export default {
     'We tracked mud into the pump room and it clogged a filter, so {who} paid for a new one.',
     'A plank gave way under {who} on the promenade. It was only a short drop, but it left a scrape from ankle to knee.',
   ],
+
+  // The big fight about to start, on the open deck: said instead of the goal's own call (core/expeditions.js callIn).
+  call: [
+    'We came up the last stairs and found the wreckers waiting for us on the open deck. Their boss was standing behind them in a steel helmet with two bright lamps on it.',
+    'The wreckers had already started cutting up the deck when we got there. They put down what they were doing and came for us with the same tools.',
+    'We tried to cross the open deck quietly, but one of the wreckers saw {who} and banged on the rail until the rest of them climbed up from their barge.',
+    'The wreckers told us to go home, because the ship would be scrap by the end of the month. {who} told them that hundreds of people live here, and then they came at us.',
+    'We asked the wreckers to leave the ship alone. Their boss laughed, pulled a helmet on and told the others to throw us over the side.',
+  ],
 };

@@ -22,6 +22,7 @@ Then add a row to the top of the table below and commit the folder with the chan
 
 | Date | Version | Commit | What's new on screen | Folder |
 | --- | --- | --- | --- | --- |
+| 2026-12-31 | The wreckers and the open deck aboard the Lucky Tide | (this change) | At 390×844 (`-phone`), 844×390 (`-side`) and 1280×800 (`-wide`), from `node scripts/capture-tide-deck.mjs <dir>`: the message that asks for help and the plan its button opens, the big fight on the deck's own map with the wreckers, a cutter and the Shipbreaker, and the same fight left to the crew, seen from the side. | [2026-12-31-lucky-tide-deck](2026-12-31-lucky-tide-deck/) |
 | 2026-12-31 | Explore the Nines, closer in | (this change) | The picture from the air moved in, so the block runs off the edges | `2026-12-31-explore-the-nines-closer/` |
 | 2026-12-31 | Explore the Nines, as a picture | (this change) | The same screens as the set below, once the writing had made way for a picture of the block | `2026-12-31-explore-the-nines-picture/` |
 | 2026-12-31 | Explore the Nines | (this change) | Only the Nines' screens, at 390×844 (`-phone`) and 844×390 (`-side`), from `node scripts/capture-nines-run.mjs <dir>`: nobody there (`60`), picking who goes (`61`, `61b`), the card and the run nine days in (`62`, `63`, `63b`), home again (`66`), Auntie Fung's message (`65`), Today (`67`) and a journey's plan (`64`) | `2026-12-31-explore-the-nines/` |

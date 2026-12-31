@@ -451,6 +451,34 @@ const collector = {
   head: (f, c, id, g) => `<path d="M${32 + g.w + 0.4} 28 q1.4 1.4 0.2 3.4" stroke="#14161b" stroke-width="1" fill="none"/>${glow(`M${32 + g.w + 0.9} 29.2 v0.4`, c.light, 0.5)}`,
 };
 
+// --- The wreckers (2026-12-31), the Lucky Tide's own enemies: a hard hat with a lamp and a respirator over orange overalls with bright braces; a
+// cutter's face is behind a welding mask; the Shipbreaker is their boss, in a helmet of ship's steel with two lamps and a grille to breathe through.
+const ORANGE = '#c2561c', HIDE = '#4a3428', HULL = '#8a3324';
+const braces = (col) => `<path d="M21 48.6 L25 47.6 L26.4 64 H22 Z M39 47.6 L43 48.6 L42 64 H37.6 Z" fill="${col}"/>`;
+const wrecker = {
+  face: (f) => ({ ...plain(f), mask: null, splitDye: null, glasses: false, facialHair: null }), hairClip: 'M0 19 H64 V64 H0 Z',
+  body: (f, c, id) => `${torso(ORANGE, c, id)}${braces('#e8ff6a')}<path d="M14 58 H50 V61 H14 Z" fill="#e8ff6a" opacity="0.9"/>`,
+  collar: (f, c) => `<path d="M25.6 44.4 L31.4 50 L29 53 L23 47.4 Z" fill="${mix(ORANGE, SHADOW, 0.3)}"/><path d="M38.4 44.4 L32.6 50 L35 53 L41 47.4 Z" fill="${lit(ORANGE, c, 0.3)}"/>`,
+  head: (f, c, id, g) => { const L = 32 - g.w, R = 32 + g.w; return `<path d="M${L + 1} 34 Q32 31 ${R - 1} 34 L${R - 2} ${g.chin - 1} Q32 ${g.chin + 3} ${L + 2} ${g.chin - 1} Z" fill="#2b2f38"/><path d="M32 32.4 Q${R - 4} 32.6 ${R - 1} 34 L${R - 2} ${g.chin - 1} Q${R - 5} ${g.chin + 1} 32 ${g.chin + 1.4} Z" fill="${lit('#2b2f38', c, 0.3)}"/>
+    ${[L + 2.6, R - 2.6].map((x) => `<circle cx="${x}" cy="38" r="2.9" fill="#59616f"/><circle cx="${x}" cy="38" r="1.5" fill="#ff8a4a"/>`).join('')}
+    <path d="M${L - 2} 19.6 C${L - 2} 8 ${L + 4} 5 32 5 C${R - 4} 5 ${R + 2} 8 ${R + 2} 19.6 Z" fill="#ffc53d"/><path d="M32 5 C${R - 4} 5 ${R + 2} 8 ${R + 2} 19.6 H34 Z" fill="${lit('#ffc53d', c, 0.4)}"/><path d="M29.6 5 H34.4 V18 H29.6 Z" fill="#e0a42a"/>
+    <path d="M${L - 4} 18.6 Q32 15.4 ${R + 4} 18.6 L${R + 3.4} 21 Q32 18.4 ${L - 3.4} 21 Z" fill="#c98a1e"/><rect x="28.6" y="9.6" width="6.8" height="5" fill="#1c2028"/><circle cx="32" cy="12.1" r="2" fill="#fffbe0"/><circle cx="32" cy="12.1" r="4.4" fill="#ffe08a" opacity="0.28"/>`; },
+};
+const cutter = {
+  face: (f) => ({ ...plain(f), mask: null, glasses: false, visor: false, chrome: 'none', halfFace: false, splitDye: null, facialHair: null, earring: false, hair: 'bald' }),
+  body: (f, c, id) => `${torso(HIDE, c, id)}<path d="M23 47 H41 L43 64 H21 Z" fill="#6b4632"/><path d="M32 47 H41 L43 64 H32 Z" fill="${lit('#6b4632', c, 0.25)}"/><path d="M23.4 50 H40.8 M22.4 57 H42" stroke="#b8794a" stroke-width="0.5" stroke-dasharray="1.2 0.8"/>`,
+  collar: () => '<path d="M25 44 H39 L40 48.6 Q32 51 24 48.6 Z" fill="#211a16"/>',
+  head: (f, c, id, g) => { const L = 32 - g.w - 1.6, R = 32 + g.w + 1.6, y = g.chin; return `<path d="M${L - 1} 26 C${L - 1} 9 ${L + 4} 6 32 6 C${R - 4} 6 ${R + 1} 9 ${R + 1} 26 Z" fill="#5a3a2a"/><path d="M${L} 17 Q32 13 ${R} 17 L${R - 0.6} 33 L${R - 5} ${y + 2} Q32 ${y + 4.6} ${L + 5} ${y + 2} L${L + 0.6} 33 Z" fill="#8a5238"/><path d="M32 15 Q${R - 4} 15.4 ${R} 17 L${R - 0.6} 33 L${R - 5} ${y + 2} Q${R - 8} ${y + 3.6} 32 ${y + 3.4} Z" fill="${lit('#8a5238', c, 0.35)}"/>
+    <rect x="${L + 3}" y="23" width="${R - L - 6}" height="8" rx="0.8" fill="#06110c"/>${glow(`M${L + 5} 27 H${R - 5}`, '#7dffb0', 1.1)}<path d="M${L + 6} 38 H${R - 6} M${L + 7} 40.6 H${R - 7}" stroke="#4a2a1c" stroke-width="0.8"/>${[L + 0.6, R - 0.6].map((x) => `<circle cx="${x}" cy="22" r="2" fill="#c9a45e"/>`).join('')}`; },
+};
+const breaker = {
+  face: (f) => ({ ...plain(f), mask: null, glasses: false, visor: false, chrome: 'none', halfFace: false, splitDye: null, facialHair: null, earring: false, hair: 'bald' }),
+  body: (f, c, id) => `${torso(HULL, c, id)}<path d="M4 64 C5 51 13 45.6 23 46 L21 64 Z" fill="#b8492f"/><path d="M60 64 C59 51 51 45.6 41 46 L43 64 Z" fill="${lit('#b8492f', c, 0.35)}"/><path d="M21 56 H43 V61 H21 Z" fill="#ffc53d"/><path d="M22 56h4l-3 5h-2v-2ZM29 56h4l-3 5h-4ZM36 56h4l-3 5h-4Z" fill="#1a1412"/><path d="M8 54 L20 49 M56 54 L44 49" stroke="#ff8a5a" stroke-width="0.6"/>`,
+  collar: () => '<path d="M23 43 H41 L43 49 Q32 53 21 49 Z" fill="#2b2f38"/><path d="M24 46.4 Q32 49.4 40 46.4" stroke="#59616f" stroke-width="0.8" fill="none"/>',
+  head: (f, c, id, g) => { const L = 32 - g.w - 2.4, R = 32 + g.w + 2.4, y = g.chin; return `<path d="M${L} ${y - 2} C${L - 2} 12 ${L + 4} 7 32 7 C${R - 4} 7 ${R + 2} 12 ${R} ${y - 2} L${R - 5} ${y + 4} H${L + 5} Z" fill="#7a2e20"/><path d="M32 7 C${R - 4} 7 ${R + 2} 12 ${R} ${y - 2} L${R - 5} ${y + 4} H32 Z" fill="${lit('#7a2e20', c, 0.32)}"/><path d="M30.6 7 H33.4 V22 H30.6 Z" fill="#b8492f"/>
+    <path d="M${L + 2} 24 L${R - 2} 24 L${R - 4} 32 H${L + 4} Z" fill="#0c0706"/>${glow(`M${L + 5} 28 H${R - 5}`, '#ff6a3d', 1.3)}<path d="M${L + 6} 34.6 H${R - 6} L${R - 8} ${y + 2} H${L + 8} Z" fill="#2b2f38"/>${[-4, -1.4, 1.4, 4].map((x) => `<path d="M${32 + x} 36 V${y + 0.6}" stroke="#8a94a6" stroke-width="0.9"/>`).join('')}
+    ${[L + 3.4, R - 3.4].map((x) => `<rect x="${x - 3}" y="6" width="6" height="6.4" rx="0.8" fill="#2b2f38"/><circle cx="${x}" cy="9.2" r="2.3" fill="#fff6cf"/><circle cx="${x}" cy="9.2" r="5.4" fill="#ffe08a" opacity="0.28"/>`).join('')}`; },
+};
 
 /** The outfit a human enemy of this kind wears, or null (a kind with no uniform keeps the plain portrait). */
 export function foeOutfit(kind, id) {
@@ -461,13 +489,16 @@ export function foeOutfit(kind, id) {
     case 'corp': return corp;
     case 'enforcer': return enforcer;
     case 'collector': return collector;
+    case 'wrecker': return wrecker;
+    case 'cutter': return cutter;
+    case 'breaker': return breaker;
     case 'redPole': return redPole;
     case 'whiteFan': return whiteFan;
     case 'hired': return hired(hash(`${id}|outfit`));
     default: return null;
   }
 }
-export const UNIFORMED = ['police', 'riotPolice', 'secforce', 'corp', 'enforcer', 'hired', 'collector', 'redPole', 'whiteFan'];
+export const UNIFORMED = ['police', 'riotPolice', 'secforce', 'corp', 'enforcer', 'hired', 'collector', 'wrecker', 'cutter', 'breaker', 'redPole', 'whiteFan'];
 
 /** A human enemy's portrait in their side's uniform (the crew's face, ui/art.js portrait, under it). */
 export function foePortrait(id, kind, { name, age, size }) {
