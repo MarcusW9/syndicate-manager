@@ -4,6 +4,8 @@ import { keyBtn } from './keybtn.js';
 import { contractsOf, helpers, HELP, CONTRACT } from '../core/contracts.js';
 import { edgeOf, expeditionById, feelsAt, fightRead, nextFight } from '../core/expeditions.js';
 import { inMaze } from '../core/ninesMaze.js';
+import { aboard } from '../core/luckyTide.js';
+import { SHIP_MAIL } from '../data/luckyTide.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
@@ -101,6 +103,7 @@ export function renderMessage(m) {
   const waits = needsAnswer(state, m);
   const key = (attrs, label) => keyBtn(label, attrs, { cls: 'reader__key' });
   const jobLink = waits ? '' : isScouting(m) ? scoutLink(m, key)
+    : m.kind === 'ship' ? key('data-action="exp-ship"', SHIP_MAIL.button)
     : m.kind === 'nines' ? key(`data-action="goto" data-id="jobs:${esc(m.payload.tab)}"`, 'Pick who goes')
     : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
     : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
@@ -648,7 +651,7 @@ function renderExpeditionCall(m) {
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
   return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length}${feelsAt(state, e, fight) === 'side' ? ' of yours and 2 neighbours' : ''} against ${m.payload.enemies} · ${riskWord(risk)} risk`,
     when: 'Until you carry on',
-    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) ? 'They fight on steady orders, and you see it from the side.' : undefined),
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) || aboard(e) ? 'They fight on steady orders, and you see it from the side.' : undefined),
     foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they go home without it and lose up to half of the ${carry} they are carrying.` : ' If they are driven off, they go home without it.'}` });
 }
 

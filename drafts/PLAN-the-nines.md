@@ -8,7 +8,7 @@
 
 - **The Nines** (九座, nine towers; Cantonese check pending) is a walled block in Old Town: nine tenements that grew into one another until nobody could say where one stopped. It grew round **Tenement Block 9**, whose iron stairwell is already a landmark.
 - The Brass Anchor Society runs Old Town and calls it theirs. The Silver Fan Circle lends inside it, so its collectors wait on the stairs. That is the trouble; the Anchors never raid.
-- It is Old Town's own thing. The Hulk, a ship in the Silt, is a small place for later and not part of this plan.
+- It is Old Town's own thing. The ship in the Silt, once called the Hulk here, has its own plan: the Lucky Tide (`PLAN-the-lucky-tide.md`).
 
 ## The steps
 

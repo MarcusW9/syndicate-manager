@@ -154,3 +154,7 @@ As above, with these differences:
 1. **Do all four outcomes leave unfinished business, or only the clashes?** Recommended: all four. Clashes alone come to about one a year. Off-screen talk adds more either way.
 2. **Slice 1 on its own first?** Recommended: yes.
 3. **Now, or after the playtest?** Contested jobs and ties are both waiting for it. Recommended: slice 1 can go now, since it adds little; slice 2 waits for the fight look to finish, because both change the same drawing code.
+
+### Slice 3, abilities for both sides (built 2026-12-31, save v161)
+
+Four abilities work on a roof, each once a fight: Counter, Pinning Shot, Knocked Back (with a shotgun) and Ice Rounds (only the freeze is once). No fire or poison. Rivals have at most one, by their stats, weapon and rating (`rivalAbility`); we know it once they are scouted or have used it on us, the odds count it either way, and they keep it if they sign after using it. An ordinary answer up close is now "Hits back". `scripts/sim-roof-abilities.mjs` says what each is worth: 9 to 18 points of winning chance.

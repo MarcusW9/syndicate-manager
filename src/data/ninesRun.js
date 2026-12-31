@@ -19,9 +19,9 @@ export const RUN = {
 
 /** When they turn back by themselves. The first is what a new run starts with. */
 export const BACKS = {
-  hurt: { name: 'When someone is hurt', what: 'They keep everything.' },
-  full: { name: 'When their bags are full', what: 'They can be driven out and lose half.' },
-  call: { name: 'When you call them', what: 'They can be driven out and lose half.' },
+  hurt: { name: 'When someone is hurt', what: 'The safest choice.' },
+  full: { name: 'When their bags are full', what: 'If someone is hurt twice, they lose half their finds.' },
+  call: { name: 'When you call them', what: 'If someone is hurt twice, they lose half their finds.' },
 };
 
 /**
@@ -31,39 +31,39 @@ export const BACKS = {
 export const ZONES = [
   { from: 1, id: 'market', name: 'the market', difficulty: 5, hurt: 1, worth: [30, 90], things: ['a tin of good tea', 'a brass scale', 'a crate of dried scallops', 'a box of old coins', 'a pair of jade bangles', 'a carton of cigarettes'],
     good: [
-      '{who} carried crates for the noodle kitchen all morning, and the cook paid them out of the till.',
-      'A stallholder was closing down for good. {who} got the last of the shelves for a song.',
-      '{who} found the back way behind the roast shop, where people leave what they can’t carry.',
-      'Two neighbours fell out over a water pipe. {who} got them to split the bill, and both of them were grateful.',
+      '{who} carried crates for the noodle kitchen all morning, and the cook showed them the back room.',
+      'A stallholder was closing down for good, and let {who} take whatever was left.',
+      '{who} found the yard behind the roast shop, where people leave what they can’t carry.',
+      '{who} settled a row over a leaking pipe, and was given the run of a storeroom.',
     ] },
   { from: 4, id: 'works', name: 'the workshops', difficulty: 6, hurt: 1, worth: [50, 120], things: ['a reel of copper wire', 'a box of watch parts', 'a set of dentist’s tools', 'a case of printer’s ink', 'a bag of servo motors', 'a crate of tin robots'],
     good: [
-      '{who} held the lamp while the metal shop finished a rush order, and got a share of the pay.',
+      '{who} held the lamp while the metal shop finished a rush order, then went through the scrap.',
       'The print shop had bolted its door against the collectors. {who} saw them off, and the printer opened a drawer.',
-      '{who} got a stuck lift moving again. Four workshops had been waiting on it, and all four paid.',
+      '{who} got a stuck lift moving again, and was welcome in every workshop it stops at.',
       'Behind a false wall in the toy factory, {who} found shelves nobody had touched in years.',
     ] },
-  { from: 8, id: 'flats', name: 'the flats', difficulty: 7, hurt: 2, worth: [70, 170], things: ['a wedding chain', 'a camera with no serial number', 'a mahjong set in bone', 'a painted screen', 'a radio that picks up Harbour Security', 'a jar of old banknotes'],
+  { from: 8, id: 'flats', name: 'the flats', difficulty: 7, hurt: 2, worth: [70, 170], things: ['a wedding chain', 'a camera with no serial number', 'a bone mahjong set', 'a painted screen', 'a radio that picks up the Harbour Police', 'a jar of old banknotes'],
     good: [
-      '{who} sat up all night with somebody’s grandmother. In the morning the family brought out a box.',
-      'The Silver Fan had been keeping its takings under a stairwell on the seventh floor. {who} moved them.',
-      '{who} won three hands of mahjong and had the sense to lose the fourth.',
-      'A flat had stood empty since the fire. {who} went in through the ceiling.',
+      '{who} sat up all night with somebody’s grandmother, who remembered where things were hidden.',
+      '{who} emptied a Silver Fan hiding place under a stairwell on the seventh floor.',
+      '{who} lost at mahjong on purpose, and the winner told them where to look.',
+      '{who} went in through the ceiling of a flat that had stood empty since a fire.',
     ] },
-  { from: 13, id: 'cellars', name: 'the cellars', difficulty: 8, hurt: 3, worth: [90, 220], things: ['a rack of memory cores', 'a sealed case of medicine', 'a gold tooth mould', 'a crate marked for Glass Heights', 'a smuggler’s ledger', 'a tank of live grouper'],
+  { from: 13, id: 'cellars', name: 'the cellars', difficulty: 8, hurt: 3, worth: [90, 220], things: ['a rack of memory cores', 'a sealed case of medicine', 'a mould for gold teeth', 'a crate marked for Glass Heights', 'a smuggler’s ledger', 'a tank of live grouper'],
     good: [
-      '{who} followed the cables down to a room that is on nobody’s plan, and came back up with full pockets.',
-      'The boxing gym runs a book on Thursdays. {who} knew which fighter had a bad knee.',
-      'Smugglers had left a crate behind the water tanks. {who} waited until the tide of people turned, and took it.',
-      '{who} found where the old block ends and an older one begins, with doors still locked.',
+      '{who} followed the cables down to a room that is on nobody’s plan.',
+      '{who} strapped up a fighter’s bad knee, and the boxing gym opened an old locker.',
+      '{who} slipped behind the water tanks, where smugglers leave things, and got out before anyone came.',
+      '{who} found a cellar older than the rest of the block, and got one of its locked doors open.',
     ] },
 ];
 
 export const RUN_LINES = {
   bad: [
-    'The lights went out on six floors, and {who} spent the whole day looking for the way back up.',
+    'The lights went out on six floors, and {who} spent the whole day looking for the way back.',
     '{who} took the wrong side in an argument about laundry. The whole floor stopped talking to them.',
-    'Collectors had the stairs, so {who} waited in a cupboard until they left. That took all day.',
+    'Silver Fan collectors were on the stairs, so {who} hid in a cupboard all day.',
     'Every door {who} tried had been bricked up from the other side.',
   ],
   hurt: [
@@ -72,16 +72,16 @@ export const RUN_LINES = {
     'A rotten step gave way under {who}.',
   ],
   out: [
-    'Collectors caught them on a landing with {who} already hurt. They ran for it and left bags behind.',
-    '{who} went down on the stairs a second time. The others carried them out and dropped what they couldn’t hold.',
+    '{who} was already hurt when collectors blocked the landing. Getting out meant leaving bags behind.',
+    '{who} was hurt again on the stairs and only just made it out. Some of the bags didn’t.',
   ],
-  gear: ['The locksmith thanked {who} with something kept under the floorboards: {item}.', 'Taped to the back of a cupboard, {who} found {item}.'],
-  word: ['{who} heard something useful through a thin wall.', 'An old man told {who} more than he meant to.'],
-  lead: ['Somebody young has been following {who} for two days, and wants to know if the tong is hiring.', '{who} met a kid who knows every stair in the block and is tired of living there.'],
+  gear: ['The locksmith thanked {who} with something kept under the floorboards: {item}.', '{who} found {item} hidden behind a cupboard.'],
+  word: ['{who} heard something useful through a thin wall.', 'An old man told {who} a secret he had meant to keep.'],
+  lead: ['{who} has been followed for two days by a rookie who wants to know if the tong is hiring.', '{who} met a rookie who knows every stair in the block and wants to join the tong.'],
 };
 
 /** Auntie Fung's one message. */
 export const RUN_MAIL = {
-  subject: 'Auntie Fung: nobody has seen all of the Nines',
-  body: 'People have been hiding things in the Nines for sixty years, Auntie Fung says, and nobody has seen all of it. Send up to three runners in and they’ll bring out what they find. She’d send a veteran with someone who is still learning.',
+  subject: 'Auntie Fung: send runners into the Nines',
+  body: 'The Nines is nine Old Town tenements grown into one, and Auntie Fung says people have been hiding things there for years. Send up to three runners in to bring out what they find. A rookie can learn faster in there beside a veteran.',
 };

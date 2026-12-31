@@ -2,10 +2,11 @@
 // it was a journey's own from 2026-12-25). The pictures (`far-`, `floor-`, `street-` and `front-<district>-*` in ui/art/journey/) go by at
 // their own speeds, moved and never repainted; the people are the rooftop duel's bodies (ui/roofrig.js). What happens on it is each screen's.
 import { weaponItemOf } from '../core/battle.js';
+import { ENEMIES } from '../data/fights.js';
 import { figure } from './figure.js';
 import { wornOf } from './fightkit.js';
 import { gearArt } from './art.js';
-import { WEAR, MACHINE, bareMachine } from './fightwear.js';
+import { WEAR, GUNS, MACHINE, bareMachine } from './fightwear.js';
 import { foeFace } from './fightsides.js';
 import { RoofFighter, HOLDS } from './roofrig.js';
 import { heldArt } from './roofduel.js';
@@ -34,11 +35,14 @@ export const crewStrip = (ops) => `<div class="jny__crew">${ops.map((o) => `<but
 // The Silver Fan's collectors (WORLD.md: charcoal suits): the suit of the fights' uniforms, darker.
 const wearOf = (kind) => (kind === 'collector' ? { ...WEAR.corp, light: '#c9d3e6', clothes: { ...WEAR.corp.clothes, jacket: '#2b2f39', pants: '#1f222a' } } : WEAR[kind] ?? WEAR.hired);
 
+/** A boss on foot stands a head over the rest. */
+export const bigFoe = (kind) => !!ENEMIES[kind]?.foeTags?.includes('boss') && !MACHINE[kind];
 /** One of the other side on foot, as `body` takes them: { who, held, art }. */
 export function foeParts(kind, seed, n) {
-  const held = kind === 'enforcer' ? 'shotgun' : kind === 'secforce' || kind === 'drone' ? 'assault' : 'pistol';
+  const own = GUNS[kind]; // the wreckers' tools, held as a shotgun is
+  const held = own || kind === 'enforcer' ? 'shotgun' : kind === 'secforce' || kind === 'drone' ? 'assault' : 'pistol';
   const who = person(`foe-${seed}-${n}`, `${kind} ${n}`, wearOf(kind));
-  return { who, held, art: inner(gearArt({ type: held, tier: 'standard' }, { carrier: who, bare: true, detail: false }) ?? '<svg></svg>') };
+  return { who, held, art: own ?? inner(gearArt({ type: held, tier: 'standard' }, { carrier: who, bare: true, detail: false }) ?? '<svg></svg>') };
 }
 
 class Walker extends RoofFighter { get y() { return this.z * 46; } get s() { return 0.94 + this.z * 0.1; } }
@@ -87,7 +91,7 @@ export function streetStage({ district, sections, light, close, skip = null, gon
     }
     const { who, held, art } = foeParts(kind, seed, n);
     const f = S.body(who, held, art, z, x, -1);
-    if (kind === 'redPole' || kind === 'whiteFan') Object.defineProperty(f, 's', { get() { return (0.94 + this.z * 0.1) * 1.2; } });
+    if (bigFoe(kind)) Object.defineProperty(f, 's', { get() { return (0.94 + this.z * 0.1) * 1.2; } });
     return f;
   };
   S.say = (t, c) => { word.textContent = t; word.style.color = c; word.classList.remove('is-on'); void word.offsetWidth; word.classList.add('is-on'); };

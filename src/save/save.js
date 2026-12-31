@@ -46,6 +46,7 @@ import { chooseStars } from '../core/stars.js';
 import { rankFor } from '../core/rank.js';
 import { hashRng } from '../core/rng.js';
 import { newNines } from '../core/nines.js';
+import { newShip } from '../core/luckyTide.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf, maxHp } from '../core/fight.js';
@@ -1749,9 +1750,15 @@ function migrate(state) {
     state.version = 159;
   }
   if (state.version === 159) {
-    // v160 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
-    if (state.feuds) state.feuds.shown ??= {};
+    // v160 (2026-12-30; DESIGN.md "The Lucky Tide"): which of the ship's rooms have been seen (`luckyTide.found`). Nobody has been aboard yet. A journey
+    // there may hold `tide` ('low' | 'high') and always `turns`; one already out is somewhere else.
+    state.luckyTide ??= newShip();
     state.version = 160;
+  }
+  if (state.version === 160) {
+    // v161 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
+    if (state.feuds) state.feuds.shown ??= {};
+    state.version = 161;
   }
   repairCrewsOut(state);
   return state;

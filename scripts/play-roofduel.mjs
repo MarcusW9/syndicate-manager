@@ -5,6 +5,7 @@
 //     [--scale 1 (pixels to a point)] [--slow 1 (CPU slowdown; frames a second are printed)] [--at 3 (how many at once)] [--call go|go:press|go:wait] [--reduced]
 //     [--can counter,pinningShot,knockedBack,iceRounds (ours have these)] [--seed 3 (another fight)] [--look blink|spin|under (who does the Counter)]
 //     [--seek answer|pin|knock|freeze|counter (the first game from --seed on where the fight has that in it)] [--by us|them (who does it)]
+//     [--skip (skips just after the --seek moment; nobody may be left pale, frozen, hidden or in the air)]
 //     [--tech (a tech of ours with a cyberdeck and an implant, against a tech where one carries that weapon)]
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -14,7 +15,7 @@ import { join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args.splice(i, 2)[1] : null; };
-const techs = args.includes('--tech'), reduced = args.includes('--reduced'), scale = Number(flag('scale') ?? 1);
+const techs = args.includes('--tech'), skip = args.includes('--skip'), reduced = args.includes('--reduced'), scale = Number(flag('scale') ?? 1);
 const shots = flag('shots') ?? join(tmpdir(), 'roofduel'), every = Number(flag('every') ?? 0), slow = Number(flag('slow') ?? 1), at = Number(flag('at') ?? 3), call = flag('call') ?? 'go', can = (flag('can') ?? '').split(',').filter(Boolean), look = flag('look'), seek = flag('seek'), by = flag('by') ?? 'us', seedArg = Number(flag('seed') ?? 3);
 const sizes = (flag('size') ?? '390x844').split(',').map((z) => z.split('x').map(Number));
 const heldArg = flag('held') ?? 'nunchaku:shotgun';
@@ -73,16 +74,18 @@ const play = async ([ours, theirs], [width, height]) => {
   const answer = page.locator(`[data-action="decide"][data-option="${call}"]`).first(); await page.locator('.chc__row', { has: answer }).locator('button').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); if (!(await answer.isVisible())) await page.locator('.chc__row', { has: answer }).locator('button').first().click(); await answer.evaluate((e) => e.scrollIntoView({ block: 'center' })); await answer.click(); const t0 = Date.now();
   await page.waitForSelector('.rd', { timeout: 8000 });
   await page.evaluate(() => { window.__n = 0; const f = () => { window.__n++; if (document.querySelector('.rd-end[hidden]')) requestAnimationFrame(f); }; f(); });
+  if (skip) { const word = { answer: 'Counter', pin: 'Pinned', knock: 'Knocked back', freeze: 'Frozen', counter: 'Hits back' }[seek]; if (seek === 'answer') await page.waitForFunction(() => document.querySelector('.rd-ghost') || /already there/.test(document.querySelector('.rd-line').textContent), null, { timeout: 60000 }); else await page.waitForFunction((w) => document.querySelector('.rd-shout').textContent === w, word, { timeout: 60000 }); await page.waitForTimeout(seek === 'answer' ? 0 : 250); await page.locator('[data-rd="skip"]').click(); }
   let i = 0; const over = () => page.locator('.rd-end:not([hidden])').count();
   while (!(await over()) && Date.now() - t0 < 120000) { if (every) { i += 1; await page.screenshot({ path: join(shots, `${name}-${String(i).padStart(2, '0')}.png`) }); } await page.waitForTimeout(every ? every * 1000 : 200); }
   const secs = (Date.now() - t0) / 1000, fps = (await page.evaluate(() => window.__n)) / secs;
   await page.waitForTimeout(700); await page.screenshot({ path: join(shots, `${name}-end.png`) });
+  const left = await page.evaluate(() => [...document.querySelectorAll('.rd-fig')].some((f) => f.style.opacity === '0' || f.firstElementChild.style.filter) || !!document.querySelector('.rd-ghost'));
   const shown = await page.locator('.rd-name em').allInnerTexts(), wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   const small = await page.locator('.rd button:visible').evaluateAll((l) => l.filter((b) => b.getBoundingClientRect().height < 44).length);
   await page.locator('[data-rd="done"]').click(); const gone = !(await page.locator('.rd').count()); const again = await page.locator('[data-action="duel-watch"]').count();
   const d = resolveDecision(s, msg.id, call).inbox.find((m) => m.id === msg.id).payload.duel;
-  const ok = !errors.length && secs < 110 && shown.join() === d.hp.join() && gone && again && !wide && !small; if (!ok) bad += 1;
-  console.log(`${ok ? 'ok ' : 'BAD'} ${name}: ${d.held.join(' v ')}, ${d.beats.length} beats${d.beats.map((b) => (b.do === 'answer' ? ` ${b.by}:counter/${b.look}` : b.do === 'lost' ? ` ${b.by}:lost/${b.why}` : b.ice ? ` ${b.by}:${b.ice}` : '')).join('')} in ${secs.toFixed(1)} s, ${fps.toFixed(0)} frames a second, ends ${shown.join(' and ')}${ok ? '' : ` (settled ${d.hp.join(' and ')}; gone ${gone}, again ${again}, wide ${wide}, small ${small})`}`); for (const e of errors.slice(0, 3)) console.log('   ', e);
+  const ok = !errors.length && secs < 110 && shown.join() === d.hp.join() && !left && gone && again && !wide && !small; if (!ok) bad += 1;
+  console.log(`${ok ? 'ok ' : 'BAD'} ${name}: ${d.held.join(' v ')}, ${d.beats.length} beats${d.beats.map((b) => (b.do === 'answer' ? ` ${b.by}:counter/${b.look}` : b.do === 'lost' ? ` ${b.by}:lost/${b.why}` : b.ice ? ` ${b.by}:${b.ice}` : '')).join('')} in ${secs.toFixed(1)} s, ${fps.toFixed(0)} frames a second, ends ${shown.join(' and ')}${ok ? '' : ` (left ${left}; settled ${d.hp.join(' and ')}; gone ${gone}, again ${again}, wide ${wide}, small ${small})`}`); for (const e of errors.slice(0, 3)) console.log('   ', e);
   await ctx.close();
 };
 try {

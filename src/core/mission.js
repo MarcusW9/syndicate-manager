@@ -35,7 +35,7 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, PUSHED_DAYS, pullThrough, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
@@ -1218,7 +1218,7 @@ export function describeCritical(state) {
   choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
   const deathRisk = medic ? 'high' : 'extreme';
   choices.push({ id: 'push', label: 'Push on and finish the job', available: true, cost: '',
-    ...(state.difficulty === 'story' ? { risk: 'safe', riskReason: `${op.handle} survives with a serious injury` } : { risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` }) });
+    ...(state.difficulty === 'story' ? { risk: 'safe', riskReason: `${op.handle} survives, but needs ${INJURY_DAYS.serious + PUSHED_DAYS} days to heal instead of ${INJURY_DAYS.serious}` } : { risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` }) });
   return { op: { id: op.id, handle: op.handle, name: op.name }, stabiliseFailed: am.stabiliseFailed, choices };
 }
 
@@ -1313,7 +1313,7 @@ export function dyingLine(state) {
   const ops = dyingOps(state);
   if (!ops.length) return '';
   const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
-  if (state.difficulty === 'story') return `${who} still down. They will live, but they need ${INJURY_DAYS.serious} days to heal.`;
+  if (state.difficulty === 'story') return `${who} still down. They will live. Pull out now and they need ${INJURY_DAYS.serious} days to heal; finish the job and they need ${INJURY_DAYS.serious + PUSHED_DAYS}.`;
   if (ops.some((o) => oldWoundRisk(state, o.id))) return `${who} still bleeding out, and the old wound has opened. Pull out now for their best chance.`;
   return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
 }
@@ -1377,7 +1377,7 @@ function finish(state) {
     const op = opById(state, id);
     if (!op || deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
     if (nextRng(state)() < survivalChance(state)) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.log.push({ kind: 'good', text: `${op.handle} pulls through. Barely.` });
       record(am, { kind: 'aftermath', text: `${op.handle} pulled through. Barely.` });
     } else {
