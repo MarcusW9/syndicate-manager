@@ -10,6 +10,7 @@
 //   scoutError how far off the crew's read of their ceiling is (fuzzy potential)
 //   growthLog  [{ stat, from, to, day }] for this season's rises and declines
 
+import { rankFor } from './rank.js';
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
 import { TRAITS } from '../data/traits.js';
@@ -104,6 +105,7 @@ const defaultHeadroom = (age) => (age < 25 ? 2 : age < 35 ? 1 : 0);
 /** Fill in any missing development fields. Mutates and returns op. */
 export function prepareOperative(op) {
   op.tier = op.tier ?? inferTier(op);
+  op.rankBest ??= rankFor(op.stats); // the highest rank they have reached (core/rank.js); filled before anything grows, so the first rise is noticed
   op.runnerId = op.runnerId ?? op.id; // one id for the person across signing and leaving (v59)
   const room = defaultHeadroom(op.age);
   op.potential = { ...op.potential };

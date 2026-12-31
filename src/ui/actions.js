@@ -29,6 +29,7 @@ import { tongNameOf, cleanTongName, tongNameProblem, setTongName } from '../core
 import { templateById } from '../core/jobs.js';
 import { resolveDecision } from '../core/decisions.js';
 import { haveWord } from '../core/feuds.js';
+import { seenS } from '../core/rank.js';
 import { swearIn } from '../core/oath.js';
 import { money } from '../core/money.js';
 import { startMission, resolvePending, runBattle, handOffFight, pullBack, sendHelp, chooseOption, resolveCritical, closeMission } from '../core/mission.js';
@@ -278,6 +279,13 @@ export function onClick(e) {
     case 'gear-seen': return setState(markSeen(state)); // Today's "New in the stash" dismissed
     case 'stash-close': V.focusNext = { action: 'stash-open', id: V.stashOpen }; V.stashOpen = null; break;
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
+    case 'rank-why': V.rankOpen = id; break;
+    case 'rank-close': V.rankOpen = null; break;
+    case 'fame-why': V.fameOpen = id; break;
+    case 'fame-close': V.fameOpen = null; break;
+    case 'op-record': V.recordOpen = V.recordOpen === id ? null : id; break;
+    case 's-seen': return setState(seenS(state, id));
+    case 'op-cond': V.opTab = 'overview'; V.condDue = true; break; // the strip under a runner's header: down to their condition
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;
     // A roster row opens the runner's page (2026-12-12: the side card it used to pick first is gone).
     case 'crew-pick': case 'open-op': case 'op-link': remember(action, id); goHome('runner'); if (t.dataset.tab) V.opTab = t.dataset.tab; V.gearSlot = null; V.gearFor = null; V.openRecruitId = null; V.leadName = null; V.openOperativeId = id; V.bagPick = null; break;

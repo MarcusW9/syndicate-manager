@@ -40,7 +40,10 @@ import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
 import { newFeuds, peopleOf, rooftopOptions } from '../core/feuds.js';
+import { seatedOps } from '../core/seats.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
+import { chooseStars } from '../core/stars.js';
+import { rankFor } from '../core/rank.js';
 import { hashRng } from '../core/rng.js';
 import { newNines } from '../core/nines.js';
 import { newShip } from '../core/luckyTide.js';
@@ -1739,10 +1742,18 @@ function migrate(state) {
     state.version = 158;
   }
   if (state.version === 158) {
-    // v159 (2026-12-30; DESIGN.md "The Lucky Tide"): which of the ship's rooms have been seen (`luckyTide.found`). Nobody has been aboard yet. A journey
+    // v159 (2026-12-31; DESIGN.md "Ranks, D to S"): a runner's highest rank (`op.rankBest`; S is for life), set quietly to what they are today so an old
+    // save opens with no news of it; S-ranks waiting for their moment (`state.sRanks`); and the other tongs' S-ranks (`card.star`, core/stars.js).
+    for (const op of [...(state.crew ?? []), ...seatedOps(state)]) op.rankBest ??= rankFor(op.stats);
+    state.sRanks ??= [];
+    chooseStars(state);
+    state.version = 159;
+  }
+  if (state.version === 159) {
+    // v160 (2026-12-30; DESIGN.md "The Lucky Tide"): which of the ship's rooms have been seen (`luckyTide.found`). Nobody has been aboard yet. A journey
     // there may hold `tide` ('low' | 'high') and always `turns`; one already out is somewhere else.
     state.luckyTide ??= newShip();
-    state.version = 159;
+    state.version = 160;
   }
   repairCrewsOut(state);
   return state;

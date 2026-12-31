@@ -87,7 +87,7 @@ test('the jobs that list a drone force, and the plan\'s likely enemies name what
 });
 
 for (const [id, ride, earliest, latest, hounds] of [
-  ['recall_notice', 'van', 2, 3, [1, 2]],
+  ['recall_notice', 'van', 2, 2, [1, 3]], // round 2, before the van (owner, 2026-12-08)
   ['unclaimed_freight', 'launch', 2, 3, [2, 3]],
 ]) {
   test(`${id} promises and stages an all-drone extraction with a Hound wave`, () => {

@@ -8,13 +8,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { weeklyRivals, mondayWord } from '../src/core/rivals.js';
 import { slateLeads, bookView, bookRank, bookDue, bookMonth, monthOfSeason, assignRanks, bookCandidates, baseScore } from '../src/core/book.js';
-import { cityRanks, ownGrade, scoutGrade, slateMark } from '../src/core/reads.js';
+import { cityRanks, slateMark } from '../src/core/reads.js';
+import { scoutRank, dossierOf } from '../src/core/dossier.js';
+import { rankFor } from '../src/core/rank.js';
 import { cardRating } from '../src/core/rating.js';
 import { ratingOf } from '../src/core/rating.js';
 import { fameOf } from '../src/core/fame.js';
 import { poachChance } from '../src/core/mobility.js';
 import { importSave } from '../src/save/save.js';
-import { BOOK, BOOK_TEXT, WORD_TEXT, RIVALS, SCOUT_GRADE, WATCH } from '../src/data/rivals.js';
+import { BOOK, BOOK_TEXT, WORD_TEXT, RIVALS, WATCH } from '../src/data/rivals.js';
 import * as tongsUi from '../src/ui/tongs.js';
 
 const game = (seed = 42) => createNewGame({ seed, startCrew: 'fresh' });
@@ -151,45 +153,26 @@ test('the score is mostly the hidden rating: a better runner scores higher, all 
   assert.ok(Math.abs(baseScore(s, { ...c, form: 5 }) - baseScore(s, { ...c, form: -5 })) <= 10 * 10 * BOOK.formWeight, 'form moves it a few points');
 });
 
-test("our scout's letter: only on a name we have scouted, by the share of the city above them, and the mark compares places", () => {
+test("a rival's rank: only on a name we have scouted, from their true stats, and the mark compares places", () => {
   const s = weeks(createNewGame({ seed: 1234 }), 8);
   const cards = [...s.rivals.cards].sort((a, b) => cardRating(b) - cardRating(a));
-  const best = cards[0]; const worst = cards.at(-1);
-  assert.equal(scoutGrade(s, best), null, 'not scouted: no letter');
-  s.rivals.scouted = { ...(s.rivals.scouted ?? {}), [best.id]: 1, [worst.id]: 1 };
-  assert.equal(scoutGrade(s, best), 'S');
-  assert.equal(scoutGrade(s, worst), 'D');
-  const city = cityRanks(s);
-  const counts = Object.fromEntries(SCOUT_GRADE.grades.map((g) => [g, 0]));
-  for (const c of cards) { s.rivals.scouted[c.id] = 1; counts[scoutGrade(s, c, city)]++; }
-  assert.ok(counts.S >= 1 && counts.S <= Math.ceil(cards.length * 0.08), `S is rare (${counts.S})`);
-  assert.ok(counts.D > counts.A, 'D is common');
-  const truly = city.above(cardRating(best)) + 1;
+  const best = cards[0]; const star = cards.find((c) => c.star); const plain = cards.find((c) => !c.star);
+  assert.equal(scoutRank(s, star), null, 'not scouted: no letter');
+  s.rivals.scouted = { ...(s.rivals.scouted ?? {}), [star.id]: 1, [plain.id]: 1 };
+  assert.equal(scoutRank(s, star), 'S');
+  assert.equal(scoutRank(s, plain), rankFor(dossierOf(s, plain).stats), 'the letter is their stats');
+  const truly = cityRanks(s).above(cardRating(best)) + 1;
+  s.rivals.scouted[best.id] = 1;
   assert.equal(slateMark(s, best, truly + 20), null, 'level 1 is not enough to say the list is wrong');
   s.rivals.scouted[best.id] = 2;
   assert.equal(slateMark(s, best, truly + WATCH.markGap), 'sells_short');
   assert.equal(slateMark(s, best, truly), null);
+  for (const c of cards) s.rivals.scouted[c.id] = 1;
   const html = tongsUi.renderTongs(s, 'book', 'City');
   assert.match(html, /class="rgrade rgrade--[SABCD]"/, 'the letter shows beside scouted faces on the list');
   s.rivals.scouted = {};
   const bare = tongsUi.renderTongs(s, 'book', 'City');
   assert.match(bare, /class="rgrade rgrade--none"[^>]*>–</, 'a dash beside a name we have not scouted');
-});
-
-test('our own runners have a grade on the same scale, with no scouting; hired help and the dead have none', () => {
-  const s = weeks(createNewGame({ seed: 1234, startCrew: 'fresh' }), 8);
-  const op = s.crew[0];
-  assert.equal(ownGrade(s, op), 'D', 'a fresh runner starts at the foot of the city');
-  const star = { ...op, stats: Object.fromEntries(Object.keys(op.stats).map((k) => [k, 20])) };
-  assert.notEqual(ownGrade({ ...s, crew: [star, ...s.crew.slice(1)] }, star), 'D', 'it climbs as they grow');
-  // The scale is one scale: a runner of ours and a scouted name with the same rating share a letter.
-  const card = s.rivals.cards.find((c) => c.tongId);
-  card.rating = ratingOf(star);
-  s.rivals.scouted = { [card.id]: 1 };
-  const city = cityRanks(s);
-  assert.equal(ownGrade(s, star, city), scoutGrade(s, card, city));
-  assert.equal(ownGrade(s, { ...op, freelance: true }), null);
-  assert.equal(ownGrade(s, { ...op, condition: { ...op.condition, injury: 'dead' } }), null);
 });
 
 test('Monday leads with the slate and still keeps to three lines; Joss writes once', () => {
