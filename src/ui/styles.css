@@ -3695,6 +3695,8 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
    crews-out card's left light and the squad board's dashed slot chips. */
 .postsout { display: grid; gap: 8px; margin-bottom: 12px; }
 .postsout > li.ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; grid-template-columns: 1fr; gap: 4px; }
+.ninesbag li, .nineszones li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ninesbag b, .nineszones b { font-weight: 600; text-align: right; white-space: nowrap; }
 .ninescard { margin-bottom: 20px; } .ninescard > .ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; gap: 4px; }
 .ctpost__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ctpost__faces { display: flex; gap: 4px; }

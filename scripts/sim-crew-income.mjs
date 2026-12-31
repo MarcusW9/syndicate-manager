@@ -23,13 +23,13 @@ import { resolveDecision } from '../src/core/decisions.js';
 import { autoRun } from '../src/core/autorun.js';
 import { EXPEDITION } from '../src/data/expeditions.js';
 import { sendExpedition } from '../src/core/expeditions.js';
-import { setWatch, ninesOf } from '../src/core/nines.js';
+import { sendRun, ninesOf } from '../src/core/nines.js';
 import { sellPrice } from '../src/core/gear.js';
 
 const EXTRA = (process.argv[5] ?? '').split(',');
 const POSTS = EXTRA.includes('posts');
 const EXPEDITIONS = EXTRA.includes('expeditions');
-const NINES = EXTRA.includes('nines'); // from week 2, the two free runners with the lowest wages keep order in the Nines (core/nines.js); what they find is counted at its selling price
+const NINES = EXTRA.includes('nines'); // from week 2, the three free runners with the lowest wages explore the Nines (core/nines.js), again as soon as they are home; what they find is counted at its selling price
 if (process.env.OUT) EXPEDITION.maxOut = Number(process.env.OUT); // OUT=1: one journey out at a time; CASH=200: the sum a runner a day
 if (process.env.CASH) EXPEDITION.cashPerPersonDay = Number(process.env.CASH);
 const POST_PAY = Number(process.env.POST_PAY ?? 1); // POST_PAY=0.8 scales every district's slot pay (to compare)
@@ -78,7 +78,7 @@ function run(size, seed) {
         s = takeContract(s, o.id, free.slice(0, Math.min(o.slots, 2)).map((op) => op.id));
       }
     }
-    if (NINES && ninesOf(s).crewIds.length < 2) s = setWatch(s, [...ninesOf(s).crewIds, ...s.crew.filter((op) => availability(s, op).ok).sort((a, b) => a.wage - b.wage).map((op) => op.id)].slice(0, 2));
+    if (NINES && !ninesOf(s).crewIds.length) s = sendRun(s, s.crew.filter((op) => availability(s, op).ok).sort((a, b) => a.wage - b.wage).slice(0, 3).map((op) => op.id));
     if (EXPEDITIONS) {
       for (let free = s.crew.filter((op) => availability(s, op).ok); free.length >= 2; free = s.crew.filter((op) => availability(s, op).ok)) {
         const next = sendExpedition(s, { goal: 'cash', district: 'docks', crewIds: free.slice(0, 2).map((op) => op.id) });

@@ -1728,6 +1728,15 @@ function migrate(state) {
     state.nines = { ...newNines(), ...(state.nines ?? {}) };
     state.version = 157;
   }
+  if (state.version === 157) {
+    // v158 (2026-12-31; DESIGN.md "Exploring the Nines"): keeping order became a run that goes deeper every day. Whoever was there sets out from today,
+    // staying until called as before, with this week's pay in the bag.
+    const { owed = 0, crewIds = [], ...kept } = state.nines ?? {};
+    const fresh = newNines();
+    state.nines = { ...fresh, ...kept, crewIds, ...(crewIds.length ? { since: state.day, back: 'call', bag: { ...fresh.bag, cash: owed } } : {}) };
+    if (!crewIds.length && owed) state.cash += owed;
+    state.version = 158;
+  }
   repairCrewsOut(state);
   return state;
 }

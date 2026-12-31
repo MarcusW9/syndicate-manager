@@ -2,9 +2,10 @@
 //   node scripts/sim-nines-repeat.mjs crew <seeds> <fresh|seasoned>:<division>:<size> <goal> <rest>     that crew alone, 26 weeks
 //   node scripts/sim-nines-repeat.mjs tong <seeds> <tong size> <plan>                                   a whole tong, 26 weeks, a careful player running every job by hand
 // rest: 'ready' (all of them fit, no light wound, not tired), 'can' (as soon as the game lets them all go), 'some' (whoever is ready, if at least two are).
-// plan: none | posts | <crews>x<goal>[:<rest>[:<place>]], such as 1xcash, 2xweapon:some, 1xcash:ready:streets; 1xidle keeps them home, to tell what the trips add. The crews are the lowest-paid runners, picked
+// plan: none | posts | <crews>x<goal>[:<rest>[:<place>]], such as 1xcash, 2xweapon:some, 1xcash:ready:streets; 1xidle keeps them home, to tell what the trips add; 1xexplore sends them exploring (core/nines.js), back at the first injury. The crews are the lowest-paid runners, picked
 //   on day 7 and kept off jobs from then on. Each plays the same seeds, so plans can be compared seed by seed. PICK=best sends the best paid instead.
 // Money is read off the day's own ledger (state.cashToday), so a trip that ends on a Sunday counts. Gear is at its selling price. JSON=1 prints each seed.
+import { sendRun, ninesOf } from '../src/core/nines.js';
 import { createNewGame } from '../src/core/state.js';
 import { generateRecruit, recruitToOperative } from '../src/core/recruits.js';
 import * as M from '../src/core/mission.js';
@@ -21,7 +22,7 @@ import { arm, autoFounders, carefulPolicy, playMission } from '../tests/play.js'
 
 globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const [mode, seeds, what, plan = 'none', restArg = 'ready'] = process.argv.slice(2);
-const SEEDS = Number(seeds), WEEKS = 26, TRIP = ['A journey paid', 'Picked up on a journey', 'Lost on a journey'];
+const SEEDS = Number(seeds), WEEKS = 26, TRIP = ['A journey paid', 'Picked up on a journey', 'Lost on a journey', 'Brought home from the Nines'];
 const byId = (s, id) => s.crew.find((o) => o.id === id);
 const points = (o) => (o ? Object.entries(o.stats).reduce((n, [k, v]) => n + v + (o.progress?.[k] ?? 0) / pointCost(v, o.potential?.[k] ?? v), 0) : 0);
 
@@ -44,7 +45,7 @@ function dayOf(s, w) {
   w.sum += (s.cashToday ?? []).filter((x) => x.what === TRIP[0]).reduce((n, x) => n + x.amount, 0);
   const home = s.inbox.filter((m) => m.timeline?.expedition && m.day === s.day);
   for (const m of home) { w.trips += 1; if (m.timeline.expedition.outcome === 'met') { w.met += 1; if (m.timeline.expedition.goal === 'recruit') w.leads += 1; } }
-  if (home.length) w.gear += (s.stash ?? []).filter((x) => !had.has(x.uid)).reduce((n, x) => n + sellPrice(x), 0);
+  if (home.length || s.inbox.some((m) => m.id === `nines-home-${s.day}`)) w.gear += (s.stash ?? []).filter((x) => !had.has(x.uid)).reduce((n, x) => n + sellPrice(x), 0);
   return s;
 }
 const blank = () => ({ trip: 0, sum: 0, gear: 0, trips: 0, met: 0, leads: 0, jobs: 0, nJobs: 0, posts: 0, bill: 0, wage: 0, out: 0, hurt: 0, light: 0, waitDays: 0 });
@@ -83,7 +84,7 @@ function tong(seed) {
       for (const t of teams) { // a place left empty is filled by the next lowest-paid runner
         for (const id of [...t]) if (!byId(s, id)) t.splice(t.indexOf(id), 1);
         while (t.length < 3) { const o = [...s.crew].sort((a, b) => (a.wage - b.wage) * (process.env.PICK === 'best' ? -1 : 1)).find((x) => !teams.flat().includes(x.id)); if (!o) break; t.push(o.id); }
-        if (m[2] !== 'idle') s = again(s, t, m[2], m[3] ?? 'ready', m[4] === 'streets');
+        if (m[2] === 'explore') { if (!ninesOf(s).crewIds.length && t.every((id) => availability(s, byId(s, id)).reason === 'ready')) s = sendRun(s, t); } else if (m[2] !== 'idle') s = again(s, t, m[2], m[3] ?? 'ready', m[4] === 'streets');
       }
     }
     const kept = new Set(teams.flat()), free = () => s.crew.filter((o) => !kept.has(o.id) && availability(s, o).ok);
