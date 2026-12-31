@@ -2,11 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
-import { CALLS, duelOdds, playDuel, rivalFighter, rivalWeapon } from '../src/core/roofduel.js';
-import { feudsOf, noteJobMeeting, tickFeuds, roofChance } from '../src/core/feuds.js';
+import { CALLS, duelOdds, playDuel, rivalAbility, rivalFighter, rivalWeapon } from '../src/core/roofduel.js';
+import { buildOf, buildWith } from '../src/core/builds.js';
+import { counterLook } from '../src/core/fightmap.js';
+import { feudsOf, noteJobMeeting, tickFeuds, rivalKnows, roofChance, roofRead } from '../src/core/feuds.js';
 import { mondayWord } from '../src/core/rivals.js';
 import { resolveDecision } from '../src/core/decisions.js';
-import { dossierOf } from '../src/core/dossier.js';
+import { cardToOperative, dossierOf } from '../src/core/dossier.js';
 import { importSave } from '../src/save/save.js';
 import { FEUD, FEUD_TEXT, fill } from '../src/data/feuds.js';
 import { WORD_TEXT as RIVAL_WORD } from '../src/data/rivals.js';
@@ -146,7 +148,90 @@ test('the screen: both names, what each did, every line filled, and nothing to p
   const o = { duel, ops: [op, dossierOf(done, card)], names: [op.handle, card.name], items: [], crowd: [[], []], result: { won: duel.won, text: m.payload.outcome } };
   const html = roofDuelHtml(o); for (const t of [op.handle, card.name, FEUD_TEXT.watch.damage, FEUD_TEXT.watch.skip, FEUD_TEXT.watch.done]) assert.ok(html.includes(t), t);
   assert.doesNotMatch(html, /undefined|NaN|\{\w+\}/);
-  for (const k of ['shot', 'swing', 'rush', 'counter']) for (const l of [...FEUD_TEXT.watch[k].hit, ...FEUD_TEXT.watch[k].miss]) assert.doesNotMatch(fill(l, { a: 'Ann', b: 'Bo' }), /[{}]|undefined/);
+  for (const k of ['shot', 'swing', 'rush', 'counter', 'answer']) for (const l of [...FEUD_TEXT.watch[k].hit, ...(FEUD_TEXT.watch[k].miss ?? [])]) assert.doesNotMatch(fill(l, { a: 'Ann', b: 'Bo' }), /[{}]|undefined/);
   for (const h of Object.keys(HOLDS)) assert.match(heldArt(h, op, null), /<(path|g|rect)/, h);
   const { document } = globalThis; delete globalThis.document; await playRoofDuel(o); if (document) globalThis.document = document;
+});
+
+// ---- abilities on a roof (slice 3, 2026-12-31)
+const ALL = { moves: ['counter', 'pinningShot', 'knockedBack'], payload: 'iceRounds', passives: [] };
+const marksOf = (b) => ['pin', 'knock', 'ice'].filter((k) => b[k]);
+
+test('abilities: each once a fight for each side, and a lost turn is always the very next beat', () => {
+  const s = game(); const seen = new Set(); const cards = rivalsOf(s).slice(0, 6);
+  for (const kind of KINDS) for (const theirs of KINDS) for (const [n, card] of cards.entries()) for (const [i, build] of [ALL, ALL, ...FEUD.duel.abilities.map(buildWith)].entries()) {
+    const op = { ...arm(s.crew[n % s.crew.length], kind), build }, them = { ...arm(rivalFighter(s, card, dossierOf(s, card)), theirs), build };
+    const { beats, held } = playDuel(op, them, 'read', 4, kind, theirs, n, i);
+    for (const by of ['us', 'them']) {
+      const mine = beats.filter((b) => b.by === by); const once = (f, what) => assert.ok(mine.filter(f).length <= 1, what);
+      once((b) => b.do === 'answer', 'Counter'); once((b) => b.pin, 'Pinning Shot'); once((b) => b.knock, 'Knocked Back'); once((b) => b.ice === 'freeze', 'the freeze');
+    }
+    beats.forEach((b, k) => {
+      const next = beats[k + 1], last = beats[k - 1], who = b.by === 'us' ? 1 : 0;
+      for (const m of marksOf(b)) { seen.add(m === 'ice' ? b.ice : m); assert.ok(b.hit > 0 && b.hp[who] > 0, 'only a hit that leaves them standing'); assert.ok(!['counter', 'answer'].includes(b.do)); }
+      if (b.pin || b.knock || b.ice === 'freeze') { if (next) { assert.equal(next.do, 'lost'); assert.notEqual(next.by, b.by); assert.equal(next.why, b.knock ? 'knock' : b.pin ? 'pin' : 'ice'); } }
+      if (b.knock) { assert.equal(held[who ? 0 : 1], 'shotgun'); assert.equal(b.far, false); if (next) assert.equal(next.far, true); }
+      if (b.do === 'lost') { assert.equal(b.hit, 0); assert.ok(marksOf(last).length); }
+      if (b.do === 'answer') { seen.add('answer'); assert.ok(b.hit > 0 && b.strong); assert.equal(last.hit, 0); assert.notEqual(last.by, b.by); assert.ok(['blink', 'spin', 'under'].includes(b.look)); }
+    });
+  }
+  assert.deepEqual([...seen].sort(), ['answer', 'chill', 'freeze', 'knock', 'pin']);
+});
+
+test('abilities: nobody dies of one either, and each is worth having without deciding the fight', () => {
+  const s = game(9); const card = rivalsOf(s).find((c) => !rivalAbility(s, c, dossierOf(s, c).stats)); const them = arm(rivalFighter(s, card, dossierOf(s, card)), 'nunchaku');
+  const op = arm(s.crew[0], 'shotgun'); op.stats = { ...them.stats }; const rate = (build) => { let n = 0; for (let i = 0; i < 8; i++) n += duelOdds({ ...op, build }, them, 'read', 2, i); return n / 8; };
+  const plain = rate(null); for (const id of FEUD.duel.abilities) { const more = rate(buildWith(id)) - plain; assert.ok(more > 0.02 && more < 0.3, `${id}: ${more}`); }
+  for (const go of ['go', 'go:press', 'go:wait']) for (let seed = 1; seed <= 12; seed++) {
+    const { after, op: o } = fought(seed, go, (st, x) => { x.build = ALL; x.condition.injury = 'light'; x.condition.injuryDays = 5; for (const k of Object.keys(x.stats)) x.stats[k] = 1; });
+    assert.equal(o.condition.injury, 'light'); assert.ok(!after.crew.some((x) => x.condition.injury === 'dead'));
+  }
+});
+
+test('a rival\'s ability: the same every time, one they have the stats and weapon for, and none under a real weapon\'s rating', () => {
+  const have = new Set();
+  for (const seed of [1, 2, 3, 4]) { const s = game(seed); for (const c of s.rivals.cards) {
+    const st = dossierOf(s, c).stats, id = rivalAbility(s, c, st); assert.equal(id, rivalAbility(s, c, st)); if (!id) continue; have.add(id);
+    assert.notEqual(rivalWeapon(s, c, st), null); if (id === 'knockedBack') assert.equal(rivalWeapon(s, c, st), 'shotgun'); if (id === 'iceRounds') assert.notEqual(rivalWeapon(s, c, st), 'nunchaku');
+    assert.deepEqual(buildOf(rivalFighter(s, c, dossierOf(s, c))), buildWith(id));
+  } }
+  assert.deepEqual([...have].sort(), [...FEUD.duel.abilities].sort());
+});
+
+test('what a rival can do is ours to know once they are scouted or have used it on us, and they keep it when they sign', () => {
+  const s = game(4); const card = rivalsOf(s).find((c) => rivalAbility(s, c, dossierOf(s, c).stats)); const id = rivalAbility(s, card, dossierOf(s, card).stats), who = card.runnerId ?? card.id;
+  assert.deepEqual(rivalKnows(s, card), { known: false, shown: false, id: null });
+  assert.equal(cardToOperative(s, card).build?.moves?.length ?? 0, 0, 'nothing shown, nothing kept');
+  const told = structuredClone(s); told.feuds.shown[who] = id; assert.deepEqual(rivalKnows(told, card), { known: true, shown: true, id });
+  assert.deepEqual(buildOf(cardToOperative(told, card)), buildWith(id));
+  const op = { ...arm(s.crew[0], 'shotgun'), build: ALL }; assert.deepEqual(roofRead(s, op, card).ours, FEUD.duel.abilities);
+  assert.ok(!roofRead(s, { ...arm(op, 'pistol'), build: ALL }, card).ours.includes('knockedBack'), 'only with a shotgun');
+});
+
+test('an ability used on a roof is remembered, only then, and is in the saved game', async () => {
+  let shown = 0, kept = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const { after, d, rival } = fought(seed, 'go'); const used = d.beats.some((b) => b.by === 'them' && (b.do === 'answer' || marksOf(b).length)); const who = rival.runnerId ?? rival.id;
+    assert.equal(!!after.feuds.shown[who], used); if (!used) { kept++; continue; } shown++;
+    assert.ok(FEUD.duel.abilities.includes(after.feuds.shown[who]));
+    const back = await importSave({ text: async () => JSON.stringify(after) }); assert.deepEqual(back.feuds.shown, after.feuds.shown);
+  }
+  assert.ok(shown > 0 && kept > 0, `${shown} shown, ${kept} not`);
+});
+
+test('v161: a save from before gets an empty list of what rivals have shown', async () => {
+  const s = game(); s.version = 160; delete s.feuds.shown; const up = await importSave({ text: async () => JSON.stringify(s) });
+  assert.equal(up.version, SAVE_VERSION); assert.deepEqual(up.feuds.shown, {});
+});
+
+test('Counter is drawn by who does it: techs and the wired blink, trained fighters spin in, the quick go under', () => {
+  const op = { role: 'driver', stats: { agility: 12, closeCombat: 8 }, gear: { armour: null, implants: [], bag: [] } };
+  assert.equal(counterLook(op), 'under'); assert.equal(counterLook({ ...op, role: 'tech' }), 'blink'); assert.equal(counterLook({ ...op, stats: { agility: 10, closeCombat: 14 } }), 'spin');
+  assert.equal(counterLook({ ...op, spec: { id: 'duelist' } }), 'spin'); assert.equal(counterLook({ ...op, gear: { ...op.gear, implants: [{ uid: 'i', type: 'reflex', tier: 'standard' }] } }), 'blink');
+});
+
+test('the words: "Counter" is only ever the ability, and every ability has its rule', () => {
+  const T = FEUD_TEXT.watch; assert.equal(T.answer_, 'Counter'); assert.equal(T.counter_, 'Hits back');
+  for (const id of FEUD.duel.abilities) assert.doesNotMatch(fill(FEUD_TEXT.roof.rules[id], { name: 'Ann' }), /[{}]/);
+  for (const l of Object.values(T.lost)) assert.doesNotMatch(fill(l, { a: 'Ann' }), /[{}]/);
 });

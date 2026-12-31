@@ -1748,6 +1748,11 @@ function migrate(state) {
     chooseStars(state);
     state.version = 159;
   }
+  if (state.version === 159) {
+    // v160 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
+    if (state.feuds) state.feuds.shown ??= {};
+    state.version = 160;
+  }
   repairCrewsOut(state);
   return state;
 }

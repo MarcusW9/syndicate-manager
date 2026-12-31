@@ -6561,6 +6561,8 @@ button.rband__h:disabled { cursor: default; }
 .chc.is-picked .chc__row:not(.is-on) { opacity: 0.55; }
 .chc__row.is-off .chc__line { color: var(--dsp-amber); }
 .chc__foot { margin: 4px 0 0; }
+.roofknow { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.chc__foot + .citydetails { margin-top: 12px; }
 /* With room (the card's own width, not the screen's: the reader can be narrow on a wide screen): the picture on the left, the rows
    beside it, the cost on the right of the title. */
 .chcq { container-type: inline-size; }
