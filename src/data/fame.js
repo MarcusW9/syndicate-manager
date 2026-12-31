@@ -40,9 +40,9 @@ export const STANDING_WORDS = [[70, 'At their peak'], [40, 'Steady'], [20, 'Fadi
 // Messages. {op} is the runner's handle, {name} their full name, {path} their path's name.
 // First-pass wording for the owner to rewrite.
 export const ELITE_TEXT = {
-  ghost: { subject: '{op} is Renowned', body: 'People talk about jobs {name} was on, and can never say who did them.' },
+  ghost: { subject: '{op} is Renowned', body: 'People talk about the jobs {name} was on, but nobody can say who did them.' },
   enforcer: { subject: '{op} is Renowned', body: 'The street knows {name} by reputation: when it turns into a fight, they finish it.' },
-  earner: { subject: '{op} is Renowned', body: '{name} has been on enough of the big ones that clients ask whether they\'re coming.' },
+  earner: { subject: '{op} is Renowned', body: '{name} has been on enough big jobs that clients ask whether they\'re coming.' },
   iron: { subject: '{op} is Renowned', body: '{name} keeps walking out of jobs that should have put them in the clinic. The street has noticed.' },
   lifer: { subject: '{op} is Renowned', body: '{name} has been at it longer than most crews last.' },
 };

@@ -66,7 +66,7 @@ export const RANK_KEY = {
   rows: { S: '19 or more. Only a few in the city, and they keep it for life.', A: '17 or 18', B: '15 or 16', C: '12 to 14', D: 'Under 12. Still learning.' },
   short: { S: "one of the city's best", A: 'excellent', B: 'very good', C: 'good', D: 'still learning' },
   only: 'You always see the rank of runners in your tong. A runner in another tong shows a dash until you scout them.',
-  list: "The Anchor's list is separate: the Brass Anchor elders' own ranking of the city's fifty best runners. It also counts fame and recent form, so it can be a few places out.",
+  list: "The Anchor's list is separate. The Brass Anchor's elders pick the city's fifty best runners, and they also count fame and recent form, so it won't always match these letters.",
   close: 'Close',
 };
 
