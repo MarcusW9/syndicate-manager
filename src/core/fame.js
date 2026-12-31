@@ -49,7 +49,7 @@ export function pathProgress(op) {
   return PATHS.map((p) => {
     const conditions = p.conditions.map((c) => ({ label: c.label, value: valueOf(r, c.field), elite: c.elite, legend: c.legend }));
     return {
-      id: p.id, name: p.name, line: p.line, conditions,
+      id: p.id, name: p.name, ...(p.as ? { as: p.as } : {}), line: p.line, conditions,
       toElite: ratio(conditions, 'elite'), toLegend: ratio(conditions, 'legend'),
       eliteMet: conditions.every((c) => c.value >= c.elite), legendMet: conditions.every((c) => c.value >= c.legend),
     };
@@ -99,9 +99,9 @@ export function legendProgress(op) {
   const checks = [
     { label: 'Renowned', met: fameOf(op) === 'elite' },
     { label: 'a veteran', met: op.tier === l.tier },
-    { label: `${l.activeWeeks} active weeks`, met: r.activeWeeks >= l.activeWeeks },
-    { label: `${l.atLevel} jobs at their level`, met: r.atLevel >= l.atLevel || lifer.legendMet },
-    { label: 'a path\'s Legend numbers', met: !!pathMet },
+    { label: `${l.activeWeeks} weeks with a job in them`, met: r.activeWeeks >= l.activeWeeks },
+    { label: `${l.atLevel} jobs as hard as they are good`, met: r.atLevel >= l.atLevel || lifer.legendMet },
+    { label: 'the Legend numbers above', met: !!pathMet },
   ];
   return { checks, ready: checks.every((c) => c.met), path: pathMet };
 }

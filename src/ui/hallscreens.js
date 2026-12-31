@@ -1,4 +1,5 @@
 // Tong: the halls list, a hall's own page (compound, raid card, posts), and the tab's header.
+import { callingOf } from '../core/rank.js';
 import { keyBtn } from './keybtn.js';
 import { heatIn } from '../core/heat.js';
 import { hallIn, residents, bedsOf, canOpenHall, nextHallExpansion, buyPrice, canMove, freeBeds } from '../core/halls.js';
@@ -212,11 +213,11 @@ export function renderHallPage(d) {
   const statusTab = `${raidPanel}<div class="hx-pair hx-fill">${panel('Buildings', `${buildings.length} of ${inside.length} open`, bCards)}${panel('Outside', `${nDef} ${nDef === 1 ? 'defence' : 'defences'}`, outShort)}</div>`;
   // Crew: a card a sleeper, a dashed card a free bed, then who could move in.
   const sleeps = (op) => buildings.find((b) => b.who.some((w) => w.id === op.id))?.name;
-  const crewCards = who.map((op) => `<li><button class="hx-card" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${op.tier ?? ''} ${op.role}`)}"><span class="hx-who">${face(op)}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(op.name)} · ${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span></span></span>
+  const crewCards = who.map((op) => `<li><button class="hx-card" data-action="open-op" data-id="${esc(op.id)}" aria-label="${esc(`${op.name} "${op.handle}", ${callingOf(op)}`)}"><span class="hx-who">${face(op)}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(op.name)} · ${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age}</span></span></span>
       ${statusChip(availability(state, op))}${sleeps(op) ? `<span class="tx-sub">Sleeps in ${esc(sleeps(op))}</span>` : ''}</button></li>`).join('')
     + Array.from({ length: free }, () => '<li><div class="hx-card is-free">Free bed</div></li>').join('');
   const moveIn = free && movers.length ? panel('Move someone in', `${free} free ${free === 1 ? 'bed' : 'beds'}`, `<p class="tx-intro">They settle in today and are free tomorrow.</p>
-      <ul class="hx-out hx-movers">${movers.map((op) => `<li><span class="hx-who">${face(op, 'sm')}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(op.tier ?? '')} ${esc(op.role)} · from ${esc(cityName(op.hall ?? HOME_HALL))}</span></span></span>
+      <ul class="hx-out hx-movers">${movers.map((op) => `<li><span class="hx-who">${face(op, 'sm')}<span><span class="tx-cap">${esc(op.handle)}</span><span class="tx-sub">${esc(callingOf(op))} · from ${esc(cityName(op.hall ?? HOME_HALL))}</span></span></span>
         <button class="tx-btn" data-action="move-hall" data-id="${esc(`${op.id}|${d}`)}" aria-label="${esc(`Move ${op.handle} in`)}">Move in</button></li>`).join('')}</ul>`) : '';
   const crewTab = `<div class="hx-pair hx-fill">${panel('Who sleeps here', `${who.length} of ${bedsOf(h)} beds`, `<ul class="hx-cards">${crewCards}</ul>`)}${moveIn}</div>`;
   // A locked building picked on the compound (or from Status): what taking it costs and brings, beside the plan, or right under it on

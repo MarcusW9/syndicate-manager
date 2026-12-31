@@ -33,7 +33,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
 
 **Root shape** (`createNewGame` in `core/state.js`):
 ```js
-{ version: SAVE_VERSION /*150*/, seed, day: 1, cash: 8000, heat: 0 /*the hottest district*/, heatBy: {} /*district → 0-10*/,
+{ version: SAVE_VERSION /*158*/, seed, day: 1, cash: 8000, heat: 0 /*the hottest district*/, heatBy: {} /*district → 0-10*/,
   heatNoticeDay: null, heatWatched: false /*or a district*/, rumour: null, reputation: 0, jobGates: false,
   weekStart: null /*{day, cash, reputation}*/, rent: 4000, difficulty,
   crew, stash: [], inbox: [welcome], memorial: [], jobs: [], jobSeq: 0, rngCounter: 0, activeMission: null,
@@ -181,8 +181,9 @@ Seeded and saved. `makeRng(seed)` is mulberry32 (`core/rng.js`). `nextRng(state)
 
 Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syndicate-slot-N`, `…-backup` (weekly), `…-unreadable`, `syndicate-ironman-progress`, legacy `syndicate-save-v1`. `storageGet/Set/Remove` are the only storage calls (swap for iOS). `saveGame` writes slot + weekly backup (not in Ironman). `loadGame` migrates; on failure `keepUnreadable` and returns null. `exportSave` downloads JSON; `importSave(file)` migrates then `checkIronman`; `loadBackup`. After the version blocks, every load runs `repairCrewsOut` (2026-11-26): fills missing crews-out fields, drops entries that can't play on (their named crew come home), closes calls from crews no longer out; a well-formed save is unchanged (`tests/save-crewsout.test.js`).
 
-**Versioning:** `SAVE_VERSION` 157 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
+**Versioning:** `SAVE_VERSION` 158 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v158 (2026-12-31): ranks (`core/rank.js`, `core/stars.js`). Every runner gets `rankBest` ('D' to 'S', the best rank they ever reached: a rank is news only the first time, and S is for life); the root gets `sRanks` (runner ids waiting for the full-screen S moment); a rival card may hold `star` ('fight' or 'work': one of the city's S-ranks). An older save gets each runner's present rank with no message, and the city its ten stars.
 - v157 (2026-12-29): `state.nines.mood` (-10 to 10, 0 in the middle; `core/ninesMood.js`): how the Nines feels about the player; an older save gets 0. A journey there may hold `answers` (`{ day: 'fight' | 'give' | 'pay' | 'back' | 'slip' | 'smash' | 'help' | 'on' }`), `favour`, `feels` (the word when the big fight's call came) and `spent`; its fights `gang`, `plain`, `past` and `caught`. A fight's guest may hold `until`, the last round they stay; in a replay the neighbours follow the runners in `crew`, and `['w', n]` is one going back indoors. A journey already out keeps its fights and meets no gang.
 - v156 (2026-12-29): a journey to the Nines may hold `turns` (`{ day: 'on' | 'up' | 'down' }`, `core/ninesMaze.js chooseTurn`): the ways the player said to take. Absent until then; the rest of the maze is worked out from the seed. Nothing to fill.
 - v155 (2026-12-29): `activeMission.insideFloor.plan`: which layout of a floor its brief names (Penthouse Heist, A Clean Record; `core/towerfloor.js`). Absent on a floor made before; it is laid out as it was.

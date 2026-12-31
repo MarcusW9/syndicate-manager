@@ -48,6 +48,9 @@ export const V = {
   statDetail: false, // the runner page's Stats panel: false = the glance (layout B), true = every stat with its notes (2026-11-30)
   needsPage: 0, // Roster › Leads and Wall: which page of Needs you shows, five to a page (2026-12-12)
   statTip: null, // the crew list's tapped stat box, '<opId>|<stat>' (2026-11-24)
+  rankOpen: null, // whose rank is being explained (an id), opened by a tap on the letter in their header (2026-12-31)
+  sShown: null, // whose S moment has played, so a redraw doesn't start it again
+  condDue: false, // the next draw scrolls to the runner's condition
   scoutKeyOpen: false, // the key to our scout's letters, opened by a tap on a letter or the Book's link (2026-12-13)
   lookOpen: null, // Save › Look's bigger pictures: { kind, id, still } (ui/lookpreviews.js)
   cashOpen: false, // the top bar's change, opened into what made it up (2026-11-26)

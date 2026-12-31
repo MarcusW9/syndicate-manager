@@ -12,6 +12,8 @@
 // leaves them dying, and any exit after that still brings them home.
 
 import { insideFloorFor } from './towerfloor.js';
+import { noteRanks } from './rank.js';
+import { RANK_TEXT } from '../data/rank.js';
 import { FLOOR_WORDS } from '../data/towers.js';
 import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
@@ -1502,6 +1504,9 @@ function finish(state) {
       body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
   }
 
+  // Ranks (core/rank.js): anyone whose stats now earn a higher letter than they have had before. An S also waits for its full-screen moment.
+  const rankUps = noteRanks(state, [...survivors, ...uncalled.map((u) => u.op)]).map(({ op, from, to }) => ({ id: op.id, handle: op.handle, from, to }));
+
   // Growth can mean a pay rise: graduation or main stat +2 since the last deal (core/renewals.js).
   for (const op of survivors) if (!isFreelancer(op)) checkRenewal(state, op, graduatedOps.includes(op));
 
@@ -1577,7 +1582,7 @@ function finish(state) {
   const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
   const found = outcome === 'completed' ? curiousFindFor(state, am.jobId, survivors.filter((o) => !isFreelancer(o)), { threat: am.threat }) : null; // Curious (2026-12-11)
   const client = clientById(am.clientId);
-  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), client: client?.name ?? null, trustChange };
+  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), ...(rankUps.length ? { ranks: rankUps } : {}), client: client?.name ?? null, trustChange };
   am.done = true;
   finishSiltLead(state, tpl.id, outcome);
 
@@ -1597,6 +1602,7 @@ function finish(state) {
     injuries.length ? { tone: 'bad', text: `Injured: ${injuries.join(', ')}.` } : { tone: 'good', text: 'Nobody hurt.' },
     ...(deaths.length ? [{ tone: 'bad', text: 'Their names go on the wall.' }] : []),
     ...(growthLines.length ? [{ tone: 'good', text: `Improved: ${growthLines.join(', ')}.` }] : []),
+    ...rankUps.map((u) => ({ tone: 'milestone', text: RANK_TEXT.report.replace('{name}', u.handle).replace('{rank}', u.to) })),
     ...milestoneLines.map((m) => ({ tone: 'milestone', text: `Milestone: ${m.text}` })),
     ...fameLines.map((f) => ({ tone: 'milestone', text: `Fame: ${f.text}` })),
     ...legendLines,
@@ -1626,6 +1632,7 @@ function finish(state) {
   const statWord = (st) => statLabel(st);
   for (const g of growthEvents) (grew[g.opId] ??= []).push({ text: `${statWord(g.stat)} ${g.from}→${g.to}` });
   for (const op of graduatedOps) (grew[op.id] ??= []).push({ text: 'Not a rookie any more' });
+  for (const u of rankUps) (grew[u.id] ??= []).push({ text: RANK_TEXT.tag.replace('{rank}', u.to) });
   for (const op of promotedOps) (grew[op.id] ??= []).push({ text: 'A veteran now' });
   for (const op of levelled) if (survivors.some((o) => o.id === op.id)) (grew[op.id] ??= []).push({ text: 'Ready to learn something new' });
   const earnedBefore = new Map(survivors.map((op) => [op.id, new Set(op.earned ?? [])]));

@@ -40,7 +40,10 @@ import { FIGHT, FIGHTS } from '../data/fights.js';
 import { CELLS, TIERS } from '../data/gear.js';
 import { trimInbox } from '../core/inbox.js';
 import { newFeuds, peopleOf, rooftopOptions } from '../core/feuds.js';
+import { seatedOps } from '../core/seats.js';
 import { seedRivals, offerGapFor, joinPyramid } from '../core/rivals.js';
+import { chooseStars } from '../core/stars.js';
+import { rankFor } from '../core/rank.js';
 import { hashRng } from '../core/rng.js';
 import { newNines } from '../core/nines.js';
 import { fillStatLine } from '../core/statline.js';
@@ -1727,6 +1730,14 @@ function migrate(state) {
     // `favour` ({ day, ask }) and `answers` ({ day: choice }), and a fight `gang`, `plain` and `past`; one already out has none and goes on as it was.
     state.nines = { ...newNines(), ...(state.nines ?? {}) };
     state.version = 157;
+  }
+  if (state.version === 157) {
+    // v158 (2026-12-31; DESIGN.md "Ranks, D to S"): a runner's highest rank (`op.rankBest`; S is for life), set quietly to what they are today so an old
+    // save opens with no news of it; S-ranks waiting for their moment (`state.sRanks`); and the other tongs' S-ranks (`card.star`, core/stars.js).
+    for (const op of [...(state.crew ?? []), ...seatedOps(state)]) op.rankBest ??= rankFor(op.stats);
+    state.sRanks ??= [];
+    chooseStars(state);
+    state.version = 158;
   }
   repairCrewsOut(state);
   return state;

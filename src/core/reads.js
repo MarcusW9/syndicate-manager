@@ -4,7 +4,7 @@
 // instead of showing old figures. Pure functions over state; no roll here (the trips' rolls are in dossier.js).
 // Nothing in this file is shown as a number: the screen gets a level word, an age word and yes/no.
 
-import { RIVALS, WATCH, SCOUT_GRADE } from '../data/rivals.js';
+import { RIVALS, WATCH } from '../data/rivals.js';
 import { cardRating, ratingOf } from './rating.js';
 import { unsettledOf } from './houses.js';
 
@@ -62,7 +62,7 @@ export function isUnsettled(state, card) {
   return unsettledOf(r, t, state.day).some((c) => c.id === card.id);
 }
 
-// --- Where a runner truly stands in the city (2026-12-13: the top fifty and our scout's letter) ---
+// --- Where a runner truly stands in the city (2026-12-13; what the Anchor's list is checked against) ---
 
 /**
  * Every runner in the city as hidden ratings, best first: every rival card (quiet ones too) and our own living runners.
@@ -73,29 +73,6 @@ export function cityRanks(state) {
   for (const op of state.crew ?? []) if (!op.freelance && op.condition?.injury !== 'dead') ratings.push(ratingOf(op));
   ratings.sort((a, b) => b - a);
   return { ratings, above: (x) => { let n = 0; while (n < ratings.length && ratings[n] > x) n++; return n; } };
-}
-
-/**
- * Our scout's letter for a name (S to D): how good they are right now against every runner in the city, by the share of the
- * city above them (SCOUT_GRADE.cuts). Only for a name we have scouted (a read in effect at level 1 or more); the read shows
- * true stats from level 1 (dossier.js readFor), so the letter is exact. null otherwise. One of ours: ownGrade.
- */
-export function scoutGrade(state, card, city = null) {
-  if (!card || levelInEffect(state, card) < 1) return null;
-  return gradeIn(city ?? cityRanks(state), cardRating(card));
-}
-/** The letter for a rating against the city: by the share of the city above it (SCOUT_GRADE.cuts). */
-function gradeIn(city, rating) {
-  const share = city.above(rating) / Math.max(1, city.ratings.length);
-  return SCOUT_GRADE.grades.find((g) => SCOUT_GRADE.cuts[g] === undefined || share < SCOUT_GRADE.cuts[g]);
-}
-/**
- * The same letter for a runner of ours (2026-12-22): the same scale, the whole city, and always known, since we need no scout for
- * our own. null for hired help (they are not in the count) and the dead.
- */
-export function ownGrade(state, op, city = null) {
-  if (!op || op.freelance || op.condition?.injury === 'dead') return null;
-  return gradeIn(city ?? cityRanks(state), ratingOf(op));
 }
 
 // --- The list against what we know (rule 7) ---

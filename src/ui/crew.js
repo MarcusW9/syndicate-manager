@@ -8,10 +8,11 @@ import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf } from '../core/record.js';
 import { bookRank } from '../core/book.js';
-import { cityRanks, ownGrade } from '../core/reads.js';
-import { SCOUT_KEY } from '../data/rivals.js';
+import { ownRank, rankOf, rankFor, callingOf, rankParts, related, waysUp } from '../core/rank.js';
+import { RANKS, RANK_NEAR, RANK_TEXT } from '../data/rank.js';
+import { portrait } from './art.js';
 import { fameOf, fameName, standingWord, pathOf, legendProgress, standingOf } from '../core/fame.js';
-import { FAME_RULES, FAME_TIERS } from '../data/fame.js';
+import { FAME_RULES } from '../data/fame.js';
 import { ratedStat, traitMods, availability } from '../core/crew.js';
 import { feudsOf } from '../core/feuds.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
@@ -31,7 +32,7 @@ import { leadNames, renderGoneElsewhere, gradeMark } from './tongs.js';
 import { renderSkills } from './skills.js';
 import { esc, statName, face, daysLeft, subTabs, infoButton, infoText, cityName, gearUi } from './shared.js';
 import { state, backLabel, V } from './view.js';
-import { STAT_INFO, STAT_GROUPS, STAT_LINE, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
+import { STAT_INFO, STAT_GROUPS, STAT_LINE, statLabel, statShort, statSoftLabel, judgementWord } from '../data/stats.js';
 
 const signed = (n) => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /** This season's net change per stat (rises and age decline), from the growth log. */
@@ -183,12 +184,17 @@ function personPage({ cls = '', light = '', pre, title, head, tabs = '', body })
     ${body}
   </section></div>`;
 }
-/** The header: `who` is the face's owner (name, handle); `side` sits on the right (condition and Swear in, or a recruit's terms). */
-const personHead = (who, { line, tags = '', notes = '', side = '', faceCls = '' }) => `<div class="ophd${faceCls ? ` ${faceCls}` : ''}">
-      ${face(who, 'lg')}
-      <div class="ophd__who"><h1>${esc(who.name)} <span>"${esc(who.handle)}"</span></h1><p class="ophd__line">${line}</p>${tags ? `<div class="ophd__tags">${tags}</div>` : ''}${notes}</div>
-      ${side ? `<div class="ophd__side">${side}</div>` : ''}
-    </div>`;
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+/**
+ * The header as a poster (2026-12-31, the owner's pick, docs/mockups/2026-12-29-s-rank/): the rank large on the left over the handle and
+ * the name, the portrait on the right. Gold for an S. `warn` is the strip under it, only when something is wrong; `under`, what sits below
+ * (a recruit's terms, how the fallen went). The letter opens the sheet on how it is worked out (`rankId`), or the key.
+ */
+const posterHead = (who, { rank = null, rankId = null, age = who.age, warn = '', under = '', cls = '' }) => `<div class="ophd${rank === 'S' ? ' is-s' : ''}${cls ? ` ${cls}` : ''}">
+      <div class="ophd__pic" aria-hidden="true">${portrait(who, { size: 238 })}</div>
+      ${rank ? `<button class="ophd__rank" data-action="${rankId ? 'rank-why' : 'scout-key'}"${rankId ? ` data-id="${esc(rankId)}"` : ''} aria-label="${rank}-rank. ${rankId ? 'How it is worked out' : 'What the letter means'}">${gradeMark(rank)}<span aria-hidden="true">›</span></button>` : ''}
+      <div class="ophd__who"><h1>${esc(who.handle)}</h1><p class="ophd__line">${esc(who.name)}${age ? ` · ${age}` : ''}</p></div>
+    </div>${warn}${under ? `<div class="ophd__under">${under}</div>` : ''}`;
 const opCol = (label, inner, cls = '') => `<div class="opcol${cls ? ` ${cls}` : ''}"><div class="opcol__h"><h2>${esc(label)}</h2></div>${inner}</div>`;
 /** A small heading inside a column, ruled to its end; `more` (a button) sits after the rule. */
 const opSub = (label, more = '') => `<h3 class="opsub"><span>${esc(label)}</span>${more}</h3>`;
@@ -207,7 +213,7 @@ function rosterStatus(op) {
   const hurt = /^(serious|critical) injury, (\d+)d$/.exec(a.reason);
   if (hurt) return ['hurt', `Injured · ${hurt[2]}d`];
   // The long reasons get a short form for a phone's row (the monkey test, 2026-12-09: "Unlucky day (ends in 4)" pushed a 390 row wider than the screen).
-  const short = { 'unlucky day (ends in 4)': 'Unlucky day', 'lying low (hall shut)': 'Lying low' }[a.reason];
+  const short = { 'unlucky day (ends in 4)': 'Unlucky day', 'lying low (hall shut)': 'Lying low', 'helping in a fight': 'In a fight', 'away in the Nines': 'In the Nines' }[a.reason];
   return ['out', a.reason[0].toUpperCase() + a.reason.slice(1), short];
 }
 /** `short`, when there is one, stands in on a phone's row ("Back Wed", "Unlucky day": the light's colour already says they are out). */
@@ -219,6 +225,26 @@ function rxGauges(op, { nums = false, all = false } = {}) {
   const c = op.condition;
   return `${g('Fatigue', c.fatigue, 'fatigue', c.fatigue >= 60)}${g('Morale', c.morale, 'morale', c.morale < 45)}`
     + (all ? `${g('Neural load', c.neuralLoad ?? 0, 'fatigue', (c.neuralLoad ?? 0) >= 60)}${g('Burnout', c.burnout ?? 0, 'fatigue', (c.burnout ?? 0) >= 60)}` : '');
+}
+
+/** What is wrong with a runner right now, worst first: [tone, short words for a card, full words for their page]. [] when all is well. */
+function troubles(op) {
+  const [k, words, short] = rosterStatus(op); const c = op.condition; const out = [];
+  if (k === 'hurt') out.push(['hurt', `Hurt · ${c.injuryDays}d`, `Wounded · back in ${c.injuryDays} ${c.injuryDays === 1 ? 'day' : 'days'}`]);
+  else if (k === 'patched') out.push(['hurt', 'Patched up', `Patched up · ${c.injuryDays} ${c.injuryDays === 1 ? 'day' : 'days'} to heal`]);
+  else if (k === 'out') out.push(['out', short ?? words, words]);
+  else if (c.injury === 'light') out.push(['worn', 'Light wound', 'Light wound · can still go']);
+  if (c.fatigue >= 60 && words !== 'Exhausted') out.push(['worn', 'Tired', c.fatigue >= 85 ? 'Exhausted' : 'Tired']);
+  if (c.morale < 45) out.push(['worn', 'Low morale', 'Low morale']);
+  if ((c.neuralLoad ?? 0) >= 60) out.push(['worn', 'Overloaded', 'High neural load']);
+  if ((c.burnout ?? 0) >= 60) out.push(['worn', 'Near burnout', 'Close to burnout']);
+  return out;
+}
+/** The strip under a runner's header, only when something is wrong; a tap goes to their condition on Overview. */
+function warnStrip(op) {
+  const t = troubles(op);
+  if (!t.length) return '';
+  return `<button class="opwarn opwarn--${t[0][0]}" data-action="op-cond" aria-label="${esc(`${t.map((x) => x[2]).join(', ')}. See their condition`)}"><span>${esc(t[0][2])}</span><span>${t[1] ? `${esc(t[1][2])} ` : ''}›</span></button>`;
 }
 
 /** The three stats a row shows (the role's main one, then the two highest), as readouts: the main one in amber, the others in their band's colour. */
@@ -240,8 +266,6 @@ function rxAllStats(op) {
   }).join('')}</span>`;
 }
 const RX_STAT_HEADS = ROLL_STATS.map((k) => `<span>${statGlyph(k)}${statShort(k)}</span>`).join('');
-/** Fame only once they have a name (above the first tier), the top tier in amber. */
-const rxFame = (op) => { const f = fameOf(op); return FAME_TIERS.indexOf(f) > 0 ? `<span class="rx-fame ${f === 'elite' ? 'is-elite' : ''}">${esc(fameName(f))}</span>` : ''; };
 const rxWage = (op) => `<span class="rx-wage">${esc(money(op.wage ?? 0))}<small>/wk</small></span>`;
 const rxOut = (s) => s[0] === 'out' || s[0] === 'hurt';
 
@@ -293,7 +317,6 @@ export function renderCrew() {
   const lvlFirst = (list) => [...list.filter(levelUpOpen), ...list.filter((op) => !levelUpOpen(op))];
   const order = lvlFirst(state.crew);
   const shown = order.filter(FILTERS[filter]);
-  const city = cityRanks(state); // counted once for the whole list's grades
   const count = (id) => state.crew.filter(FILTERS[id]).length;
   const free = count('ready');
   const wages = state.crew.reduce((n, o) => n + (o.wage ?? 0), 0);
@@ -302,19 +325,21 @@ export function renderCrew() {
     roster: () => `
       <section class="jx-panel rx-list" aria-label="The crew">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Crew // </span>${state.crew.length} on the roster</h2>
-          <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', 'Away or hurt')}${cell('renowned', fameName('elite'))}</nav></div>
+          <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', "Can't go")}${cell('renowned', fameName('elite'))}</nav></div>
         <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span class="rx-th__three">Stats</span><span class="rx-th__all">${RX_STAT_HEADS}</span><span>Wage</span></div>
         <div class="rx-body">
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
-    const s = rosterStatus(op); const g = ownGrade(state, op, city);
-    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${op.role}: ${s[1]}${g ? `, grade ${g}` : ''}`)}">
+    const s = rosterStatus(op); const g = ownRank(op); const what = callingOf(op); const bad = troubles(op)[0];
+    // One button, two shapes (styles.css "The roster as cards"): a card on a phone, the squad list's row where the panel is wide enough to compare.
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}${g === 'S' ? ' is-s' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${what}: ${s[1]}${bad && bad[2] !== s[1] ? `, ${bad[2]}` : ''}${g ? `, ${g}-rank` : ''}`)}">
             ${rowFace(op)}
-            <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name">${esc(op.handle)}</span><span class="rx-sub">${esc(op.name)} · ${esc(op.role)}</span></span>
+            ${bad ? `<span class="rx-bad rx-bad--${bad[0]}">${esc(bad[1])}</span>` : ''}
+            <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name${op.handle.length > 10 ? ' is-long' : ''}">${esc(op.handle)}</span><span class="rx-sub"><span class="rx-real">${esc(op.name)} · </span>${esc(what)}</span></span>
             <span class="rx-stcell">${rxLight(s)}</span>
             <span class="rx-gs">${rxGauges(op)}</span>
             ${rxStats(op)}${rxAllStats(op)}
-            <span class="rx-end">${rxWage(op)}${rxFame(op)}</span>
+            <span class="rx-end">${rxWage(op)}</span>
           </button></li>`;
   }).join('')}</ul>
         </div>
@@ -329,7 +354,7 @@ export function renderCrew() {
           <li>
             <button class="row leadrow" data-action="open-recruit" data-id="${esc(r.id)}">
               ${face(r)}
-              <span class="row__main"><strong>${esc(r.name)}</strong> "${esc(r.handle)}"<br><span class="muted">${esc(r.quality)} ${esc(r.role)} · ${r.age}</span></span>
+              <span class="row__main"><strong>${esc(r.name)}</strong> "${esc(r.handle)}"<br><span class="muted">${rankFor(r.stats)}-rank ${esc(r.role)} · ${r.age}</span></span>
               <span class="row__meta"><strong>${money(r.wage)}</strong>/wk<br><span class="leadrow__days">${daysLeft(r.expiresDay)}</span></span>
               <span class="leadrow__strip">${leadStrip(r)}</span>
             </button>
@@ -418,7 +443,7 @@ export function renderRecruit() {
         </div>
         ${can.ok ? (r.haggled ? '' : '<p class="muted small">Haggling: your best talker rolls to bring the wage down.</p>') : `<p class="muted small">${esc(can.reason)}</p>`}
       </div>`;
-  const head = personHead(r, { line: `${esc(r.quality)} ${esc(r.role)} · ${r.age} · ${esc(coldIn(r.expiresDay))}`, side });
+  const head = posterHead(r, { rank: rankFor(r.stats), rankId: r.id, under: `<p class="ophd__cold">${esc(cap(coldIn(r.expiresDay)))}.</p>${side}` });
   const body = `<div class="opcols">
       ${opCol('About', `<p class="body">${esc(r.bio)}</p>
       <p class="body muted">${esc(r.origin)}</p>
@@ -493,7 +518,7 @@ function careerCols(op, { nameOf, path = '', none, noTrust, fallback = '', other
   const line = (h) => { const m = /^Day (\d+): (.*)$/s.exec(h); return m ? `<li><span class="ophistory__day">Day ${m[1]}</span><span>${esc(m[2])}</span></li>` : `<li><span></span><span>${esc(h)}</span></li>`; };
   const more = hist.length > HISTORY_SHOWN ? `<button class="h2link ophistory__all" data-action="op-history" data-id="${esc(op.id)}" aria-expanded="${all}">${all ? `Newest ${HISTORY_SHOWN} ‹` : `All ${hist.length} ›`}</button>` : '';
   return `<div class="opcols careercols">
-      ${opCol(path ? 'Path' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
+      ${opCol(path ? 'Reputation' : 'Record', `${path}${rec.grid}${rec.grid ? '' : fallback || `<p class="muted">${esc(none)}</p>`}`)}
       ${opCol('Highlights', `${rec.highs.trim() || '<p class="muted small">Nothing yet.</p>'}
       ${opSub('Trust')}<ul class="list list--plain optrust">${trust || `<li class="muted">${esc(noTrust)}</li>`}</ul>${others}`)}
       ${opCol('History', hist.length ? `<ul class="list list--plain ophistory">${(all ? hist : hist.slice(0, HISTORY_SHOWN)).map(line).join('')}</ul>${more}` : '<p class="muted small">Nothing yet.</p>')}
@@ -514,45 +539,72 @@ function feudBlock(op) {
       ${f.word ? `<button class="btn btn--ghost" data-action="feud-word" data-id="${esc(f.id)}">${esc(feudFill(FEUD_TEXT.word, f))} <span class="muted small">· ${esc(feudFill(FEUD_TEXT.wordLine, { ...f, n }))}</span></button>` : ''}</div>`).join('')}</div>`;
 }
 
-/** The runner's grade against the whole city (2026-12-22), on their page; a tap opens the key. */
-function gradeTag(op) {
-  const g = ownGrade(state, op);
-  return g ? `<button class="gradetag" data-action="scout-key" aria-label="Grade ${g}, ${SCOUT_KEY.short[g]}. What it means">${gradeMark(g)}<span>${esc(SCOUT_KEY.short[g])} ›</span></button>` : '';
-}
-
-/** Fame on the runner page: "ELITE · pro", with how the street rates them now (Elite only). */
-function fameBadge(op) {
-  if (op.freelance || !op.record) return '';
-  const fame = fameOf(op);
-  if (fame === 'unknown') return '';
-  const word = fame === 'elite' ? ` · <span class="fame__standing">${esc(standingWord(op))}</span>` : '';
-  const slate = bookRank(state, op.runnerId ?? op.id);
-  return `<p class="famebadge"><span class="fame fame--${esc(fame)}">${esc(fameName(fame))}</span> · ${esc(op.tier ?? '')}${word}${slate ? ` · <span class="muted">#${slate} on the Anchor's list</span>` : ''}</p>`;
-}
-
-/** Their path (core/fame.js) and how far it is to Elite and Legend; the numbers behind a tap. */
+/**
+ * Their name in the city, in one block on Career (2026-12-31): fame and path as one description, one bar to the next step (Renowned, then
+ * Legend), the numbers behind a tap. Fame left the header and the roster when ranks came in: it never changes a roll.
+ */
 function renderPath(op) {
   if (op.freelance || !recordOf(op).jobs) return '';
-  const p = pathOf(op);
+  const p = pathOf(op); const fame = fameOf(op);
   const legend = legendProgress(op);
-  const elite = fameOf(op) === 'elite' || fameOf(op) === 'legend';
-  const pct = (n) => Math.round(n * 100);
-  const meter = (label, n) => `<div class="meter pathbar"><span class="meter__label">${label}</span><span class="meter__track"><span class="meter__fill" style="width:${pct(n)}%"></span></span><span class="meter__value">${pct(n)}%</span></div>`;
+  const elite = fame === 'elite' || fame === 'legend';
   const e = FAME_RULES.elite;
   const numbers = p.conditions.map((c) => `${c.label}: ${c.value} so far. Renowned needs ${c.elite}, Legend ${c.legend}.`).join(' ');
-  const todo = legend.checks.filter((x) => !x.met).map((x) => x.label);
-  const info = `A runner's path is the one their record has gone furthest along, so ${op.handle}'s is ${p.name}. ${numbers} `
-    + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} active weeks, ${e.atLevel} jobs at their level and a standing of ${e.standing}. Standing is how the street rates them now: good work at their level raises it, and time on the bench wears it down. `)
-    + (legend.ready ? 'They meet every Legend condition.' : `Still to come for Legend: ${todo.join(', ')}.`)
-    + ' Fame never changes a roll, pay or heat.';
+  const todo = legend.checks.filter((x) => !x.met && !(elite && x.label === 'Renowned')).map((x) => x.label);
+  const info = `A runner's reputation follows what their record shows most. ${numbers} `
+    + (elite ? '' : `To be Renowned they also need ${e.activeWeeks} weeks with a job in them, ${p.id === 'lifer' ? `${e.liferJobs} jobs ` : `${e.atLevel} jobs as hard as they are good `}and a standing of ${e.standing}. `)
+    + (op.legend ? '' : legend.ready ? 'They have done everything a Legend needs. ' : `Still to come for Legend: ${todo.join(', ')}. `)
+    + 'Standing is how the street rates them now, out of 100: hard jobs raise it, and time without work wears it down. '
+    + 'Reputation never changes their odds on a job, but clients pay more when they ask for a Renowned runner by name.';
+  const slate = bookRank(state, op.runnerId ?? op.id);
+  const [to, share] = elite ? ['To Legend', p.toLegend] : ['To Renowned', p.toElite];
+  const pct = Math.round(share * 100);
   return `<div class="riskcard pathcard">
-      <div class="infoline"><p><strong class="pathcard__name">${esc(p.name)}</strong> <span class="muted small">${esc(p.line)}</span></p>${infoButton(`path-${op.id}`, `About ${op.handle}'s path`)}</div>
+      <div class="infoline"><p class="pathcard__known">In the city</p>${infoButton(`path-${op.id}`, `About ${op.handle}'s reputation`)}</div>
+      <p class="pathcard__name">${esc(fame === 'unknown' ? 'Not known yet' : `${fameName(fame)} ${p.as ?? p.name.toLowerCase()}`)}</p>
+      <p class="muted small">${esc(p.line)}</p>
       ${infoText(`path-${op.id}`, info)}
-      ${elite ? '' : meter('To Renowned', p.toElite)}
-      ${meter('To Legend', p.toLegend)}
-      ${op.legend ? `<p class="pathcard__ready">A Legend since day ${op.legend.day}.</p>` : legend.ready ? `<p class="pathcard__ready">${op.legendCall?.offerId ? 'The city is asking: their defining job is up.' : 'Ready for their moment.'}</p>` : ''}
-      ${elite ? `<p class="muted small">Standing ${standingOf(op)}: ${esc(standingWord(op))}.</p>` : ''}
+      ${op.legend ? `<p class="pathcard__ready">A Legend since day ${op.legend.day}.</p>`
+    : `<div class="meter pathbar"><span class="meter__label">${to}</span><span class="meter__track"><span class="meter__fill" style="width:${pct}%"></span></span><span class="meter__value">${pct}%</span></div>
+      ${legend.ready ? `<p class="pathcard__ready">${op.legendCall?.offerId ? 'The job that could make them a Legend is on the board.' : 'Ready to become a Legend. The right job will come.'}</p>` : ''}`}
+      ${elite || slate ? `<p class="muted small">${[elite ? `Standing ${standingOf(op)} of 100: ${standingWord(op)}.` : '', slate ? `Number ${slate} on the Anchor's list.` : ''].filter(Boolean).map(esc).join(' ')}</p>` : ''}
     </div>`;
+}
+
+/** How a rank is worked out, opened by a tap on the letter: our runner or a lead (`id`). '' when shut. */
+export function rankSheet(id) {
+  const op = id && (state.crew.find((o) => o.id === id) ?? (state.recruits ?? []).find((o) => o.id === id));
+  if (!op) return '';
+  const T = RANK_TEXT; const p = rankParts(op.stats); const rank = ownRank(op) ?? rankFor(op.stats);
+  const say = (text, v = {}) => esc(text.replace(/\{(\w+)\}/g, (_, k) => ({ name: op.handle, rank, ...v })[k] ?? ''));
+  const num = (a) => (STAT_INFO[a.stat].inWords ? judgementWord(a.n) : a.n); // Judgement is never a number
+  const { next, ways } = waysUp(op.stats);
+  const second = p.adds.length ? null : p.areas.find((a) => a.area !== p.best.area && related(a.area, p.best.area));
+  const up = (w, text, word) => say(STAT_INFO[w.stat].inWords ? word : text, { stat: statLabel(w.stat), n: w.to });
+  return `<div class="scrim" data-action="rank-close"></div>
+    <div class="sheet ranksheet" role="dialog" aria-modal="true" aria-label="${say(T.is)}">
+      <div class="sheet__head"><h2 class="sheet__title">${say(T.is)}</h2><button class="btn btn--ghost sheet__x" data-action="rank-close" aria-label="Close">✕</button></div>
+      <p class="small">${esc(T.intro)}</p>
+      <ul class="list list--plain ranksheet__sum"><li><span>${say(T.best, { stat: statLabel(p.best.stat) })}</span><b>${num(p.best)}</b></li>
+        ${p.adds.map((a) => `<li><span>${say(T.adds, { stat: `${statLabel(a.stat)} ${num(a)}` })}</span><b>+1</b></li>`).join('')}
+        ${second && next ? `<li class="is-none"><span>${say(T.short, { stat: statLabel(second.stat), n: num(second), from: STAT_INFO[second.stat].inWords ? judgementWord(p.best.n - RANK_NEAR) : p.best.n - RANK_NEAR })}</span><b>+0</b></li>` : ''}
+        ${p.adds.length ? `<li><span>${esc(T.total)}</span><b>${p.score}</b></li>` : ''}</ul>
+      <ul class="ranksheet__scale" aria-label="The ranks">${[...RANKS].reverse().map((r) => `<li class="${r.id === rank ? 'is-on' : ''}">${gradeMark(r.id)}<small>${esc(T.scales[r.id])}</small></li>`).join('')}</ul>
+      ${rank === 'S' ? `<p class="small">${say(T.forLife)}</p>`
+    : next && ways.length ? `<p class="ranksheet__next"><strong>${say(T.next, { rank: next })}</strong>${up(ways[0], T.raise, T.raiseWord)}${ways[1] ? up(ways[1], T.or, T.orWord) : ''}.</p>` : ''}
+    </div>`;
+}
+
+/** The full-screen moment a runner reaches S-rank (core/rank.js sMoment): once, when no job is on. `still` once it has played. */
+export function sMomentScreen(op, still = false) {
+  const p = rankParts(op.stats); const T = RANK_TEXT;
+  const stats = [p.best, ...p.adds].map((a) => `${statLabel(a.stat)} ${STAT_INFO[a.stat].inWords ? judgementWord(a.n) : a.n}`).join(', ');
+  return `<div class="smom${still ? ' is-still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(`${op.handle} is S-rank`)}"><div class="smom__rays"></div>
+      <div class="smom__big smom__old" aria-hidden="true">A</div><div class="smom__big smom__new" aria-hidden="true">S</div>
+      <div class="smom__face"><div>${portrait(op, { size: 224 })}</div></div>
+      <div class="smom__txt"><h2>${esc(T.momentTop.replace('{name}', op.handle))} <em>${esc(T.momentRank)}</em></h2><p class="smom__what">${esc(`${cap(callingOf(op))} · ${stats}`)}</p>
+        <p class="smom__say">${esc(T.momentSay)}</p><button class="tx-btn tx-btn--red" data-action="s-seen" data-id="${esc(op.id)}">${esc(T.momentGo)}</button></div>
+      <div class="smom__flash"></div></div>`;
 }
 
 /** Moving a runner into another hall (core/halls.js); where they live is on the header's line. Nothing when there is one hall. */
@@ -581,12 +633,13 @@ function renderOpTab(op, nameOf) {
   return `<div class="opcols">
       ${opCol('About', `<p class="body">${esc(op.bio)}</p>
       <p class="body muted">${esc(op.origin)}</p>
-      ${op.freelance ? '' : renderHome(op)}
+      ${marksText(op) ? opNote(`Marked: ${marksText(op)}`) : ''}
       ${traitBadges(op)}
       ${synergies(op, skillsLine(op))}`, 'opcol--about')}
       ${statsCol(op, { growth: true }, `${growthNote(op.age)} Green and red numbers show how much each stat changed this season. "Career" is the change since they joined. The thin bar under each stat fills towards the next point.`)}
-      ${opCol('Development', `<p class="opread">${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
-      ${op.freelance ? '' : renderFocus(op)}`)}
+      ${opCol('Now', `${conditionBlock(op)}
+      ${opSub('Development')}<p class="opread">${esc(potentialRead(op, scoutFor(state.crew, op.role, op.id)?.handle))}</p>
+      ${op.freelance ? '' : renderFocus(op)}`, 'opcol--now')}
     </div>`;
 }
 
@@ -598,20 +651,21 @@ function oathBlock(op) {
   return oathEligible(op) ? `<p class="ophd__oathnote">${esc(op.handle)} could be sworn into the tong. ${esc(o.reason)}</p>` : '';
 }
 
+/** How they are now, lower on Overview (2026-12-31; the header only says when something is wrong): the bars, their pay and hall, and Swear in. */
+function conditionBlock(op) {
+  const home = op.hall ?? HOME_HALL;
+  return `<div id="op-cond">${rxLight(rosterStatus(op))}<div class="ophd__cond">${rxGauges(op, { nums: true, all: true })}</div></div>
+      <p class="opnote">${money(op.wage)} a week${op.freelance ? '' : ` · ${esc(cityName(home))} hall${op.settlingDay === state.day ? ', settling in today' : ''}`}</p>
+      ${op.freelance ? '' : `${oathBlock(op)}${renderHome(op)}`}`;
+}
+
 export function renderOperative() {
   const op = state.crew.find((x) => x.id === V.openOperativeId);
   if (!op) return wallEntry(V.openOperativeId) ? renderFallen() : renderCrew();
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
   const status = rosterStatus(op);
-  const home = op.hall ?? HOME_HALL;
-  const where = op.freelance ? '' : ` · ${esc(cityName(home))} hall${op.settlingDay === state.day ? ', settling in today' : ''}`;
-  const head = personHead(op, {
-    line: `${esc(op.tier ?? '')} ${esc(op.role)} · ${op.age} · ${money(op.wage)}/week${where}`,
-    tags: `${gradeTag(op)}${fameBadge(op)}${rxLight(status)}`,
-    notes: `${opNote(op.record?.highlights?.[0]?.text)}${marksText(op) ? opNote(`Marked: ${marksText(op)}`) : ''}`,
-    side: `<div class="ophd__cond">${rxGauges(op, { nums: true, all: true })}</div>${oathBlock(op)}`,
-  });
-  return `${personPage({ cls: opTabOf() === 'overview' ? '' : 'oppage--slim', light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: op.freelance ? op.role : `${op.role} // ${cityName(home)}`, head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
+  const head = posterHead(op, { rank: ownRank(op), rankId: op.id, warn: warnStrip(op) });
+  return `${personPage({ cls: '', light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: callingOf(op), head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
 
@@ -633,13 +687,12 @@ export function renderFallen() {
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? wallEntry(id)?.handle ?? id;
   const went = dead ? `${m.cause}, day ${m.day}` : `Retired day ${m.day}`;
   const high = m.highlights?.[0] ?? op?.record?.highlights?.[0]?.text ?? '';
-  const head = personHead(m, {
-    faceCls: dead ? 'fallenhead--dead' : 'fallenhead--retired',
-    line: `${esc(op?.tier ?? '')} ${esc(m.role)}${m.age ? ` · ${m.age}` : ''}`,
-    tags: `${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span>' : ''}<span class="fallenhead__went">${esc(went)}</span>`,
-    notes: `${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
+  const head = posterHead(m, {
+    rank: op && !op.freelance ? rankOf(op) : null,
+    cls: dead ? 'fallenhead--dead' : 'fallenhead--retired',
+    under: `<p>${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span> ' : ''}<span class="fallenhead__went">${esc(went)}</span></p>${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
   });
-  const page = (tabs, body) => personPage({ cls: `oppage--fallen ${dead ? 'is-fallen' : 'is-retired'}${op && tab !== 'overview' ? ' oppage--slim' : ''}`, pre: dead ? 'Fallen' : 'Legend', title: m.role, head, tabs, body });
+  const page = (tabs, body) => personPage({ cls: `oppage--fallen ${dead ? 'is-fallen' : 'is-retired'}`, pre: dead ? 'Fallen' : 'Legend', title: op ? callingOf(op) : m.role, head, tabs, body });
   if (!op) return page('', `<div class="opbody">${shortRecord(m.record)}<p class="muted small">Only this much was kept.</p></div>`);
   const body = tab === 'gear' ? `<div class="opbody optab optab--gear">${carriedList(op)}</div>`
     : tab === 'career' ? careerCols(op, { nameOf, none: 'No jobs or fights on their record.', noTrust: 'No strong feelings.', fallback: shortRecord(m.record, { bare: true }) })

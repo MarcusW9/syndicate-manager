@@ -34,7 +34,8 @@ export const PATHS = [
     ],
   },
   {
-    id: 'iron', name: 'Iron', line: 'Walks out of jobs that put others in the clinic.',
+    id: 'iron', name: 'Iron', as: 'survivor', // `as`: how it reads after their fame on Career, when the name alone doesn't ("Respected survivor")
+    line: 'Walks out of jobs that put others in the clinic.',
     conditions: [
       { field: 'unscathed', label: 'jobs without a scratch', elite: 20, legend: 40 },
       { field: ['broughtHome', 'criticalsSurvived'], label: 'lives saved or near-deaths survived', elite: 3, legend: 5 },
