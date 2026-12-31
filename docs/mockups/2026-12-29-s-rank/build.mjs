@@ -1,6 +1,6 @@
 // Mockup (2026-12-29): ranks by ability, a level, and a combat power that only S-ranks have. Drawn on the real game's pages and its rooftop
 // fight (nothing in src/ changes). Levels, combat powers and the odds are SAMPLES: the game has none of the first two yet.
-//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film | --options | --options2 | --posters | --cards | --variants]   (the last five make only their own sheet; --film also makes moment-full-body.mp4; needs ffmpeg)
+//   node docs/mockups/2026-12-29-s-rank/build.mjs [--film | --options | --options2 | --posters | --cards | --variants | --pick]   (the last six make only their own sheet; --film also makes moment-full-body.mp4; needs ffmpeg)
 import { createNewGame } from '../../../src/core/state.js';
 import { ensureRecord } from '../../../src/core/record.js';
 import { dossierOf } from '../../../src/core/dossier.js';
@@ -249,6 +249,18 @@ try {
     }
     jobs.length = 0;
   }
+  if (process.argv.includes('--pick')) { // the owner's pick, as whole screens: the original poster page, and the original grid with the role on each card
+    crew[9].job = 'infiltrator'; // the longest role, so the picture proves it fits
+    const who = { s: [S, { g: 'S', lv: 38, job: 'Combat hacker', cp: '10,240' }], b: [B, { g: 'B', lv: 22, job: 'Muscle' }], w: [B, { g: 'B', lv: 22, job: 'Muscle', warn: ['Wounded · back in 6 days', 'Exhausted'] }] };
+    const grid = async (vp, tag) => { const p = await open(S, vp, false); await p.locator('[data-action="nav"][data-id="crew"]').filter({ visible: true }).first().click(); await p.waitForTimeout(350); await p.addStyleTag({ content: `${CSS2 + CSS5} .rx-th { display: none !important; }` }); await p.evaluate(patchGridV, { id: 'pick', crew, ...headArg }); await p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace(/^5 on the roster/i, '12 on the roster').replace(/^5 of 5$/, '10 of 12').replace(/^5\/8$/, '12/14').replace(/^¥3,400$/, '¥11,300'); for (const b of document.querySelectorAll('button')) { const n = /^all\s*5$/i.test(b.textContent.trim()) ? 12 : /^ready\s*5$/i.test(b.textContent.trim()) ? 10 : /^away or hurt\s*0$/i.test(b.textContent.trim()) ? 2 : 0; if (n) { const x = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); while (x.nextNode()) x.currentNode.data = x.currentNode.data.replace(/\d+/, n); } } const cut = [...document.querySelectorAll('.vc .tx p')].filter((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right > e.closest('.vc').getBoundingClientRect().right - 3; }).map((e) => e.textContent); if (cut.length) throw new Error('does not fit: ' + cut); scrollTo(0, 0); }); await snap(p, `11-pick-roster${tag}`); await p.close(); };
+    const page = (k) => async (vp, tag) => { const [g, w] = who[k], p = await open(g, vp, true); await p.addStyleTag({ content: CSS2 }); await p.evaluate(patchHead2, { k: 'F', op: g.op, who: w }); await p.evaluate(() => scrollTo(0, 0)); await snap(p, `11-pick-${k}${tag}`); await p.close(); };
+    const todo = [[grid, tall, ''], [page('s'), tall, ''], [page('b'), tall, ''], [page('w'), tall, ''], [grid, land, '-landscape'], [page('s'), land, '-landscape']];
+    await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const [f, ...a] = todo.shift(); await f(...a); } })); jobs.length = 0;
+    const im = (f) => `<img src="data:image/png;base64,${readFileSync(`${here}shots/11-pick-${f}.png`).toString('base64')}" style="width:100%;display:block">`, fig = (t, f, span) => `<div style="grid-column:span ${span}"><div style="margin-bottom:10px">${t}</div>${im(f)}</div>`;
+    const p = await br.newPage({ viewport: { width: 4 * 414 + 24, height: 600 }, deviceScaleFactor: 1.5 });
+    await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 22px system-ui"><div style="display:grid;grid-template-columns:repeat(4,390px);gap:26px 24px">${fig('The roster', 'roster', 1)}${fig('A star', 's', 1)}${fig('Most runners', 'b', 1)}${fig('A runner in trouble', 'w', 1)}${fig('The roster, sideways', 'roster-landscape', 2)}${fig('A star, sideways', 's-landscape', 2)}</div>`);
+    await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet-pick.png`, fullPage: true }); await p.close();
+  }
   const set = process.argv.includes('--cards') ? { list: CARDS, css: CSS4, patch: patchCard, name: 'card' } : process.argv.includes('--posters') ? { list: POSTERS, css: CSS3, patch: patchPoster, name: 'poster' } : null;
   if (set) {
     const todo = set.list.flatMap(([, id]) => [[S, 's', { g: 'S', lv: 38, job: 'Combat hacker', cp: '10,240' }], [B, 'b', { g: 'B', lv: 22, job: 'Muscle' }]].map(([g, k, who]) => async () => { const p = await open(g, tall, true); await p.addStyleTag({ content: CSS2 + set.css }); await p.evaluate(patchHead2, { k: 'F', op: g.op, who }); await p.evaluate(set.patch, { id, op: g.op, star: k === 's' }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(150); const a = await p.locator('.ophd').first().boundingBox(); await p.screenshot({ path: `${here}shots/9-${set.name}-${id}-${k}.png`, clip: { x: 0, y: a.y, width: 390, height: a.height } }); await p.close(); }));
@@ -292,7 +304,7 @@ try {
     const names = ['A · Star card', 'B · Tiles', 'C · One line', 'D · Barest'], cell = (n, k) => `<img src="${img(`7-option-${n}-${k}`)}" style="width:100%;display:block">`, row = (t, k) => `<div style="grid-column:1/-1;color:#8d969f;font-size:17px;margin-top:8px">${t}</div>${[1, 2, 3, 4].map((n) => cell(n, k)).join('')}`;
     await p.setContent(`<body style="margin:0;padding:24px;background:#050608;color:#6fd6cb;font:600 24px system-ui"><div style="display:grid;grid-template-columns:repeat(4,390px);gap:14px 24px;align-items:start">${names.map((x) => `<div>${x}</div>`).join('')}${row('An S-rank fighter', 's')}${row('Most runners', 'b')}${row('The roster: the same height of screen in each', 'roster')}</div>`);
     await p.waitForTimeout(300); await p.screenshot({ path: `${here}sheet-options.png`, fullPage: true }); await p.close();
-  } else if (!process.argv.some((a) => a === '--options2' || a === '--posters' || a === '--cards' || a === '--variants')) {
+  } else if (!process.argv.some((a) => a === '--options2' || a === '--posters' || a === '--cards' || a === '--variants' || a === '--pick')) {
   await sheet([['1 · A B-rank runner', '1-b-rank'], ['Tap the rank to see why', '1-b-rank-tapped'], ['2 · The moment they reach S', '2-moment'], ['Their page afterwards', '2-s-rank-page'], ['3 · Two S-ranks face off', '3-face-off']], 'sheet.png');
   await sheet([['The roster', '5-roster'], ['Most runners: rank and level', '1-b-rank'], ['An S-rank fighter: combat power too', '2-s-rank-page'], ['Career: fame and the rest', '5-career']], 'sheet-runners.png');
   await sheet([['The roster', '6-tidy-roster'], ['Most runners', '6-tidy-b'], ['An S-rank fighter', '6-tidy-s'], ['Career', '6-tidy-career']], 'sheet-tidy.png');
