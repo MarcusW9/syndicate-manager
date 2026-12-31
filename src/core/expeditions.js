@@ -27,7 +27,7 @@ import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES, ROAD, expeditionTemplate } from '../data/expeditions.js';
 import ROAD_LINES from '../data/advlog/road.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
+import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise, pullThrough } from './crew.js';
 import { riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -590,7 +590,7 @@ export function finishExpeditionFight(state) {
     if (!op || deaths.includes(op)) continue;
     const chance = am.street || state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }
