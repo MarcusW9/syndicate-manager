@@ -9,9 +9,10 @@
 //
 // `state.nines` = { asked, mood, crewIds, since, back, bag: { cash, things: [{ name, value }], items, word, lead }, log, grew, last }.
 // `mood`: how the Nines feels about the player (core/ninesMood.js). `last`: { crewIds, back, text }, for sending the same runners again and what came of it.
+// `log`: [{ day, tone, text, who, got }], `who` the runner it happened to and `got` the day's finds in words (both since 2027-01-01).
 // Randomness: hashRng from the seed and the day.
 
-import { RUN, ZONES, BACKS, RUN_LINES, RUN_MAIL } from '../data/ninesRun.js';
+import { RUN, ZONES, BACKS, RUN_LINES, LINE_ROOMS, RUN_MAIL } from '../data/ninesRun.js';
 import { MOOD } from '../data/ninesMood.js';
 import { NAMES } from '../config/names.js';
 import { EXPEDITION_DISTRICTS } from '../data/expeditions.js';
@@ -46,6 +47,16 @@ export const canExplore = (state, op) => !!op && !op.freelance && availability(s
 export const dayIn = (state) => { const n = ninesOf(state); return n.crewIds.length ? state.day - n.since : 0; };
 /** Where that day is spent. */
 export const zoneOn = (day) => ZONES.findLast((z) => z.from <= day) ?? ZONES[0];
+/**
+ * What today brought, for the picture of it (ui/ninesRun.js): { who: an id, tone, got: 'a sidearm and ¥110' or null, room: one of data/ninesMaze.js or null,
+ * fight: 'won', 'lost' or null }, or null where the log has nothing from today. A day whose line has collectors in it is a scuffle; its result is the day's.
+ */
+export function newsOf(state) {
+  const l = ninesOf(state).log.at(-1);
+  if (!l?.who || l.day !== state.day) return null;
+  const fight = !/collectors?\b/i.test(l.text) ? null : l.tone === 'warn' ? 'lost' : l.tone === 'good' ? 'won' : null;
+  return { who: l.who, tone: l.tone, got: l.got ?? null, room: LINE_ROOMS.find(([words]) => l.text.includes(words))?.[1] ?? null, fight };
+}
 /** How much room their bags have, and how much of it is used. */
 export const bagRoom = (n) => ({ used: n.bag.things.length + n.bag.items.length, of: n.crewIds.length * RUN.bag });
 export const bagWorth = (bag) => bag.cash + bag.things.reduce((sum, x) => sum + x.value, 0);
@@ -112,7 +123,7 @@ function playDay(state, n, crew) {
     op.condition.fatigue = Math.min(100, op.condition.fatigue + RUN.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // it is work: no rest for Burned Out
   }
-  const write = (tone, lines, who = roll.op, vars = {}, after = '') => { n.log.push({ day: state.day, tone, text: fill(pick(rng, lines), { who: who.handle, ...vars }) + after }); capLog(n.log); };
+  const write = (tone, lines, who = roll.op, vars = {}, after = '', got = []) => { n.log.push({ day: state.day, tone, who: who.id, ...(got.length ? { got: list(got) } : {}), text: fill(pick(rng, lines), { who: who.handle, ...vars }) + after }); capLog(n.log); };
   if (die <= zone.hurt) {
     const who = pick(rng, crew);
     if (who.condition.injury !== 'healthy') { // hurt already: never worse, but the run is over
@@ -146,19 +157,19 @@ function goodDay(state, n, crew, zone, rng, write) {
     got.push(name);
   }
   bag.cash += cash;
-  const finds = list([...(cash ? [money(cash)] : []), ...got]), found = ` They found ${finds}.`;
+  const all = [...(cash ? [money(cash)] : []), ...got], finds = list(all), found = ` They found ${finds}.`;
   const r = rng();
   if (r < RUN.gear && room()) {
     const tier = zone === ZONES.at(-1) && rng() < RUN.custom ? 'custom' : 'standard', item = makeItem(state, typeAt(tier, rng()), tier);
     bag.items.push(item);
-    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, ` They also found ${finds}.`);
+    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, ` They also found ${finds}.`, [thing(item), ...all]);
   } else if (r >= RUN.gear && r < RUN.gear + RUN.word && !bag.word) {
     bag.word = pick(rng, EXPEDITION_DISTRICTS);
-    write('good', RUN_LINES.word, undefined, {}, ` It will help on jobs in ${placeText(bag.word)} once they are home.${found}`);
+    write('good', RUN_LINES.word, undefined, {}, ` It will help on jobs in ${placeText(bag.word)} once they are home.${found}`, all);
   } else if (r >= 0.9 && r < 0.9 + RUN.lead && !bag.lead && zone !== ZONES[0]) {
     bag.lead = true;
-    write('good', RUN_LINES.lead, undefined, {}, found);
-  } else write('good', zone.good, undefined, {}, found);
+    write('good', RUN_LINES.lead, undefined, {}, found, all);
+  } else write('good', zone.good, undefined, {}, found, all);
 }
 
 const WHY = {

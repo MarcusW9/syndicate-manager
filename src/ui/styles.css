@@ -6936,6 +6936,9 @@ button.tx-hero__table { cursor: pointer; }
 .nz__talk::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top-color: var(--muted); }
 .nz__talk.is-side { border-color: var(--accent-2); } .nz__talk.is-side::after { border-top-color: var(--accent-2); }
 .nz__talk.is-against { border-color: var(--danger); } .nz__talk.is-against::after { border-top-color: var(--danger); }
+.nz__talk.is-got { border-color: var(--accent-2); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px var(--accent-2); } .nz__talk.is-got::after { border-top-color: var(--accent-2); }
+.nz__talk.is-hurt { border-color: var(--danger); } .nz__talk.is-hurt::after { border-top-color: var(--danger); }
+.ninesview { margin: 8px 0 12px; }
 .nz__far { position: absolute; right: 8px; bottom: 8px; z-index: 7; min-height: var(--tap); }
 .jny__turn { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .jny__turn p { margin: 0 0 8px; } .jny__turn small { display: block; margin-top: 8px; font-size: 0.875rem; color: var(--muted); } .jny__turn > div { display: flex; gap: 8px; } .jny__turn .btn { flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px; line-height: 1.15; white-space: normal; }
 .jny__turn .btn small { margin-top: 2px; font-size: 0.8125rem; }
@@ -6943,7 +6946,8 @@ button.tx-hero__table { cursor: pointer; }
 .nzfeels { margin: 8px 0; font-size: 0.875rem; color: var(--muted); } .nzfeels b { color: var(--text); }
 .jny__meet [aria-pressed="true"], .jny__turn [aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent-2); color: #06211e; } :is(.jny__turn, .jny__meet) [aria-pressed="true"] small { color: #06211e; }
 @media (min-width: 900px) { .nz { height: 420px; } }
-@media (min-width: 640px) and (max-height: 520px) { .nz { height: 236px; } }
+@media (min-width: 640px) and (max-height: 520px) { .nz { height: 236px; }
+  .ninesrun:has(.ninesview) > .btn--ghost { float: left; margin-right: 16px; } .ninesrun:has(.ninesview) > h1 { min-height: 44px; display: flex; align-items: center; margin: 0; } .ninesview { clear: both; margin-top: 4px; } .ninesview .nz { height: 176px; } } /* the whole stage over the bar */
 @media (prefers-reduced-motion: reduce) { .nz__world { transition: none; } }
 /* A long job on the street (ui/jobroad.js, 2026-12-26): a journey's page (.jny), with its stops on the days and what they did to the job. */
 .jrd__where { margin: 8px 0 0; color: var(--muted); }
