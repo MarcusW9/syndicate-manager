@@ -95,8 +95,9 @@ function decks(e) {
 function stairs(e) {
   const turn = shipCrossing(state, e);
   if (!turn) return '';
-  const tag = (o) => { const wade = wadeAhead(state, e, o.id); return `<small>${o.fresh ? `${o.fresh} new ${o.fresh === 1 ? 'room' : 'rooms'} ahead` : 'No new rooms'}</small>${wade ? `<small>${wade} fatigue from wading</small>` : ''}`; };
-  const wet = turn.options.some((o) => wadeAhead(state, e, o.id)) ? 'Wading through the holds costs every runner extra fatigue. ' : '';
+  const met = ['favour', 'door'].includes(shipMeeting(state, e)?.kind); // what they do about it moves the water first, so the cost isn't known yet: its own choices say it
+  const tag = (o) => { const wade = wadeAhead(state, e, o.id); return `<small>${o.fresh ? `${o.fresh} new ${o.fresh === 1 ? 'room' : 'rooms'} ahead` : 'No new rooms'}</small>${met && wade != null ? '<small>Wading through the holds</small>' : wade ? `<small>${wade} fatigue from wading</small>` : ''}`; };
+  const wet = turn.options.some((o) => (met ? wadeAhead(state, e, o.id) != null : wadeAhead(state, e, o.id))) ? `Wading through the holds ${met ? 'can cost' : 'costs'} every runner extra fatigue. ` : '';
   return `<div class="jny__turn"><p>Your crew has reached some stairs. <b>Which way should they go tomorrow?</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${wet}${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
 }
 /** Which water they went in by, and how much of the ship has been seen. */

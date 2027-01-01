@@ -441,7 +441,7 @@ function snag(state, e, d, crew, l, rng) {
     e.spent = (e.spent ?? 0) + amount;
     cost = amount ? `−${money(amount)}.` : '';
   }
-  write(e, { day: d, tone: 'warn', text: [l?.text ?? 'Something went against them.', cost, e.edge > 1 ? 'Between this and the noise of blowing the door open, the next fight will have two more enemies.' : 'The next fight will have one more enemy.'].filter(Boolean).join(' ') });
+  write(e, { day: d, tone: 'warn', text: [l?.text ?? 'Something went against them.', cost, e.edge > 1 ? 'The next fight will have two more enemies, one because of this setback and one because of the noise from blowing the door open.' : 'The next fight will have one more enemy.'].filter(Boolean).join(' ') });
 }
 
 /** A find on the side: cash or a Standard piece for the haul, or a rumour (intel on the district for a week). */
