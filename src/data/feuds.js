@@ -39,6 +39,9 @@ export const FEUD = {
     rounds: 24, // a backstop: then whoever has more of their health left
     odds: 200, // fights played to say "about n in 10"
     pro: 30, veteran: 55, // from these ratings a rival brings a real weapon, and then a heavy one
+    // Abilities on a roof (slice 3, 2026-12-31), for both sides, each once a fight. No fire or poison up here, and nothing that needs a second runner or enemy.
+    abilities: ['counter', 'pinningShot', 'knockedBack', 'iceRounds'],
+    someKnow: 0.5, // from `pro` up to `veteran`, how many rivals have one; from `veteran` everyone with the stats for it
   },
 };
 
@@ -96,9 +99,26 @@ export const FEUD_TEXT = {
     rush: { hit: ['{a} runs straight in and lands a hit.', '{a} is on {b} before {b} can react.'], miss: ['{a} comes in hard, but {b} is ready for it.'] },
     counter: { hit: ['{b} misses, and {a} makes it count.'], miss: ['{a} tries to hit back, but {b} blocks it.'] },
     ko: '{b} goes down, out cold but breathing easy.',
-    strong: 'Clean hit', dose: 'Full dose', counter_: 'Counter', missed: 'missed',
+    strong: 'Clean hit', dose: 'Full dose', counter_: 'Hits back', missed: 'missed',
+    // Abilities (2026-12-31): the word over the fight, and the line under it. "Counter" is the ability's word, so an ordinary answer up close is "Hits back".
+    answer_: 'Counter', pinned: 'Pinned', knocked: 'Knocked back', chilled: 'Chilled', frozen: 'Frozen',
+    answer: { hit: ['{b} misses, and {a} is already there with a hard blow.'] },
+    lost: { pin: '{a} is down on one knee and loses a turn.', ice: '{a} is frozen solid and loses a turn.', knock: '{a} loses a turn getting steady again.' },
     ours: 'Your rooftop', theirs: 'Their rooftop', damage: 'Damage', landed: 'Landed',
     again: 'Watch it again', skip: 'Skip', done: 'Done', pause: 'Pause', play: 'Play', fast: 'Faster', normal: 'Normal speed', label: '{runner} against {rival}, on a roof',
+  },
+  // Before the answer: what each of them can do up there (each ability once a fight, FEUD.duel.abilities).
+  roof: {
+    title: 'Abilities on the roof', none: '{name} has no ability they can use in this fight.',
+    unknown: "We haven't scouted {name}, so we don't know which ability they have, if any. The odds above already take it into account.",
+    foot: 'Most abilities don\'t work on a roof, so only the ones that do are listed here.',
+    rules: {
+      counter: 'The first time the other runner misses, {name} answers at once with a hard blow that always lands.',
+      pinningShot: 'The first hit that doesn\'t knock the other runner out pins them, and costs them their next turn.',
+      knockedBack: "With a shotgun, {name}'s first hit up close throws the other runner across the roof, and costs them their next turn. Two runners with guns never get that close, so it only works against a close fighter.",
+      iceRounds: 'A hit chills the other runner, so they go second in the next round. Another hit before that round ends freezes them, which costs them their next turn and can happen once a fight.',
+    },
+    page: '{name} can use {ability} in a rooftop fight.', keeps: '{name} used {ability} in a rooftop fight, and will still have it if they sign with us.',
   },
   history: { won: 'beat {rival} on a roof', lost: 'lost to {rival} on a roof', dropped: 'was told to drop it with {rival}' },
   word: 'Have a word with {runner}', wordLine: '{runner} drops it, and loses {n} loyalty.',

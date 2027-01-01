@@ -67,6 +67,9 @@ const SWINGS = {
 };
 const KICK = [[0, { legN: 78, legNk: 118, rr: -8, legF: -4, legFk: 16 }, 1100], [0.12, { legN: 96, legNk: 2, ftN: -72, rr: -28, legF: -6, legFk: 14, armN: -30, armNe: 60, armF: 40, armFe: 70, head: 16 }, 1700]];
 const STEADY = { rr: 9, legN: 42, legNk: 36, legF: -36, legFk: 10, head: 3 };
+const KNEEL = { legN: 88, legNk: 92, legF: -8, legFk: 84, rr: 26, head: 24, gx: 16, gy: 34, ga: 58, armN: 30, armNe: 30, armF: 14, armFe: 24 }; // pinned: down on one knee for the turn they lose
+const SKID = { rr: 30, legN: 74, legNk: 58, legF: -52, legFk: 10, armN: 100, armNe: 40, armF: -50, armFe: 20, head: -14 }; // knocked back, on their feet
+const COLD = 'saturate(.4) brightness(1.2) sepia(.3) hue-rotate(160deg)', FROZEN = 'grayscale(1) brightness(1.5) sepia(.35) hue-rotate(160deg) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)', ICE = '#8fe3ff';
 const LYING = { d: 1, rr: -90, legN: 12, legNk: 14, legF: 3, legFk: 6, armN: 74, armNe: 10, armF: 60, armFe: 10, head: 4, gx: 12, gy: 26, ga: 12 };
 const SHOT = { shotgun: 'shotgun', rifle: 'sniper', assault: 'assault', pistol: 'pistol', liner: 'beam', bow: 'bowLoose' };
 
@@ -93,6 +96,7 @@ export function playRoofDuel(o) {
   // All of it is moved, never repainted (a canvas the size of the screen, redrawn every frame, cost a slow phone three quarters of its time).
   const load = (src) => { const im = new Image(); im.src = src; return im; };
   const [far, near] = ['far', 'near'].map((n) => { const src = PICS[`./art/roof/roof-${n}.webp`], im = src ? load(src) : document.createElement('i'); im.className = `rd-pic is-${n}`; im.alt = ''; back.append(im); return im; });
+  const drawnAs = (f, css) => { f.el.firstElementChild.style.filter = css; };
   const wall = document.createElement('div'); wall.className = 'rd-pic rd-wall'; back.append(wall);
   const crowd = o.crowd.flatMap((ops, side) => ops.slice(0, 4).map((op, i) => {
     const el = document.createElement('div'); el.innerHTML = figure(op, { id: `rdc${side}${i}`, build: 'sd', style: 'cool', worn: wornOf(op) }); const svg = el.firstElementChild;
@@ -154,17 +158,39 @@ export function playRoofDuel(o) {
   const flip = (f, dir, dur) => tween(dur, (t) => { f.spin = 360 * dir * t; }, 'io').then(() => { f.spin = 0; });
   const roll = (f, x, dur) => { f.act([[0, TUCK, 900], [dur * 0.82, {}, 400]], 0); f.whirl = 0; dust(f.x, f.y, 5); return Promise.all([move(f, x, dur, { e: 'io' }), flip(f, (x - f.x) * f.face > 0 ? 1 : -1, dur)]); };
   const swing = (f, n, hold = 0.12) => { f.whirl = 0; if (f.rods) f.nv += n === 1 ? 900 : -900; f.act((f.rods ? SWINGS.rods : SWINGS.fists)[n], hold); hear('swing', f); };
+  const butt = (f) => f.act([[0, { ga: -64, gx: -2, gy: 6, rr: -12 }, 800], [0.15, { ga: -84, gx: 34, gy: 4, rr: 24, legN: 56, legNk: 44, legF: -44, legFk: 4 }, 1700]], 0.12); // the butt of whatever they hold
   const body = (f, h = 92) => [f.x - f.face * 4, f.y - (h + f.air) * f.s];
+
+  // ---- abilities (2026-12-31): what a hit leaves on them until the turn they lose, or until the chill wears off
+  /** 'cold' (slow and pale, breath showing), 'frozen' (stopped dead, white-edged) or null. */
+  const chill = (f, to) => { if (f.ice === to) return; f.ice = to; f.rate = to === 'cold' ? 0.45 : to ? 0 : 1; f.puff = 0; drawnAs(f, to === 'cold' ? COLD : to ? FROZEN : ''); };
+  const thaw = (f) => { if (f.ice !== 'frozen') return chill(f, null); chill(f, null); f.clip = null; f.pose(null); const p = body(f, 70); for (const s of [-1, 1]) sparks(p, s, 14, '#dff7ff', 420); burst(p, 60, '#e9fbff'); ring(p, 100, ICE, 0.35); shake(5); hear('crack', f); return null; };
+  const calmDown = () => { F.forEach((f) => { chill(f, null); f.pose(null); f.el.style.opacity = ''; }); layer.querySelectorAll('.rd-ghost').forEach((g) => g.remove()); };
+  /** What the hit did besides, and the word for it. */
+  function mark(v, b, by, dir) {
+    if (b.ice) { ring(body(v), 70, ICE, 0.4); sparks(body(v), dir, 12, '#dff7ff', 300); }
+    if (b.ice === 'chill') { chill(v, 'cold'); shout(T.chilled, by); hear('frost', v); }
+    if (b.ice === 'freeze') { shout(T.frozen, by); hear('freeze', v); v.act([[0, { rr: -22, armF: -50, gx: 20, gy: 2, ga: -34, legN: 48, head: -16 }, 1400]], 9); chill(v, null); drawnAs(v, COLD); go(wait(0.12).then(() => { chill(v, 'frozen'); ring(body(v), 110, '#fff', 0.35); })); }
+    if (b.pin) { shout(T.pinned, by); hear('pin', v); go(wait(0.16).then(() => { v.clip = null; v.pose(KNEEL, 420); dust(v.x, v.y, 7); ring([v.x, v.y], 66, own[by.i], 0.6, 0.32); })); }
+    if (b.knock) { // they keep their feet, and slide until there is a roof's width between them
+      shout(T.knocked, by); hear('knock', v); v.clip = null; v.pose(SKID, 900); const far = Math.max(190, farOff() + 30 - gap()), to = clamp(v.x + dir * far, LO, HI), short = far - Math.abs(to - v.x);
+      for (const d of [-7, 7]) bit({ kind: 'scuff', x: v.x, y: v.y + d, f: v, d, life: 2 });
+      go(move(v, to, 0.62)); if (short > 40) go(move(by, by.x - dir * short, 0.5, { run: 0.5 })); for (let i = 0; i < 9; i++) go(wait(i * 0.06).then(() => dust(v.x - dir * 20, v.y, 4, 1)));
+    }
+  }
+  /** How long to leave a hit before the next thing: an ability needs the time to be read. */
+  const rest = (b, s) => wait(b.knock || b.ice || b.pin ? 0.85 : s);
 
   /** A blow lands: the beat's own numbers, once. */
   function hurt(v, b, { push = 24, high = false } = {}) {
     const by = other(v), dir = by.x < v.x ? 1 : -1, heavy = b.strong || b.dose; bars(b.hp); line(b, by, v);
     const p = body(v, high ? 130 : 88); p[0] -= dir * 16;
     num(v, `-${b.hit}`, heavy, heavy ? '#ffd23f' : '#fff'); burst(p, heavy ? 58 : 34, heavy ? '#ffd23f' : '#fff'); sparks(p, dir, heavy ? 16 : 8, heavy ? '#ffb03a' : '#fff3d0'); if (heavy) ring(p, 90, '#fff', 0.28);
-    if (b.dose) shout(T.dose, by); else if (b.strong) shout(T.strong, by);
+    if (b.do === 'answer') shout(T.answer_, by); else if (b.dose) shout(T.dose, by); else if (b.strong) shout(T.strong, by);
     hear(heavy ? 'crit' : v.i ? 'hitThem' : 'hitUs', v); stop = Math.max(stop, calm ? 0 : heavy ? 0.1 : 0.045); shake(heavy ? 13 : 6); cheer(by, heavy ? 0.9 : 0.4); v.whirl = 0; v.pose(null);
     if (b.hp[v.i] <= 0) return ko(v, dir);
     v.act([[0, { rr: heavy ? -31 : -19, head: -26, armN: 20, armNe: 40, armF: -30, armFe: 40, legN: 30, legNk: 14, legF: -34, legFk: 34, gx: 5, gy: 18, ga: 30 }, 1500], [heavy ? 0.24 : 0.12, { rr: 13, head: 9 }, 300]], 0.1);
+    if (b.pin || b.knock || b.ice) { mark(v, b, by, dir); if (b.knock) return null; }
     go(move(v, v.x + dir * push, heavy ? 0.42 : 0.22)); if (heavy) for (let i = 1; i < 5; i++) go(wait(i * 0.06).then(() => dust(v.x, v.y, 2, 0.8)));
     return null;
   }
@@ -200,7 +226,7 @@ export function playRoofDuel(o) {
       if (a.bow) a.clip = null;
       hear(SHOT[a.held], a); for (let i = 0; i < (a.held === 'assault' ? 3 : 1); i++) { if (i) await wait(0.075); fire(a, b.strong); }
       await wait(0.04); a.pose(null);
-      if (b.hit) { const ends = hurt(v, b, { push: b.strong ? 110 : 40 }); if (ends) return ends; await wait(0.3); } else await p;
+      if (b.hit) { const ends = hurt(v, b, { push: b.strong ? 110 : 40 }); if (ends) return ends; await rest(b, 0.3); } else await p;
       if (a.held === 'shotgun') { a.act([[0, { pump: 1, ga: -14, gy: 10 }, 1200], [0.13, { pump: 0, ga: -4 }, 1200]], 0.06); hear('tick', a); await wait(0.2); }
       return null;
     },
@@ -209,7 +235,7 @@ export function playRoofDuel(o) {
       a.whirl = 0; a.act([[0, { legN: 60, legNk: 110, legF: 20, legFk: 90, rr: -6, armN: 130 }, 900], [0.16, { legN: 98, legNk: 2, ftN: -76, legF: 30, legFk: 116, rr: -34, armN: -20, armNe: 50, armF: 60, head: 20 }, 1500]], 0.12);
       go(hop(a, 64, 0.4)); const p = near2(a, 100, 0.32, { run: 0 }); go(p); await wait(0.26);
       if (b.hit) { const ends = hurt(v, b, { push: 60 }); if (ends) return ends; } else block(v, b, 40);
-      await p; await wait(0.18); if (gap() > 160 || gap() < 120) await near2(a, 134, 0.2); return null;
+      await p; await rest(b, 0.18); if (gap() > 160 || gap() < 120) await near2(a, 134, 0.2); return null;
     },
     async swing(b, a, v) {
       if (gap() > 150) await near2(a, 126, 0.24);
@@ -217,29 +243,70 @@ export function playRoofDuel(o) {
         a.whirl = 1300; if (gap() < 160) await move(a, a.x - a.face * 60, 0.16); a.act([[0, { legN: 76, legNk: 116, legF: 46, legFk: 100, rr: 20 }, 900]], 0.02); await wait(0.1); dust(a.x, a.y, 7);
         a.act([[0, { armN: 186, armNe: 30, armF: 160, armFe: 20, rr: -20, legN: 40, legNk: 100, legF: -20, legFk: 90, head: 8 }, 700], [0.33, { armN: 52, armNe: 0, armF: 40, armFe: 10, rr: 34, legN: 62, legNk: 70, legF: -40, legFk: 20 }, 1800]], 0.2);
         const j = hop(a, 128, 0.44); go(j); go(near2(a, 112, 0.42, { e: 'lin', run: 0 })); await wait(0.26); a.whirl = 0; a.nv = -1600; await wait(0.14);
-        const ends = hurt(v, b, { push: v.close ? 60 : 230, high: true }); if (ends) return ends; await j; await wait(0.24); return null;
+        const ends = hurt(v, b, { push: v.close ? 60 : 230, high: true }); if (ends) return ends; await j; await rest(b, 0.24); return null;
       }
       const order = [0, 1, 2].sort(() => rng() - 0.5); const n = Math.floor(rnd(3)); // blows that are read before the one that counts
       for (let i = 0; i < n; i++) { swing(a, order[i]); go(near2(a, 122, 0.12, { run: 0 })); await wait(0.15); const p = [v.x - v.face * -30, v.y - 92 * v.s]; v.act(v.hold ? [[0, { ga: -72, gx: 24, gy: 12, rr: -6 }, 1700]] : [[0, { armN: 100, armNe: 66, armF: 96, armFe: 60, rr: -8 }, 1700]], 0.1); sparks(p, a.face, 5, '#ffe08a', 380); hear('crack', v); await wait(0.13); }
       if (rng() < 0.4) { a.act(KICK, 0.14); go(near2(a, 98, 0.14, { run: 0 })); hear('swing', a); await wait(0.16); } else { swing(a, order[2]); go(near2(a, 120, 0.12, { run: 0 })); await wait(0.15); }
       if (b.hit) { const ends = hurt(v, b, { push: 30, high: rng() < 0.5 }); if (ends) return ends; } else block(v, b, 24);
-      await wait(0.28); return null;
+      await rest(b, 0.28); return null;
     },
     async counter(b, a, v) {
       if (gap() > 160) await near2(a, 128, 0.16);
       if (b.hit) shout(T.counter_, a);
-      if (a.close) { go(flip(a, -1, 0.28)); swing(a, 1, 0.2); go(hop(a, 40, 0.28)); await wait(0.17); }
-      else { a.act([[0, { ga: -64, gx: -2, gy: 6, rr: -12 }, 800], [0.15, { ga: -84, gx: 34, gy: 4, rr: 24, legN: 56, legNk: 44, legF: -44, legFk: 4 }, 1700]], 0.12); await wait(0.22); } // the butt of it
+            if (a.close) { go(flip(a, -1, 0.28)); swing(a, 1, 0.2); go(hop(a, 40, 0.28)); await wait(0.17); }
+      else { butt(a); await wait(0.22); }
       if (b.hit) { const ends = hurt(v, b, { push: 50, high: true }); if (ends) return ends; } else block(v, b, 20);
       await wait(0.26); return null;
+    },
+    /** A turn gone: they are held where they are, and then they are not. */
+    async lost(b, a) {
+      say(fill(T.lost[b.why], { a: o.names[a.i] })); await wait(b.why === 'knock' ? 0.45 : 0.95);
+      if (b.why === 'ice') thaw(a); else { a.pose(null); dust(a.x, a.y, 3, 0.5); }
+      await wait(0.45); return null;
+    },
+    /** Counter: the blow that misses (m, by v) and the answer to it (b, by a) are one movement, drawn by who does it (core/fightmap.js counterLook). */
+    async answer(b, a, v, m) {
+      const shot = m.do === 'shot', long = shot && (!a.close || m.far); a.whirl = 0;
+      if (shot) {
+        if (long && gap() < farOff() * 0.85) await near2(v, farOff(), 0.34, { run: 0.8 });
+        const [gx, gy, ga] = v.hold.aim; v.pose({ ...STEADY, gx, gy, ga }, 420); if (v.bow) { hear('bowDraw', v); v.act([[0, { pull: 1 }, 260]], 0.6); } await wait(v.bow ? 0.55 : 0.45);
+      } else { await near2(v, 170, clamp(gap() / 900, 0.16, 0.45)); v.whirl = 1000; await wait(0.12); }
+      const from = shot ? v.at(v.muz) : null;
+      const loose = () => { line(m, v, a); num(a, T.missed, false, '#aab4d4'); if (v.bow) v.clip = null; if (shot) { hear(SHOT[v.held], v); fire(v, false); } else swing(v, 0, 0.3); };
+      const reply = async () => { v.pose(null); if (a.close) swing(a, 1, 0.2); else butt(a); await wait(0.13); return hurt(v, b, { push: 90, high: true }); };
+      const ends = await ANSWER[b.look in ANSWER ? b.look : 'under']({ a, v, loose, reply, from }); if (ends) return ends;
+      await wait(0.8); return null;
     },
     /** Between blows, now and then, they circle. */
     async circle() { const s = F[0].z > 0.5 ? -1 : 1; F[0].whirl = F[1].whirl = 760; go(move(F[0], F[0].x + F[0].face * 26, 0.7, { z: F[0].z + 0.26 * s, e: 'io', run: 0.4 })); await move(F[1], F[1].x + F[1].face * 26, 0.7, { z: F[1].z - 0.16 * s, e: 'io', run: 0.4 }); },
   };
 
+  /** Counter's three looks: the rule is the same for all of them. */
+  const ANSWER = {
+    /** Quick on their feet: time slows, the shot goes over in a bright line, and they run in underneath. */
+    async under({ a, loose, reply, from }) {
+      loose(); slow = calm ? 1 : 0.2; cam.push = 0.22; if (from) bit({ kind: 'over', x: from[0], y: from[1] - 8, to: a.x - a.face * 260, life: 0.42 });
+      a.whirl = 1200; a.act([[0, { rr: 62, head: -40, legN: 84, legNk: 104, legF: -46, legFk: 20, gy: 28 }, 1400]], 0.3); go(near2(a, 104, 0.4, { run: 0.9, e: 'lin' })); await wait(0.4);
+      slow = 1; cam.push = 0; a.whirl = 0; return reply();
+    },
+    /** A tech, or someone wired: it goes through where they were, and they are already there. */
+    async blink({ a, loose, reply }) {
+      const x0 = a.x, g = a.el.cloneNode(true); g.classList.add('rd-ghost'); g.style.zIndex = 1; a.el.after(g); a.el.style.opacity = 0; go(tween(0.7, (t) => { g.style.opacity = 0.75 * (1 - t); }, 'lin').then(() => g.remove())); loose(); hear('shock', a);
+      await wait(0.05); await near2(a, 108, 0.14, { e: 'lin', run: 0 }); const dir = a.x > x0 ? 1 : -1;
+      for (let i = 0; i < 6; i++) bit({ kind: 'streak', x: a.x - dir * i * 14, y: a.y - 24 - i * 17, r: Math.max(60, Math.abs(a.x - x0) - 40), dir, life: 0.26, c: own[a.i] });
+      a.el.style.opacity = ''; ring([a.x, a.y - 80], 80, own[a.i], 0.3); return reply();
+    },
+    /** A trained fighter: reads it, spins past and comes down on them. */
+    async spin({ a, loose, reply }) {
+      ring([a.x, a.y - 88], 86, own[a.i], 0.34); await wait(0.1); loose();
+      go(flip(a, 1, 0.36)); go(hop(a, 74, 0.36)); await near2(a, 118, 0.38, { run: 0.6 }); go(hop(a, 34, 0.24)); return reply();
+    },
+  };
+
   /** Out: the dose takes them before the body is in danger. */
   async function ko(v, dir) {
-    cut(); const w = other(v); v.clip = null; v.out = true; v.run = w.run = 0; v.whirl = w.whirl = 0; v.spin = w.spin = 0; w.pose(null); cam.push = 0.3; cam.on = v; slow = calm ? 1 : 0.24; stage.classList.add('is-barred');
+    cut(); calmDown(); const w = other(v); v.clip = null; v.out = true; v.run = w.run = 0; v.whirl = w.whirl = 0; v.spin = w.spin = 0; w.pose(null); cam.push = 0.3; cam.on = v; slow = calm ? 1 : 0.24; stage.classList.add('is-barred');
     v.pose({ ...LYING, rr: -70, legN: 56, legNk: 34, legF: 24, legFk: 50, armN: 130, armNe: 14, armF: 108, armFe: 20, head: -16, gx: 18, gy: 14, ga: -20 }, 90); go(move(v, v.x + dir * 210, 0.8)); const z0 = v.air, w0 = w.air;
     await tween(0.52, (t) => { v.air = z0 * (1 - t) + 92 * 4 * t * (1 - t); w.air = w0 * (1 - t); }, 'lin'); v.air = w.air = 0; slow = 1; shake(12); hear(v.i ? 'kill' : 'down', v); dust(v.x, v.y, 14, 1.3);
     v.pose(LYING, 240); await hop(v, 14, 0.2); v.el.classList.add('is-shut'); say(fill(T.ko, { b: o.names[v.i] }));
@@ -249,17 +316,23 @@ export function playRoofDuel(o) {
   }
 
   function finish() { // the end card, however they got there
-    cut(); slow = 1; paused = false; bars(d.hp); stage.classList.remove('is-barred'); cam.push = 0; cam.on = null;
+    cut(); calmDown(); slow = 1; paused = false; bars(d.hp); stage.classList.remove('is-barred'); cam.push = 0; cam.on = null;
     for (const f of F) f.air = f.spin = f.run = f.whirl = 0; // skipped in the middle of a jump or a fall: feet, or backs, on the roof
     const v = F.find((f) => d.hp[f.i] <= 0); if (v) { v.out = true; v.clip = null; v.pose(LYING, 240); v.el.classList.add('is-shut'); say(fill(T.ko, { b: o.names[v.i] })); }
     hear(d.won ? 'win' : 'lose'); root.classList.add('is-over'); $('.rd-end').hidden = false; $('[data-rd="done"]').focus({ preventScroll: true });
   }
   async function play() {
-    cut(); root.classList.remove('is-over'); $('.rd-end').hidden = true; $('.rd-shout').classList.remove('is-on'); bits = []; nums = []; clean = false; cam.on = null; cam.push = 0; slow = 1; stop = 0; paused = false; $('[data-rd="pause"]').textContent = T.pause;
+    cut(); calmDown(); root.classList.remove('is-over'); $('.rd-end').hidden = true; $('.rd-shout').classList.remove('is-on'); bits = []; nums = []; clean = false; cam.on = null; cam.push = 0; slow = 1; stop = 0; paused = false; $('[data-rd="pause"]').textContent = T.pause;
     F[0].reset(600, 0.55, 1); F[1].reset(1000, 0.5, -1); F.forEach((f) => { f.whirl = 700; }); bars(d.start); say(T.start); aim(1);
     try {
       await wait(0.9);
-      for (const [n, b] of d.beats.entries()) { const a = F[b.by === 'us' ? 0 : 1]; if (n && b.do !== 'counter' && rng() < 0.3) await BEAT.circle(); if (await BEAT[b.do](b, a, other(a))) break; if (gap() > widest()) await near2(a, farOff(), 0.3, { run: 0.8 }); else await wait(0.12); }
+      for (let n = 0; n < d.beats.length; n++) {
+        let b = d.beats[n], miss = null; F.forEach((f, i) => { if (f.ice === 'cold' && !(b.cold?.[i] || (n && d.beats[n - 1].cold?.[i] && b.ice === 'freeze'))) chill(f, null); });
+        if (n && !['counter', 'answer', 'lost'].includes(b.do) && rng() < 0.3) await BEAT.circle();
+        if (d.beats[n + 1]?.do === 'answer') { miss = b; n += 1; b = d.beats[n]; } // the miss and the answer to it are one movement
+        const a = F[b.by === 'us' ? 0 : 1]; if (await BEAT[b.do](b, a, other(a), miss)) break;
+        if (gap() > widest()) await near2(a, farOff(), 0.3, { run: 0.8 }); else await wait(0.12);
+      }
       finish();
     } catch (e) { if (e !== GONE) { finish(); throw e; } }
   }
@@ -288,6 +361,8 @@ export function playRoofDuel(o) {
       else if (b.kind === 'ring') { c.lineWidth = 7 * q + 1; c.beginPath(); c.ellipse(b.x, b.y, b.r * EASE.out(k), b.r * EASE.out(k) * (b.flat || 1), 0, 0, 7); c.stroke(); }
       else if (b.kind === 'cone') { c.save(); c.translate(b.x, b.y); c.scale(b.dir, 1); c.rotate(b.a); for (const [r, w, col] of [[1, 1, '#ff8a3a'], [0.72, 0.72, '#ffd25a'], [0.42, 0.5, '#fffbe0']]) { const x = b.r * r * Math.cos(b.w * w), y = b.r * r * Math.sin(b.w * w); c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.lineTo(x, -y); c.quadraticCurveTo(b.r * r * 1.15, 0, x, y); c.fill(); } c.restore(); }
       else if (b.kind === 'streak') { c.globalAlpha = q * 0.6; c.lineWidth = 3; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x - b.dir * b.r, b.y); c.stroke(); }
+      else if (b.kind === 'scuff') { c.globalAlpha = Math.min(0.5, q); c.strokeStyle = '#0a0c28'; c.lineWidth = 7; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.f.x + b.d * 3, b.f.y + b.d); c.stroke(); }
+      else if (b.kind === 'over') { const x = lerp(b.x, b.to, k), tail = b.to < b.x ? Math.min(b.x, x + 190) : Math.max(b.x, x - 190); c.globalAlpha = 0.9 * (1 - k * 0.5); c.strokeStyle = '#ffe08a'; c.lineWidth = 5; c.beginPath(); c.moveTo(tail, b.y); c.lineTo(x, b.y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
       else if (b.kind === 'shell') { if (b.y > b.floor) { b.y = b.floor; b.vy *= -0.4; b.vx *= 0.5; } c.save(); c.translate(b.x, b.y); c.rotate(b.t * b.sp); c.fillRect(-b.r * 1.6, -b.r * 0.7, b.r * 3.2, b.r * 1.4); c.restore(); }
     }
     c.textAlign = 'center'; nums = nums.filter((n) => (n.t += dt) < 1.05);
@@ -301,7 +376,7 @@ export function playRoofDuel(o) {
     now += dt;
     for (const w of tweens.slice()) { const k = clamp((now - w.t0) / w.dur, 0, 1); w.fn(w.e(k)); if (k >= 1) { tweens.splice(tweens.indexOf(w), 1); w.ok(); } }
     for (const w of waits.slice()) if (now >= w.at) { waits.splice(waits.indexOf(w), 1); w.ok(); }
-    for (const f of F) { if (!f.out && !other(f).out && !f.spin && gap() > 20) f.face = toward(f); if (dt) f.update(dt, now); f.place(); f.el.style.zIndex = f.y > other(f).y ? 2 : 1; }
+    for (const f of F) { if (!f.out && !other(f).out && !f.spin && gap() > 20) f.face = toward(f); if (dt) f.update(dt * (f.rate ?? 1), now); if (f.ice === 'cold' && now > (f.puff ?? 0)) { f.puff = now + 0.34; bit({ kind: 'puff', x: f.x + f.face * 22, y: f.y - 142 * f.s, vx: f.face * 34, vy: -14, r: 8, life: 0.8, c: '#dff7ff' }); } f.place(); f.el.style.zIndex = f.y > other(f).y ? 2 : 1; }
     for (const p of crowd) p.joy -= dt;
     light *= Math.exp(-dt * 16); cam.kick *= Math.exp(-real * 12); cam.sx = cam.kick * Math.sin(t / 9); cam.sy = cam.kick * 0.7 * Math.cos(t / 7); aim(1 - Math.exp(-real * 5));
     drawBack(now); drawFront(dt); requestAnimationFrame(frame);

@@ -22,6 +22,22 @@ export const SPECIAL_LOOK_RULES = [
 ];
 export const SPECIAL_LOOK_DEFAULT = 'ricochet';
 
+// Counter in the one against one on a roof, by who does it (owner, 2026-12-31: "it would be awesome for it to look different depending on the
+// runner archetype like a speed tech might blink vs the speedy physical under the shot"). The rule is the same for all three. First match wins:
+//   blink: a tech, or someone wired: the blow goes through an after-image, and they are already there.
+//   spin:  a trained fighter (a Duelist, or better at Close combat than Agility) reads it, spins past and comes down on them.
+//   under: everyone quick on their feet: time slows, and they run in underneath.
+// `stat`/`over`: this stat is higher than that one. core/fightmap.js counterLook reads it; ui/roofduel.js draws it.
+export const COUNTER_LOOK_RULES = [
+  { role: 'tech', look: 'blink' },
+  { spec: 'droneJockey', look: 'blink' },
+  { gear: 'reflex', look: 'blink' },
+  { gear: 'cortex', look: 'blink' },
+  { spec: 'duelist', look: 'spin' },
+  { stat: 'closeCombat', over: 'agility', look: 'spin' },
+];
+export const COUNTER_LOOK_DEFAULT = 'under';
+
 // A close weapon's own blow (2026-12-02, the owner's pick in the Ability Lab: "Spin and flurry", docs/mockups/ability-lab/abilities/nunchaku.js).
 // By item type (data/gear.js): 'rods' whirls the rods once round the runner, then the lunge lands two quick cracks. Any tier above Standard
 // lights the rods in the tier's colour (the --tier-<colour> tokens), a light trail where they swing. A close weapon not listed here, and bare

@@ -23,7 +23,7 @@
 import { fightSpots, siteRects, siteWalls, wallsAllow, doorways, BLOCK } from './fightspots.js';
 import { siteHeight } from '../data/sites.js';
 import { carried } from './gear.js';
-import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
+import { SPECIAL_LOOK_RULES, SPECIAL_LOOK_DEFAULT, COUNTER_LOOK_RULES, COUNTER_LOOK_DEFAULT, CLOSE_WEAPON_LOOKS } from '../data/fightLooks.js';
 import { TIERS, BASE_TIER } from '../data/gear.js';
 import { hash01 } from './rng.js';
 import { FIGHT } from '../data/fights.js';
@@ -39,6 +39,12 @@ export function specialLook(op) {
     || (r.spec && op?.spec?.id === r.spec)
     || (r.role && op?.role === r.role);
   return SPECIAL_LOOK_RULES.find(has)?.look ?? SPECIAL_LOOK_DEFAULT;
+}
+
+/** How a runner's Counter is drawn on a roof (data/fightLooks.js COUNTER_LOOK_RULES): 'blink', 'spin' or 'under'. Picture only. */
+export function counterLook(op) {
+  const items = carried(op); const s = op?.stats ?? {};
+  return COUNTER_LOOK_RULES.find((r) => (r.role && op?.role === r.role) || (r.spec && op?.spec?.id === r.spec) || (r.gear && items.some((i) => i.type === r.gear)) || (r.stat && (s[r.stat] ?? 0) > (s[r.over] ?? 0)))?.look ?? COUNTER_LOOK_DEFAULT;
 }
 
 /**

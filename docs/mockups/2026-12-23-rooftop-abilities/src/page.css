@@ -1,0 +1,18 @@
+:root { color-scheme: dark; --bg: #0a0c12; --panel: #12151e; --line: #2c3242; --text: #eef1f7; --muted: #a3acc0; --display: Rajdhani, 'Arial Narrow', sans-serif; --tap: 44px; --cut: 12px; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, sans-serif; overflow-x: clip; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+h1 { margin: 0; font: 700 1.9rem/1.05 var(--display); } h2 { margin: 0; font: 700 1.6rem/1.1 var(--display); } p { margin: 0; } header p, #roof, #note { color: var(--muted); }
+button { font: 700 1.05rem/1.15 var(--display); color: var(--text); background: var(--panel); border: 1px solid var(--line); min-height: 46px; padding: 8px 12px; cursor: pointer; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+button:focus-visible { outline: 2px solid #3de8d8; outline-offset: -4px; } button:disabled { opacity: 0.45; cursor: default; }
+button.on { background: #17353a; border-color: #3de8d8; }
+#tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } #looks { display: grid; gap: 8px; } #looks button { text-align: left; } #note { min-height: 6em; }
+.ok { display: block; font-size: 0.9rem; color: #3de8d8; }
+#stage { position: relative; height: min(66vh, 560px); border: 1px solid var(--line); background: #0c1233; }
+#stage .rd { position: absolute; z-index: 0; padding: 0; } #stage .rd-stage { flex: 1 1 auto; } #stage .rd-ctl, #stage .rd-end { display: none; } #stage .rd-line { position: static; min-height: 74px; }
+.row { display: flex; gap: 8px; } .row button { flex: 1 1 0; } .lab { display: grid; gap: 10px; } .side { display: grid; gap: 10px; align-content: start; }
+#pick { background: #c94b4b; border-color: #e26a6a; width: 100%; } #pick.done { background: #17353a; border-color: #3de8d8; }
+footer { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; } #out { white-space: pre-line; flex-basis: 100%; }
+@media (max-width: 560px) { #tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } #stage { height: 400px; } }
+@media (min-width: 860px) { .lab { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; } }
+@media (max-width: 859px) { #looks { grid-template-columns: repeat(3, minmax(0, 1fr)); } #looks button { padding: 8px; font-size: 1rem; } }
