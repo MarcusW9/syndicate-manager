@@ -13,7 +13,7 @@ import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const SLOW = new Set([
-  'development.test.js', 'fame-sim.test.js', 'heat.test.js', 'rules.test.js', 'squadsearch.test.js', 'intake.test.js',
+  'development.test.js', 'climb.test.js', 'fame-sim.test.js', 'heat.test.js', 'rules.test.js', 'squadsearch.test.js', 'intake.test.js',
   'deathrule-1.test.js', 'deathrule-2.test.js', 'deathrule-3.test.js', 'runfight-sims.test.js', 'battle.test.js', 'handsoff.test.js',
   'rivals.test.js', 'rivals-c3.test.js', 'rivals-e1.test.js', 'rivals-e2.test.js',
 ]);

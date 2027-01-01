@@ -1755,6 +1755,12 @@ function migrate(state) {
     state.luckyTide ??= newShip();
     state.version = 160;
   }
+  if (state.version === 160) {
+    // v161 (2026-12-31; DESIGN.md "The even climb to S"): a job keeps what it has taught each runner (`learned`: runner id -> stat -> points,
+    // core/development.js JOB_CAP). One already out starts from nothing. Nobody's stats or banked progress change.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) m.learned ??= {};
+    state.version = 161;
+  }
   repairCrewsOut(state);
   return state;
 }
