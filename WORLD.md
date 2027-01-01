@@ -430,6 +430,7 @@ Everyone knows the day's tide table the way the city knows train times. Shops ch
 - **Mutual aid:** kaifong-style neighbourhood associations, a typhoon fund and shared kitchens.
 - **Street runners:** young runners work the mud for whoever pays, and answer to the pump people like everyone else.
 - **Tongs:** there isn't the money for a big tong here, not yet. At most a small one works out of the Silt, and none grows. A tong doesn't lease in the Silt; there are no leases. The pump people let it have a place for nothing once it has done right by the Silt. A tong in a hurry can pay its way in with pump parts or charged packs, but that buys the room, not the welcome.
+- **The Hullcutters** (outsiders now): separate crews of wreckers who cut up old ships and sell the steel to the breaker yards at the Docks. Their grandparents cleared the empty wrecks after the 1994 storm, and the Silt was glad of it. When the empty ones ran out, they started on ships with people living in them, and the Silt threw them out. They live around the Docks and still believe every wreck from that storm is theirs. No one leads them all: the first crew to cut into a wreck owns it, and a crew whose boss is beaten has to give it up. They'll usually take money to let someone pass. *Rumour:* people aboard the Lucky Tide think Aether-Harbour is paying the Hullcutters to clear the mud for its port. Nobody has proved it.
 - **Outside powers circle without committing:** AHL wants the flats for the port. The Red Lanterns tax the road in but won't cross the mud. The Wet Sleeve won't enter without armoured transport.
 
 #### Why it's still there
@@ -466,6 +467,7 @@ The Silt is being taken slowly, on paper first: weekly survey drones, a reclamat
 
 - **Uncle Po's Yard:** battery packs stacked above the high-water mark. Kids are told not to touch anything blue. Salvaged packs are washed in his rinse tank before anyone opens them.
 - **The Pump House:** the closest thing to a civic centre. Someone is always repairing it.
+- **The Lucky Tide:** an old ferry the 1994 storm left stranded on the Silt's mud. Water families moved in first, others followed, and hundreds of people live aboard now. It's the one bright place on the mudflats: its neon signs were thrown out elsewhere in the city, carried home, mended and run off Uncle Po's batteries.
 - **Herons:** fishing droids the water families build from crane legs, oil drums and downed survey drones.
 - **High Water Kitchen:** a communal kitchen built higher than everything around it. When the tide or a storm cuts the streets, people eat there.
 - **The Tide Steps:** concrete remains of the pre-1994 pier, marked with old typhoon waterlines. Boats tie up there when the roads go under.
@@ -1206,7 +1208,10 @@ DISTRICTS (always use these English names):
 - Opens with the tong's third hall: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not
-  yet worth taking; AHL surveys it every week).
+  yet worth taking; AHL surveys it every week). Hundreds live aboard the Lucky Tide, a ferry
+  the 1994 storm stranded there, lit by mended neon. The Hullcutters, separate crews of
+  wreckers from around the Docks, want to cut it up for scrap; people aboard suspect AHL
+  pays them, never proved.
 - Still locked: the Amber Reach (transit and money hub where the
   maglev meets trams and ferries) · Iron Peak (the summit where the corp boards live in
   walled estates on the old foundry hill; funicular, gate checkpoint, private security;

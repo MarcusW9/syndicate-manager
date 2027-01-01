@@ -63,7 +63,7 @@
 
 ## For the owner
 
-1. The reason for the neon, the wreckers and who pays them (above).
+1. ~~The reason for the neon, the wreckers and who pays them.~~ Settled 2027-01-01, in `WORLD.md` "The Silt": the wreckers are the Hullcutters, and Aether-Harbour paying them is only a rumour aboard.
 2. Whether finding the whole ship should give something at the end.
 3. A Chinese name for the ship, with a Cantonese reader's check. The mockup's only Chinese is 學 on the schoolroom's board.
 4. The room names and lines in the mockup are Claude's, through the `writer-reviewer` and `copy-judge`. New lines take the same route.
