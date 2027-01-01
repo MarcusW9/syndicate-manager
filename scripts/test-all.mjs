@@ -12,7 +12,7 @@ const LONGEST_FIRST = [ // re-measured 2026-12-09, after the copy, fit and roste
   'heat.test.js', // ~105
   'squadsearch.test.js', 'runfight-sims.test.js', 'battle.test.js', // ~80-85 (runfight's long sweeps moved to runfight-sims, 2026-12-09)
   'handsoff.test.js', 'rivals-e2.test.js', 'rivals-e1.test.js', // ~65-75
-  'rivals-c3.test.js', 'rivals.test.js', 'rules.test.js', 'intake.test.js', // ~50-55
+  'rivals-c3.test.js', 'rivals.test.js', 'rules.test.js', 'intake.test.js', 'climb.test.js', // ~50-55
 ]
 const dir = new URL('../tests/', import.meta.url).pathname;
 const all = readdirSync(dir).filter((f) => f.endsWith('.test.js')).sort();

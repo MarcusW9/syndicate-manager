@@ -6,7 +6,7 @@
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
 // State (save v144): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
 // 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts) }], asked, done: [pair ids that
-// had their last round: these two are never drawn together again] }.
+// had their last round: these two are never drawn together again], shown: { rival's id: the ability they used on a roof (save v162) } }.
 // Message kind 'rooftop'. Pure logic.
 
 import { FEUD, FEUD_TEXT, fill } from '../data/feuds.js';
@@ -19,14 +19,14 @@ import { bookRank } from './book.js';
 import { cardRating, ratingOf } from './rating.js';
 import { clampStanding, standingOf } from './fame.js';
 import { copyState } from './copy.js';
-import { dossierOf } from './dossier.js';
-import { duelOdds, playDuel, rivalFighter } from './roofduel.js';
+import { dossierOf, scoutLevel } from './dossier.js';
+import { duelOdds, playDuel, rivalAbility, rivalFighter, roofAbilities } from './roofduel.js';
 import { XP, growAway } from './development.js';
 import { trainerRate } from './seats.js';
 import { moveCash, money } from './money.js';
 
 const DAYS_PER_SEASON = 364;
-export const newFeuds = () => ({ pairs: [], asked: 0, done: [] });
+export const newFeuds = () => ({ pairs: [], asked: 0, done: [], shown: {} });
 const idOf = (card) => card.runnerId ?? card.id;
 const roll = (state, ...key) => hashRng(state.seed ?? 0, 'feud', ...key)();
 const within = (state, [lo, hi], ...key) => lo + Math.floor(roll(state, ...key) * (hi - lo + 1));
@@ -176,6 +176,19 @@ export function weeklyFeuds(state) {
 
 /** Our runner's chance on the roof, 0-1, told to fight this way: the fight itself, played ahead (core/roofduel.js duelOdds). */
 export const roofChance = (state, op, card, call = 'read') => duelOdds(op, rivalFighter(state, card, dossierOf(state, card)), call, state.seed, op.id, idOf(card));
+/** Did a beat use an ability? (core/roofduel.js fightDuel) */
+const usedOne = (b) => b.do === 'answer' || !!(b.pin || b.knock || b.ice);
+/**
+ * What we know a rival can do on a roof: { known, id (null: nothing), shown }. We know once they are scouted, or once they have used it on
+ * one of ours. The odds count it either way.
+ */
+export function rivalKnows(state, card) {
+  const shown = !!state.feuds?.shown?.[idOf(card)]; const known = shown || scoutLevel(state, card) >= 1;
+  return { known, shown, id: known ? rivalAbility(state, card, dossierOf(state, card).stats) : null };
+}
+/** For the message, before the answer: what each of them can do up there. */
+export const roofRead = (state, op, card) => ({ ours: roofAbilities(op), theirs: rivalKnows(state, card) });
+
 /** The same as "about n in 10": as close as anyone could call it, and no window on a rival's exact numbers. */
 export const oddsInTen = (chance) => Math.min(9, Math.max(1, Math.round(chance * 10)));
 
@@ -229,13 +242,15 @@ function letGo(state, p, who, text) {
 /** On the roof: the fight, then what it leaves behind. Never worse than a light wound. Mutates; returns { text, duel }. */
 function settle(state, p, who, call) {
   const { op, card } = who;
-  const duel = { call, opId: op.id, cardId: card.id, ...playDuel(op, rivalFighter(state, card, dossierOf(state, card)), call, state.seed, p.id, state.day) };
+  const rival = rivalFighter(state, card, dossierOf(state, card));
+  const duel = { call, opId: op.id, cardId: card.id, ...playDuel(op, rival, call, state.seed, p.id, state.day) };
+  if (duel.beats.some((b) => b.by === 'them' && usedOne(b))) state.feuds.shown = { ...state.feuds.shown, [idOf(card)]: roofAbilities(rival)[0] }; // we have seen it now, and they keep it if they sign
   const { won, near } = duel;
   const vars = varsOf(who);
   const c = op.condition;
   c.awayUntil = state.day + 1; // out tonight: no job today
   c.fatigue = Math.min(100, c.fatigue + FEUD.fatigue);
-  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof');
+  growAway(state, op, state.crew, 'closeCombat', XP.roll, trainerRate(state), [], 'a night on a roof', {});
   if (won) op.standing = clampStanding(standingOf(op) + FEUD.standing);
   else {
     if (c.injury === 'healthy' || c.injury === 'light') { const had = c.injuryDays; setInjury(op, 'light'); c.injuryDays = Math.max(had, c.injuryDays); }

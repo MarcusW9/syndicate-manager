@@ -12,6 +12,7 @@ import { RIVALS, HABIT, REACH, WATCH, SCOUT_TEXT, WATCH_TEXT, PERSUADE, HEAD_DEA
 import { RECRUIT_GEAR } from '../data/gear.js';
 import { loadoutOf } from './gear.js';
 import { availability } from './crew.js';
+import { buildWith } from './builds.js';
 import { rollPotential, rollScoutError, potentialBand, primaryStat } from './development.js';
 import { marketWage, round50 } from './pricing.js';
 import { persuadeStep, wageStep } from './stakes.js';
@@ -452,6 +453,7 @@ export function cardToOperative(state, card, { wage, level = scoutLevel(state, c
   });
   op.fame = d.career.fame; op.standing = d.career.standing; op.record = d.career.record;
   op.runnerId = card.runnerId ?? card.id; // the same person, whichever side of the door they are on (v59)
+  const shown = state.feuds?.shown?.[op.runnerId]; if (shown) op.build = buildWith(shown); // the ability they used on a roof comes with them (2026-12-31)
   return op;
 }
 
