@@ -355,7 +355,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       const dx = b.at[0] - a.at[0], side = Math.abs(dx) < 0.6 ? (a.ours ? -1 : 1) : Math.sign(dx), gap = need * (1 - (dy / 15) ** 2 * 0.5) - Math.abs(dx);
       if (gap > 0) { a.want -= (side * gap) / 2; b.want += (side * gap) / 2; }
     }
-    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) u.want = u.sx; shift(u, ease, still() ? 1e3 : (ASIDE / Math.max(0.05, pace())) * dt); }
+    // The fallen stay where they lie: whoever a run's moment left on the floor too, as a fight starts over them.
+    for (const u of all.values()) { u.want = clamp(u.want, -13, 13); if (u.down && !u.by) { u.want = u.sx; u.high = u.sy; } if (u.joins) u.joins = !fallIn(u, dt); else shift(u, ease, still() ? 1e3 : (ASIDE / Math.max(0.05, pace())) * dt); }
     const target = middle([...all.values()].filter((u) => !u.ours && !u.down && !u.hidden).map((u) => u.id));
     for (const u of all.values()) {
       if (u.down || u.hidden) continue;
@@ -381,6 +382,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const to = [u.at[0] + u.want, u.at[1] + u.high], from = u.stood ?? to, far = Math.hypot(to[0] - from[0], to[1] - from[1]);
     const q = still() || far > 170 ? to : stepTo(from, to, (CATCH_UP / Math.max(0.05, pace())) * dt);
     u.sx = q[0] - u.at[0]; u.sy = q[1] - u.at[1]; follow(u);
+    return Math.hypot(to[0] - q[0], to[1] - q[1]) < 0.5; // there
   }
   // Out of a fight the game walks the crew as a tight knot, which bodies would turn into a heap: they go in file instead, back along the way the
   // first of them came. Whoever went down in the fight is carried.
@@ -433,7 +435,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     const fight = fighting(), ease = still() ? 1 : Math.min(1, dt * 7);
     if (fight !== was) { // the end of a fight: whoever is down is carried from here; the file forms behind the first of them again
       if (was) { acts.rest(); for (const u of all.values()) { u.carry = u.ours && u.down; u.aimed = 0; } trail = [...walked()]; plans = []; marks(); }
-      for (const u of all.values()) if (fight) { u.carry = false; u.by = null; }
+      for (const u of all.values()) if (fight) { u.carry = false; u.by = null; u.joins = u.ours && !u.down && !u.perch; } // from where they stood in the file, at a run: never that and their token's own run on top of each other
       was = fight;
     }
     for (const u of all.values()) { const q = where(u.g); u.px = q[0] - u.at[0]; u.py = q[1] - u.at[1]; u.at = q; const on = u.g.classList; u.hidden = on.contains('fs-hidden') || on.contains('is-gone') || (fight && on.contains('sp-enemy--post')); }
@@ -443,7 +445,8 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
     for (const u of all.values()) if (u.by) shoulder(u);
     for (const u of all.values()) {
       u.stood = [u.at[0] + u.sx, u.at[1] + u.sy];
-      const slide = fight ? 0 : u.sx - old.get(u)[0], rise = fight ? 0 : u.sy - old.get(u)[1], dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
+      const own = !fight || u.joins || (!u.down && Math.abs(u.want - u.sx) > 2.5); // in a fight a step aside moves their feet too, the last little of it apart
+      const slide = own ? u.sx - old.get(u)[0] : 0, rise = own ? u.sy - old.get(u)[1] : 0, dx = u.px + slide, v = dt ? Math.min(200, Math.hypot(dx, u.py + rise) / dt) : 0;
       u.way = Math.hypot(dx, rise) > 0.05 ? Math.atan2(rise, dx) : null;
       u.v += (v - u.v) * Math.min(1, dt * 18);
       const struck = u.g.classList.contains('is-struck');
@@ -458,7 +461,7 @@ export function createBodies(svg, { things, op, team, perch = null, pits = [], w
       u.owed = (u.owed ?? 0) + dt;
       if (slow && calm && u.drawn && (turnNo + u.n) % 3) continue; // on a phone that can't keep up, whoever only stands there takes turns
       const d = Math.min(0.15, u.owed); u.owed = 0; u.drawn = true;
-      if (u.mach) machine(u, d); else person(u, d, dx);
+      if (u.mach) machine(u, d); else person(u, d, fight && !u.joins ? u.px : dx); // stepping aside, they keep facing whoever they fight
     }
     acts.fly(dt); sort(); fade();
   }

@@ -159,11 +159,17 @@ test('Resolve cuts to the end and reduced motion never tweens', () => {
   }
 });
 
-test('Fast takes about six tenths of Watch, and the director\'s holds are there', () => {
-  const f = fights.find((x) => x.cues.length > 2);
-  const watch = play(f.cues, 'watch').reduce((a, x) => a + x.end, 0);
-  const fast = play(f.cues, 'fast').reduce((a, x) => a + x.end, 0);
-  assert.ok(watch > 0 && Math.abs(fast / watch - 0.6) < 0.05, `fast ${fast} watch ${watch}`);
+test('Fast takes six tenths of Watch but for the running, which is as fast at both, and the director\'s holds are there', () => {
+  const longest = (sc, kinds) => Math.max(0, ...sc.steps.filter((s) => kinds.includes(s.do)).map((s) => s.dur));
+  for (const f of fights) {
+    const watch = play(f.cues, 'watch'), fast = play(f.cues, 'fast');
+    watch.forEach((w, i) => { // people run at one speed whatever the pace (owner, 2026-12-31), so a round may be longer than six tenths by the rest of its runs, never by more
+      const runs = w.steps.filter((s) => ['enter', 'move'].includes(s.do));
+      const onFoot = [...new Set(runs.map((s) => s.t))].reduce((n, t) => n + Math.max(...runs.filter((s) => s.t === t).map((s) => s.dur)), 0) + longest(w, ['dome']) + longest(w, ['leave']);
+      const over = fast[i].end - w.end * 0.6;
+      assert.ok(over > -w.end * 0.05 - 20 && over < onFoot * 0.4 + w.end * 0.05 + 20, `${f.id} ${f.seed} round ${i}: fast ${fast[i].end} watch ${w.end} on foot ${onFoot}`);
+    });
+  }
 });
 
 test('the spotlight budget holds across a fight', () => {
