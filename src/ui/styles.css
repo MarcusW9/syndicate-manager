@@ -6114,7 +6114,7 @@ button.hx-card:hover, button.hx-card:focus-visible { border-color: color-mix(in 
 .facebtn .facegrade, .streetname__face .facegrade { gap: 2px; }
 .facebtn .rgrade, .streetname__face .rgrade { width: 18px; font-size: 1.2rem; }
 .move .facegrade { gap: 2px; } .move .rgrade { width: 20px; font-size: 1.3rem; }
-.rx-who--graded { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; } .rx-who--graded > .rgrade { grid-row: 1 / 3; align-self: center; }
+.rx-who--graded { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; } .rx-who--graded > .rgrade { grid-row: 1 / 4; align-self: center; }
 /* a tap on the grade opens the key: on a name's page a readout, on a runner's page a tag */
 .cx-read--tap { appearance: none; background: none; border: 0; border-left: 1px solid var(--dsp-hair); color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
 .cx-read--tap:hover, .cx-read--tap:focus-visible { background: rgba(111, 184, 176, 0.06); }
@@ -7001,6 +7001,10 @@ button.tx-hero__table { cursor: pointer; }
 .ophd__who { position: absolute; left: 16px; right: 150px; bottom: 14px; }
 .ophd__who h1 { margin: 0; font: 700 2.2rem/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; color: #f1f5f6; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(11, 10, 14, 0.8); }
 .ophd__line { margin: 7px 0 0; font-size: 0.98rem; color: #a5adb8; text-shadow: 0 1px 6px #0b0a0e; }
+.ophd__lv { display: block; position: relative; width: 138px; margin: 7px 0 0; padding: 0; border: 0; background: none; font: 600 1.16rem/1 var(--display); letter-spacing: 0.03em; color: #e9eef2; text-align: left; text-shadow: 0 1px 6px #0b0a0e; } /* a runner's level (2027-01-01) */
+button.ophd__lv { cursor: pointer; } button.ophd__lv::after { content: ''; position: absolute; inset: -9px -8px -12px; } /* at least 44px to tap */
+@media (max-width: 699px) { .ophd:has(.ophd__lv) { height: 232px; } .ophd.is-s:has(.ophd__lv) { height: 256px; } } /* room for a two-line name over it */
+.lvbar { display: block; height: 4px; margin-top: 6px; background: #2f3a40; } .lvbar::before { content: ''; display: block; width: var(--w); height: 100%; background: var(--dsp-teal, #6fb8b0); } .ranksheet > .lvbar { height: 7px; margin: 4px 0 12px; }
 .ophd__under { display: grid; gap: 8px; padding: 12px 16px; }
 .ophd__under > p, .ophd__cold { margin: 0; }
 .fallenhead--dead .ophd__pic { filter: grayscale(1); opacity: 0.75; } .fallenhead--dead { background: linear-gradient(120deg, #26282d, #17161b 70%); }
@@ -7016,6 +7020,8 @@ button.tx-hero__table { cursor: pointer; }
   .ophd__who { left: 128px; right: 210px; bottom: auto; top: 50%; transform: translateY(-50%); } .ophd > .ophd__who:nth-child(2) { left: 20px; }
 }
 
+/* A runner's level, the last line under their name (2027-01-01) */
+.rx-lv { display: block; font: 600 0.84rem/1.25 var(--display); color: #e9eef2; }
 /* The roster as cards: under 900px of panel each runner is a card; wider, the row with every stat in its column */
 .rx-bad { display: none; }
 .rx-row.is-s .rx-name { color: #f2d541; }
@@ -7023,7 +7029,7 @@ button.tx-hero__table { cursor: pointer; }
   .rx-th { display: none; }
   .rx-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 6px; padding: 8px; }
   .rx-rows > li { min-width: 0; }
-  .rx-row { position: relative; display: block; width: 100%; height: 140px; min-height: 0; padding: 0; overflow: hidden; background: #0f0e12; border: 1px solid #2a2930; }
+  .rx-row { position: relative; display: block; width: 100%; height: 156px; min-height: 0; padding: 0; overflow: hidden; background: #0f0e12; border: 1px solid #2a2930; }
   .rx-rows > li:last-child > .rx-row { border-bottom: 1px solid #2a2930; }
   .rx-row.is-s, .rx-rows > li:last-child > .rx-row.is-s { border-color: #f2d541; }
   .rx-row:hover, .rx-row:focus-visible { background: #17161b; }
@@ -7034,10 +7040,11 @@ button.tx-hero__table { cursor: pointer; }
   .rx-row.is-out .face svg { filter: grayscale(0.8) brightness(0.6); }
   .rx-row .lvltab { left: auto; top: 4px; right: 4px; bottom: auto; z-index: 2; }
   .rx-row > .rx-who, .rx-row > .rx-who--graded { position: absolute; left: 8px; right: 4px; bottom: 7px; display: block; }
-  .rx-who--graded > .rgrade { position: absolute; left: -3px; bottom: 85px; width: auto; font-size: 1.9rem; line-height: 0.86; -webkit-text-stroke: 5px #0b0a0e; paint-order: stroke fill; }
+  .rx-who--graded > .rgrade { position: absolute; left: -3px; bottom: 101px; width: auto; font-size: 1.9rem; line-height: 0.86; -webkit-text-stroke: 5px #0b0a0e; paint-order: stroke fill; }
   .rx-row .rx-name { font-size: 1rem; line-height: 1.1; letter-spacing: 0.04em; }
   .rx-row .rx-name.is-long { font-size: 0.86rem; letter-spacing: 0; }
   .rx-row .rx-sub { margin-top: 2px; font: 500 0.84rem/1.1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rx-row .rx-lv { margin-top: 3px; line-height: 1.1; }
   .rx-row .rx-sub::first-letter { text-transform: uppercase; }
   .rx-bad { display: block; position: absolute; z-index: 1; left: 0; right: 0; top: 72px; padding: 3px 8px 4px; font: 700 0.84rem/1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f0b04a; background: #2b2010ee; }
   .rx-bad--hurt { color: #ff8f8a; background: #3a1519ee; } .rx-bad--out { color: #9fb4c4; background: #1b2229ee; }

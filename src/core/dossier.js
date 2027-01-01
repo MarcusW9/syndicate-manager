@@ -451,6 +451,7 @@ export function cardToOperative(state, card, { wage, level = scoutLevel(state, c
     history: [`Day ${state.day}: joined the crew`],
     ...(kit.length ? { gear: loadoutOf(state, kit) } : {}),
   });
+  if (card.xp > op.xp) op.xp = card.xp; // one of ours, back again: their level never goes down (v163)
   op.fame = d.career.fame; op.standing = d.career.standing; op.record = d.career.record;
   op.runnerId = card.runnerId ?? card.id; // the same person, whichever side of the door they are on (v59)
   const shown = state.feuds?.shown?.[op.runnerId]; if (shown) op.build = buildWith(shown); // the ability they used on a roof comes with them (2026-12-31)
@@ -461,7 +462,7 @@ export function cardToOperative(state, card, { wage, level = scoutLevel(state, c
 export function operativeToCard(state, op) {
   const rating = ratingOf(op);
   const star = starFor(op);
-  return { id: `op:${op.id}`, name: op.name, tongId: null, home: op.hall ?? HOME_HALL, role: op.role, rating, ...(star ? { star } : {}), age: op.age, peak: clamp(rating + 8, rating, 95), form: 0, fame: op.fame ?? 'unknown', since: state.day, runnerId: op.runnerId ?? op.id, formerOf: null };
+  return { id: `op:${op.id}`, name: op.name, tongId: null, home: op.hall ?? HOME_HALL, role: op.role, rating, ...(star ? { star } : {}), age: op.age, peak: clamp(rating + 8, rating, 95), form: 0, fame: op.fame ?? 'unknown', since: state.day, ...(op.xp ? { xp: op.xp } : {}), runnerId: op.runnerId ?? op.id, formerOf: null };
 }
 
 /**

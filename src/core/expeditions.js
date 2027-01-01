@@ -31,6 +31,8 @@ import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise, pu
 import { riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
+import { addWorkAway } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 import { moveCash, money } from './money.js';
 import { noteInjury } from './earned.js';
 import { nextRng } from './random.js';
@@ -302,6 +304,7 @@ function playDay(state, e, d, crew) {
   const g = GOALS[e.goal];
   const rng = hashRng(state.seed, 'expedition', e.id, d);
   for (const op of crew) {
+    addWorkAway(op, WORK_XP.day, (e.grew ??= []));
     op.condition.fatigue = Math.min(100, op.condition.fatigue + EXPEDITION.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // an expedition is work: no rest for Burned Out
   }
@@ -615,7 +618,10 @@ export function finishExpeditionFight(state) {
     if (best) setInjury(best, 'light');
   }
   const injuries = survivors.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury}, ${o.condition.injuryDays}d)`);
-  for (const op of survivors) op.condition.fatigue = Math.min(100, op.condition.fatigue + EXPEDITION.fatigueFight);
+  for (const op of survivors) {
+    op.condition.fatigue = Math.min(100, op.condition.fatigue + EXPEDITION.fatigueFight);
+    addWorkAway(op, WORK_XP.fight, e ? (e.grew ??= []) : []);
+  }
   const growth = [];
   let line = null;
   if (e) {

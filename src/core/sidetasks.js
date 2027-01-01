@@ -8,6 +8,8 @@
 // Death rule: nothing on a side task can kill anyone. The worst is a light injury, heat +1,
 // or being held by the police for a day.
 
+import { addWork } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 import { trainerRate } from './seats.js';
 import { SIDE_TASKS } from '../data/sideTasks.js';
 import { CLIENTS } from '../data/clients.js';
@@ -23,7 +25,7 @@ import { clampHeat, addHeat } from './heat.js';
 import { moveCash, money } from './money.js';
 import { pick, makeRng } from './rng.js';
 import { noteInjury, earn } from './earned.js';
-import { resolveScout, resolveWatch, findCard } from './dossier.js';
+import { resolveScout, resolveWatch, findCard, SCOUT_DAYS, WATCH_DAYS } from './dossier.js';
 import { sideDayLine, startFacts, capLog, markDays } from './advlog.js';
 import { statLabel } from '../data/stats.js';
 import { copyState } from './copy.js';
@@ -131,6 +133,7 @@ export function returnSideTasks(state) {
   const due = (state.sideOut ?? []).filter((s) => s.returnDay <= state.day);
   if (!due.length) return;
   state.sideOut = state.sideOut.filter((s) => s.returnDay > state.day);
+  for (const s of due) if (s.scout || s.house) { const op = state.crew.find((o) => o.id === s.crewIds?.[0]); if (op) addWork(op, WORK_XP.day * (s.scout ? SCOUT_DAYS : WATCH_DAYS)); }
   for (const s of due) (s.scout ? resolveScout(state, s) : s.house ? resolveWatch(state, s) : resolve(state, s));
 }
 
@@ -179,6 +182,8 @@ function resolve(state, { taskId, crewIds, log = [] }) {
   const points = Math.max(1, Math.round(perDay * task.days * (success ? 1 : 0.5)));
   const rises = [];
   for (const op of crew) {
+    const up = addWork(op, WORK_XP.day * task.days);
+    if (up) rises.push(`${op.handle} level ${up.from}→${up.to}`);
     const { events, graduated } = gainXp(op, crew, task.stat, points, state.day, trainerRate(state), {}); // a task counts as one job (development.js JOB_CAP)
     rises.push(...events.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`));
     if (graduated) noteGraduation(state, op, task.name);

@@ -61,7 +61,7 @@ setState(next){ setGame(next); saveGame(state); render(); }
   condition: {fatigue, morale, neuralLoad, burnout, injury /*healthy|light|…*/, injuryDays, patched? /*v150: light, but the end of a serious wound*/, awayUntil},
   trust: {},            // op→op; nothing reads it
   history: [strings], progress, startStats, growthLog, status: [{id, until}],
-  jobsWithCrew, contractMainStat, lastNoticeDay, renewalAgain,
+  jobsWithCrew, xp (all work done, v163: their level, `core/runnerLevel.js`), contractMainStat, lastNoticeDay, renewalAgain,
   gear: {armour, implants: [≤2], bag: [{item, x, y}]} (the carry grid, v45; was {weapon, armour, tool, implant}), marks: [{kind: 'scar'|'implant'|'tattoo', day}], pickAt, levelUp: {day}|null (level-ups, v83: `core/levelup.js`), focus: [stat, ≤2] (training focus, v82: `FOCUS.divert` of points earned elsewhere move to these, `development.js focusSplit`),
   hall /*the district whose hall they sleep in (core/halls.js); freelancers have none*/ }
 // renown (2026-11), written once a job finishes: record: {jobs, atLevel, wins, clean, flawless, fights, fightsWon, carries, carriesByStat,
@@ -183,6 +183,7 @@ Format: JSON of the state in `localStorage`. Keys: `syndicate-active-slot`, `syn
 
 **Versioning:** `SAVE_VERSION` 162 in `core/state.js` (v73-v76, v80-v81 and v128-v131 and v133-v142 are described in the `migrate` blocks of `save.js`). What each version added, newest first (one per line; grep `v52:`):
 
+- v163 (2027-01-01): runner levels. Every runner (not hired help) gets `xp`, all the work they have ever done (20 a main job; `core/runnerLevel.js`), counted from `jobsWithCrew` and at least their tier's start; no messages. A rival card made from one of ours may hold `xp`, so they come back at their level. A post's, journey's or Nines run's `grew` may hold a rise with `stat: 'level'`. A waiting "levelled up" message is retitled.
 - v162 (2026-12-31): `state.feuds.shown` `{ rival's runnerId: ability id }`, what a rival has used on a roof (they keep it if they sign, `core/dossier.js cardToOperative`); migration starts it empty. A `payload.duel` beat may also be `do: 'answer'` (with `look`) or `do: 'lost'` (with `why`), and hold `pin`, `knock`, `ice` and `cold`; fights kept from before have none and still play.
 - v161 (2026-12-31): the even climb. A job in progress holds `learned` (`{ [runnerId]: { [stat]: raw points } }`), what it has taught each runner so far, which `core/run.js grow` holds to `JOB_CAP` (`core/development.js`). One already out starts empty. No runner's stats or progress change.
 - v160 (2026-12-30): `luckyTide.found` (`{ 'bay,deck': 'journey|day' }`, `core/luckyTide.js`): which of the ship's rooms the tong has seen, by whom and when. The ship itself comes from the seed. A journey there may hold `tide` (`'low' | 'high'`, absent if the crew picked), and its `turns` hold every turning once it is taken, picked or not. Filled as nobody having been aboard. `luckyTide.asked` is the day somebody aboard asked for help (`shipAsks`), or null.
