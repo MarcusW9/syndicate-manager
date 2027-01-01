@@ -19,7 +19,7 @@ import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
-import { beatFor, behindOf, endingOf } from './endings.js';
+import { beatFor, behindOf, endingOf, toldBehind } from './endings.js';
 import { prepCrisisById } from '../data/prepStops.js';
 import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
@@ -35,7 +35,7 @@ import { adjustTrust, clientById, completionTrust, ABORT_TRUST } from './clients
 import { nextRng } from './random.js';
 import { d20, hashRng } from './rng.js';
 import { checkRenewal } from './renewals.js';
-import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
+import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjury, maxCrew, INJURY_DAYS, PUSHED_DAYS, pullThrough, bornFx, stabiliserIn, steadyHands, canStabilise, isPatched, patchedRisk } from './crew.js';
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
@@ -311,7 +311,7 @@ export function startMission(prev, jobId, crewIds, approach, opts = {}) {
     queue, step: 0, log: [],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched,
     critical: null, stabiliseFailed: false, untreated: [], patched, patchedDown: [], // playing hurt: sent patched up, and which of them went down (core/runfight.js knockedDown)
-    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [],
+    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], learned: {}, report: [],
     events: [], // the run as recorded facts, for the report's full log (save v16)
   };
   return state;
@@ -375,7 +375,7 @@ export function revealBeat(prev) {
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
   const tpl = templateById(am.templateId);
-  const text = fill(beatFor(tpl, step.index, am.jobId, am.variant), state, am);
+  const text = fill(beatFor(tpl, step.index, am.jobId, am.variant, toldBehind(tpl, am)), state, am);
   am.log.push({ kind: 'beat', text });
   record(am, { kind: 'beat', text, first: step.index === 0, last: step.index === tpl.beats.length - 1 });
   advance(state);
@@ -923,14 +923,15 @@ function failureTarget(state, am, roller, choice) {
 
 /**
  * A prep stop's effect on the job ahead (data/prepStops.js, 2026-11-24): ease lowers every later roll (as a heist's
- * prep does, am.threatDelta), dropCrisis takes the job's last drawn crisis out of the finale's queue, alert starts the
+ * prep does, am.threatDelta), dropCrisis takes the job's last drawn crisis (never the one that tells the story's answer) out of the finale's queue, alert starts the
  * job that much more alert (capped below going loud). Mutates am.
  */
 function prepEffect(am, cost) {
   if (cost.ease) am.threatDelta = (am.threatDelta ?? 0) - cost.ease;
   if (cost.alert) am.alert = Math.min(ALERT_MAX - 1, (am.alert ?? 0) + cost.alert);
   for (let n = 0; n < (cost.dropCrisis ?? 0); n++) {
-    const at = (am.finale ?? []).findLastIndex((q) => q.type === 'crisis' && !q.twist);
+    // Never the one that says who is behind the job (core/endings.js): it always comes up.
+    const tpl = templateById(am.templateId), at = (am.finale ?? []).findLastIndex((q) => q.type === 'crisis' && !q.twist && !tpl.crises.some((c) => c.id === q.id && c.behind));
     if (at >= 0) am.finale.splice(at, 1);
   }
 }
@@ -1218,7 +1219,7 @@ export function describeCritical(state) {
   choices.push({ id: 'extract', label: `Extract ${op.handle} now`, available: true, cost: 'The job ends and you lose half the pay.', risk: 'safe', riskReason: `${op.handle} survives with a serious injury` });
   const deathRisk = medic ? 'high' : 'extreme';
   choices.push({ id: 'push', label: 'Push on and finish the job', available: true, cost: '',
-    ...(state.difficulty === 'story' ? { risk: 'safe', riskReason: `${op.handle} survives with a serious injury` } : { risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` }) });
+    ...(state.difficulty === 'story' ? { risk: 'safe', riskReason: `${op.handle} survives, but needs ${INJURY_DAYS.serious + PUSHED_DAYS} days to heal instead of ${INJURY_DAYS.serious}` } : { risk: deathRisk, riskReason: `${op.handle} could die before you get out${medic ? '' : '; nobody can treat them on the way'}` }) });
   return { op: { id: op.id, handle: op.handle, name: op.name }, stabiliseFailed: am.stabiliseFailed, choices };
 }
 
@@ -1313,7 +1314,7 @@ export function dyingLine(state) {
   const ops = dyingOps(state);
   if (!ops.length) return '';
   const who = ops.length > 1 ? `${ops.slice(0, -1).map((o) => o.handle).join(', ')} and ${ops.at(-1).handle} are` : `${ops[0].handle} is`;
-  if (state.difficulty === 'story') return `${who} still down. They will live, but they need ${INJURY_DAYS.serious} days to heal.`;
+  if (state.difficulty === 'story') return `${who} still down. They will live. Pull out now and they need ${INJURY_DAYS.serious} days to heal; finish the job and they need ${INJURY_DAYS.serious + PUSHED_DAYS}.`;
   if (ops.some((o) => oldWoundRisk(state, o.id))) return `${who} still bleeding out, and the old wound has opened. Pull out now for their best chance.`;
   return `${who} still bleeding out. Pull out now and they live; finish the job and they have a ${Math.round(survivalChance(state) * 100)}% chance.`;
 }
@@ -1377,7 +1378,7 @@ function finish(state) {
     const op = opById(state, id);
     if (!op || deaths.includes(op)) continue; // already died in the fight (bled out after being pushed on for)
     if (nextRng(state)() < survivalChance(state)) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.log.push({ kind: 'good', text: `${op.handle} pulls through. Barely.` });
       record(am, { kind: 'aftermath', text: `${op.handle} pulled through. Barely.` });
     } else {
@@ -1469,6 +1470,9 @@ function finish(state) {
       for (const stat of tpl.keyStats) grow(state, am, op, stat, XP.job);
       grow(state, am, op, primaryStat(op), XP.craft);
     }
+  } else {
+    // Pulled out: half the craft, once the job had taught them something (nothing for turning round at the door).
+    for (const op of survivors) if (Object.keys(am.learned?.[op.id] ?? {}).length) grow(state, am, op, primaryStat(op), XP.craftOut);
   }
   // Leaders grow from the record (slice 3; data/leadership.js LEAD.growth): Leadership for the job led, more if everyone came home and if it
   // went clean; Judgement for each hard call the inside leader took that held (core/autorun.js leadHeld).

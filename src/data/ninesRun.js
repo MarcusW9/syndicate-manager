@@ -35,6 +35,7 @@ export const ZONES = [
       'A stallholder was closing down for good, and let {who} take whatever was left.',
       '{who} found the yard behind the roast shop, where people leave what they can’t carry.',
       '{who} settled a row over a leaking pipe, and was given the run of a storeroom.',
+      'Collectors were shaking down the fish-ball maker. {who} fought them off, and the stallkeepers let the crew keep what was dropped.',
     ] },
   { from: 4, id: 'works', name: 'the workshops', difficulty: 6, hurt: 1, worth: [50, 120], things: ['a reel of copper wire', 'a box of watch parts', 'a set of dentist’s tools', 'a case of printer’s ink', 'a bag of servo motors', 'a crate of tin robots'],
     good: [
@@ -49,6 +50,7 @@ export const ZONES = [
       '{who} emptied a Silver Fan hiding place under a stairwell on the seventh floor.',
       '{who} lost at mahjong on purpose, and the winner told them where to look.',
       '{who} went in through the ceiling of a flat that had stood empty since a fire.',
+      '{who} caught two collectors kicking in a door on the sixth floor and chased them off, and the crew searched the bags left behind.',
     ] },
   { from: 13, id: 'cellars', name: 'the cellars', difficulty: 8, hurt: 3, worth: [90, 220], things: ['a rack of memory cores', 'a sealed case of medicine', 'a mould for gold teeth', 'a crate marked for Glass Heights', 'a smuggler’s ledger', 'a tank of live grouper'],
     good: [
@@ -56,6 +58,7 @@ export const ZONES = [
       '{who} strapped up a fighter’s bad knee, and the boxing gym opened an old locker.',
       '{who} slipped behind the water tanks, where smugglers leave things, and got out before anyone came.',
       '{who} found a cellar older than the rest of the block, and got one of its locked doors open.',
+      '{who} walked in on collectors sorting their takings and fought them off, which left the crew to do the sorting.',
     ] },
 ];
 
@@ -79,6 +82,14 @@ export const RUN_LINES = {
   word: ['{who} heard something useful through a thin wall.', 'An old man told {who} a secret he had meant to keep.'],
   lead: ['{who} has been followed for two days by a rookie who wants to know if the tong is hiring.', '{who} met a rookie who knows every stair in the block and wants to join the tong.'],
 };
+
+/** Where a day's line happened: words from it, and the room of data/ninesMaze.js the runners stop at when it is watched (core/nines.js newsOf). */
+export const LINE_ROOMS = [
+  ['noodle kitchen', 'noodles'], ['A stallholder', 'store'], ['roast shop', 'roast'], ['leaking pipe', 'pipes'], ['fish-ball maker', 'fishballs'],
+  ['metal shop', 'metal'], ['print shop', 'printer'], ['stuck lift', 'repair'], ['toy factory', 'toys'],
+  ['grandmother', 'gran'], ['under a stairwell', 'bunks'], ['mahjong', 'mahjong'], ['through the ceiling', 'home'], ['sixth floor', 'home'],
+  ['followed the cables', 'servers'], ['boxing gym', 'gym'], ['water tanks', 'tanks'], ['cellar older', 'pipes'], ['their takings', 'servers'],
+];
 
 /** Auntie Fung's one message. */
 export const RUN_MAIL = {

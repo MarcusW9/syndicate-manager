@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch them explore the Nines</title>
+<meta name="claude:search" content="A game mockup: a phone screen where three runners stroll through a cut-open tenement block, looking into shops and showing what each day brought, with short scuffles now and then. Buttons jump to the market, workshops, flats and cellars, or go on a day. Dark neon look. An idle exploration view, like Fallout Shelter.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0c0a14 linear-gradient(160deg,#1d1030,#0c0a14 55%,#06231f);color:#eef1f6;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px;display:grid;gap:20px;justify-items:center}
+h1{font:700 32px/1.05 "Arial Narrow",system-ui,sans-serif;margin:0 0 8px}p{margin:0 0 12px;max-width:44ch}
+iframe{width:100%;max-width:390px;height:min(800px,calc(100vh - 24px));border:0;border-radius:22px;background:#0b0d12;box-shadow:0 0 0 7px #23202e,0 30px 80px #000}
+.go{display:grid;grid-template-columns:repeat(4,auto);gap:6px;max-width:390px}
+button{min-height:46px;font:600 15px/1.2 system-ui,sans-serif;color:#eef1f6;background:#2a2538;border:0;border-radius:8px;padding:8px 6px;cursor:pointer}
+button[aria-pressed=true]{background:#3de8d8;color:#06211e}button.s{grid-column:span 2;background:#4a2a52}#next{grid-column:1/-1;background:#d9544f}button:disabled{opacity:.4}button:focus-visible{outline:3px solid #fff}
+small{display:block;margin-top:14px;font-size:14px;color:#b9bccb;max-width:44ch}
+@media(min-width:800px){main{grid-template-columns:1fr 390px;align-items:center;min-height:100vh}h1{font-size:44px}}
+</style></head><body><main>
+<div><h1>Watch them explore</h1><p>Your runners stroll through the block for as long as you look. Each day they stop once to show what it brought, and now and then collectors pick a fight.</p>
+<div class="go"><button id="z0" data-d="1">Market</button><button id="z1" data-d="4">Workshops</button><button id="z2" data-d="10">Flats</button><button id="z3" data-d="15">Cellars</button><button id="won" class="s" data-s="13">Scuffle, won</button><button id="lost" class="s" data-s="5">Scuffle, lost</button><button id="next">Next day</button></div>
+<small>A mockup with a made-up run, on the game’s own page. Everything inside the phone is the real layout.</small></div>
+<iframe src="./phone.html" title="The game's page on a phone"></iframe>
+</main><script>{
+const f=document.querySelector('iframe'),z=[...document.querySelectorAll('[data-d]')],n=document.getElementById('next');let day=1;
+const go=(d)=>f.contentWindow.postMessage({go:d},'*');
+z.forEach((b)=>b.addEventListener('click',()=>go(+b.dataset.d)));document.querySelectorAll('[data-s]').forEach((b)=>b.addEventListener('click',()=>go(+b.dataset.s)));n.addEventListener('click',()=>go(day+1));
+addEventListener('message',(e)=>{if(e.source!==f.contentWindow||e.data.day==null)return;day=e.data.day;const i=day>=13?3:day>=8?2:day>=4?1:0;z.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));n.disabled=day>=e.data.last;});
+}</script></body></html>

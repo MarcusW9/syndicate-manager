@@ -27,7 +27,7 @@ import { trainerRate } from './seats.js';
 import { GOALS, EXPEDITION, EXPEDITION_DISTRICTS, EXPEDITION_PLACES, ROAD, expeditionTemplate } from '../data/expeditions.js';
 import ROAD_LINES from '../data/advlog/road.js';
 import { NAMES } from '../config/names.js';
-import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise } from './crew.js';
+import { availability, crewRoll, wound, setInjury, INJURY_DAYS, canStabilise, pullThrough } from './crew.js';
 import { riskLabel, rollTarget } from './risk.js';
 import { d20, hashRng } from './rng.js';
 import { growAway, risesText } from './development.js';
@@ -592,7 +592,7 @@ export function startExpeditionFight(state, e, { auto = false, street = false } 
     queue: [{ type: 'battle' }], step: 0, log: [{ kind: 'bad', text }],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched: 0, startedDay: state.day, zone: 'target',
     critical: null, stabiliseFailed: false, untreated: [],
-    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [text],
+    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], learned: {}, report: [text],
     events: [{ kind: 'battle', phase: 'start', from: 'expedition', zone: 'target', text, report: text, ...fightSnapshot(b), stage: stageOf(b) }],
   };
   return state;
@@ -620,7 +620,7 @@ export function finishExpeditionFight(state) {
     if (!op || deaths.includes(op)) continue;
     const chance = am.street || state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else { deaths.push(op); am.report.push(`${op.name} "${op.handle}" died of their wounds.`); }
   }
@@ -651,7 +651,7 @@ export function finishExpeditionFight(state) {
   if (e) {
     const won = !am.aborted && !deaths.length;
     e.waiting = false;
-    for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey ${inside(e)}`).events);
+    for (const op of survivors) growth.push(...growAway(state, op, survivors, attackStat(runnerOf(op, 'loud')), EXPEDITION.xpFight, trainerRate(state), (e.grew ??= []), `a journey ${inside(e)}`, ((am.learned ??= {})[op.id] ??= {})).events);
     if ((am.street || (am.callIn === 'never' && e.place)) && nextFight(e)) nextFight(e).replay = replayOf(am.events, am.crewIds); // a place's big fight too, when they fought it alone (ui/ninesMaze.js)
     line = won ? wonFight(state, e, survivors) : am.street ? gotThrough(state, e, survivors)
       : `${roadLine(state, e, ROAD_LINES.beaten, crewOf(state, e), fightsBehind(e))}${deaths.length ? ` We lost ${deaths.map((o) => o.handle).join(' and ')}.` : ''}`;

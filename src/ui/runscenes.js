@@ -219,7 +219,7 @@ export function createScenes(svg, { site, tilt, bodies, crew, here, spawn, tok, 
           const by = cue.save.by, p = bodies.spot(by), to = besideSpot(plan, target, p.at, 12);
           const way = wayTo(plan, p.at, to);
           if (won && !reduced()) { const dash = el('polyline', { class: 'rs-dash', pathLength: 1, points: way.map(([x, y]) => `${x},${y - 6}`).join(' ') }); over.append(dash); }
-          await rest(me, Math.max(won ? 320 : 0, walk(by, way, won ? 2.6 : 1.25))); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
+          await rest(me, Math.max(won ? 320 : 0, walk(by, way, won ? 1.6 : 1.25))); if (main) bodies.swing(by, main.id); else bodies.act(by, 'work', target); await rest(me, 200);
         }
         if (cue.save.success) { if (main && c.kind !== 'passer') { impact(target); drop(main); } foul.forEach((t) => t.remove()); tok(id)?.classList.remove('is-cornered'); await hold(me, 1300); }
       }

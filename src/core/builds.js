@@ -19,6 +19,9 @@ export const immuneTo = (kind, payloadId) => (PAYLOADS[payloadId]?.immune ?? [])
 /** Is a body of this kind outside what the payload works on (its `only` tags; Surge Arrow, machines only)? Not a shrug: nothing is said. */
 export const offTarget = (kind, payloadId) => { const only = PAYLOADS[payloadId]?.only; return !!only && !only.some((t) => (ENEMIES[kind]?.foeTags ?? []).includes(t)); };
 
+/** One ability (a move or a payload, by id) as a whole build: what a rival brings to a roof, and keeps if they sign. */
+export const buildWith = (id) => ({ moves: MOVES[id] ? [id] : [], payload: PAYLOADS[id] ? id : null, passives: [] });
+
 /**
  * A crew with the given build (data/builds.js GIVEN_BUILD) on its best combat runner: the one the planning read already sends to
  * shoot (highest combat, ties the lowest seat). Returns a copy; the crew passed in is untouched. For the sims and the tests only.

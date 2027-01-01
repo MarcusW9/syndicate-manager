@@ -24,7 +24,7 @@ import { TIERS } from '../data/gear.js';
 import { raidFacts, raidWhen } from './raidcards.js';
 import { esc, face, districtName, andList, hallLabel, riskWord } from './shared.js';
 import { choiceCard, splitLabel, faceArt } from './choicecard.js';
-import { peopleOf, readyFor, roofChance, oddsInTen, duelFor, GO } from '../core/feuds.js';
+import { peopleOf, readyFor, roofChance, roofRead, oddsInTen, duelFor, GO } from '../core/feuds.js';
 import { weaponItemOf } from '../core/battle.js';
 import { playRoofDuel } from './roofduel.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
@@ -531,6 +531,16 @@ export function watchDuel(id) {
  * Our runner and another tong's want to settle it on a roof (core/feuds.js): both faces, the odds and what each answer costs. Someone
  * out or hurt can't go yet: the row says why, and the message waits for them.
  */
+/** What each of them can do up there, before the answer: theirs only once we know it (core/feuds.js roofRead). Nothing when neither has an ability and we know it. */
+function roofAbilityNote(op, card) {
+  const { ours, theirs } = roofRead(state, op, card), R = FEUD_TEXT.roof;
+  if (!ours.length && theirs.known && !theirs.id) return '';
+  const row = (id, name) => `<li><strong>${esc(name)} · ${esc(pieceById(id).name)}</strong><br><span class="small">${esc(feudFill(R.rules[id], { name }))}</span></li>`;
+  const plain = (text, name) => `<li class="small muted">${esc(feudFill(text, { name }))}</li>`;
+  const list = [...(ours.length ? ours.map((id) => row(id, op.handle)) : [plain(R.none, op.handle)]), !theirs.known ? plain(R.unknown, card.name) : theirs.id ? row(theirs.id, card.name) : plain(R.none, card.name)];
+  return `<details class="citydetails" open><summary>${esc(R.title)}</summary><ul class="roofknow">${list.join('')}</ul><p class="small muted">${esc(R.foot)}</p></details>`;
+}
+
 function renderRooftop(m) {
   if (m.resolved) return `${m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : ''}${duelFor(state, m) ? `<p><button class="btn" data-action="duel-watch" data-id="${esc(m.id)}">${esc(FEUD_TEXT.watch.again)}</button></p>` : ''}`;
   const p = state.feuds.pairs.find((x) => x.id === m.payload.pairId);
@@ -547,7 +557,7 @@ function renderRooftop(m) {
     { id: 'drop', title: FEUD_TEXT.drop, cost: feudFill(FEUD_TEXT.dropCost, vars), tone: 'risk', line: feudFill(FEUD_TEXT.dropLine, vars), go: go('drop') },
   ];
   return choiceCard({ key: m.id, art: `${portrait(op, { size: 124 })}${portrait(dossierOf(state, card), { size: 124 })}`, faces: true, cap: `${op.handle} and ${card.name}`, sub: tong?.name ?? '',
-    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: feudFill(FEUD_TEXT.foot, vars) });
+    when: `Answer by day ${m.payload.expiresDay}`, rows, foot: feudFill(FEUD_TEXT.foot, vars) }) + roofAbilityNote(op, card);
 }
 
 /** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */

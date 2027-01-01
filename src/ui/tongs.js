@@ -13,7 +13,8 @@ import { subTabs } from './shared.js';
 import { readFor, approachFor, findCard, scoutLevel, scoutProgress, persuasion, persuasionHelps } from '../core/dossier.js';
 import { availability } from '../core/crew.js';
 import { dossierOf } from '../core/dossier.js';
-import { feudsOf } from '../core/feuds.js';
+import { feudsOf, rivalKnows } from '../core/feuds.js';
+import { pieceById } from '../core/builds.js';
 import { FEUD_TEXT } from '../data/feuds.js';
 import { portrait } from './art.js';
 import { traitArt } from './traitart.js';
@@ -521,7 +522,8 @@ function namePage(state, slugId, back, first) {
   const k = knowParts(r);
   const d = dealParts(state, card, r);
   const tab = NAME_TABS.some(([t]) => t === V.nameTab) ? V.nameTab : first;
-  const know = { ...k, gear: '<h2>Skills and gear</h2><p class="small muted">We see their skills and gear once they are ours.</p>' };
+  const roof = rivalKnows(state, card), roofLine = roof.id ? `<p class="small">${esc(fill(FEUD_TEXT.roof[roof.shown ? 'keeps' : 'page'], { name: r.name, ability: pieceById(roof.id).name }))}</p>` : '';
+  const know = { ...k, gear: `<h2>Skills and gear</h2>${roofLine}<p class="small muted">We see ${roofLine ? 'the rest of ' : ''}their skills and gear once they are ours.</p>` };
   const right = tab === 'deal' ? dealPanel(r, d) : tab === 'career' ? careerPanel(state, card, r) : knowPanel(r, know, '', readBody(r, k));
   return `<div class="jx cx cx-namepage">
     <div class="jx-head cx-namepage__head">${subTabs(`${r.name}'s page`, 'name-tab', NAME_TABS, tab)}<p class="jx-status">${esc(r.tong ?? 'Between tongs')} · ${esc(d.status)}</p></div>

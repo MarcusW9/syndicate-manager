@@ -57,13 +57,13 @@ export const EARNED_TRAITS = {
   hammer: {
     name: 'The Hammer', kind: 'lasting', icon: 'closeCombat', fx: { openAim: 3 },
     desc: 'Renowned for winning fights. In the first round of a fight, every enemy has −3 to hit.',
-    tip: 'Worth bringing when a fight is likely. The effect stops if they go down, and a second Hammer on the same job adds nothing.',
+    tip: 'Worth bringing when a fight is likely. The effect stops if this runner goes down, and a second Hammer on the same job adds nothing.',
     note: 'The other side saw {op} walk in and forgot what they were holding. That is what a name is for.',
     history: 'The street learned what happens to people who fight them.',
   },
   shadow: {
     name: 'The Shadow', kind: 'lasting', icon: 'stealth', fx: { alert: 0 },
-    desc: 'Renowned for never being seen. The first failed Stealth roll on a job leaves the alert where it is, whoever made it.',
+    desc: 'Renowned for never being seen. The first failed Stealth roll on a job doesn\'t raise the alert, whoever makes it.',
     tip: 'Best on quiet jobs, where the alert matters most. A second Shadow on the same job adds nothing.',
     note: 'People keep asking me what {op} looks like. I tell them I have no idea. It is nearly true.',
     history: 'Everyone knows the work, and nobody can describe the runner.',
@@ -78,7 +78,7 @@ export const EARNED_TRAITS = {
   survivor: {
     name: 'The Survivor', kind: 'lasting', icon: 'heart', fx: { heal: 0.2 },
     desc: 'Renowned for surviving anything. New wounds take about 20% less time to heal.',
-    tip: 'Back at work sooner after getting hurt, but wounds are as dangerous as ever while a job is on.',
+    tip: 'Gets back to work sooner, but wounds are just as dangerous during a job.',
     note: 'The clinic keeps a bed for {op}, and {op} keeps leaving it early.',
     history: 'Walked out of jobs that should have finished them.',
   },

@@ -13,7 +13,8 @@ import { makeRng } from '../src/core/rng.js';
 import { FIGHT, FIGHT_JOBS } from '../src/data/fights.js';
 import { decisionChoices } from '../src/core/incidents.js';
 import { planView, riskWords } from '../src/core/fightview.js';
-import { setInjury } from '../src/core/crew.js';
+import { setInjury, INJURY_DAYS, PUSHED_DAYS } from '../src/core/crew.js';
+import { storyText } from '../src/core/fighttext.js';
 import { setGame } from '../src/ui/view.js';
 import { hurtLine, hurtAsk, hurtOdds } from '../src/ui/hurt.js';
 
@@ -115,4 +116,33 @@ test('Story: no warning says a runner could die, and Standard still says it', ()
     am.critical = null; am.untreated = [am.crewIds[0]];
     assert.equal(/bleeding out/.test(M.dyingLine(m)), !story, M.dyingLine(m));
   }
+});
+
+// Nobody dies on Story, so pushing on would be free: it costs days instead (owner, 2026-12-30).
+test('Story: pushing on with someone untreated costs them a longer time in bed, getting them out does not, and Standard is as it was', () => {
+  const healing = (difficulty, option) => {
+    const out = [];
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = game(seed, 'data_pull', difficulty); const m = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'stealth');
+      const id = m.activeMission.crewIds[0]; const am = m.activeMission;
+      setInjury(m.crew.find((o) => o.id === id), 'critical'); am.critical = id; am.step = am.queue.length;
+      const end = M.resolveCritical(m, option);
+      assert.ok(end.activeMission.done);
+      const op = end.crew.find((o) => o.id === id); if (op) out.push(op.condition.injuryDays);
+    }
+    return [...new Set(out)];
+  };
+  assert.deepEqual(healing('story', 'push'), [INJURY_DAYS.serious + PUSHED_DAYS]);
+  assert.deepEqual(healing('story', 'extract'), [INJURY_DAYS.serious]);
+  assert.deepEqual(healing('standard', 'push'), [INJURY_DAYS.serious]);
+});
+
+test('Story: every place that offers to push on says how long it costs', () => {
+  const s = game(3, 'data_pull', 'story'); const long = new RegExp(`\\b${INJURY_DAYS.serious + PUSHED_DAYS}\\b`);
+  const m = M.startMission(s, s.jobs[0].id, s.crew.slice(0, 2).map((o) => o.id), 'loud'); const am = m.activeMission; am.critical = am.crewIds[0];
+  assert.match(M.describeCritical(m).choices.find((c) => c.id === 'push').riskReason, long);
+  am.critical = null; am.untreated = [am.crewIds[0]];
+  assert.match(M.dyingLine(m), long);
+  assert.match(decisionChoices({ kind: 'door' }, { patient: s.crew[0], engine2: true, canClear: true, story: true }).find((c) => c.id === 'fight').cost, long);
+  assert.match(storyText('callin.deathsDoor', true, { who: 'Jax' }), long);
 });

@@ -89,7 +89,7 @@ export function noteRanks(state, crew = state.crew) {
 export function dailyRanks(state) {
   for (const { op, from, to } of noteRanks(state)) {
     const { best, adds } = rankParts(op.stats);
-    const v = { name: op.handle, full: op.name, from, rank: to, stat: statLabel(best.stat), n: best.n, extra: adds.length ? fill(RANK_TEXT.extra, { k: adds.length }) : '' };
+    const v = { name: op.handle, full: op.name, from, rank: to, stat: statLabel(best.stat), n: best.n, extra: RANK_TEXT.extra[adds.length] ?? '' };
     const body = STAT_INFO[best.stat].inWords ? RANK_TEXT.bodyWord : RANK_TEXT.body; // Judgement is never a number
     state.inbox.unshift({ id: `rank-${op.id}-${to}-${state.day}`, type: 'crew', day: state.day, subject: fill(RANK_TEXT.subject, v), body: fill(body, v), blocking: false, read: false });
   }

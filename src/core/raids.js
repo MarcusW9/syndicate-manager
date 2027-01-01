@@ -37,7 +37,7 @@ import { enemyName } from './fighttext.js';
 import { floorPieces, hallMap, waysIn, postSlots } from './hallbuild.js';
 import { rollTarget } from './risk.js';
 import { FOLLOW } from './piloting.js';
-import { setInjury, availability, canStabilise } from './crew.js';
+import { pullThrough, availability, canStabilise } from './crew.js';
 import { helpArrival, HELP } from './contracts.js';
 import { recordSummary, pageCopy } from './record.js';
 import { moveCash, money } from './money.js';
@@ -501,7 +501,7 @@ export function startRaidFight(state, raid) {
     queue: [{ type: 'battle' }], step: 0, log: [{ kind: 'bad', text }],
     payCut: 0, extraHeat: 0, clientTrust: 0, watched: 0, startedDay: state.day,
     critical: null, stabiliseFailed: false, untreated: [],
-    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], report: [text],
+    focusOp: null, aborted: false, done: false, result: null, growth: [], graduated: [], learned: {}, report: [text],
     events: [{ kind: 'battle', phase: 'start', from: 'raid', zone: 'inside', text, report: text, ...fightSnapshot(b), stage: stageOf(b) }],
   };
   return state;
@@ -523,7 +523,7 @@ export function finishRaid(state) {
     if (!op) continue;
     const chance = state.difficulty === 'story' || am.aborted ? 1 : 0.35 + (medic ? 0.3 : 0);
     if (nextRng(state)() < chance) {
-      setInjury(op, 'serious');
+      pullThrough(state, op);
       am.report.push(`${op.handle} pulled through. Barely.`);
     } else {
       deaths.push(op);

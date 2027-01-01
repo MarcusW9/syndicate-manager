@@ -56,7 +56,7 @@ export class Fighter {
     if (this.clip) {
       const c = this.clip; c.t += dt; let at = 0, end = 0;
       for (const [s, o, kk] of c.clip) { if (c.t >= s) { at = [o, kk ?? 700]; } end = s; }
-      if (c.t > end + c.hold) this.clip = null; else if (at) { Object.assign(tg, at[0]); k = at[1]; }
+      if (c.t > end + c.hold) this.clip = null; else if (at) { const legs = this.run ? { legN: tg.legN, legNk: tg.legNk, legF: tg.legF, legFk: tg.legFk } : null; Object.assign(tg, at[0], legs); k = legs ? Math.max(k, at[1]) : at[1]; } // on the move the legs keep running, whatever the arms do
     }
     if (still) { this.clip = null; for (const c of CH) { this.cur[c] = tg[c]; this.vel[c] = 0; } if (this.kind === 'nun') { this.nb = tg.armN + tg.armNe - tg.rr + tg.na + 12; this.nv = 0; } this.apply(); return; }
     const q = 2 * z * Math.sqrt(k), n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;

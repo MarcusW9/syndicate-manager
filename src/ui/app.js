@@ -33,6 +33,7 @@ import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js'
 import { mountSideView } from './sideview.js';
 import { journeyCall, jobCall } from './messages.js';
 import { renderJourney, mountJourney, journeyOf } from './journey.js';
+import { mountNines } from './ninesRun.js';
 import { renderJobRoad, mountJobRoad, roadOf } from './jobroad.js';
 import { renderJobs, renderSidePlan, renderClientPage, warmBoard, fitBoard } from './jobs.js';
 import { renderMission, renderBuzz, watchUi } from './jobscreen.js';
@@ -250,6 +251,7 @@ export function render() {
   fitCity(root); // City › Map is one screen on a desktop, its side column scrolling inside (ui/city.js); a no-op elsewhere
   fitHall(root); // a hall's page is one screen on a desktop, its last panels scrolling inside (ui/hallscreens.js); a no-op elsewhere
   mountJourney(root); // a journey's street (ui/journey.js): the runners keep running across redraws; a no-op elsewhere
+  mountNines(root); // runners exploring the Nines, to watch (ui/ninesRun.js); a no-op elsewhere
   mountJobRoad(root, render); // a long job's days on the same street (ui/jobroad.js); a no-op elsewhere
   mountFeed(root); // the dispatcher's feed turns on its own (ui/dispatch.js); a no-op elsewhere
   warmBoard(); // Joss's board reads, in the background, so the Jobs tab opens fast

@@ -1756,9 +1756,20 @@ function migrate(state) {
     state.version = 160;
   }
   if (state.version === 160) {
-    // v161 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
-    // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
+    // v161 (2026-12-31; DESIGN.md "The even climb to S"): a job keeps what it has taught each runner (`learned`: runner id -> stat -> points,
+    // core/development.js JOB_CAP). One already out starts from nothing. Nobody's stats or banked progress change.
+    for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) m.learned ??= {};
     state.version = 161;
+  }
+  if (state.version === 161) {
+    // v162 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
+    if (state.feuds) state.feuds.shown ??= {};
+    state.version = 162;
+  }
+  if (state.version === 162) {
+    // v163 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
+    // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
+    state.version = 163;
   }
   repairCrewsOut(state);
   return state;
