@@ -651,7 +651,7 @@ function renderExpeditionCall(m) {
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
   return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length}${feelsAt(state, e, fight) === 'side' ? ' of yours and 2 neighbours' : ''} against ${m.payload.enemies} · ${riskWord(risk)} risk`,
     when: 'Until you carry on',
-    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) || aboard(e) ? 'They fight on steady orders, and you see it from the side.' : undefined),
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) || aboard(e) ? 'They fight without you, so you can watch but not step in.' : undefined),
     foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they go home without it and lose up to half of the ${carry} they are carrying.` : ' If they are driven off, they go home without it.'}` });
 }
 

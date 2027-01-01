@@ -237,7 +237,7 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null, ti
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} Your crew will be ${inside(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one, and you can follow the journey any time in Jobs › Journeys.`,
+    body: `${g.pitch} Your crew will be ${inside(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way. They will call you before the big one at the end. You can follow them in Jobs › Journeys.`,
     blocking: false, read: true,
   });
   return state;
@@ -456,7 +456,7 @@ function streetFight(state, e, d, crew, fight) {
   if (!how?.fight) return;
   state.inbox.unshift({ // news, read already: the street has the rest
     id: `exp-street-${e.id}-${d}`, type: 'job', day: state.day, kind: 'journey-fight',
-    subject: `${how.won ? 'A small fight won' : 'They got through a small fight'} ${inside(e)}`,
+    subject: `${how.won ? 'A small fight won' : 'A small fight lost'} ${inside(e)}`,
     body: how.text, payload: { expeditionId: e.id }, blocking: false, read: true,
   });
 }

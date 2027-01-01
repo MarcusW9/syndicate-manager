@@ -42,7 +42,7 @@ export const EXPEDITION_PLACES = {
   luckyTide: {
     district: 'silt', opens: 'open', forces: ['wreckers'], boss: true, last: [3, 4, 4], cash: 1.4, premium: 0.6, veteran: 0.55,
     pitch: 'The Lucky Tide is an old ferry stranded on the Silt’s mudflats, and hundreds of people live in it. Wreckers want to cut it up for scrap, so your crew will have to fight them, and then their boss on the open deck.',
-    more: { weapon: 'You are much more likely to get a Premium weapon here than on the streets of a district.', cash: 'The sum you get is 40% bigger here than on the streets of a district.', recruit: 'You are much more likely to meet a very experienced runner here than on the streets of a district.' },
+    more: { weapon: 'A Premium weapon is twice as likely here as on a journey to a district.', cash: 'You get 40% more cash here than on a journey to a district.', recruit: 'You are much more likely to meet a very experienced runner here than on the streets of a district.' },
   },
 };
 
