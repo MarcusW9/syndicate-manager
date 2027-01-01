@@ -9,6 +9,7 @@ import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contract
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { chooseTurn } from '../core/ninesMaze.js';
 import { aboard, chooseWay } from '../core/luckyTide.js';
+import { answerShip } from '../core/shipPeople.js';
 import { TIDES } from '../data/luckyTide.js';
 import { answerMeeting } from '../core/ninesMood.js';
 import { lookNow, pickLook } from './lookpreviews.js';
@@ -601,7 +602,7 @@ export function onClick(e) {
     // A long job's days on the street (ui/jobroad.js, 2026-12-26), from its row; a stop's day plays it again.
     case 'road-open': remember(action, id); leaveRoad(); goHome('road'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = null; V.road = id; break;
     case 'road-again': seeStopAgain(...id.split('|')); V.scrollDue = 0; break;
-    case 'journey-meet': { const [trip, choice] = id.split('|'); return setState(answerMeeting(state, trip, choice)); } // a gang or a neighbour in the Nines (core/ninesMood.js)
+    case 'journey-meet': { const [trip, choice] = id.split('|'); return setState((aboard(state.expeditions?.active.find((e) => e.id === trip)) ? answerShip : answerMeeting)(state, trip, choice)); } // a gang or a neighbour in the Nines (core/ninesMood.js), or whoever they meet aboard the Lucky Tide (core/shipPeople.js)
     case 'journey-turn': { const [trip, turn] = id.split('|'); return setState((aboard(state.expeditions?.active.find((e) => e.id === trip)) ? chooseWay : chooseTurn)(state, trip, turn)); } // which way at a crossing in the Nines or aboard the ship (core/ninesMaze.js, core/luckyTide.js)
     case 'journey-again': { const [trip, d] = id.split('|'); seeAgain(trip, d); V.scrollDue = 0; break; }
     case 'post-help': { const [msgId, opId] = id.split('|'); return setState(toggleHelp(state, msgId, opId)); }
