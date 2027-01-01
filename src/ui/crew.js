@@ -501,10 +501,10 @@ function recordParts(op, nameOf, label = 'Record') {
     grid: `${opSub(label)}
     <div class="recbig">${big(r.jobs, r.jobs === 1 ? 'job' : 'jobs', `${r.wins} completed`)}${fighter ? big(r.fightsWon, r.fightsWon === 1 ? 'fight won' : 'fights won', `out of ${r.fights}`) : big(r.clean, r.clean === 1 ? 'clean job' : 'clean jobs', `out of ${r.jobs}`)}${big(r.activeWeeks, r.activeWeeks === 1 ? 'week' : 'weeks', 'with a job')}</div>
     <button class="h2link recmore" data-action="op-record" data-id="${esc(op.id)}" aria-expanded="${open}">${open ? 'Less ‹' : 'Full record ›'}</button>
-    ${open ? `<div class="reclist">${group('Work', [row('Jobs completed', r.wins, of(r.wins, r.jobs)), row('Jobs at their level or harder', r.atLevel), row('Clean jobs', r.clean), row('Most clean jobs in a row', r.bestCleanStreak), row('Big scores', r.bigScores), row('Hard calls pulled off', r.carries)])}
+    ${open ? `<div class="reclist">${group('Work', [row('Jobs completed', r.wins, of(r.wins, r.jobs)), row('Jobs at their level or harder', r.atLevel), row('Clean jobs', r.clean), row('Most clean jobs in a row', r.bestCleanStreak), row('Big scores', r.bigScores), row('Hard crisis rolls won', r.carries)])}
       ${group('Fights', [row('Fights won', r.fights, of(r.fightsWon, r.fights))])}
       ${group('Staying alive', [row('Jobs without a scratch', r.unscathed), row('Jobs completed with nobody critically hurt', r.flawless), row('Lives saved', r.broughtHome)])}
-      <p class="opnote">A clean job is one completed with no heat and without going loud. A big score is a job completed at threat ${BIG_SCORE_THREAT} or higher. A hard call is a difficult crisis roll they won.${r.estimated ? ' Counts from before records began are estimates.' : ''}</p></div>` : ''}`,
+      <p class="opnote">A clean job is one completed with no heat and without going loud. A big score is a job completed at threat ${BIG_SCORE_THREAT} or higher.${r.estimated ? ' Counts from before records began are estimates.' : ''}</p></div>` : ''}`,
     highs: `${r.highlights?.length ? `<ul class="list list--plain highlights">${r.highlights.map((h) => `<li>${esc(h.text)}</li>`).join('')}</ul>` : ''}
     ${top ? `<p class="opnote">Most jobs with ${esc(nameOf(top[0]))}: ${top[1]}.</p>` : ''}`,
   };
@@ -572,19 +572,19 @@ export function fameSheet(id) {
   if (!op || op.freelance) return '';
   const next = fameNext(op); const held = titleOf(op);
   const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
-  const say = !next ? 'Nobody in the city needs telling who they are. A Legend is a Legend for life.'
+  const say = !next ? 'Everyone in the city knows who they are, and a Legend is a Legend for life.'
     : next.to === 'legend' ? 'When everything here is done, a job that can make them a Legend will come up. Finish it with them along and they are a Legend for life.'
-      : `${next.to === 'elite' ? '' : 'Renowned is what to aim for. '}Once a runner is Renowned, clients sometimes ask for them by name and pay ${Math.round(NAMED_OFFER.payBonus * 100)}% more if they go.`;
+      : `Once a runner is Renowned, clients sometimes ask for them by name and pay ${Math.round(NAMED_OFFER.payBonus * 100)}% more if they go.`;
   const row = (c) => `<li><span>${esc(cap1(c.label))}</span><b>${c.value == null ? (c.met ? '✓' : 'Not yet') : `${Math.min(c.value, c.need)} of ${c.need}${c.met ? ' ✓' : ''}`}</b></li>`;
   const trait = held ? { head: `${EARNED_TRAITS[held].name} is theirs for good`, text: EARNED_TRAITS[held].desc }
-    : next && next.to !== 'legend' ? { head: recordOf(op).jobs ? `As Renowned, they would earn ${next.path.name}` : 'As Renowned, they would earn a trait', text: `${recordOf(op).jobs ? `Known for ${next.path.for}. ` : ''}They would keep it for good. Which trait they earn depends on what they do most.` } : null;
+    : next && next.to !== 'legend' ? { head: recordOf(op).jobs ? `Becoming Renowned would earn them ${next.path.name}` : 'Becoming Renowned would earn them a trait', text: `${recordOf(op).jobs ? `It's for ${next.path.for}, and they` : 'They'} would keep it for good. Which trait they earn depends on what they do most.` } : null;
   return `<div class="scrim" data-action="fame-close"></div>
     <div class="sheet ranksheet" role="dialog" aria-modal="true" aria-label="${esc(fameLine(op))}">
       <div class="sheet__head"><h2 class="sheet__title">${esc(fameLine(op))}</h2><button class="btn btn--ghost sheet__x" data-action="fame-close" aria-label="Close">✕</button></div>
       <p class="small">${esc(say)}</p>
       ${next ? `<p class="ranksheet__next"><strong>To be ${esc(stepName(next.to))}</strong></p><ul class="list list--plain ranksheet__sum">${next.checks.map(row).join('')}</ul>` : ''}
       ${trait ? `<p class="ranksheet__next"><strong>${esc(trait.head)}</strong>${esc(trait.text)}</p>` : ''}
-      ${next?.checks.some((c) => /^standing/.test(c.label)) ? `<p class="small muted">${op.tier === 'rookie' ? '' : `A job is at their level at threat ${TIER_LEVEL[op.tier] ?? 1} or higher. `}Standing is how the street rates them now, out of 100. Hard jobs raise it, and time without work wears it down.</p>` : ''}
+      ${next?.checks.some((c) => /^standing/.test(c.label)) ? `<p class="small muted">${op.tier === 'rookie' ? '' : `Jobs at their level are threat ${TIER_LEVEL[op.tier] ?? 1} or higher. `}Standing is how the street rates them now, out of 100. Finishing jobs raises it, while failed or abandoned jobs, serious wounds and weeks without work lower it.</p>` : ''}
     </div>`;
 }
 

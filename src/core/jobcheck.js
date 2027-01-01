@@ -122,7 +122,8 @@ export function checkJob(job, { others = [], takenCrises = [] } = {}) {
   for (const id of answers) if (tied.filter((c) => c.behind === id).length !== 1) errors.push(`behind ${id}: one crisis must be tied to it, so the run says who it was`);
   for (const e of job.behind ?? []) for (const i of Object.keys(e.beats ?? {})) if (!job.beats?.[i]) errors.push(`behind ${e.id}: there is no beat ${i}`);
   // Six of its own; a job can get by on three, as the shared pool fills the draw (older rookie jobs).
-  if (crises.length < 3 || crises.length > 6) errors.push(`${crises.length} crises (6)`);
+  // An older job with six that later gets `behind` has seven: its six and the one that gives the answer (2026-12-30).
+  if (crises.length < 3 || crises.length > (tied.length ? 7 : 6)) errors.push(`${crises.length} crises (6)`);
   else if (crises.length < 6) warnings.push(`${crises.length} crises of its own (6: with fewer, the shared ones repeat sooner)`);
   const crisisIds = new Set();
   for (const c of job.crises ?? []) { // every crisis is checked, the stops' too
