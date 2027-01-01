@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your runners on Today</title>
+<meta name="claude:search" content="A playable game mockup: a crew management game on a phone, with a live window at the top of its home screen showing runners exploring a cut-open tenement block or a stranded ferry. Buttons switch between two layouts and today's version, and between nobody out, two crews out, and a big fight waiting. Dark neon look, an idle view like Fallout Shelter.">
+<style>
+body{color-scheme:dark;margin:0;min-height:100vh;background:#12303a;color:#f3f1e8;font:17px/1.5 system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+main{max-width:1000px;margin:auto;padding:20px 16px;display:grid;gap:22px;justify-items:center}
+h1{font:700 36px/1.05 "Arial Narrow",system-ui,sans-serif;margin:0 0 8px}h2{font-size:17px;margin:18px 0 8px}p{margin:0;max-width:46ch}
+.r{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px}
+button{min-height:48px;padding:6px;border:0;border-radius:6px;background:#1f4a57;color:inherit;font:600 16px/1.2 system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:#ffd45c;color:#1b1a10}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#say{min-height:4.5em;margin-top:12px}small{display:block;margin-top:14px;font-size:14px;color:#b9d0d3;max-width:50ch}
+iframe{width:100%;max-width:390px;height:min(844px,calc(100vh - 24px));border:0;border-radius:26px;background:#0b0d12;box-shadow:0 0 0 8px #071a20}
+@media(min-width:800px){main{grid-template-columns:1fr 390px;align-items:center;min-height:100vh;gap:40px}h1{font-size:46px}}
+</style></head><body><main>
+<div><h1>Your runners on Today</h1><p>The game opens on whoever is out there. Play it: press Advance, switch crews, send someone.</p>
+<h2>Layout</h2><div class="r" id="v"><button data-v="a">A: Window</button><button data-v="b">B: Full scene</button><button data-v="now">As it is now</button></div>
+<p id="say" aria-live="polite"></p>
+<h2>Start from</h2><div class="r" id="s"><button data-s="none">Nobody out</button><button data-s="out">Two crews out</button><button data-s="fight">A big fight waiting</button></div>
+<small>A made-up save, running the real game. Nothing you do here is kept, and your own game is not touched.</small></div>
+<iframe title="The game on a phone"></iframe>
+</main><script>{
+const f=document.querySelector('iframe'),say=document.getElementById('say');let v='a',s='out';
+const SAY={a:'The scene sits on top. Needs you, reports and the feed stay in full underneath.',b:'The scene fills the screen. Anything that needs you shrinks to one red line, and a quiet day shows nothing.',now:'Today without the change, to compare. Runners out are a slide in the feed further down.'};
+const mark=()=>{document.querySelectorAll('[data-v]').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll('[data-s]').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.s===s));say.textContent=SAY[v]};
+let n=0;const load=()=>{const g=document.createElement('iframe');g.title=f.title;g.src='./phone.html#s='+s+'&v='+v+'&n='+(++n);document.querySelector('iframe').replaceWith(g)};
+document.getElementById('v').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;mark();document.querySelector('iframe').contentWindow.postMessage({v},'*')});
+document.getElementById('s').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;s=b.dataset.s;mark();load()});
+mark();load();
+}</script></body></html>
