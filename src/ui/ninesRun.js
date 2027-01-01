@@ -2,7 +2,7 @@
 // the page picks who goes and when they turn back; with a crew inside it shows the run, the bags and the log, and calls them home.
 // The page is on the side plan's home (V.sidePlan.nines).
 import { keyBtn } from './keybtn.js';
-import { ninesOf, runOdds, canExplore, dayIn, zoneOn, bagRoom, bagWorth } from '../core/nines.js';
+import { ninesOf, runOdds, canExplore, dayIn, zoneOn, newsOf, bagRoom, bagWorth } from '../core/nines.js';
 import { RUN, BACKS, ZONES } from '../data/ninesRun.js';
 import { availability } from '../core/crew.js';
 import { mentoring } from '../core/development.js';
@@ -12,6 +12,7 @@ import { money } from '../core/money.js';
 import { esc, infoButton, infoText, face, statName, statusChip, riskBadge } from './shared.js';
 import { state, backLabel, V } from './view.js';
 import { logDetails } from './today.js';
+import { playRoam } from './ninesMaze.js';
 
 const OUTSIDE = new URL('./art/block/look-nines-outside.webp', import.meta.url).href; // the whole block from the air, from scripts/make-nines-outside.mjs
 const INSIDE = new URL('./art/block/look-nines-inside.webp', import.meta.url).href; // the maze's own block cut open, from scripts/make-nines-picture.mjs
@@ -54,6 +55,25 @@ const backPicker = (now) => `
         ${Object.entries(BACKS).map(([id, b]) => `<button class="seg ${now === id ? 'is-on' : ''}" data-action="nines-back" data-id="${id}" aria-pressed="${now === id}"><strong>${esc(b.name)}</strong><span>${esc(b.what)}</span></button>`).join('')}
       </div>`;
 
+// ---- watching them (2027-01-01): they stroll through the part of the block they are in, for as long as somebody looks. Nothing here decides anything.
+/** What the day brought, as the scene shows it. */
+function todays() {
+  const n = newsOf(state), who = n && state.crew.find((o) => o.id === n.who);
+  return who ? { ...n, t: n.got ? up(n.got) : n.tone === 'warn' ? `${who.handle}: light injury` : 'Nothing today' } : null;
+}
+let scene = null;
+/** After every draw: put the running scene back in its page, start a new one, or stop it. */
+export function mountNines(root) {
+  const box = root?.querySelector?.('.ninesview'), n = ninesOf(state);
+  if (!box || typeof requestAnimationFrame !== 'function') { scene?.stop(); scene = null; return; }
+  const crew = ops(n.crewIds), key = JSON.stringify([n.since, state.day, crew.map((o) => [o.id, o.condition.injury])]);
+  if (scene?.key !== key) {
+    scene?.stop();
+    scene = playRoam({ id: `run-${n.since}`, since: n.since, crewIds: n.crewIds, day: dayIn(state), zone: zoneNow(), where: up(whereNow()), news: todays(), pairs: mentoring(crew).map(({ op, mentors }) => [mentors[0].id, op.id]) }, { key, gone: (it) => { if (scene === it) scene = null; } });
+  }
+  box.replaceChildren(scene.box);
+}
+
 /** The page: the run if there is one, else who goes. */
 export const renderNinesPlan = () => (ninesOf(state).crewIds.length ? renderRun() : renderPick());
 
@@ -71,7 +91,7 @@ function renderRun() {
     <section class="panel postplan ninesrun">
       <button class="btn btn--ghost" data-action="back">← ${esc(backLabel())}</button>
       <h1>Exploring the Nines</h1>
-      ${picture(zoneNow(), `<b>${esc(up(whereNow()))}</b>`)}
+      <div class="ninesview" role="img" aria-label="${esc(`${handles(crew)} exploring. ${up(whereNow())}.`)}"></div>
       <div class="slotchips postslots">${crew.map((op) => `<div class="slotchip slotchip--on">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${op.condition.injury === 'healthy' ? 'Fit' : 'Light injury'}</small></div>`).join('')}</div>
       ${hurt.length ? `<p class="small">If ${hurt.length > 1 ? 'anyone already hurt' : esc(hurt[0].handle)} is hurt again before healing, the crew is driven out and loses half its haul.</p>` : ''}
       ${guides(crew) ? `<p class="small muted">${esc(guides(crew))}</p>` : ''}
