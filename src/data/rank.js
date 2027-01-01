@@ -32,10 +32,10 @@ export const CALLINGS = {
 /** Words. {name} is the handle; the numbers in the sheet are the runner's stats without gear or traits. */
 export const RANK_TEXT = {
   is: '{name} is {rank}-rank',
-  intro: "Rank shows how good a runner is right now. It's their best stat, plus 1 for each related area no more than a point behind it, up to 2 extra points. Gear, traits, wounds and tiredness don't count.",
+  intro: "Rank shows how good a runner is right now. It's their best stat, plus up to 2 points if related stats are close behind. Gear, traits, wounds and tiredness don't count.",
   best: 'Best stat: {stat}',
-  adds: 'Related area: {stat}',
-  short: 'Related area: {stat} {n}, counts from {from}',
+  adds: 'Related stat: {stat}',
+  short: 'Related stat: {stat} {n}, counts from {from}',
   total: 'Total',
   next: 'How to reach {rank}-rank',
   raise: 'Raise {stat} to {n}',
@@ -47,9 +47,9 @@ export const RANK_TEXT = {
   // Going up: the report's line, the message when it happened away from a job, and their history
   report: '{name} is {rank}-rank now.',
   subject: '{name} is {rank}-rank now',
-  body: '{full} went up from {from}-rank to {rank}-rank. Their best stat is {stat}, at {n}{extra}.',
-  bodyWord: '{full} went up from {from}-rank to {rank}-rank. Their best stat is {stat}{extra}.',
-  extra: ', and related areas add {k}',
+  body: '{full} went up from {from}-rank to {rank}-rank. Their best stat is {stat}, at {n}.{extra}',
+  bodyWord: '{full} went up from {from}-rank to {rank}-rank. Their best stat is {stat}.{extra}',
+  extra: { 1: ' A related stat adds 1 point.', 2: ' Two related stats add 1 point each.' },
   history: 'reached {rank}-rank',
   tag: '{rank}-rank now',
   // The moment someone reaches S
@@ -62,7 +62,7 @@ export const RANK_TEXT = {
 /** The key to the letters (a tap on any letter that is not one of our runners', and the Anchor's list's link). */
 export const RANK_KEY = {
   title: 'What the letter means',
-  intro: "The letter beside a runner is their rank, which shows how good they are right now. It's their best stat, out of 20, plus 1 for each related area no more than a point behind it, up to 2. For example, Shooting 18 and Hacking 17 make 19.",
+  intro: "The letter is a runner's rank: how good they are right now. It's their best stat, out of 20, plus up to 2 points if related stats are close behind. For example, Shooting 18 and Hacking 17 make 19.",
   rows: { S: '19 or more. Only a few in the city, and they keep it for life.', A: '17 or 18', B: '15 or 16', C: '12 to 14', D: 'Under 12. Still learning.' },
   short: { S: "one of the city's best", A: 'excellent', B: 'very good', C: 'good', D: 'still learning' },
   only: 'You always see the rank of runners in your tong. A runner in another tong shows a dash until you scout them.',

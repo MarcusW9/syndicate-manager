@@ -584,7 +584,7 @@ export function fameSheet(id) {
       <p class="small">${esc(say)}</p>
       ${next ? `<p class="ranksheet__next"><strong>To be ${esc(stepName(next.to))}</strong></p><ul class="list list--plain ranksheet__sum">${next.checks.map(row).join('')}</ul>` : ''}
       ${trait ? `<p class="ranksheet__next"><strong>${esc(trait.head)}</strong>${esc(trait.text)}</p>` : ''}
-      ${next?.checks.some((c) => /^standing/.test(c.label)) ? `<p class="small muted">${op.tier === 'rookie' ? '' : `A job is at their level at threat ${TIER_LEVEL[op.tier] ?? 1} or higher. `}Standing is how the street rates them now, out of 100. Finishing jobs raises it, while failed or abandoned jobs, serious wounds and weeks without work lower it.</p>` : ''}
+      ${next?.checks.some((c) => /^standing/.test(c.label)) ? `<p class="small muted">${op.tier === 'rookie' ? '' : `Jobs at their level are threat ${TIER_LEVEL[op.tier] ?? 1} or higher. `}Standing is how the street rates them now, out of 100. Finishing jobs raises it, while failed or abandoned jobs, serious wounds and weeks without work lower it.</p>` : ''}
     </div>`;
 }
 
