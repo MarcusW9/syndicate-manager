@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | 1. The yard | The Nines as a place to send a journey, its big fight in the yard | Small | **Built, in the game (2026-12-29)** |
 | 1b. Keep order | One or two runners stay in the Nines on their own | Small | Built 2026-12-29, replaced by the long way in |
-| 1c. The long way in | Up to three runners explore on their own, deeper every day, and bring back what they find | Medium | **Built 2026-12-31**; watching it in the maze is next |
+| 1c. The long way in | Up to three runners explore on their own, deeper every day, and bring back what they find | Medium | **Built 2026-12-31**, watched in the maze since 2027-01-01 |
 | 2. The run | The maze: random halls, stairs and rooms, watched or skipped | Large | **Merged 2026-12-29 (#482)** |
 | 3. Gangs and neighbours | Tolls, favours, and how the Nines feels about you, saved | Medium | **Merged (#485)** |
 | 4. Old Town payoffs | An escape route on Old Town jobs, cheap patching up, tips on recruits | Medium | |
@@ -44,7 +44,8 @@
 - **Light injuries at most,** no calls, game days only.
 - **A veteran beside rookies** is the crew it is made for: mentoring works there as on jobs.
 - Numbers: `docs/sims/nines-run-2026-12-31.md`.
-- **Next:** watch them in the maze (`ui/ninesMaze.js` draws journeys only; a run has no fights and no last day). **Later, for big tongs:** a second crew.
+- **Watched (2027-01-01):** the run's page shows them strolling through their part of the block (`ui/ninesMaze.js playRoam`, `roam` in `ui/cutaway.js`). A day whose line has collectors in it is acted out as a scuffle; the day's roll decides it all. Mockup: `docs/mockups/2027-01-01-watch-them-explore/`.
+- **Later, for big tongs:** a second crew.
 
 ### Step 2, the run
 

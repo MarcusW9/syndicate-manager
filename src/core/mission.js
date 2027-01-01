@@ -19,7 +19,7 @@ import { extrasFor } from './extras.js';
 import { fixerPrice } from './seats.js';
 import { stopOf, nextStop, mapsOf } from './multimap.js';
 import { prepRoute } from './prep.js';
-import { beatFor, behindOf, endingOf } from './endings.js';
+import { beatFor, behindOf, endingOf, toldBehind } from './endings.js';
 import { prepCrisisById } from '../data/prepStops.js';
 import { finishPost } from './contracts.js';
 import { finishExpeditionFight } from './expeditions.js';
@@ -375,7 +375,7 @@ export function revealBeat(prev) {
   const step = currentStep(am);
   if (!am || am.critical || am.pending || step?.type !== 'beat') return prev;
   const tpl = templateById(am.templateId);
-  const text = fill(beatFor(tpl, step.index, am.jobId, am.variant), state, am);
+  const text = fill(beatFor(tpl, step.index, am.jobId, am.variant, toldBehind(tpl, am)), state, am);
   am.log.push({ kind: 'beat', text });
   record(am, { kind: 'beat', text, first: step.index === 0, last: step.index === tpl.beats.length - 1 });
   advance(state);
@@ -923,14 +923,15 @@ function failureTarget(state, am, roller, choice) {
 
 /**
  * A prep stop's effect on the job ahead (data/prepStops.js, 2026-11-24): ease lowers every later roll (as a heist's
- * prep does, am.threatDelta), dropCrisis takes the job's last drawn crisis out of the finale's queue, alert starts the
+ * prep does, am.threatDelta), dropCrisis takes the job's last drawn crisis (never the one that tells the story's answer) out of the finale's queue, alert starts the
  * job that much more alert (capped below going loud). Mutates am.
  */
 function prepEffect(am, cost) {
   if (cost.ease) am.threatDelta = (am.threatDelta ?? 0) - cost.ease;
   if (cost.alert) am.alert = Math.min(ALERT_MAX - 1, (am.alert ?? 0) + cost.alert);
   for (let n = 0; n < (cost.dropCrisis ?? 0); n++) {
-    const at = (am.finale ?? []).findLastIndex((q) => q.type === 'crisis' && !q.twist);
+    // Never the one that says who is behind the job (core/endings.js): it always comes up.
+    const tpl = templateById(am.templateId), at = (am.finale ?? []).findLastIndex((q) => q.type === 'crisis' && !q.twist && !tpl.crises.some((c) => c.id === q.id && c.behind));
     if (at >= 0) am.finale.splice(at, 1);
   }
 }

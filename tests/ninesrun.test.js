@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { availability, busyIds, isAway } from '../src/core/crew.js';
-import { ninesOf, newNines, sendRun, setBack, callHome, runOdds, dayIn, zoneOn, bagRoom, bagWorth } from '../src/core/nines.js';
-import { RUN, ZONES, BACKS, RUN_LINES, RUN_MAIL } from '../src/data/ninesRun.js';
+import { ninesOf, newNines, sendRun, setBack, callHome, runOdds, dayIn, zoneOn, newsOf, bagRoom, bagWorth } from '../src/core/nines.js';
+import { RUN, ZONES, BACKS, RUN_LINES, LINE_ROOMS, RUN_MAIL } from '../src/data/ninesRun.js';
+import { BAYS } from '../src/data/ninesMaze.js';
 import { canSend, sendExpedition } from '../src/core/expeditions.js';
 import { upcoming } from '../src/core/upcoming.js';
 import * as S from '../src/save/save.js';
@@ -150,4 +151,26 @@ test('a v153 or v157 save with runners keeping order: they explore from today, s
   assert.equal(callHome(advanceDay(v157)).nines.crewIds.length, 0);
   const nobody = await load(157, { ...old, crewIds: [], asked: true, mood: 0 });
   assert.equal(nobody.cash, there.cash + 150, 'pay already earned is not lost');
+});
+
+test('a day can be watched: every day says who it happened to and what it brought, and its line has a room in the block', () => {
+  const rooms = new Set(BAYS.map((b) => b.id));
+  for (const z of ZONES) for (const line of z.good) assert.equal(LINE_ROOMS.filter(([words]) => line.includes(words)).length, 1, `one room: ${line}`);
+  for (const [words, room] of LINE_ROOMS) { assert.ok(rooms.has(room), room); assert.ok(ZONES.some((z) => z.good.some((l) => l.includes(words))), words); }
+  const seen = { won: 0, lost: 0 };
+  for (let seed = 1; seed <= 25; seed++) {
+    let s = at(seed); s = sendRun(s, free(s).slice(0, 3), 'call');
+    assert.equal(newsOf(s), null, 'the day they set out');
+    for (let i = 0; i < 14; i++) {
+      s = advanceDay(s); if (!ninesOf(s).crewIds.length) break;
+      const n = newsOf(s), text = ninesOf(s).log.at(-1).text;
+      assert.ok(ninesOf(s).crewIds.includes(n.who));
+      assert.equal(!!n.got, n.tone === 'good', text);
+      if (n.got) for (const x of n.got.split(/, | and /).slice(1)) assert.ok(text.includes(x), `${n.got}: ${text}`);
+      if (n.fight) { seen[n.fight] += 1; assert.equal(n.fight, n.tone === 'warn' ? 'lost' : 'won'); assert.match(text, /collector/i); }
+    }
+  }
+  assert.ok(seen.won > 5 && seen.lost > 2, JSON.stringify(seen));
+  const old = at(3); old.nines = { ...newNines(), crewIds: free(old).slice(0, 1), since: old.day - 1, log: [{ day: old.day, tone: 'good', text: 'From before.' }] };
+  assert.equal(newsOf(old), null, 'a log from an older save has nothing to show');
 });

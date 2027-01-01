@@ -290,7 +290,7 @@ export const WORD_TEXT = {
   warm_nod: ['{tong} has been saying decent things about us.', "People at {tong} nod at us now. It counts."],
   your_name: ['People have started saying your name in {home}.', 'Somebody in {home} asked about your crew by name.', 'Your name came up in {home} today. Nobody said it was bad.'],
   // A name in another tong reaches S-rank (2026-12-31, core/stars.js): the rarest news on the street.
-  new_star: ['{name} of {tong} is S-rank now. Most people in this city will never meet one.', 'Nobody at the noodle stalls is talking about anything but {name}, the new S-rank runner at {tong}.', 'They say {name} has made S-rank, and that everyone at {tong} is walking a little taller for it.'],
+  new_star: ['{name} of {tong} is S-rank now. Most people in this city will never meet one.', 'All the talk at the noodle stalls is about {name}, the new S-rank runner at {tong}.', 'They say {name} has made S-rank, and that everyone at {tong} is walking a little taller for it.'],
   // C4 threads: one story told in up to three beats (decline, founding, rise). Talk, never results.
   decline_begin: ['{tong} has given up a hall. People are watching to see whether it stops there.', '{tong} let a hall go this week. Nobody says why.', 'One of the halls {tong} used to keep has gone dark.'],
   decline_middle: ['{tong} is taking any work it can get now, and not asking who pays.', 'Word is {tong} has started saying yes to jobs it would have laughed at.', 'People in {home} say {tong} will take anything this month.'],
@@ -457,5 +457,5 @@ export const BOOK_TEXT = {
   line: "Number {rank} on the Anchor's list.",
   off: "Not on the Anchor's list this month.",
   short: '#{rank} on the list',
-  letterNote: 'The letter beside a runner is their rank, from S down to D. A dash means we have not scouted them yet. See what each letter means.',
+  letterNote: 'The letter beside a runner is their rank, from S down to D. A dash means you haven\'t scouted them yet. See what each letter means.',
 };

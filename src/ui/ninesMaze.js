@@ -3,7 +3,7 @@
 // camera are ui/cutaway.js, whose `set` this is; before the big fight they stand in the yard, and once it is won they leave over the roofs.
 // ui/ninesPics.js brings the pictures in the first time.
 
-import { BAYS, MAZE_PLACES } from '../data/ninesMaze.js';
+import { BAYS, DECKS, MAZE_PLACES } from '../data/ninesMaze.js';
 import { mazeOf, spotOn, placeAt } from '../core/ninesMaze.js';
 import { helpersFor, moodWord, shopTalk } from '../core/ninesMood.js';
 import { hashRng } from '../core/rng.js';
@@ -21,8 +21,29 @@ const load = () => (pics ??= import('./ninesPics.js').catch(() => { pics = null;
 /** A journey in the Nines: ui/cutaway.js's scene in this block. */
 export const playMaze = (e, opts) => playCutaway(e, opts, block);
 
-function block({ e, home, today, plane: paint }) {
-  const M = mazeOf(state.seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), { out: home }), feels = moodWord(state);
+/**
+ * Runners exploring the Nines (core/nines.js), in the same block: one floor of it, which they stroll along and back for as long as somebody looks.
+ * run: { id, since, crewIds, day, zone, where (what the corner says), pairs, news: { who, t, tone, room } or null }.
+ */
+export function playRoam(run, opts) {
+  const e = { id: run.id, startDay: run.since, crewIds: run.crewIds, fights: [], log: [] };
+  return playCutaway(e, { show: null, again: false, over: () => {}, ...opts }, (o) => block({ ...o, roam: run }));
+}
+const FLOOR = { market: 0, cellars: 0, works: 1, flats: 2 }, DECK = { market: 'market', cellars: 'cellar', works: 'works', flats: 'flats' };
+/** The stretch a day is spent on, as core/ninesMaze.js mazeOf gives a journey's: a flat hall of their zone's rooms, there and back. */
+function hall(run, seed) {
+  const roll = (...k) => hashRng('nines-hall', seed, run.id, run.day, ...k)(), cols = 13, s = FLOOR[run.zone], from = 2 * W + 190, to = 9 * W + 190;
+  const deal = (deck) => { const out = []; while (out.length < cols) out.push(...DECKS[deck].map((id, i) => [roll(deck, out.length, i), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1])); return out; };
+  const rooms = [0, 1, 2].map((f) => deal(f === 0 ? (run.zone === 'cellars' ? 'cellar' : 'market') : f === 1 ? 'works' : 'flats'));
+  if (run.news?.room) rooms[s][4] = run.news.room;
+  const way = Object.fromEntries(Array.from({ length: cols }, (_, c) => [c, { s, t: 'flat', to: s }])), length = 2 * (to - from), mid = (c) => c * W + 190 - from;
+  return { cols, rooms, way, path: [], stops: [{ day: run.day, from: 0, to: 0 }], crossings: [], dead: [], lift: null, yard: -9, start: from,
+    roam: { stops: [mid(4), mid(6), mid(9), length - mid(7), length - mid(3)], length, news: run.news && { ...run.news, at: 0 }, pairs: run.pairs },
+    spot: (q) => { const d = ((q % length) + length) % length, back = d > length / 2; return { x: from + (back ? length - d : d), face: back ? -1 : 1 }; } };
+}
+
+function block({ e, home, today, plane: paint, roam = null }) {
+  const M = roam ? hall(roam, state.seed) : mazeOf(state.seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), { out: home }), feels = moodWord(state);
   const roll = (...k) => hashRng('nines-look', state.seed, e.id, ...k)();
   const units = [], slabs = [], plane = (pic, w, h) => paint(pic[0] === '#' ? pic : `nz-${pic}`, w, h);
   const unit = (col, s, wide = 1) => { const u = { x: col * W, w: wide * W, s, p: [], rank: -1, show: null }; units.push(u); return u; };
@@ -153,8 +174,8 @@ function block({ e, home, today, plane: paint }) {
     return { id: `${c}|${w.s}`, line() { const who = speaker(c, w.s), t = who && shopTalk(state.seed, e, c, w.s, who.room, feels); return t ? { x: c * W + who.x, y: -w.s * ST - 222, z: who.z, t } : null; } };
   }
   return {
-    stops: M.stops, feels, sky: 'nz-sky', load, build, draw, ground, near, high: height, edge: PAD + 140, spot: (q) => spotOn(M, q),
-    where: (q) => { const p = placeAt(M, q); return MAZE_PLACES[p] ?? p; }, far: (w, h, cx) => ({ K: h / 1720, ex: cx, ey: -1.5 * ST - 60, P: 3220, a: 0.5 }),
+    stops: M.stops, feels, sky: 'nz-sky', load, build, draw, ground, near, high: height, edge: PAD + 140, spot: M.spot ?? ((q) => spotOn(M, q)), roam: M.roam,
+    where: (q) => { if (roam) return roam.where; const p = placeAt(M, q); return MAZE_PLACES[p] ?? p; }, far: (w, h, cx) => ({ K: h / 1720, ex: cx, ey: -1.5 * ST - 60, P: 3220, a: 0.5 }),
     ride: M.lift && { at: M.lift.at, go: (dt) => (lift = Math.min(1, lift + dt / (1.2 * (3 - M.lift.s)))) === 1 }, arrive: () => { lift = M.lift ? 1 : 0; },
     helpers: () => (e.feels === 'side' ? helpersFor(state.seed, e) : []),
   };

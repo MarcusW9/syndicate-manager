@@ -1761,6 +1761,11 @@ function migrate(state) {
     for (const m of [state.activeMission, ...(state.awayJobs ?? []).map((j) => j?.mission)].filter(Boolean)) m.learned ??= {};
     state.version = 161;
   }
+  if (state.version === 161) {
+    // v162 (2026-12-31; DESIGN.md "Rooftops, slice 3"): `state.feuds.shown`, the ability a rival has used on a roof, by their runnerId. Nobody had one before.
+    if (state.feuds) state.feuds.shown ??= {};
+    state.version = 162;
+  }
   repairCrewsOut(state);
   return state;
 }

@@ -21,8 +21,14 @@ export function behindOf(tpl, jobId) {
   return list?.length ? list[Math.floor(hashRng('behind', tpl.id, jobId ?? '')() * list.length)] : null;
 }
 
-/** The beat this offer tells: the one of whoever is behind it, else of where it ends, else the version the offer drew (core/variants.js). */
-export const beatFor = (tpl, index, jobId, variant) => behindOf(tpl, jobId)?.beats?.[index] ?? endingOf(tpl, jobId)?.beats?.[index] ?? beatText(tpl, index, variant);
+/**
+ * The beat this offer tells: the one of whoever is behind it, else of where it ends, else the version the offer drew (core/variants.js).
+ * `told` is false for a run started before its job had answers (`toldBehind`): it never meets the crisis that explains one, so it keeps the plain line.
+ */
+export const beatFor = (tpl, index, jobId, variant, told = true) => (told ? behindOf(tpl, jobId)?.beats?.[index] : null) ?? endingOf(tpl, jobId)?.beats?.[index] ?? beatText(tpl, index, variant);
+
+/** Does this run hold the crisis that says who is behind it? */
+export const toldBehind = (tpl, am) => [...am.queue, ...(am.finale ?? [])].some((q) => q.type === 'crisis' && tpl.crises.some((c) => c.id === q.id && c.behind));
 
 /** Who stands against the crew in this offer's fights: a force id, a list to draw from, or null (core/fight.js resolveOpposition). */
 export const oppositionOf = (tpl, jobId) => behindOf(tpl, jobId)?.opposition ?? tpl?.opposition ?? null;

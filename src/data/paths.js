@@ -18,7 +18,7 @@ export const PATHS = [
   {
     id: 'ghost', name: 'The Shadow', trait: 'shadow', for: 'never being seen', line: 'In and out, and nobody remembers the face.',
     conditions: [
-      { field: 'clean', label: 'clean jobs (no heat drawn)', elite: 15, legend: 30 },
+      { field: 'clean', label: 'clean jobs (quiet, no heat)', elite: 15, legend: 30 },
       { field: 'bestCleanStreak', label: 'most clean jobs in a row', elite: 5, legend: 10 },
     ],
   },

@@ -186,7 +186,8 @@ STREET CAST (rookie work): Doc Siu (Old Town; ex-surgeon, unlicensed clinic unde
 Tenement Block 9, dry praise); Meena D'Sa (Rao's seamstress and counterkeeper); Tang Wai-chiu (Silver Fan
 collector, third-floor parlour); Uncle Tariq (remittance booth, Pearl Haven House, backed
 by Rao); Pang Man-ki (Veridian-Apex clinic administrator); Ho Sze-lam (Hoi-Sing field
-supervisor, Old Town); Mak Chi-on (Racing Association stable-access official).
+supervisor, Old Town); Mak Chi-on (Racing Association stable-access official);
+Auntie Kam (Night Market; Mrs. Ip's rival at fish balls, helped by her in secret).
 GLASS HEIGHTS PEOPLE (one-off job givers, not clients): Chow Nga-man (Veridian-Apex
 payroll officer); Edith Pryce (Morrow & Venn estates administrator); Kwok Mei-yee
 (visiting Hang Yuen engineer); Poon Hok-yin (shared-tower facilities coordinator); Binta
