@@ -132,8 +132,9 @@ export const FEUD_TEXT = {
       counter: 'The first time the other runner misses, {name} answers at once with a hard blow that always lands.',
       pinningShot: 'The first hit that doesn\'t knock the other runner out pins them, and costs them their next turn.',
       knockedBack: "With a shotgun, {name}'s first hit up close throws the other runner across the roof, and costs them their next turn. Two runners with guns never get that close, so it only works against a close fighter.",
-      iceRounds: 'A hit chills the other runner, so they go second in the next round. Another hit before that round ends freezes them, which costs them their next turn and can happen once a fight.',
+      iceRounds: "Every hit from {name} chills the opponent. After one of those hits freezes someone, {name} can't chill anyone again for the rest of the fight.", // its first "chills" opens the box below
     },
+    chilled: "A chilled opponent is slowed and always moves last. The chill wears off after the next round, but if another hit chills them before then, they become frozen and can't move for their next attack.",
     page: '{name} can use {ability} in a rooftop fight.', keeps: '{name} used {ability} in a rooftop fight, and will still have it if they sign with us.',
   },
   // Three against three, set up between two tongs (core/tongduel.js). {them} and {us} are three names, {down} whoever of ours was knocked out.

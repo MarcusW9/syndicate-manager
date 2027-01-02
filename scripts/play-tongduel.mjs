@@ -37,6 +37,12 @@ async function play(seed, call, [width, height]) {
   // one of the three out, which closes the two ways to fight, and the last of the others in
   const on = page.locator('.duelpick__one.is-on'), off = page.locator('.duelpick__one:not(.is-on)'); await on.first().click(); const shut = await page.locator('.chc__row.is-off').count(); await off.last().click();
   const ids = await on.evaluateAll((l) => l.map((e) => e.dataset.id.split('|')[1])); await page.screenshot({ path: join(shots, `${name}-0message.png`), fullPage: true });
+  // "chills" opens its box and shuts it again, and the list stays unfolded
+  const word = page.locator('.roofknow .term').first(); let box = true;
+  if (await word.count()) {
+    await page.locator('details', { has: word }).evaluate((e) => { e.open = true; }); await word.click(); box = await page.locator('.roofknow .tipcard').isVisible();
+    await page.locator('.roofknow .tipcard').evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.screenshot({ path: join(shots, `${name}-0chilled.png`) }); await word.click(); box &&= !(await page.locator('.roofknow .tipcard').count()) && await word.isVisible();
+  }
   const answer = page.locator(`[data-action="decide"][data-option^="${call}@"]`).first(), option = await answer.getAttribute('data-option'); if (!(await answer.isVisible())) await page.locator('.chc__row', { has: answer }).locator('button').first().click(); await answer.evaluate((e) => e.scrollIntoView({ block: 'center' })); await answer.click(); const t0 = Date.now();
   await page.waitForSelector('.rd.is-team'); await page.evaluate(() => { window.__n = 0; const f = () => { window.__n++; if (document.querySelector('.rd-end[hidden]')) requestAnimationFrame(f); }; f(); });
   const over = () => page.locator('.rd-end:not([hidden])').count(); let i = 0, pressed = false;
@@ -46,8 +52,8 @@ async function play(seed, call, [width, height]) {
   const seen = await page.evaluate(() => ({ out: [...document.querySelectorAll('.rd-chip')].map((c) => c.classList.contains('is-out')), shut: [...document.querySelectorAll('.rd-fig')].map((f) => f.classList.contains('is-shut')), left: [...document.querySelectorAll('.rd-fig')].some((f) => f.style.opacity === '0' || f.firstElementChild.style.filter) || !!document.querySelector('.rd-ghost'), wide: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll('.rd button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).length }));
   const down = d.hp.map((h) => h <= 0), figs = await page.locator('.rd-fig').evaluateAll((l) => l.map((f) => Math.round(f.getBoundingClientRect().height)));
   await page.locator('[data-rd="done"]').click(); const gone = !(await page.locator('.rd').count()), again = await page.locator('[data-action="duel-watch"]').count(); await page.screenshot({ path: join(shots, `${name}-after.png`), fullPage: true });
-  const ok = !errors.length && secs < 110 && shut === 2 && same(ids, d.opIds) && same(seen.out, down) && same(seen.shut, down) && !seen.left && !seen.wide && !seen.small && gone && again; if (!ok) bad += 1;
-  console.log(`${ok ? 'ok ' : 'BAD'} ${name}: ${d.held.join(' ')}, ${d.beats.length} beats (${d.beats.map((b) => b.do).filter((x) => ['together', 'step', 'answer', 'lost'].includes(x)).join(' ')}) in ${secs.toFixed(1)} s, ${fps.toFixed(0)} frames a second, ${d.won ? 'ours' : 'theirs'} ${d.up.join('-')}${ok ? '' : ` ${JSON.stringify({ shut, ids, ops: d.opIds, seen, down, gone, again, figs })}`}`); for (const e of errors.slice(0, 3)) console.log('   ', e);
+  const ok = !errors.length && box && secs < 110 && shut === 2 && same(ids, d.opIds) && same(seen.out, down) && same(seen.shut, down) && !seen.left && !seen.wide && !seen.small && gone && again; if (!ok) bad += 1;
+  console.log(`${ok ? 'ok ' : 'BAD'} ${name}: ${d.held.join(' ')}, ${d.beats.length} beats (${d.beats.map((b) => b.do).filter((x) => ['together', 'step', 'answer', 'lost'].includes(x)).join(' ')}) in ${secs.toFixed(1)} s, ${fps.toFixed(0)} frames a second, ${d.won ? 'ours' : 'theirs'} ${d.up.join('-')}${ok ? '' : ` ${JSON.stringify({ box, shut, ids, ops: d.opIds, seen, down, gone, again, figs })}`}`); for (const e of errors.slice(0, 3)) console.log('   ', e);
   await ctx.close();
 }
 try {

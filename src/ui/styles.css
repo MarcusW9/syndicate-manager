@@ -6566,6 +6566,7 @@ button.rband__h:disabled { cursor: default; }
 .duelpick__one { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 4px; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); cursor: pointer; } .duelpick__one svg { flex: none; width: 44px; height: 44px; } .duelpick__one span { min-width: 0; overflow: hidden; } .duelpick__one strong, .duelpick__one small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .duelpick__one small { color: var(--muted); text-transform: capitalize; }
 .duelpick__one.is-on { border-color: #3de8d8; background: color-mix(in srgb, #3de8d8 12%, var(--panel)); } .duelpick__one:disabled { opacity: 0.5; cursor: default; }
 .roofknow { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.roofknow .term { position: relative; } .roofknow .term::after { content: ''; position: absolute; inset: -14px -8px; } /* a word in a line of text, with room round it for a thumb */
 .chc__foot + .citydetails { margin-top: 12px; }
 /* With room (the card's own width, not the screen's: the reader can be narrow on a wide screen): the picture on the left, the rows
    beside it, the cost on the right of the title. */
