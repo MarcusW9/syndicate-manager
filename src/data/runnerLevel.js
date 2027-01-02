@@ -1,4 +1,4 @@
-// Runner levels (2027-01-01, save v163; drafts/PROPOSAL-ranks-levels-power.md section 2): how much work a runner has done. The rule is in
+// Runner levels (2027-01-01, save v164; drafts/PROPOSAL-ranks-levels-power.md section 2): how much work a runner has done. The rule is in
 // core/runnerLevel.js; the numbers and the words are here. Not the "New skill" moment, which is core/levelup.js (data/builds.js LEVEL_UP).
 // Measured in docs/sims/levels-2027-01-01.md.
 

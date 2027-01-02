@@ -1,4 +1,4 @@
-// A runner's level (2027-01-01, save v163; drafts/PROPOSAL-ranks-levels-power.md section 2, step 3: counting only). Pure logic; numbers and
+// A runner's level (2027-01-01, save v164; drafts/PROPOSAL-ranks-levels-power.md section 2, step 3: counting only). Pure logic; numbers and
 // words in data/runnerLevel.js. `op.xp` is every bit of work they have done, for life; the level is read from it and changes nothing else yet.
 // Not the same thing as core/levelup.js, whose "level-up" is the moment to learn a skill (on screen: "New skill").
 

@@ -58,13 +58,13 @@ export function shipSeen(state) { const { rooms, count } = shipOf(state.seed), f
 
 /** Low or high water: as it was said when they were sent, or as they found it. */
 export const tideOf = (seed, e) => e.tide ?? (hashRng('lucky-tide', seed, e.id, 'tide')() < 0.5 ? 'low' : 'high');
-/** Where the water stands (as the ship's own y at x = 0) when they have got as far as x. */
-export function waterAt(tide, x) {
+/** Where the water stands (as the ship's own y at x = 0) when they have got as far as x. `rise`: held back by a neighbour (-1) or gained on them (1), core/shipPeople.js. */
+export function waterAt(tide, x, rise = 0) {
   if (tide === 'high') return -376;
   if (x < BAY) return 75 + (BAY - x) * 0.4;
   if (x < 950) return 75 - 135 * (x - BAY) / 510;
-  const far = Math.min(x, 19 * BAY);
-  return -(10 + 78 * (far - 950) / (19 * BAY - 950)) - far * LEAN;
+  const far = Math.min(x, 19 * BAY), near = Math.min(1, (x - 950) / 1000);
+  return -(10 + 78 * (far - 950) / (19 * BAY - 950)) - far * LEAN + near * (rise < 0 ? 44 : rise > 0 ? -18 : 0);
 }
 
 /** The turnings from a crossing, staying on the deck first. Nobody goes down into deep water. */
@@ -77,11 +77,12 @@ function turnings(tide, c, s) {
   ];
 }
 const after = (s, turn) => s + (turn === 'up' ? 1 : turn === 'down' ? -1 : 0);
-/** The turning they take by themselves: the one with the most ahead that nobody has seen. */
+/** The turning they take by themselves: the one with the most rooms before the next stairs that nobody has seen (written on each option as `fresh`). */
 function own(seed, e, k, s, options, found) {
   const { cross, rooms, cell } = shipOf(seed), roll = hashRng('lucky-tide', seed, e.id, 'own', k);
-  const fresh = ({ id }) => { let n = 0; for (let c = cross[k] + 2; c <= (cross[k + 1] ?? FORE - 3); c++) { const q = cell(c, after(s, id)); if (rooms[q] && !found[q]) n += 1; } return n; };
-  return options.map((o) => [fresh(o) + roll() * 0.9, o.id]).sort((a, b) => b[0] - a[0])[0][1];
+  const fresh = ({ id }) => { const seen = new Set(); for (let c = cross[k] + 2; c <= (cross[k + 1] ?? FORE - 3); c++) { const q = cell(c, after(s, id)); if (rooms[q] && !found[q]) seen.add(q); } return seen.size; }; // a wide room is one room
+  for (const o of options) o.fresh = fresh(o);
+  return options.map((o) => [o.fresh + roll() * 0.9, o.id]).sort((a, b) => b[0] - a[0])[0][1];
 }
 
 /**

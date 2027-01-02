@@ -1768,11 +1768,16 @@ function migrate(state) {
     state.version = 162;
   }
   if (state.version === 162) {
-    // v163 (2027-01-01; DESIGN.md "Runner levels"): `op.xp`, all the work a runner has done (core/runnerLevel.js). Counted from their jobs with
+    // v163 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
+    // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
+    state.version = 163;
+  }
+  if (state.version === 163) {
+    // v164 (2027-01-01; DESIGN.md "Runner levels"): `op.xp`, all the work a runner has done (core/runnerLevel.js). Counted from their jobs with
     // us, a pro from level 4 and a veteran from 12 at least; no messages. Hired help has none. A waiting "levelled up" message takes the new words.
     for (const op of state.crew ?? []) if (!op.freelance) op.xp = Math.max(op.xp ?? 0, startXp(op));
     for (const m of state.inbox ?? []) if (m?.kind === 'levelup') m.subject = (m.subject ?? '').replace(/ levelled up$/, ' can learn a new skill');
-    state.version = 163;
+    state.version = 164;
   }
   repairCrewsOut(state);
   return state;

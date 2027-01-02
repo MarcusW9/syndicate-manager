@@ -6936,6 +6936,7 @@ button.tx-hero__table { cursor: pointer; }
 .nz__talk::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top-color: var(--muted); }
 .nz__talk.is-side { border-color: var(--accent-2); } .nz__talk.is-side::after { border-top-color: var(--accent-2); }
 .nz__talk.is-against { border-color: var(--danger); } .nz__talk.is-against::after { border-top-color: var(--danger); }
+.nz.is-bang::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #ffe2b0; opacity: 0; pointer-events: none; animation: nz-bang 0.45s ease-out; } @keyframes nz-bang { from { opacity: 0.85; } to { opacity: 0; } }
 .nz__talk.is-got { border-color: var(--accent-2); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px var(--accent-2); } .nz__talk.is-got::after { border-top-color: var(--accent-2); }
 .nz__talk.is-hurt { border-color: var(--danger); } .nz__talk.is-hurt::after { border-top-color: var(--danger); }
 .ninesview { margin: 8px 0 12px; }
