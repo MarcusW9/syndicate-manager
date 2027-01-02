@@ -23,7 +23,7 @@ import { gearArt } from '../src/ui/art.js';
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const { importSave } = await import('../src/save/save.js');
 
-const IDS = Object.keys(APEX_GEAR);
+const ALL = Object.keys(APEX_GEAR), IDS = ALL.filter((id) => !APEX_GEAR[id].only); // what a job can leave; the rest are given in one place (the Lucky Tide's coat)
 const fresh = (seed = 3) => createNewGame({ seed, startCrew: 'fresh' });
 const ui = { esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), money: (n) => `¥${n}`, face: () => '', statusChip: () => '' };
 /** Wear or carry a named piece on a runner directly (no stash round trip). */
@@ -46,14 +46,15 @@ const forceApex = (fn) => {
 
 test('eight named pieces, most types covered, each valid: a real type, a look that draws, a history, one unique perk the rules read', () => {
   assert.equal(IDS.length, 8);
+  assert.deepEqual(ALL.filter((id) => APEX_GEAR[id].only), ['tidecoat']);
   const types = IDS.map((id) => APEX_GEAR[id].type);
   assert.ok(types.filter((t) => t === 'pistol').length >= 2, 'two sidearms');
   for (const t of ['rifle', 'vest', 'deck', 'reflex', 'cortex']) assert.ok(types.includes(t), `a ${t}`);
   assert.ok(types.some((t) => ['drone', 'medkit', 'picks'].includes(t)), 'a drone, trauma kit or ghost kit');
-  assert.equal(new Set(IDS.map((id) => APEX_GEAR[id].name)).size, 8, 'names are different');
+  assert.equal(new Set(ALL.map((id) => APEX_GEAR[id].name)).size, 9, 'names are different');
   const known = new Set(['bonus', 'serious', 'patch', 'armour', 'pierce', 'damage', 'uses', 'heat', 'floor']);
   const STATS = new Set(['combat', 'stealth', 'tech', 'social', 'piloting', 'medical', 'cool', 'endurance']);
-  for (const id of IDS) {
+  for (const id of ALL) {
     const p = APEX_GEAR[id];
     assert.ok(GEAR[p.type], `${id}: known type`);
     assert.ok(p.name && p.history.length > 40 && p.history.endsWith('.'), `${id}: a name and a history`);
@@ -339,7 +340,7 @@ test('the unique perk respects the caps beside other perks', () => {
   const stealth = gearMods(op, 'stealth').filter((m) => !/ghost kit/i.test(m.note)).reduce((n, m) => n + m.value, 0);
   assert.ok(stealth <= PERK_CAPS.bonus, `stealth perks ${stealth}`);
   // Nothing in a unique perk can only hurt the carrier: no negative bonus and no heat above zero.
-  for (const id of IDS) for (const [k, v] of Object.entries(APEX_GEAR[id].perk.effect)) {
+  for (const id of ALL) for (const [k, v] of Object.entries(APEX_GEAR[id].perk.effect)) {
     if (k === 'bonus') for (const n of Object.values(v)) assert.ok(n > 0);
     else if (k === 'heat') assert.ok(v < 0); else assert.ok(v > 0);
   }

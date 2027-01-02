@@ -54,7 +54,8 @@ import { goalLine, startFacts, fillLine, jossClose, asQuiet, markDays, DISTRICT_
 import { copyState } from './copy.js';
 import { MOOD, GANG, FAVOUR, HELPERS, NINES_LINES } from '../data/ninesMood.js';
 import { TIDES } from '../data/luckyTide.js';
-import { sail } from './luckyTide.js';
+import { openBow, sail } from './luckyTide.js';
+import { bowEntry, findRoom, shipHome } from './shipRooms.js';
 import { meetsFor, shipDay } from './shipPeople.js';
 import { SHIP_LINES, TOLL } from '../data/shipPeople.js';
 import { answerFor, favourRoll, feel, helpersFor, lastWord, meetingOn, moodWord, neighbour, slipRoll } from './ninesMood.js';
@@ -236,6 +237,7 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null, ti
   if (place === 'nines') e.favour = favourOf(state.seed, e);
   if (place === 'luckyTide') {
     e.meets = meetsFor(state.seed, id, g.fights);
+    if (state.luckyTide?.wins) e.ladder = true; // the boat can set them down a deck higher
     if (TIDES[tide]) e.tide = tide; // else as they find it (core/luckyTide.js tideOf)
   }
   ex.active.push(e);
@@ -313,8 +315,9 @@ function playDay(state, e, d, crew) {
     op.condition.fatigue = Math.min(100, op.condition.fatigue + EXPEDITION.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // an expedition is work: no rest for Burned Out
   }
-  sail(state, e, d);
+  const rooms = sail(state, e, d);
   const met = shipDay(state, e, d, crew); // aboard the Lucky Tide: who or what is in their way, and the wading (core/shipPeople.js)
+  for (const id of rooms) write(e, findRoom(state, e, d, crew, id));
   if (d === 1) {
     const l = line(state, e, d, crew, 'open');
     write(e, { day: d, tone: 'plain', text: l?.text ?? 'The crew set out.' });
@@ -688,6 +691,8 @@ function wonFight(state, e, crew) {
   text += '.';
   if (fight.gang) text += felt(state, MOOD.gang + (given ? MOOD.back : 0));
   carryOn(state, e, fight, { tone: 'good', text, fight: true, won: true });
+  const deck = fight.last ? openBow(state, e) : null;
+  if (deck != null) write(e, bowEntry(fight.day, deck));
   return text;
 }
 
@@ -742,6 +747,8 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
       results.push({ tone: 'good', text: `${r.name} "${r.handle}", ${r.role}, will meet you. Find them in Roster › Leads for the next ${LEAD_DAYS} days.` });
     }
   }
+  const ship = shipHome(state, e); // aboard the Lucky Tide: what its rooms gave, driven off or not
+  if (ship) results.push(...ship.results);
   // The haul: half the cash and half the pieces (an odd one stays with them) when they were driven off.
   const { cash, items } = e.haul;
   const cashHome = beaten ? Math.round((cash * EXPEDITION.beatenKeeps) / 50) * 50 : cash;
@@ -771,13 +778,13 @@ export function closeExpedition(state, e, outcome, { text = null, fight = false,
   state.inbox.unshift({
     id: `exp-${e.id}-${state.day}`, type: 'report', day: state.day,
     subject: `${g.name}, ${whereText(e)}: ${word}`,
-    body: [...e.log.map((l) => l.text), ...results.map((r) => r.text)].join(' '),
+    body: [...e.log.map((l) => l.text), ...(ship?.ship.rooms ?? []).map((r) => r.text).filter(Boolean), ...results.map((r) => r.text)].join(' '),
     back: { crewIds: [...e.crewIds], pay: 0, away: true, expedition: true },
     timeline: {
       result: outcome === 'met' ? 'completed' : 'setback',
       steps: [], outcome: results,
       days: markDays(e.log, 'trip'),
-      expedition: { goal: e.goal, district: e.district, ...(e.place ? { place: e.place } : {}), outcome },
+      expedition: { goal: e.goal, district: e.district, ...(e.place ? { place: e.place } : {}), ...(ship ? { ship: ship.ship } : {}), outcome },
     },
     blocking: false, read: false,
   });

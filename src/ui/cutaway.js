@@ -11,10 +11,10 @@
 //   near(p) → { id, line() → null or { x, y, z, t } } (whoever could speak up there), far(w, h, cx) → { K, ex, ey, P, a } (the camera zoomed out),
 //   draw(cam, view, { k, moved, meetK, sky }) }
 //   and if it wants: lean (degrees the place leans; people stand upright), ride { at, go(dt) → true when over } (something that carries them part of the way), arrive(),
-//   halt { at, s, pose, word, colour, go() } (something in the way: they stop at `at` for `s` seconds, then go() clears it), thanks (what a day's visitor says), by { kinds, line } (people who let them past),
+//   halt { at, s, pose, word, colour, go() } (something in the way: they stop at `at` for `s` seconds, then go() clears it, and the next one, if any, is `halt`), thanks (what a day's visitor says), by { kinds, line } (people who let them past),
 //   roam { stops: [along, ...], length, news: { at, who, t, tone, fight: 'won', 'lost' or null } or null, pairs: [[mentor, rookie]] } (nobody is going anywhere: they stroll round a closed
 //   way for as long as somebody looks, stop here and there, and show once what the day brought; ui/ninesRun.js),
-//   step(dt, { travel, mode, moving }), eye(p) (where the camera looks, if not the ground), slow(along) (how fast they can go, 1 or less), carried(x), dry(x), fx(at, bodies, view), helpers(), talkS.
+//   step(dt, { travel, mode, moving }), eye(p) (where the camera looks, if not the ground), slow(along) (how fast they can go, 1 or less), carried(x), dry(x), fx(at, bodies, view), helpers(), talkS, goodbye (somebody speaks to them on the way home too).
 
 import { nextFight } from '../core/expeditions.js';
 import { neighbour as local } from '../core/ninesMood.js';
@@ -71,7 +71,7 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
 
   // ---- the bodies
   let here = '';
-  let clock = 0, travel = 0, meetK = 0, wide = 0, wideTo = 0, cx = 0, cy = 0, face = 1, view = null, raised = 0, waits = [], shots = [], folk = [], mode = 'go', ridden = false, halted = false, wetWas = '', moving = false, talk = false, said = null, quiet = 0, passed = '';
+  let clock = 0, travel = 0, meetK = 0, wide = 0, wideTo = 0, cx = 0, cy = 0, face = 1, view = null, raised = 0, waits = [], shots = [], folk = [], mode = 'go', ridden = false, wetWas = '', moving = false, talk = false, said = null, quiet = 0, passed = '';
   const after = (s, fn) => waits.push({ at: clock + s, fn });
   function raise(op, held, art, deep, dir) {
     const el = document.createElement('div'), body = document.createElement('div'), sh = document.createElement('i'); el.className = 'nz__at'; sh.className = 'nz__shade'; body.className = 'rd-fig'; el.append(body); world.append(sh, el);
@@ -178,7 +178,7 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
   }
   /** Something is in the way: they see to it, and on they go. */
   function stopFor(it) {
-    halted = true; travel = it.at; mode = 'halt'; moving = false; hush(); quiet = clock + it.s + 1.2;
+    travel = it.at; mode = 'halt'; moving = false; hush(); quiet = clock + it.s + 1.2;
     if (it.pose) for (const f of crew) f.pose(it.pose, 200 + f.i * 30);
     after(it.s, () => { if (mode !== 'halt') return; it.go(); say(it.word, it.colour); if (!it.pose) for (const f of crew) f.act([[0, { rr: -12, head: -10 }, 900]], 0.3); });
     after(it.s + 0.7, () => { if (mode !== 'halt') return; for (const f of crew) f.base = null; mode = 'go'; });
@@ -192,7 +192,7 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
     travel = stop.to; if (mode === 'halt') for (const f of crew) f.base = null; mode = 'stand'; ran.add(seen); hush(); S.arrive?.();
     if (show) { if (still) return finish(); return fight(); }
     if (waiting) { mode = 'meet'; waiting.waves[0].slice(0, 4).forEach((kind, n) => addFoe(kind, n)); for (const f of crew) aim(f); pals(S.helpers?.() ?? []); }
-    else if (home) for (const f of crew) f.pose(CASUAL);
+    else if (home) { for (const f of crew) f.pose(CASUAL); if (S.goodbye) evening(); }
     else { brought(); evening(); }
     ui();
   }
@@ -279,7 +279,7 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
       if (!still && !scuff && clock > nextStroller) stroller();
     } else if (mode === 'go') {
       const slow = 1 - 0.25 * Math.max(0, ...crew.map((f) => f.limp)), rides = S.ride && !ridden; travel += PACE * slow * (S.slow?.(travel) ?? 1) * dt; moving = true;
-      if (rides && travel >= S.ride.at) { travel = S.ride.at; mode = 'lift'; moving = false; } else if (S.halt && !halted && travel >= S.halt.at) stopFor(S.halt); else if (travel >= stop.to) arrive();
+      if (rides && travel >= S.ride.at) { travel = S.ride.at; mode = 'lift'; moving = false; } else if (S.halt && travel >= S.halt.at) stopFor(S.halt); else if (travel >= stop.to) arrive();
       if (mode === 'go') passing();
       if (S.where(travel) !== here) ui();
     } else if (mode === 'lift') { if (S.ride.go(dt)) { ridden = true; mode = 'go'; } }
