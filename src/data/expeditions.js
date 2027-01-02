@@ -6,21 +6,25 @@
 //
 // days: how long it is. Day 1 sets out, `fights` are the days with a fight, the days between roll the next fight's terms, the last day is
 // the way home. The last fight is the big one, on the map; the ones before it are small and happen on the street (owner, 2026-12-25). stats: what the days between roll on (the crew's best at each). boss: a gang's or a corp's boss stands in the last fight. light: the last fight brings one enemy fewer (the shortest journey).
+// without: what you miss if you call them home before the big fight (the Come home row, ui/messages.js renderExpeditionCall).
 export const GOALS = {
   weapon: {
     name: 'A weapon', days: 11, fights: [2, 4, 6, 8, 10], boss: true, stats: ['stealth', 'social', 'tech', 'combat'],
     pitch: 'Find someone selling a good piece, and get it off them. Plenty of other people want it too.',
     met: 'a Custom or Premium weapon',
+    without: 'You don’t get the weapon',
   },
   cash: {
     name: 'Cash', days: 7, fights: [2, 4, 6], light: true, stats: ['social', 'cool', 'tech'],
     pitch: 'Find money that is owed or lying about, such as an old debt or a forgotten stash, and get it past the people in the way.',
     met: 'a sum of cash that grows with every runner you send',
+    without: 'You don’t get the big sum of cash',
   },
   recruit: {
     name: 'A recruit', days: 9, fights: [2, 4, 6, 8], stats: ['social', 'cool', 'medical'],
     pitch: 'Someone good is said to be looking for a crew. Find them before the people they are running from do.',
     met: 'a meeting with a seasoned runner, in Roster › Leads',
+    without: 'You don’t get to meet the recruit',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];

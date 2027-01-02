@@ -42,7 +42,7 @@ export function renderExpeditions() {
 /** Aboard the Lucky Tide: low or high water, and how much of the ship is known. */
 function tidePick(p) {
   const { found, of } = shipSeen(state);
-  return `<p class="muted small">The ship is laid out the same way on every journey, so you can always look inside a room your runners have already seen. ${found ? `Your tong has seen ${found} of the ship’s ${of} rooms so far.` : 'Nobody in your tong has been aboard yet.'}</p>
+  return `<p class="muted small">The ship’s rooms are the same every time, so any room your runners have seen stays visible on later journeys. ${found ? `Your tong has seen ${found} of the ship’s ${of} rooms so far.` : 'Nobody in your tong has been aboard yet.'}</p>
       <h2>The tide</h2>
       <div class="expwhere" role="group" aria-label="The tide">${Object.entries(TIDES).map(([id, t]) => `<button class="seg ${p.tide === id ? 'is-on' : ''}" data-action="exp-tide" data-id="${id}" aria-pressed="${p.tide === id}">${esc(t.name)}</button>`).join('')}</div>
       <p class="muted small">${esc(TIDES[p.tide]?.what ?? 'If you don’t pick a tide, your crew will choose for you.')}</p>`;
