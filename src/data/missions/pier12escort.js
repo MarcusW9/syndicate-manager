@@ -65,7 +65,7 @@ export const PIER_12_ESCORT = {
       situations: ['street-tech'],
       after: 1,
       order: 0,
-      text: 'Halfway down the hill, the van\'s second-hand navigation starts looping the same junction. Its windscreen feed shows a clear road, but there is a tram crossing right in front of you.',
+      text: 'Halfway down the hill, the van\'s second-hand navigation starts looping the same junction. Its windscreen feed shows a clear road. Through the glass, a tram is pulling across it.',
       choices: [
         { id: 'drive_blind', label: '{op} kills the feed and drives by sight', kind: 'push', stat: 'piloting', difficulty: 7,
           success: '{op} trusts the street instead of the screen and slips behind the tram.', failure: 'The van clips a concrete divider and spins across the wet road, but it still drives.', failureInjury: 'serious',
@@ -125,7 +125,7 @@ export const PIER_12_ESCORT = {
           success: '{op} finds a gap barely wider than the van between the barrier and the rear car, and takes it.', failure: 'The van gets through with its front folded against the barrier. The crew walks Mr. Luk the last stretch.', failureInjury: 'serious',
           report: { success: '{op} drove the van clear of three cars that had boxed it in near Pier 12. Heat +1.', failure: '{op} crashed the van getting clear of three cars that had boxed it in near Pier 12. Heat +1.' } },
         { id: 'make_them_hesitate', label: '{op} takes the phone and offers them money', kind: 'adapt', stat: 'social', difficulty: 6, cost: { payCut: 0.2 },
-          success: '{op} explains who else will hear about this by morning, and between that and the money, one car moves aside.', failure: 'They take the money and want a page as well. Mr. Luk opens the case, tears one out himself and does not speak again.', failureInjury: 'none', failureCost: { clientTrust: -5 },
+          success: '{op} hands over the money and explains who else will hear about this by morning. One car moves aside.', failure: 'They take the money and want a page as well. Mr. Luk opens the case, tears one out himself and does not speak again.', failureInjury: 'none', failureCost: { clientTrust: -5 },
           report: { success: '{op} paid the people in the three cars to let the van through. Pay -20%.', failure: 'Mr. Luk gave up a page of the account book to get past three cars. Pay -20%. Client trust -5.' } },
         { id: 'abort', label: 'Abort: slip Mr. Luk away through the stacks on foot', kind: 'abort', stat: 'cool', difficulty: 0, cost: { payCut: 1, clientTrust: -5 },
           success: 'You leave the van doors open and walk Mr. Luk out between the containers. He is safe, but the boat leaves without him.', failure: '', failureInjury: 'none',
