@@ -21,7 +21,7 @@ import { TRAITS } from '../data/traits.js';
 import { TIERS, LOOT } from '../data/gear.js';
 import { APEX_GEAR } from '../data/apexGear.js';
 import { hashRng } from './rng.js';
-import { makeItem, makeApex, itemName, emptyLoadout, placeOf, firstFit, canChangeGear, carried } from './gear.js';
+import { makeItem, makeApex, apexLeft, itemName, emptyLoadout, placeOf, firstFit, canChangeGear, carried } from './gear.js';
 import { GEAR } from '../data/gear.js';
 import { weaponOf, armourOf } from './battle.js';
 import { hitOf, soakOf } from './fight.js';
@@ -49,12 +49,12 @@ export function tierAt(r, threat = null, odds = tierOdds(threat)) {
 
 /**
  * The nearest live tier at or below this one that has something in its pool. Apex has no pool: it counts
- * only when `apexLeft` says a piece is still to be found (default: none, so it falls to Premium).
+ * only when `named` says a piece is still to be found (default: none, so it falls to Premium).
  */
-export function liveTierFor(tier, apexLeft = false) {
+export function liveTierFor(tier, named = false) {
   for (let i = LADDER.indexOf(tier); i >= 0; i--) {
     const t = LADDER[i];
-    if (t === 'apex' ? TIERS.apex.live && apexLeft : TIERS[t].live && Object.keys(LOOT.pool[t] ?? {}).length) return t;
+    if (t === 'apex' ? TIERS.apex.live && named : TIERS[t].live && Object.keys(LOOT.pool[t] ?? {}).length) return t;
   }
   return LADDER[0];
 }
@@ -76,7 +76,7 @@ export function typeAt(tier, r) {
 export function rollDrop(rng, found = [], { threat = null, floor = null } = {}) {
   const dropped = rng() < LOOT.chance;
   if (!dropped && !floor) return null;
-  const left = Object.keys(APEX_GEAR).filter((id) => !found.includes(id));
+  const left = apexLeft({ apexFound: found });
   let tier = liveTierFor(tierAt(rng(), threat), left.length > 0);
   if (floor && LADDER.indexOf(tier) < LADDER.indexOf(floor)) tier = floor;
   const r = rng();
@@ -101,7 +101,7 @@ const lineFor = (item) => ({ uid: item.uid, tier: item.tier, ...(item.apex ? { a
 /** What the job page says a job may leave behind: { chance, best, named } (named: an Apex piece is out there). */
 export function spoilsFor(state, threat, { heist = false } = {}) {
   const odds = tierOdds(threat);
-  const named = (odds.apex ?? 0) > 0 && Object.keys(APEX_GEAR).some((id) => !(state?.apexFound ?? []).includes(id));
+  const named = (odds.apex ?? 0) > 0 && apexLeft(state).length > 0;
   const best = [...LADDER].reverse().find((t) => t !== 'apex' && (odds[t] ?? 0) > 0) ?? LADDER[0];
   // second: the chance a job that leaves a piece leaves another (core/loot.js secondLootFor, 2026-12-10).
   return { chance: heist ? 1 : LOOT.chance, best, named, floor: heist ? LOOT.heistFloor : null, second: LOOT.second?.[threat ?? 3] ?? LOOT.second?.[3] ?? 0 };

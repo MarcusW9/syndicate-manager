@@ -27,16 +27,17 @@ test('a journey goes there once the Silt’s story is done, and not before', () 
 });
 
 test('every save has a ship of its own, with each room known and one engine room and one ballroom', () => {
-  const known = new Set(Object.values(SHIP_ROOMS).flat().map((r) => r.id)), seen = new Set(); let rare = 0;
+  const known = new Set(Object.values(SHIP_ROOMS).flat().map((r) => r.id)), seen = new Set();
   for (let seed = 1; seed <= 150; seed++) {
     const { rooms, count, well, cell } = shipOf(seed), all = Object.values(rooms);
     assert.ok(all.every((id) => known.has(id)));
     for (const id of ['engine', 'ball']) assert.equal(all.filter((x) => x === id).length, 1);
     for (let s = 0; s < 4; s++) for (let c = 0; c < COLS; c++) if (inShip(c, s)) assert.equal(!!rooms[cell(c, s)], !well(c, s), `${seed}: bay ${c} on deck ${s} is a room or a stairwell`);
     assert.ok(count >= 70 && count <= 76, `${count}`);
-    rare += all.some((id) => SHIP_ROOMS.rare.some((r) => r.id === id)) ? 1 : 0; seen.add(JSON.stringify(rooms));
+    for (const id of ['captain', ...SHIP_ROOMS.rare.map((r) => r.id)]) assert.equal(all.filter((x) => x === id).length, 1, `${seed}: one ${id}`);
+    seen.add(JSON.stringify(rooms));
   }
-  assert.equal(seen.size, 150); assert.ok(rare > 90 && rare < 135, `${rare} with a rare room`);
+  assert.equal(seen.size, 150);
 });
 
 test('every way can be walked: always towards the bow, a deck at a time, only by the ship’s own stairs, and up to the open deck', () => {

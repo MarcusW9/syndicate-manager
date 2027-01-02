@@ -2,6 +2,7 @@
 // step 3). The promises: at most one a day; a crew left alone settles it and never pays unasked; the page keeps its word; deep water tires and never
 // wounds; nobody dies in it; and a journey from before all this goes on as it was.
 import { test } from 'node:test';
+import { SPECIAL_ROOMS } from '../src/data/shipRooms.js';
 import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
@@ -29,6 +30,8 @@ const eve = (s, kind, turn = 'on') => {
 /** The first few journeys with such an evening that `fits`. */
 const evenings = (kind, opts, fits = () => true, want = 4) => { const out = []; for (let seed = 1; seed <= 60 && out.length < want; seed++) { const s = eve(send(seed, opts), kind, opts.turn); if (s && fits(shipMeeting(s, trip(s)))) out.push(s); } assert.equal(out.length, want, `${kind} ${JSON.stringify(opts)}`); return out; };
 const fatigue = (s) => trip(s).crewIds.map((id) => s.crew.find((o) => o.id === id).condition.fatigue);
+
+const ROOMS = Object.values(SPECIAL_ROOMS).map((r) => r.name); // a special room found that day has a line of its own (tests/shiprooms.test.js)
 
 test('at most one a day: a toll at a small fight, a favour or a door on a day between, and never the day before the big fight', () => {
   const kinds = new Set();
@@ -74,7 +77,7 @@ test('a stuck door: in the holds, force it and the water gains or blow it up and
     assert.deepEqual(shipMeeting(s, trip(s)).choices.map((c) => c.id), ['force', 'blow']);
     const forced = next(s), blown = next(answerShip(s, 'x1', 'blow'));
     assert.equal(trip(forced).rise, 1); assert.equal(trip(forced).edge, 0);
-    assert.equal(trip(blown).rise, undefined); assert.ok([0, 1, 2].includes(trip(blown).edge)); assert.equal(trip(blown).log.filter((l) => l.day === shipMeeting(s, trip(s)).day).length, 2, 'the day goes on');
+    assert.equal(trip(blown).rise, undefined); assert.ok([0, 1, 2].includes(trip(blown).edge)); assert.equal(trip(blown).log.filter((l) => l.day === shipMeeting(s, trip(s)).day && !ROOMS.includes(l.word)).length, 2, 'the day goes on');
     fatigue(forced).forEach((f, i) => assert.equal(f - fatigue(blown)[i], WADE[2] - WADE[1]));
   }
   for (const s of evenings('door', { tide: 'high' })) {
@@ -112,7 +115,7 @@ test('whatever is said, nobody dies on the way, every small fight is got through
     let s = send(seed, { goal: GOAL_ORDER[seed % 3], tide: seed % 2 ? 'low' : 'high', cash: 300 * (seed % 4) }), log = [];
     while (trip(s)) { const m = shipMeeting(s, trip(s)); if (m) s = answerShip(s, 'x1', m.choices[(seed >> 1) % m.choices.length].id); const had = s.cash; s = next(s); if (s.cashToday.some((x) => x.what === 'Paid to the wreckers')) assert.ok(had >= TOLL); if (trip(s)) log = trip(s).log; }
     assert.equal(s.memorial.length, 0);
-    for (const l of log) { assert.doesNotMatch(l.text, /[{}]|undefined|NaN/); if (l.word) words.add(l.word); }
+    for (const l of log) { assert.doesNotMatch(l.text, /[{}]|undefined|NaN/); if (l.word && !ROOMS.includes(l.word)) words.add(l.word); }
   }
   assert.deepEqual([...words].sort(), ['A favour', 'A stuck door', 'Paid']);
   for (const t of [...Object.values(FAVOURS.thanks), SHIP_LINES.letBy]) assert.ok(t.length <= 90, t);
