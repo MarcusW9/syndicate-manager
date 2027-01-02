@@ -13,6 +13,7 @@ import { state } from './view.js';
 const DEEP = 170, ROOM = 230, WELL = 600;
 const NO = Object.fromEntries(BAYS.map((b, i) => [b.id, i]));
 const SHUT = { against: 0.75, stranger: 0.16, side: 0 }; // how many shops have their shutters down, by how the Nines feels
+const SPARKS = [[-150, 62, 0.1], [-138, 54, 0.62], [-120, 58, 0.35], [-126, 34, 0.85], [-104, 72, 0.5], [-91, 40, 0.05], [-80, 38, 0.7], [-66, 32, 0.28], [-58, 62, 0.92], [-47, 48, 0.42], [-34, 52, 0.77], [-22, 66, 0.2]]; // each one's way, how far it flies and when
 const FOLK = 25; // how many neighbours are drawn (`who<n>l`, `who<n>r`)
 
 let pics = null; // the pictures, asked for once
@@ -75,6 +76,11 @@ function block({ e, home, today, plane: paint, roam = null }) {
     if (M.crossings.some(([col, f]) => col === c && f === s)) return 'cross';
     return M.rooms[s][c];
   }
+  /** The metal shop's grinder at work (styles.css `.nz-sparks`): the bench's picture has none. `n`: no two of them in step. */
+  function sparks(u, n) {
+    add(u, 'sparks', W, H, at(0, -H, -DEEP - 94)); const el = u.p.at(-1).el; el.style.setProperty('--t', `${-(n % 9) * 0.7}s`);
+    el.innerHTML = `<b></b>${SPARKS.map(([a, d, t], i) => `<i style="--a:${a}deg;--d:${d}px;--w:${(-t * 0.9).toFixed(2)}s;--c:${i % 2 ? '#ffe14d' : '#ff9a33'}"></i>`).join('')}`;
+  }
   function bay(c, s) {
     const k = kindAt(c, s);
     if (k === 'well') {
@@ -99,7 +105,7 @@ function block({ e, home, today, plane: paint, roam = null }) {
     if (!b.solid) {
       add(u, `back${i}`, W, H, at(0, -H, -DEEP - ROOM)); add(u, `rfloor${i}`, W, ROOM, at(0, 0, -DEEP - ROOM, FLAT)); add(u, '#17151c', W, ROOM, at(0, -H, -DEEP - ROOM, FLAT)); for (const q of [0, W]) add(u, `side${i}`, ROOM, H, at(q, -H, -DEEP - ROOM, SIDE));
       (b.who ?? []).forEach(([x, dir], n) => add(u, `who${neighbour(c, s, n)}${dir > 0 ? 'r' : 'l'}`, 200, 220, at(x - 100, -216, -DEEP - 128)));
-      add(u, `set${i}`, W, H, at(0, -H, -DEEP - 95)); for (const q of [62, 378]) add(u, '#26222c', 26, 218, at(q, -218, -DEEP - 26, SIDE));
+      add(u, `set${i}`, W, H, at(0, -H, -DEEP - 95)); if (k === 'metal') sparks(u, c + s * 7); for (const q of [62, 378]) add(u, '#26222c', 26, 218, at(q, -218, -DEEP - 26, SIDE));
     }
     add(u, `facade${i}`, W, H, at(0, -H, -DEEP)); if (!b.solid && roll(c, s, 'shut') < SHUT[feels]) add(u, 'shutter', 316, 218, at(62, -218, -DEEP + 1));
     add(u, `floor${i}`, W + 1, DEEP, at(0, 0, -DEEP, FLAT)); add(u, `ceil${i}`, W + 1, DEEP, at(0, -H, -DEEP, FLAT));
@@ -178,11 +184,12 @@ function block({ e, home, today, plane: paint, roam = null }) {
     if (car) { const y = -(M.lift.s + (3 - M.lift.s) * lift) * ST, T = (z) => `${cam} translate3d(${(M.lift.bay * W - ex).toFixed(1)}px,${(y - ey).toFixed(1)}px,${z}px)`; car[0].style.transform = `${T(-DEEP + 4)} translateY(-290px)`; car[1].style.transform = `${T(0)} translateY(-290px)`; car[2].style.transform = `${T(-DEEP)} ${FLAT}`; }
     const tall = h * 1.5; sky.style.transform = `translate3d(${(-(ex / (M.cols * W)) * Math.max(0, tall * 2 - w) * 0.8).toFixed(1)}px,${(-h * 0.5 + Math.max(0, -ey) / 1300 * h * 0.42).toFixed(1)}px,0)`;
   }
+  const heard = []; // what has been said to runners exploring, who come by the same doors again and again
   /** Whoever could speak up where they are: a shop on the flat, not a stair, a dead end or the roof. */
   function near(p) {
     const c = Math.floor(p.x / W), w = M.way[c];
     if (p.on != null || w?.t !== 'flat' || w.s > 2) return null;
-    return { id: `${c}|${w.s}`, line() { const who = speaker(c, w.s), t = who && shopTalk(state.seed, e, c, w.s, who.room, feels); return t ? { x: c * W + who.x, y: -w.s * ST - 222, z: who.z, t } : null; } };
+    return { id: `${c}|${w.s}`, line() { const who = speaker(c, w.s), t = who && shopTalk(state.seed, e, c, w.s, who.room, feels, heard); if (t && roam) heard.push(t); return t ? { x: c * W + who.x, y: -w.s * ST - 222, z: who.z, t } : null; } };
   }
   return {
     stops: M.stops, feels, sky: 'nz-sky', load, build, draw, ground, near, high: height, edge: PAD + 140, spot: M.spot ?? ((q) => spotOn(M, q)), roam: M.roam,

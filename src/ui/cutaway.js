@@ -128,7 +128,7 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
       f.turn = at >= 0 ? Math.sign(crew.find((x) => x.op.id === pair[1 - at]).wx - f.wx) || 1 : roll(`t${f.i}`) % 3 ? 0 : -f.face;
       f.every = 0.7 + (roll(`e${f.i}`) % 5) / 6;
     }
-    if (!here) { chat(S.near(S.spot(travel))); return; }
+    if (!here) { const who = S.near(S.spot(travel)); if (!said || who?.id !== passed) chat(who); return; } // whoever is speaking already finishes
     bring(still ? 0 : 1.3);
   }
   /** What the day brought, over whoever it happened to. */

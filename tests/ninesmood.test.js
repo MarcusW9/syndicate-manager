@@ -155,17 +155,23 @@ test('on the page: who is waiting, what to do about them, and one more tap to le
 });
 
 test('shop talk: every shop with people has words, short enough to read at a run, and a place says the same each time', () => {
-  for (const b of BAYS.filter((x) => x.who)) assert.ok(SHOP_TALK[b.id]?.stranger && SHOP_TALK[b.id]?.side, `${b.id} has nothing to say`);
+  for (const b of BAYS.filter((x) => x.who)) assert.ok(SHOP_TALK[b.id]?.stranger.length >= 4 && SHOP_TALK[b.id]?.side.length >= 4, `${b.id} has too little to say`);
   for (const id of Object.keys(SHOP_TALK)) assert.ok(BAYS.some((b) => b.id === id && b.who), `${id} is no shop`);
-  const all = [...Object.values(SHOP_TALK).flatMap((x) => [x.stranger, x.side]), ...Object.values(TALK).flat()];
+  const all = [...Object.values(SHOP_TALK).flatMap((x) => [...x.stranger, ...x.side]), ...Object.values(TALK).flat()];
   for (const t of all) assert.ok(t.length <= TALK_MAX, `too long: ${t}`);
   assert.equal(new Set(all).size, all.length, 'no line twice');
   const e = { id: 'x1' }; let spoke = 0;
   for (let bay = 0; bay < 40; bay++) for (const word of ['stranger', 'side', 'against']) {
     const t = shopTalk(7, e, bay, 1, 'barber', word); assert.equal(shopTalk(7, e, bay, 1, 'barber', word), t);
-    if (t) { spoke += 1; assert.ok(TALK[word].includes(t) || t === SHOP_TALK.barber[word]); }
+    if (t) { spoke += 1; assert.ok(TALK[word].includes(t) || SHOP_TALK.barber[word]?.includes(t)); }
   }
   assert.ok(spoke > 80, `mostly somebody speaks (${spoke} of 120)`);
+  // runners exploring come by the same eight doors for as long as somebody looks: a door says something new each time until it has nothing left
+  for (const word of ['stranger', 'side', 'against']) {
+    const heard = [], doors = ['noodles', 'fishballs', 'barber', 'herbs', 'roast', 'tea', 'store', 'laundry'];
+    for (let pass = 0; pass < 4; pass++) for (const [bay, room] of doors.entries()) { const t = shopTalk(7, e, bay, 0, room, word, heard); if (t) { if (word !== 'against') assert.ok(!heard.includes(t), `said twice: ${t}`); else assert.ok(!heard.slice(-10).includes(t), `too soon: ${t}`); heard.push(t); } }
+    assert.ok(heard.length > 20, `${word}: ${heard.length}`);
+  }
 });
 
 test('the page keeps its word: the feeling shown the evening before is the one at the big fight, and the strip counts the extra enemy', () => {

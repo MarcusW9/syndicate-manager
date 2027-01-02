@@ -36,13 +36,15 @@ export const slipRoll = (crew) => rollOn(crew, 'stealth');
 
 /**
  * What somebody says as the crew comes by, or null. `room`: the shop's id; a wall or a crossing has no words of its own, so whoever stands there says one of
- * anybody's. The same for a place each time it is looked at, and never the same words from one of anybody's in two bays running.
+ * anybody's. The same for a place each time it is looked at, and never the same words from one of anybody's in two bays running. `heard`: what has been said
+ * to them already, the latest last, for a crew that keeps coming by (ui/ninesMaze.js, exploring): then it is something they have not heard, or not for longest.
  */
-export function shopTalk(seed, e, bay, floor, room, word) {
-  const roll = (k) => hashRng('nines-talk', seed, e.id, k, bay, floor)(), own = SHOP_TALK[room]?.[word];
+export function shopTalk(seed, e, bay, floor, room, word, heard = []) {
+  const roll = (k) => hashRng('nines-talk', seed, e.id, k, bay, floor, ...(heard.length ? [heard.length] : []))(), own = SHOP_TALK[room]?.[word];
   if (roll('any') < 0.2) return null;
-  if (own && roll('own') < 0.75) return own;
-  return TALK[word][(Math.floor(hashRng('nines-talk', seed, e.id)() * 100) + bay) % TALK[word].length];
+  const mine = own && roll('own') < 0.75, lines = mine ? own : TALK[word];
+  const from = Math.floor((mine ? hashRng('nines-talk', seed, e.id, 'line', bay, floor)() : hashRng('nines-talk', seed, e.id)()) * 100) + (mine ? 0 : bay);
+  return lines.map((_, i) => lines[(from + i) % lines.length]).reduce((a, b) => (heard.lastIndexOf(b) < heard.lastIndexOf(a) ? b : a));
 }
 
 /** Whoever has something for them on a day: { kind: 'gang'|'favour', where: the turning they are down or null, met }, or null. */

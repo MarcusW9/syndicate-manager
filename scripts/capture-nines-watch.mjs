@@ -27,6 +27,7 @@ const on = (day, like = (n) => n.got) => (n, d) => d === day && like(n);
 // The days of stairs: [name, width, height, runners, the day, reduced motion]
 const STAIRS = [['up-works', 390, 844, 3, on(4)], ['up-flats', 390, 844, 3, on(8)], ['down-cellars', 390, 844, 3, on(13)], ['side-cellars', 844, 390, 3, on(13)], ['side-works', 844, 390, 2, on(4)], ['desk-flats', 1280, 860, 3, on(8)], ['desk-cellars', 1280, 860, 3, on(13, won)],
   ['still-cellars', 390, 844, 3, on(13), 'reduce']];
+const metal = (n) => n.got && n.room === 'metal' && !n.fight, SPARKS = [['sparks', 390, 844, 1, metal], ['sparks-desk', 1280, 860, 1, metal], ['sparks-still', 390, 844, 1, metal, 'reduce']];
 /** How many flights that day has: 0 on any but the first in a new part. */
 const flightsOn = (s) => { const d = dayIn(s), f = { market: 0, works: 1, flats: 2, cellars: 0 }; return d < 2 ? 0 : Math.abs(f[zoneOn(d).id] - f[zoneOn(d - 1).id]); };
 const root = new URL('..', import.meta.url).pathname, bad = [];
@@ -45,10 +46,12 @@ async function open([name, width, height, size, want, reducedMotion]) {
     /** How far along each of the first `k` runners is from the first of them. */
     const apart = (k) => { const x = [...document.querySelectorAll('.nz .nz__at')].slice(0, k).map((el) => Number(/translate3d\((-?[\d.]+)px/.exec(el.style.transform)?.[1])); return x.map((v) => v - x[0]); };
     /** Run the scene until that is so, or for so many seconds. { ok, climbed: was anybody on a stair, jump: the furthest a runner moved in one frame, beside the first } */
+    window.lines = []; let up = ''; // what people have said to them, in order
+    const hear = () => { const el = q('.nz__talk'), t = shown('.nz__talk') && !el.matches('.is-got, .is-hurt') ? el.textContent : ''; if (t && t !== up) window.lines.push(t); up = t; };
     window.until = (what, secs, k) => {
       let climbed = false, jump = 0, was = null;
       for (let n = 0; n < secs * 25; n++) {
-        const run = due; due = []; now += 40; for (const fn of run) fn(now);
+        const run = due; due = []; now += 40; for (const fn of run) fn(now); hear();
         const at = apart(k); if (was) jump = Math.max(jump, ...at.map((x, i) => Math.abs(x - was[i]))); was = at; climbed ||= climbing(k) > 0;
         if (is[what](k)) return { ok: true, climbed, jump };
       }
@@ -79,7 +82,14 @@ async function one(x) {
   if (newsOf(s).fight && !x[5]) { if (!(await until('down')).ok) say('nobody went down'); await shot(1); }
   await news(o, 2); await p.close();
 }
-/** A day of stairs: a picture before them, one on each flight and one of the news, then a lap (about 75 seconds) with no stairs in them and nobody jumping about. */
+/** The metal shop: its sparks fly (two looks a moment apart differ), and with reduced motion they hang there. */
+async function sparks(x) {
+  const { p, say, until, shot } = await open(x), look = () => p.evaluate(() => [...document.querySelectorAll('.nz-sparks > i')].map((el) => getComputedStyle(el).transform).join());
+  await p.evaluate(() => window.scrollTo(0, 0)); await until('news'); const a = await look(); await shot(1); await p.waitForTimeout(250); const b2 = await look(); await shot(2); await p.waitForTimeout(250); await shot(3);
+  if (!a || (a === b2) !== !!x[5]) say('the sparks are wrong');
+  await p.close();
+}
+/** A day of stairs: a picture before them, one on each flight and one of the news, then a lap (about 75 seconds) with no stairs in it, nobody jumping about and nobody saying the same thing twice. */
 async function stairs(x) {
   const o = await open(x), { p, say, until, shot, flights } = o, still = x[5];
   await p.evaluate(() => window.scrollTo(0, 0)); await until('never', 0.1); if (!still) await shot(0);
@@ -88,12 +98,13 @@ async function stairs(x) {
     if (!(await until('flat', 20)).ok) say(`never came off flight ${n}`);
   }
   await news(o, 'news');
-  const after = await until('never', still ? 10 : 90); if (after.climbed) say('took the stairs again'); if (after.jump > 25) say(`somebody jumped ${after.jump.toFixed(0)}`);
+  const after = await until('never', still ? 10 : 90); const lines = await p.evaluate(() => window.lines), twice = lines.filter((t, i) => lines.indexOf(t) !== i); if (twice.length || (!still && lines.length < 8)) say(`${lines.length} lines, said twice: ${twice.join(' / ')}`);
+  if (after.climbed) say('took the stairs again'); if (after.jump > 25) say(`somebody jumped ${after.jump.toFixed(0)}`);
   await p.close();
 }
 try {
   for (let i = 0; i < 40; i++) { if (await fetch('http://localhost:5195/').then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
-  const all = [...SHOTS.map((x) => () => one(x)), ...STAIRS.map((x) => () => stairs(x))];
+  const all = [...SHOTS.map((x) => () => one(x)), ...STAIRS.map((x) => () => stairs(x)), ...SPARKS.map((x) => () => sparks(x))];
   await Promise.all([0, 1, 2].map(async () => { while (all.length) await all.shift()(); }));
 } finally { await b.close(); try { process.kill(-srv.pid); } catch { /* already gone */ } }
 console.log(bad.length ? bad.join('\n') : 'All fine');
