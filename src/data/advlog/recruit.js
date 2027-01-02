@@ -5,26 +5,26 @@ export default {
   goal: 'recruit',
   open: {
     any: [
-      '{contact}, {contactWhat}, had heard of {lead}. {who} asked whether a message could get through.',
-      'Word of {lead} brought the crew to {place}. The introduction apparently began with buying lunch.',
-      '{who} started at {place}, asking about {lead} between the lunch rush and the washing-up.',
+      '{contact}, {contactWhat}, heard that the crew wanted to recruit {lead}. {who} asked {contact} to help get a message to them.',
+      'To recruit {lead}, the crew first needed an introduction. Somebody at {place} agreed to make one, as long as the crew bought lunch.',
+      '{who} hoped to recruit {lead}, but nobody in the crew had their number. {who} went to {place} and asked several people there how to get in touch.',
       'The search began with {contact}, {contactWhat}, who knew of {lead} but wanted to know what sort of tong was asking.',
-      'Someone had recommended {lead} over a noisy counter. The crew took the description to {place} before the details got any thinner.',
-      'A note from {contact}, {contactWhat}, mentioned {lead}. Underneath was written: \'Ask properly. Don\'t just turn up.\'',
+      'Someone at a noisy food counter said the crew should recruit {lead}. Half the details were lost in the din, so the crew went to {place} to find out more.',
+      'The crew put the word out that they wanted to recruit {lead}. {contact}, {contactWhat}, sent a note with some advice: \'Ask properly. Don\'t just turn up.\'',
       'The crew followed word of {lead} to {place}. Somebody there had offered to make an introduction.',
       'An enquiry about {lead} reached {contact}, {contactWhat}. {who} brought a number to pass on and didn\'t expect an address in return.',
     ],
     social: [
-      '{who} asked {contact}, {contactWhat}, about {lead} while helping clear the empty bowls. The answer came without the usual audience.',
+      '{who} stayed behind to clear the empty bowls with {contact}, {contactWhat}. With nobody else listening, {who} asked how the crew could recruit {lead}.',
       'A conversation at {place} turned towards {lead}. {who} asked who could introduce the tong without making it sound like a collection.',
     ],
     tech: [
-      '{who} found an old work notice from {lead} on a local message board. Its replies pointed towards {place}.',
+      '{who} found an old work notice that {lead} had posted on a local message board. The crew wanted to recruit them, and the replies suggested asking at {place}.',
       'The crew wanted to recruit {lead}, so {who} posted on a repair forum to ask how to reach them. {contact}, {contactWhat}, wrote back and offered to pass on a message.',
     ],
     stealth: [
-      '{who} checked {place} after hearing about {lead}. There was somewhere to ask questions without the next table listening.',
-      'The crew approached {contact}, {contactWhat}, quietly about {lead}. Changing work was nobody else\'s evening entertainment.',
+      '{who} didn\'t want everyone to hear that the crew hoped to recruit {lead}. {who} went to {place}, took a few people aside and asked how to get in touch.',
+      'The crew had a quiet word with {contact}, {contactWhat}, about how to recruit {lead}. They kept it private, because a possible change of job was nobody else\'s business.',
     ],
   },
   lead: {
