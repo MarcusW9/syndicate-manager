@@ -18,7 +18,7 @@ import { roomsFromFloor } from '../core/hallrooms.js';
 import { hallMap, partAt } from '../core/hallbuild.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
-import { startXp } from '../core/runnerLevel.js';
+import { startXp, oldVeterans } from '../core/runnerLevel.js';
 import { towerFloor } from '../core/towerfloor.js';
 import { NAMES } from '../config/names.js';
 import { pickHabit } from '../core/houses.js';
@@ -32,7 +32,7 @@ import { PIECES } from '../data/hallBuild.js';
 import { money } from '../core/money.js';
 import { addOffer, templateById } from '../core/jobs.js';
 import { STARTING_ROSTER_CAP, rollEndurance } from '../core/recruits.js';
-import { prepareOperative, rollPotential, rollScoutError, scoutFor, potentialRead } from '../core/development.js';
+import { prepareOperative, rollPotential, rollScoutError, scoutFor, potentialRead, promoteVeteran } from '../core/development.js';
 import { nextRng } from '../core/random.js';
 import { refreshFreelancers } from '../core/freelance.js';
 import { GEAR, makeItem, rollPerks, carried } from '../core/gear.js';
@@ -1791,6 +1791,15 @@ function migrate(state) {
     state.luckyTide = { ...newShip(), ...state.luckyTide, found: { ...(state.luckyTide?.found ?? {}) } };
     for (const q of Object.values(shipOf(state.seed).special)) delete state.luckyTide.found[q];
     state.version = 166;
+  }
+  if (state.version === 166) {
+    // v167 (2027-01-02; DESIGN.md "Veteran at level 10"): `state.newVeterans`, whose veteran moment is waiting. A pro already past level 10 becomes one
+    // now, with one message for all of them and no moment; nobody loses the title.
+    state.newVeterans ??= [];
+    const made = (state.crew ?? []).filter((op) => op?.stats && promoteVeteran(op));
+    for (const op of made) op.history = [...(op.history ?? []), `Day ${state.day}: became a veteran`];
+    if (made.length) state.inbox?.unshift({ id: `veterans-${state.day}`, type: 'crew', day: state.day, ...oldVeterans(made.map((o) => o.handle)), blocking: false, read: false });
+    state.version = 167;
   }
   repairCrewsOut(state);
   return state;

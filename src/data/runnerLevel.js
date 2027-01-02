@@ -23,4 +23,22 @@ export const LEVEL_TEXT = {
   leftOne: 'About 1 more job to reach level {next}.',
   what: 'A level shows how much work {name} has done. Jobs add the most, and days on other work add a little.',
   rank: 'Their rank shows how good they are.',
+  // what is next for a pro, a rookie, and a rookie already past the level. {stat} is their main stat.
+  vetPro: '{name} becomes a veteran at level {v}.',
+  vetRookie: '{name} turns pro when their {stat} reaches {pro}, and can then become a veteran at level {v}.',
+  vetLate: '{name} will turn pro and become a veteran when their {stat} reaches {pro}.',
+};
+
+/** The full-screen moment a runner becomes a veteran, and the one message an old save gets. {jobs}: jobs with the crew. */
+export const VETERAN_TEXT = {
+  top: '{name} is a',
+  word: 'veteran',
+  what: 'Level {n} · {jobs} jobs with the crew',
+  whatOne: 'Level {n} · 1 job with the crew',
+  say: "Rookies in the same role now learn 50% faster on jobs with {name}. From here on, {name}'s reputation grows mostly from jobs at threat 3 or higher.",
+  go: 'Continue',
+  oldSubject: 'New veterans on the crew',
+  oldSubjectOne: '{names} is a veteran now',
+  oldBody: "Pros now become veterans at level 10, and {names} had already reached it. Rookies in the same role learn 50% faster on jobs with a veteran, and a veteran's reputation grows mostly from jobs at threat 3 or higher.",
+  oldBodyOne: "Pros now become veterans at level 10, and {names} had already reached it. Rookies in the same role learn 50% faster on jobs with a veteran, and a veteran's reputation grows mostly from jobs at threat 3 or higher.",
 };

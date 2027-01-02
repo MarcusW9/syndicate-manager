@@ -58,7 +58,7 @@ import { inboxView } from './today.js';
 import { pickForDuel, watchDuel } from './messages.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
 import { freshSeed } from './seed.js';
-import { toggleFocus } from '../core/development.js';
+import { toggleFocus, seenVet } from '../core/development.js';
 import { learnSkill } from '../core/levelup.js';
 import { previewSound } from './sound.js';
 import { musicChanged } from './music.js';
@@ -289,6 +289,7 @@ export function onClick(e) {
     case 'fame-close': V.fameOpen = null; break;
     case 'op-record': V.recordOpen = V.recordOpen === id ? null : id; break;
     case 's-seen': return setState(seenS(state, id));
+    case 'vet-seen': return setState(seenVet(state, id));
     case 'op-cond': V.opTab = 'overview'; V.condDue = true; break; // the strip under a runner's header: down to their condition
     case 'op-tab': V.opTab = id; V.gearSlot = null; V.bagPick = null; break;
     // A roster row opens the runner's page (2026-12-12: the side card it used to pick first is gone).

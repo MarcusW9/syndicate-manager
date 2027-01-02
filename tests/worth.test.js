@@ -7,6 +7,8 @@ import { addOffer, jobView } from '../src/core/jobs.js';
 import { leanPicks, planRead, jossPicks } from '../src/core/squad.js';
 import { crewValue, jobGain } from '../src/core/worth.js';
 import { GRADUATE_AT, VETERAN_AT, primaryStat } from '../src/core/development.js';
+import { xpFor } from '../src/core/runnerLevel.js';
+import { WORK_XP } from '../src/data/runnerLevel.js';
 import { availability } from '../src/core/crew.js';
 
 test('value: capability first, then fame, then the main stat', () => {
@@ -46,7 +48,7 @@ test('what a job gives a runner: only real effects, in a few words', () => {
   assert.equal(jobGain(rookie, 1, [vet]).text, 'learns faster beside Rook');
   assert.deepEqual(jobGain(vet, 1), { text: 'below their level: little to gain', tone: 'flat' });
   assert.equal(jobGain(vet, 3).text, 'counts towards their standing');
-  const pro = { tier: 'pro', role: 'tech', stats: { tech: VETERAN_AT.main }, jobsWithCrew: VETERAN_AT.jobs - 2, traits: [] };
+  const pro = { tier: 'pro', role: 'tech', stats: { tech: 15 }, xp: xpFor(VETERAN_AT.level) - 2 * WORK_XP.job, traits: [] };
   assert.equal(jobGain(pro, 2).text, '2 jobs from veteran');
   assert.equal(jobGain({ ...pro, freelance: true }, 2), null, 'freelancers are passing through');
   assert.equal(primaryStat(rookie), 'tech');

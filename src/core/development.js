@@ -10,7 +10,7 @@
 //   scoutError how far off the crew's read of their ceiling is (fuzzy potential)
 //   growthLog  [{ stat, from, to, day }] for this season's rises and declines
 
-import { startXp } from './runnerLevel.js';
+import { startXp, levelOf } from './runnerLevel.js';
 import { rankFor } from './rank.js';
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
@@ -67,11 +67,10 @@ export const XP = {
 export const JOB_CAP = { from: 16.5, step: 2, least: 1.65, focus: 1.1, day: 0.25 };
 export const MENTOR_RATE = 1.5;
 export const GRADUATE_AT = 15; // rookie -> pro when their main stat gets here
-// Pro -> veteran (renown slice 3, 2026-11-03): main stat 16 and 50 jobs with the crew. Set from a
-// 78-week simulation (careful play, fresh start): every run has one, median week 44 on stealth
-// runs and 24 on loud ones. Veterans count jobs at threat 3+ as their level (core/record.js) and
-// mentor rookies in their role (mentorsOf); wages don't read the tier.
-export const VETERAN_AT = { main: 16, jobs: 50 };
+// Pro -> veteran at level 10 (2027-01-02; core/runnerLevel.js; it was main stat 16 and 50 jobs with the crew). A rookie past level 10
+// gets there once they turn pro. Veterans count jobs at threat 3+ as their level (core/record.js) and mentor rookies in their role
+// (mentorsOf); wages don't read the tier.
+export const VETERAN_AT = { level: 10 };
 
 // Cost per point: (stat + 4) × GROWTH_SCALE. The scale is the main tuning knob
 // (1.7 until 2026-10-25; x2.5 for the slower climb). The ceiling is a wall, not a
@@ -378,15 +377,29 @@ export function noteGraduation(state, op, after) {
 export const risesText = (rises) => rises.map((e) => `${e.handle} ${e.stat === 'level' ? 'level' : statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`).join(', ');
 
 /**
- * A pro with the stat and the miles becomes a veteran. Call after a job (core/mission.js finish),
- * once the job's growth has landed; never for freelancers. Mutates op; returns true if promoted.
+ * A pro at level 10 becomes a veteran. Never for freelancers. Mutates op; returns true if promoted.
  */
 export function promoteVeteran(op) {
   if (op.tier !== 'pro' || op.freelance) return false;
-  if (op.stats[primaryStat(op)] < VETERAN_AT.main || (op.jobsWithCrew ?? 0) < VETERAN_AT.jobs) return false;
+  if (levelOf(op) < VETERAN_AT.level) return false;
   op.tier = 'veteran';
   return true;
 }
+
+/**
+ * Notice new veterans: after a job (core/mission.js finish) and each day (core/time.js, for levels gained away). Adds a line to their history
+ * and queues the full-screen moment (`state.newVeterans`). Mutates; returns who was promoted.
+ */
+export function noteVeterans(state, crew = state.crew) {
+  const made = crew.filter((op) => op.condition?.injury !== 'dead' && promoteVeteran(op));
+  for (const op of made) op.history = [...(op.history ?? []), `Day ${state.day}: became a veteran`];
+  if (made.length) state.newVeterans = [...(state.newVeterans ?? []), ...made.map((op) => op.id)];
+  return made;
+}
+/** The runner whose veteran moment is waiting to be shown, or null. */
+export const vetMoment = (state) => (state.newVeterans ?? []).map((id) => state.crew.find((o) => o.id === id)).find(Boolean) ?? null;
+/** The moment has been seen. Returns new state. */
+export const seenVet = (state, id) => ({ ...state, newVeterans: (state.newVeterans ?? []).filter((x) => x !== id && state.crew.some((o) => o.id === x)) });
 
 /**
  * Apply banked raw growth points to a crew. xp: opId -> stat -> points.

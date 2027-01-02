@@ -27,8 +27,9 @@ import { renderLeadName, wordLines, scoutKeySheet } from './tongs.js';
 import { tabBadges, tabOf, decisionCount, dispatchPrimary } from './nav.js';
 import { onClick, onImportFile } from './actions.js';
 import { renderCity, renderLore, refitCityMap, fitCity } from './city.js';
-import { renderRecruit, renderOperative, renderCrew, fitRoster, rankSheet, levelSheet, fameSheet, sMomentScreen } from './crew.js';
+import { renderRecruit, renderOperative, renderCrew, fitRoster, rankSheet, levelSheet, fameSheet, sMomentScreen, vetMomentScreen } from './crew.js';
 import { sMoment } from '../core/rank.js';
+import { vetMoment } from '../core/development.js';
 import { wideHall, renderHallPage, renderTong, fitHall } from './hallscreens.js';
 import { mountSideView } from './sideview.js';
 import { journeyCall, jobCall } from './messages.js';
@@ -88,7 +89,7 @@ export function mountApp(el, initialState) {
     if (e.key === 'Enter' && e.target.id === 'tongname' && V.tongNaming !== null) { e.preventDefault(); root.querySelector('[data-action="tong-name-save"]')?.click(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-action]')) { e.preventDefault(); onClick(e); }
     if (e.key === 'Escape' && V.plan?.meetPop != null) { V.focusNext = { action: 'meet-pop', id: V.plan.meetPop }; V.plan.meetPop = null; render(); return; }
-    if (e.key === 'Escape' && root.querySelector('.smom')) { root.querySelector('.smom [data-action="s-seen"]').click(); return; }
+    if (e.key === 'Escape' && root.querySelector('.smom')) { root.querySelector('.smom button').click(); return; }
     if (e.key === 'Escape' && V.fameOpen) { V.focusNext = { action: 'fame-why', id: V.fameOpen }; V.fameOpen = null; render(); return; }
     if (e.key === 'Escape' && V.rankOpen) { V.focusNext = { action: 'rank-why', id: V.rankOpen }; V.rankOpen = null; render(); return; }
     if (e.key === 'Escape' && V.levelOpen) { V.focusNext = { action: 'level-why', id: V.levelOpen }; V.levelOpen = null; render(); return; }
@@ -203,7 +204,9 @@ export function render() {
   // (a report's tabs, Give to) while the same message stays open; another message starts at the top.
   const readerBox = root.querySelector('.dsp-reader .reader__body');
   const readerKept = readerBox ? { id: readerBox.dataset.msg, top: readerBox.scrollTop } : null;
-  const starNow = state.activeMission || state.founding || cue || leaving ? null : sMoment(state); // a runner of ours has reached S-rank: the moment waits for a quiet screen
+  const quiet = !(state.activeMission || state.founding || cue || leaving);
+  const vetNow = quiet && !sMoment(state) ? vetMoment(state) : null; // a new veteran's moment, after any S
+  const starNow = quiet ? sMoment(state) : null; // a runner of ours has reached S-rank: the moment waits for a quiet screen
   root.innerHTML = `
     <header class="topbar ${cue ? 'is-new-day' : ''}">
       ${renderWhen()}
@@ -236,9 +239,10 @@ export function render() {
     ${V.lookOpen && V.screen === 'settings' ? lookSheet(V.lookOpen) : ''}
     ${scoutKeySheet(V.scoutKeyOpen)}
     ${rankSheet(V.rankOpen)}${levelSheet(V.levelOpen)}${fameSheet(V.fameOpen)}
-    ${starNow ? sMomentScreen(starNow, V.sShown === starNow.id) : ''}
+    ${starNow ? sMomentScreen(starNow, V.sShown === starNow.id) : ''}${vetNow ? vetMomentScreen(vetNow, V.sShown === `vet-${vetNow.id}`) : ''}
   `;
-  if (starNow && V.sShown !== starNow.id) { V.sShown = starNow.id; root.querySelector('.smom button')?.focus({ preventScroll: true }); }
+  const moment = starNow ? starNow.id : vetNow ? `vet-${vetNow.id}` : null;
+  if (moment && V.sShown !== moment) { V.sShown = moment; root.querySelector('.smom button')?.focus({ preventScroll: true }); }
   if (am) mountWatch(root.querySelector('.watch'), state, { ui: watchUi, finishing, onAuto: () => withBackupRead(state, () => state, () => setState(autoStep(state))), onFightNext: () => setState(runBattle(state, takeFightChange(state.activeMission))) });
   if (readerKept) { const box = root.querySelector('.dsp-reader .reader__body'); if (box && box.dataset.msg === readerKept.id) box.scrollTop = readerKept.top; }
   musicScene(sceneOf(state)); // the music follows the player: the tabs, a job, a fight (ui/music.js)

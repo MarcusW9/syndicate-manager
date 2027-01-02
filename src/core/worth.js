@@ -9,6 +9,8 @@
 import { TIER_LEVEL, levelOf } from './record.js';
 import { GRADUATE_AT, VETERAN_AT, mentorsOf, primaryStat } from './development.js';
 import { fameOf } from './fame.js';
+import { xpFor, startXp } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 
 const FAME_RANK = { unknown: 0, known: 1, respected: 2, elite: 3, legend: 4 };
 
@@ -33,8 +35,8 @@ export function jobGain(op, threat, crew = []) {
     if (gap > 0 && gap <= 2) return { text: `${gap === 1 ? '1 point' : '2 points'} from pro`, tone: 'good' };
     return { text: 'learns on the job', tone: 'good' };
   }
-  if (op.tier === 'pro' && value >= VETERAN_AT.main) {
-    const left = VETERAN_AT.jobs - (op.jobsWithCrew ?? 0);
+  if (op.tier === 'pro') {
+    const left = Math.ceil((xpFor(VETERAN_AT.level) - (op.xp ?? startXp(op))) / WORK_XP.job);
     if (left > 0 && left <= 5) return { text: `${left} ${left === 1 ? 'job' : 'jobs'} from veteran`, tone: 'good' };
   }
   return { text: 'counts towards their standing', tone: 'good' };

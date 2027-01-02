@@ -79,6 +79,20 @@ test('an old save: levels from the jobs done, with no new messages', async () =>
   const loaded = await load(s);
   assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(levelOf(loaded.crew[0]), 20); assert.equal(levelOf(loaded.crew[1]), 12);
-  assert.equal(loaded.inbox.length, before);
+  assert.equal(loaded.inbox.length, before + 1); assert.match(loaded.inbox[0].id, /^veterans-/, 'nothing about levels: only the pro past level 10, a veteran since v167');
   const again = await load(loaded); assert.deepEqual(again.crew.map((o) => o.xp), loaded.crew.map((o) => o.xp));
+});
+
+test('an old save: pros past level 10 become veterans, with one message and no moments; nobody loses the title', async () => {
+  const { state: s } = playWeeks(6, 5); s.version = 166; delete s.newVeterans;
+  const [a, b, c] = s.crew; for (const o of s.crew) { o.tier = 'pro'; o.xp = 0; }
+  a.xp = xpFor(10); b.xp = xpFor(25); c.tier = 'veteran'; c.xp = xpFor(12);
+  const load = (x) => importSave({ text: async () => JSON.stringify(x) });
+  const before = s.inbox.length; const up = await load(s);
+  assert.equal(up.version, SAVE_VERSION);
+  assert.deepEqual(up.crew.slice(0, 3).map((o) => o.tier), ['veteran', 'veteran', 'veteran']);
+  assert.ok(up.crew.slice(3).every((o) => o.tier === 'pro'));
+  assert.equal(up.inbox.length, before + 1); assert.ok(up.inbox[0].body.includes(a.handle) && up.inbox[0].body.includes(b.handle) && !up.inbox[0].body.includes(c.handle));
+  assert.deepEqual(up.newVeterans, []);
+  assert.equal((await load(up)).inbox.length, before + 1, 'once');
 });

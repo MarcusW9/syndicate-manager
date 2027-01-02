@@ -10,9 +10,10 @@ import { advanceDay, calendar } from '../src/core/time.js';
 import { freshRecord } from '../src/core/record.js';
 import { fameOf, standingOf, standingWord, eliteRuleMet, fameTarget, jobStanding, afterJobFame, weeklyFame, legendEligible } from '../src/core/fame.js';
 import { STANDING, FAME_TIERS } from '../src/data/fame.js';
-import { promoteVeteran, VETERAN_AT, primaryStat } from '../src/core/development.js';
+import { promoteVeteran, noteVeterans, vetMoment, seenVet, VETERAN_AT, primaryStat } from '../src/core/development.js';
 import { planRead } from '../src/core/squad.js';
 import { crewRoll } from '../src/core/crew.js';
+import { xpFor } from '../src/core/runnerLevel.js';
 import { playMission, toCrisis, carefulPolicy } from './play.js';
 
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -181,27 +182,42 @@ test('a hands-off run updates fame and standing like a live one', async () => {
   assert.ok(op.history.some((h) => h.includes('know the name')));
 });
 
-test('pro -> veteran: main stat 16 and fifty jobs, after a job, with a message', () => {
-  const op = (tier, main, jobs, extra = {}) => { const o = { tier, role: 'muscle', stats: { combat: main }, jobsWithCrew: jobs, ...extra }; return o; };
-  assert.equal(primaryStat({ role: 'muscle' }), 'combat');
-  assert.deepEqual(VETERAN_AT, { main: 16, jobs: 50 });
-  assert.equal(promoteVeteran(op('pro', 16, 50)), true);
-  assert.equal(promoteVeteran(op('pro', 15, 80)), false);
-  assert.equal(promoteVeteran(op('pro', 18, 49)), false);
-  assert.equal(promoteVeteran(op('rookie', 18, 80)), false, 'rookies graduate first');
-  assert.equal(promoteVeteran(op('veteran', 18, 80)), false);
-  assert.equal(promoteVeteran(op('pro', 18, 80, { freelance: true })), false);
-  // Through finish(): the fiftieth job does it.
+test('pro -> veteran: a pro at level 10, after a job, with the moment and no message', () => {
+  const op = (tier, xp, extra = {}) => ({ tier, role: 'muscle', stats: { combat: 15 }, xp, ...extra });
+  const ten = xpFor(VETERAN_AT.level);
+  assert.equal(promoteVeteran(op('pro', ten)), true);
+  assert.equal(promoteVeteran(op('pro', ten - 1)), false);
+  assert.equal(promoteVeteran(op('rookie', ten * 3)), false, 'rookies graduate first, whatever their level');
+  assert.equal(promoteVeteran(op('veteran', ten)), false);
+  assert.equal(promoteVeteran(op('pro', ten, { freelance: true })), false);
+  // Through finish(): the job that reaches level 10 does it.
   let s = game(9); const [a, b] = s.crew;
-  a.tier = 'pro'; a.stats[primaryStat(a)] = 16; a.jobsWithCrew = 49;
+  a.tier = 'pro'; a.xp = ten - 1; b.tier = 'pro'; b.xp = 0;
   const wage = a.wage;
   s = runJob(s, [a.id, b.id]);
   const after = s.crew.find((o) => o.id === a.id);
   assert.equal(after.tier, 'veteran');
+  assert.equal(s.crew.find((o) => o.id === b.id).tier, 'pro');
   assert.equal(after.wage, wage, 'promotion alone changes no wage');
   assert.ok(after.history.some((h) => h.includes('became a veteran')));
-  assert.ok(s.inbox.some((m) => m.id.startsWith(`veteran-${a.id}`)));
+  assert.ok(!s.inbox.some((m) => /^veteran/.test(m.id)), 'the moment says it, not a message');
   assert.ok(s.inbox.find((m) => m.type === 'report').timeline.outcome.some((o) => o.text === `${a.handle} is a veteran now.`));
+  assert.equal(vetMoment(s).id, a.id);
+  assert.equal(vetMoment(seenVet(s, a.id)), null, 'seen once');
+});
+
+test('a level gained away counts too: the day check, a rookie who turns pro late, and nobody twice', () => {
+  const s = game(9); const [a, b] = s.crew;
+  a.tier = 'rookie'; a.stats[primaryStat(a)] = 12; a.xp = xpFor(14); b.tier = 'pro'; b.xp = xpFor(10);
+  let n = advanceDay(s);
+  assert.equal(n.crew.find((o) => o.id === a.id).tier, 'rookie');
+  assert.equal(n.crew.find((o) => o.id === b.id).tier, 'veteran');
+  n.crew.find((o) => o.id === a.id).tier = 'pro';
+  n = advanceDay(n); n = advanceDay(n);
+  assert.deepEqual([...n.newVeterans].sort(), [a.id, b.id].sort());
+  assert.equal(noteVeterans(n).length, 0);
+  n.crew = n.crew.filter((o) => o.id !== b.id);
+  assert.equal(vetMoment(n).id, a.id, 'someone who left is passed over');
 });
 
 // The reads carry whole runners; compare them with each runner reduced to its id (fame and

@@ -9,7 +9,7 @@ import { marksText } from '../core/marks.js';
 import { recordOf, TIER_LEVEL, BIG_SCORE_THREAT } from '../core/record.js';
 import { bookRank } from '../core/book.js';
 import { ownLevel } from '../core/runnerLevel.js';
-import { LEVEL_TEXT } from '../data/runnerLevel.js';
+import { LEVEL_TEXT, VETERAN_TEXT } from '../data/runnerLevel.js';
 import { ownRank, rankOf, rankFor, callingOf, rankParts, related, waysUp } from '../core/rank.js';
 import { RANKS, RANK_NEAR, RANK_TEXT } from '../data/rank.js';
 import { portrait } from './art.js';
@@ -28,7 +28,7 @@ import { templateById } from '../core/jobs.js';
 import { skillMenu } from '../core/abilities.js';
 import { skillIcon } from './skillicons.js';
 import { STARTING_ROSTER_CAP, canHire, signingFee } from '../core/recruits.js';
-import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, FOCUS_STATS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN, JOB_GROWN } from '../core/development.js';
+import { changesSince, primaryStat, progressShare, declineChance, ageRate, potentialRead, scoutFor, focusOf, FOCUS, FOCUS_STATS, STATS, ROLL_STATS, FIGHT_GROWN, LEADER_GROWN, JOB_GROWN, VETERAN_AT, GRADUATE_AT } from '../core/development.js';
 import { levelUpOpen } from '../core/levelup.js';
 import { leadNames, renderGoneElsewhere, gradeMark } from './tongs.js';
 import { renderSkills } from './skills.js';
@@ -620,12 +620,14 @@ export function rankSheet(id) {
 export function levelSheet(id) {
   const op = id && state.crew.find((o) => o.id === id); const l = ownLevel(op);
   if (!l) return '';
-  const say = (text) => esc(text.replace(/\{(\w+)\}/g, (_, k) => ({ name: op.handle, n: l.level, next: l.level + 1, jobs: l.jobs })[k] ?? ''));
+  const say = (text) => esc(text.replace(/\{(\w+)\}/g, (_, k) => ({ name: op.handle, n: l.level, next: l.level + 1, jobs: l.jobs, v: VETERAN_AT.level, pro: GRADUATE_AT, stat: statLabel(primaryStat(op)) })[k] ?? ''));
+  const vet = op.tier === 'veteran' ? '' : say(op.tier === 'pro' ? LEVEL_TEXT.vetPro : l.level < VETERAN_AT.level ? LEVEL_TEXT.vetRookie : LEVEL_TEXT.vetLate);
   return `<div class="scrim" data-action="level-close"></div>
     <div class="sheet ranksheet" role="dialog" aria-modal="true" aria-label="${say(LEVEL_TEXT.is)}">
       <div class="sheet__head"><h2 class="sheet__title">${say(LEVEL_TEXT.is)}</h2><button class="btn btn--ghost sheet__x" data-action="level-close" aria-label="Close">✕</button></div>
       ${levelBar(l)}
       <p class="ranksheet__next"><strong>${say(l.jobs === 1 ? LEVEL_TEXT.leftOne : LEVEL_TEXT.left)}</strong></p>
+      ${vet ? `<p class="small">${vet}</p>` : ''}
       <p class="small">${say(LEVEL_TEXT.what)}</p><p class="small">${say(LEVEL_TEXT.rank)}</p>
     </div>`;
 }
@@ -640,6 +642,17 @@ export function sMomentScreen(op, still = false) {
       <div class="smom__txt"><h2>${esc(T.momentTop.replace('{name}', op.handle))} <em>${esc(T.momentRank)}</em></h2><p class="smom__what">${esc(`${cap(callingOf(op))} · ${stats}`)}</p>
         <p class="smom__say">${esc(T.momentSay)}</p><button class="tx-btn tx-btn--red" data-action="s-seen" data-id="${esc(op.id)}">${esc(T.momentGo)}</button></div>
       <div class="smom__flash"></div></div>`;
+}
+
+/** The full-screen moment a runner becomes a veteran (core/development.js vetMoment): the S moment's frame in teal, with three chevrons. */
+export function vetMomentScreen(op, still = false) {
+  const T = VETERAN_TEXT; const jobs = op.jobsWithCrew ?? 0;
+  const say = (t) => esc(t.replace(/\{(\w+)\}/g, (_, k) => ({ name: op.handle, n: ownLevel(op)?.level, jobs })[k] ?? ''));
+  return `<div class="smom smom--vet${still ? ' is-still' : ''}" role="dialog" aria-modal="true" aria-label="${say(`${T.top} ${T.word}`)}"><div class="smom__rays"></div>
+      <svg class="smom__big smom__new" viewBox="0 0 74 92" aria-hidden="true" focusable="false">${[6, 32, 58].map((y) => `<path d="M4 ${y}l33 16 33-16v12l-33 16-33-16z"/>`).join('')}</svg>
+      <div class="smom__face"><div>${portrait(op, { size: 224 })}</div></div>
+      <div class="smom__txt"><h2>${say(T.top)} <em>${esc(T.word)}</em></h2><p class="smom__what">${say(jobs === 1 ? T.whatOne : T.what)}</p>
+        <p class="smom__say">${say(T.say)}</p><button class="tx-btn tx-btn--red" data-action="vet-seen" data-id="${esc(op.id)}">${esc(T.go)}</button></div></div>`;
 }
 
 /** Moving a runner into another hall (core/halls.js); where they live is on the header's line. Nothing when there is one hall. */

@@ -41,7 +41,7 @@ import { APPROACHES, crewRoll, effectiveStat, findRole, bestFor, wound, setInjur
 import { fightsClose } from './fight.js';
 import { successChance, riskLabel, rollTarget } from './risk.js';
 import { clampHeat, WATCHED_PENALTY, addHeat, watchedIn } from './heat.js';
-import { XP, applyGrowth, primaryStat, promoteVeteran, MAX_STAT } from './development.js';
+import { XP, applyGrowth, primaryStat, noteVeterans, MAX_STAT } from './development.js';
 import { recordJob, recordSummary, pageCopy } from './record.js';
 import { checkMilestones } from './milestones.js';
 import { afterJobFame } from './fame.js';
@@ -1521,14 +1521,8 @@ function finish(state) {
       body: `After the ${tpl.name}, nobody on the crew calls ${op.name} the new kid. A pro now, on a rookie's wage.`, blocking: false, read: false });
   }
 
-  // A pro with the stat and fifty jobs behind them is a veteran now (core/development.js VETERAN_AT).
-  const promotedOps = survivors.filter((o) => !isFreelancer(o) && !graduatedOps.includes(o) && promoteVeteran(o));
-  for (const op of promotedOps) {
-    op.history.push(`Day ${state.day}: became a veteran`);
-    state.inbox.unshift({ id: `veteran-${op.id}-${state.day}`, type: 'crew', day: state.day,
-      subject: `${op.handle} is a veteran now`,
-      body: `After the ${tpl.name}, ${op.name} has nothing left to prove on the small jobs. From now on, work at their level means threat 3 and up, and rookies in their role learn faster beside them. Their wage stays the same.`, blocking: false, read: false });
-  }
+  // A pro at level 10 is a veteran now (core/development.js VETERAN_AT). Someone who turned pro on this very job waits for the day's check.
+  const promotedOps = noteVeterans(state, survivors.filter((o) => !graduatedOps.includes(o)));
 
   // Ranks (core/rank.js): anyone whose stats now earn a higher letter than they have had before. An S also waits for its full-screen moment.
   const rankUps = noteRanks(state, [...survivors, ...uncalled.map((u) => u.op)]).map(({ op, from, to }) => ({ id: op.id, handle: op.handle, from, to }));

@@ -6,8 +6,8 @@
 // by week 52. Measured with Elite at 60 jobs at their level: first Elite at a median week 26.5
 // (23 to 35, 98% of runs in 20-30), every run had one, two Elites by week 52 in 56 runs of 60
 // (one in 3, three in 1), none lapsed. With the proposal's 20 at-level jobs it was week 12 and
-// four by week 52 (docs/design/2026-11.md). The veteran bands are from the same runs: the first
-// pro -> veteran promotion at a median week 44, in every run. Nobody died, before or after this
+// four by week 52 (docs/design/2026-11.md). The veteran band is from 2027-01-02, when veteran moved
+// to level 10: the first at a median week 32, in every run (week 44 at main stat 16 and 50 jobs). Nobody died, before or after this
 // slice (the same 60 runs without it end with identical cash).
 //
 // Fame's payoffs (slice 4, 2026-11-04): median cash at week 52 was ¥39,750 before them and
@@ -87,9 +87,9 @@ test('fame over 78 careful weeks: when Elite arrives, how common it is, deaths u
   assert.ok(by52 >= 1 && by52 <= 2, `median Elites by week 52: ${by52}`);
   assert.ok(runs.filter((r) => r.elitesBy52 >= 4).length / runs.length <= 0.1, 'four or more Elites by week 52 stays rare');
   assert.ok(lapsed <= 0.1, `runs where an Elite lapsed: ${lapsed}`);
-  // Promotion: a veteran in most long runs, around the season's three-quarter mark.
+  // Promotion: a veteran in most long runs. Level 10 since 2027-01-02 (median week 32); it was main stat 16 and 50 jobs (week 44).
   assert.ok(vets.length / runs.length >= 0.8, `runs with a promoted veteran: ${vets.length / runs.length}`);
-  assert.ok(median(vets) >= 36 && median(vets) <= 56, `median first veteran week ${median(vets)}`);
+  assert.ok(median(vets) >= 24 && median(vets) <= 40, `median first veteran week ${median(vets)}`);
   // Money: fame's payoffs keep median cash at week 52 within 10% of the same runs without them (paired, 2026-12-11).
   assert.ok(Math.abs(cash52 - cash52Without) / cash52Without <= 0.1, `median cash at week 52: ${cash52} with fame's payoffs, ${cash52Without} without`);
   // Named offers: a handful a run once there's an Elite (about one week in five, from week ~26).
