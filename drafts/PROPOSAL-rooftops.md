@@ -129,7 +129,7 @@ Respect and rivalry are kept in the same shape as the agreed ties (`{ id, kind }
 
 1. **Unfinished business and talk.** The off-screen moments, the line on both pages, the message, the choice and its cost. "Let them go" is settled by a quick roll and a short report. *Medium; save bump. Shows whether the story lands before any fight is built.*
 2. **The fight.** A rooftop to stand on, the rival as a single opponent, the knockout rule, the odds, the finish. *Large.*
-3. **Rivals use abilities and gear.** Then **three against three**. *Large.*
+3. **Rivals use abilities and gear.** Then **three against three**. *Large.* **Built 2027-01-02** (side on, all six at once; for now only as a duel set up between two tongs).
 4. **Prove it** (two runners close together on the Anchor's Book; a win raises fame and form, never the rank itself) and **Practice** (our own runners or a friendly tong; growth only, nothing else at stake). *Small each, on the same fight.*
 
 Contested jobs, once built, become a second source: a named house at the same door more often.

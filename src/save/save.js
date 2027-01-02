@@ -1772,12 +1772,17 @@ function migrate(state) {
     state.version = 163;
   }
   if (state.version === 163) {
-    // v164 (2027-01-02; DESIGN.md "Rooms worth finding"): the Lucky Tide counts how often its boss has been beaten (`wins`) and when the tong was thanked for
+    // v164 (2027-01-02; DESIGN.md "Rooftops, three against three"): `state.feuds.teamAsked`, the day of the last duel between tongs. Nobody has asked for one yet.
+    if (state.feuds) state.feuds.teamAsked ??= 0;
+    state.version = 164;
+  }
+  if (state.version === 164) {
+    // v165 (2027-01-02; DESIGN.md "Rooms worth finding"): the Lucky Tide counts how often its boss has been beaten (`wins`) and when the tong was thanked for
     // seeing it all (`coat`). Its five special rooms give something the day they are found, so one a crew has already been past is there to find again. A
     // journey there may hold `ladder`, `bow` and `rooms`; one already aboard goes on without.
     state.luckyTide = { ...newShip(), ...state.luckyTide, found: { ...(state.luckyTide?.found ?? {}) } };
     for (const q of Object.values(shipOf(state.seed).special)) delete state.luckyTide.found[q];
-    state.version = 164;
+    state.version = 165;
   }
   repairCrewsOut(state);
   return state;
