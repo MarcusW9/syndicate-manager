@@ -244,7 +244,7 @@ export function sendExpedition(prev, { goal, district, crewIds, place = null, ti
   state.inbox.unshift({
     id: `exp-sent-${id}`, type: 'job', day: state.day,
     subject: `${names(crew)} ${crew.length > 1 ? 'are' : 'is'} off after ${g.name.toLowerCase()}`,
-    body: `${g.pitch} Your crew will be ${inside(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way and a big one at the end. They will call you before the big one, and you can follow the journey any time in Jobs › Journeys.`,
+    body: `Your crew will be ${inside(e)} for ${g.days} days, with ${g.fights.length - 1} small fights on the way. They will call you before the big one at the end. You can follow them in Jobs › Journeys.`,
     blocking: false, read: true,
   });
   return state;
@@ -489,7 +489,7 @@ function streetFight(state, e, d, crew, fight) {
   if (!how?.fight) return;
   state.inbox.unshift({ // news, read already: the street has the rest
     id: `exp-street-${e.id}-${d}`, type: 'job', day: state.day, kind: 'journey-fight',
-    subject: `${how.won ? 'A small fight won' : 'They got through a small fight'} ${inside(e)}`,
+    subject: `${how.won ? 'A small fight won' : 'A small fight lost'} ${inside(e)}`,
     body: how.text, payload: { expeditionId: e.id }, blocking: false, read: true,
   });
 }
@@ -548,7 +548,7 @@ function callIn(state, e, d, crew, fight) {
   state.inbox.unshift({
     id: `exp-call-${e.id}-${fight.day}`, type: 'job', day: state.day, kind: 'expedition',
     subject: `The big fight: ${GOALS[e.goal].name.toLowerCase()}`,
-    body: `${text} What they came for is behind this one. Go in and watch it, let them fight it, or bring them home with what they are carrying. If you carry on without answering, they fight it on their own.`,
+    body: `${text} Go in and watch the fight, let your crew fight it, or bring them home with what they are carrying. If you carry on without answering, they fight it on their own.`,
     options: [
       { id: 'fight', label: 'Watch the fight' },
       { id: 'auto', label: 'Let them fight it' },
@@ -565,7 +565,7 @@ export function EXPEDITION_RESOLVER(state, msg, optionId) {
   if (!e) { msg.resolved = true; msg.blocking = false; return; }
   if (optionId === 'give') {
     msg.resolved = true;
-    msg.payload.outcome = 'They turned for home with everything they were carrying, and without what they went for.';
+    msg.payload.outcome = 'They turned for home with all they were carrying, but without the journey’s reward.';
     closeExpedition(state, e, tripOutcome(e), { text: 'You called them home before the big fight. They kept everything they were carrying.' });
     return;
   }

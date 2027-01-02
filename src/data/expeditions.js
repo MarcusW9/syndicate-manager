@@ -6,21 +6,25 @@
 //
 // days: how long it is. Day 1 sets out, `fights` are the days with a fight, the days between roll the next fight's terms, the last day is
 // the way home. The last fight is the big one, on the map; the ones before it are small and happen on the street (owner, 2026-12-25). stats: what the days between roll on (the crew's best at each). boss: a gang's or a corp's boss stands in the last fight. light: the last fight brings one enemy fewer (the shortest journey).
+// without: what you miss if you call them home before the big fight (the Come home row, ui/messages.js renderExpeditionCall).
 export const GOALS = {
   weapon: {
     name: 'A weapon', days: 11, fights: [2, 4, 6, 8, 10], boss: true, stats: ['stealth', 'social', 'tech', 'combat'],
     pitch: 'Find someone selling a good piece, and get it off them. Plenty of other people want it too.',
     met: 'a Custom or Premium weapon',
+    without: 'You don’t get the weapon',
   },
   cash: {
     name: 'Cash', days: 7, fights: [2, 4, 6], light: true, stats: ['social', 'cool', 'tech'],
     pitch: 'Find money that is owed or lying about, such as an old debt or a forgotten stash, and get it past the people in the way.',
     met: 'a sum of cash that grows with every runner you send',
+    without: 'You don’t get the big sum of cash',
   },
   recruit: {
     name: 'A recruit', days: 9, fights: [2, 4, 6, 8], stats: ['social', 'cool', 'medical'],
     pitch: 'Someone good is said to be looking for a crew. Find them before the people they are running from do.',
     met: 'a meeting with a seasoned runner, in Roster › Leads',
+    without: 'You don’t get to meet the recruit',
   },
 };
 export const GOAL_ORDER = ['weapon', 'cash', 'recruit'];
@@ -42,7 +46,7 @@ export const EXPEDITION_PLACES = {
   luckyTide: {
     district: 'silt', opens: 'open', forces: ['wreckers'], boss: true, last: [3, 4, 4], cash: 1.4, premium: 0.6, veteran: 0.55,
     pitch: 'The Lucky Tide is an old ferry stranded on the Silt’s mudflats, and hundreds of people live in it. Wreckers who call themselves the Hullcutters want to cut it up for scrap, so your crew will have to fight them, and then their boss on the open deck.',
-    more: { weapon: 'You are much more likely to get a Premium weapon here than on the streets of a district.', cash: 'The sum you get is 40% bigger here than on the streets of a district.', recruit: 'You are much more likely to meet a very experienced runner here than on the streets of a district.' },
+    more: { weapon: 'A Premium weapon is twice as likely here as on a journey to a district.', cash: 'You get 40% more cash here than on a journey to a district.', recruit: 'You are much more likely to meet a very experienced runner here than on the streets of a district.' },
   },
 };
 
