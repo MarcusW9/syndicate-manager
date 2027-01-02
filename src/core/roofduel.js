@@ -54,11 +54,11 @@ export const rivalFighter = (state, card, dossier) => {
 /** What the picture puts in their hands: a gear type, 'pistol' for the street piece, or 'fists'. */
 const heldBy = (op, r) => (r.melee ? (weaponItemOf(op)?.type ?? 'fists') : weaponItemOf(op)?.type && r.weapon !== 'Street piece' ? weaponItemOf(op).type : 'pistol');
 
-/** One side, read once. */
-function sideOf(op) {
+/** One side, read once. `team`: with two others beside them (core/roofteam.js), so what Lone Wolf and the Duelist add alone doesn't count. */
+export function sideOf(op, { team = false } = {}) {
   const r = runnerOf(op, 'loud');
   const v = (s) => r.stats[s]?.value ?? 0;
-  const alone = { hit: (r.lone?.hit ?? 0) + (r.duel?.hit ?? 0), nerve: (r.lone?.nerve ?? 0) + (r.duel?.nerve ?? 0) }; // Lone Wolf and the Duelist: this is their kind of fight
+  const alone = team ? { hit: 0, nerve: 0 } : { hit: (r.lone?.hit ?? 0) + (r.duel?.hit ?? 0), nerve: (r.lone?.nerve ?? 0) + (r.duel?.nerve ?? 0) }; // Lone Wolf and the Duelist: this is their kind of fight
   const dull = (hit) => FIGHT.hit + Math.max(0, hit - FIGHT.hit) * FEUD.duel.dulled;
   return {
     hp: r.hp, max: r.max, hit: dull(r.hit), closeHit: dull(r.closeHit), soak: r.soak, melee: r.melee, held: heldBy(op, r), closeRange: r.closeRange ?? 0,
@@ -67,6 +67,15 @@ function sideOf(op) {
     speed: v('speed'), can: roofAbilities(op), look: counterLook(op),
   };
 }
+
+/** The chance one blow lands, 0-1: `short` off their aim (a long weapon up close), `add` on the chance (how they were told to fight). */
+export function hitChance(a, v, { short = 0, add = 0 } = {}) {
+  const D = FEUD.duel;
+  const p = (11 + FIGHT.aimStep) / 20 + D.perPoint * (clamp(a.attack - v.dodge - short, -D.gap, D.gap) + Math.min(FIGHT.missBonusCap, a.misses * FIGHT.missBonus)) + add;
+  return clamp(p, FIGHT.aimFloor, FIGHT.aimCeil);
+}
+/** What a blow that lands takes off them, from its size before armour. */
+export const hitSize = (v, base, rng) => Math.min(v.hp, Math.max(1, Math.round(landsOn(v, base * (1 + (rng() * 2 - 1) * FIGHT.hitSpreadShare)))));
 
 /**
  * The fight: { beats, won, hp, max, held, dealt, landed, near }. rng gives 0-1. A beat is one attack:
@@ -85,10 +94,8 @@ export function fightDuel(us, them, call, rng) {
   const spend = (who, id) => { side[who].used[id] = true; };
   const note = (b) => { const cold = ['us', 'them'].map((s) => side[s].slow >= round && side[s].hp > 0); beats.push(cold.some(Boolean) ? { ...b, cold } : b); };
   const chance = (who, { counter = false } = {}) => {
-    const a = side[who]; const v = side[other[who]];
-    const short = !far && !counter ? a.closeRange : 0;
-    const p = (11 + FIGHT.aimStep) / 20 + D.perPoint * (clamp(a.attack - v.dodge - short, -D.gap, D.gap) + Math.min(FIGHT.missBonusCap, a.misses * FIGHT.missBonus)) + (who === 'us' ? C.hit : C.open);
-    return clamp(p, FIGHT.aimFloor, FIGHT.aimCeil);
+    const a = side[who];
+    return hitChance(a, side[other[who]], { short: !far && !counter ? a.closeRange : 0, add: who === 'us' ? C.hit : C.open });
   };
   const over = () => side.us.hp <= 0 || side.them.hp <= 0;
   const strike = (who, what) => {
@@ -98,9 +105,9 @@ export function fightDuel(us, them, call, rng) {
     let hit = 0; let dose = false;
     if (lands) {
       const base = (counter ? a.closeHit : a.hit) * (strong ? FIGHT.strongMult : 1);
-      const spread = 1 + (rng() * 2 - 1) * FIGHT.hitSpreadShare;
+      const size = hitSize(v, base, rng);
       dose = rng() < D.dose;
-      hit = dose ? v.hp : Math.min(v.hp, Math.max(1, Math.round(landsOn(v, base * spread))));
+      hit = dose ? v.hp : size;
       v.hp -= hit; dealt[who] += hit; landed[who] += 1; a.misses = 0;
     } else a.misses += 1;
     const extra = lands && !counter && v.hp > 0 ? marks(who, v) : {};
@@ -122,7 +129,7 @@ export function fightDuel(us, them, call, rng) {
   /** Counter: the first miss is answered at once with a hard blow, from wherever they stand. Two shooters spring apart again after it. */
   const answer = (who) => {
     const a = side[who]; const v = side[other[who]]; spend(who, 'counter');
-    const hit = Math.min(v.hp, Math.max(1, Math.round(landsOn(v, a.closeHit * FIGHT.strongMult * (1 + (rng() * 2 - 1) * FIGHT.hitSpreadShare)))));
+    const hit = hitSize(v, a.closeHit * FIGHT.strongMult, rng);
     v.hp -= hit; dealt[who] += hit; landed[who] += 1;
     note({ by: who, do: 'answer', far, hit, strong: true, dose: false, hp: [side.us.hp, side.them.hp], look: a.look });
     if (a.melee || v.melee) far = false;

@@ -6,7 +6,7 @@
 // ISOLATION: hashRng only, so no other roll moves. Rivals are kept by `runnerId`, which survives a change of tong.
 // State (save v144): state.feuds = { pairs: [{ id, opId, rivalId, kind: 'needle'|'unfinished'|'respect'|'rivalry', why, by: 'ours'|
 // 'theirs', since, last, n (needle so far), due (the day someone asks), proven (respect won on a roof; it lasts) }], asked, done: [pair ids that
-// had their last round: these two are never drawn together again], shown: { rival's id: the ability they used on a roof (save v162) } }.
+// had their last round: these two are never drawn together again], shown: { rival's id: the ability they used on a roof (save v162) }, teamAsked: the day of the last duel between tongs (core/tongduel.js, save v164) }.
 // Message kind 'rooftop'. Pure logic.
 
 import { FEUD, FEUD_TEXT, fill } from '../data/feuds.js';
@@ -26,7 +26,7 @@ import { trainerRate } from './seats.js';
 import { moveCash, money } from './money.js';
 
 const DAYS_PER_SEASON = 364;
-export const newFeuds = () => ({ pairs: [], asked: 0, done: [], shown: {} });
+export const newFeuds = () => ({ pairs: [], asked: 0, done: [], shown: {}, teamAsked: 0 });
 const idOf = (card) => card.runnerId ?? card.id;
 const roll = (state, ...key) => hashRng(state.seed ?? 0, 'feud', ...key)();
 const within = (state, [lo, hi], ...key) => lo + Math.floor(roll(state, ...key) * (hi - lo + 1));
@@ -177,7 +177,7 @@ export function weeklyFeuds(state) {
 /** Our runner's chance on the roof, 0-1, told to fight this way: the fight itself, played ahead (core/roofduel.js duelOdds). */
 export const roofChance = (state, op, card, call = 'read') => duelOdds(op, rivalFighter(state, card, dossierOf(state, card)), call, state.seed, op.id, idOf(card));
 /** Did a beat use an ability? (core/roofduel.js fightDuel) */
-const usedOne = (b) => b.do === 'answer' || !!(b.pin || b.knock || b.ice);
+export const usedOne = (b) => b.do === 'answer' || !!(b.pin || b.knock || b.ice);
 /**
  * What we know a rival can do on a roof: { known, id (null: nothing), shown }. We know once they are scouted, or once they have used it on
  * one of ours. The odds count it either way.
@@ -207,7 +207,7 @@ export function tickFeuds(state) {
     m.read = false; // what happened is news
   }
   if (f.asked && state.day - f.asked < FEUD.everyDays) return;
-  if (state.inbox.some((m) => m.kind === 'rooftop' && !m.resolved)) return;
+  if (state.inbox.some((m) => (m.kind === 'rooftop' || m.kind === 'tong-duel') && !m.resolved) || (f.teamAsked && state.day - f.teamAsked < FEUD.team.apart)) return;
   const p = f.pairs.filter((x) => x.due && x.due <= state.day).sort((a, b) => a.due - b.due || (a.id < b.id ? -1 : 1))
     .find((x) => { const who = peopleOf(state, x); return who?.tong && readyFor(state, who.op).ok; });
   if (p) ask(state, p);
