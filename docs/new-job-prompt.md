@@ -450,7 +450,8 @@ places, a run of drops, someone to track down. Add a `maps` block after `brief`:
   stop crises come on top of the job's six; the six play at the finale, in the job's own
   district, as usual.
 - To draw a generated place, write `place: { kind: 'lockup', label: 'a rented lock-up' }`.
-  Kinds: `lockup`, `parlour`, `stairwell`, `alley`, `shop`, `warehouse`. The optional `label`
+  Kinds: `lockup`, `parlour`, `stairwell`, `alley`, `shop`, `warehouse`,
+  `canteen`, `freightOffice`, `receivingBay`, `lighter` (a cargo boat at a pier). The optional `label`
   is the travel card's place text. A plain string (or no `place`) keeps the district map;
   the finale still uses the job's own map.
 - The route: one `next` per stop makes it the same every time. Several `next` (e.g.

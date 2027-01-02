@@ -23,7 +23,7 @@ export const SALT_IN_THE_SEALS = {
       lighter: {
         district: 'docks',
         time: '09:30',
-        place: 'a cargo lighter alongside a working pier',
+        place: { kind: 'lighter', label: 'a cargo lighter alongside a working pier' },
         crisis: 'salt_lighter_account',
         next: ['warehouse'],
         arrive: 'The lighter’s operator has laid the voyage book beside a refrigeration repair receipt. One page says the unit ran normally; the receipt says otherwise.',
@@ -31,7 +31,7 @@ export const SALT_IN_THE_SEALS = {
       warehouse: {
         district: 'docks',
         time: '14:20',
-        place: 'a warehouse receiving bay above the quay',
+        place: { kind: 'receivingBay', label: 'a warehouse receiving bay above the quay' },
         crisis: 'salt_receiving_record',
         next: ['finale'],
         arrive: 'The warehouse manager points to the operator’s false temperature entry. Behind the desk, a disposal notice lists the damaged cartons for collection the following morning.',

@@ -22,7 +22,7 @@ export const SIGNED_FOR_THE_SHIFT = {
       workers: {
         district: 'docks',
         time: '10:20',
-        place: 'a workers’ canteen beside the freight yards',
+        place: { kind: 'canteen', label: 'a workers’ canteen beside the freight yards' },
         crisis: 'shift_workers_accounts',
         next: ['steward'],
         arrive: 'The breakfast bowls have been cleared, but several workers remain. A wage sheet lies between them with the same question beside each signature: paid when?',
@@ -30,7 +30,7 @@ export const SIGNED_FOR_THE_SHIFT = {
       steward: {
         district: 'docks',
         time: '15:10',
-        place: 'Lui Shuk-ping’s freight-yard office',
+        place: { kind: 'freightOffice', label: 'Lui Shuk-ping’s freight-yard office' },
         crisis: 'shift_steward_records',
         next: ['finale'],
         arrive: 'Lui Shuk-ping clears a space beside the dispatch book. "I can tell you who worked. That does not make me responsible for what the supervisor did with their money."',

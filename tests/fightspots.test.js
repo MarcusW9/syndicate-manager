@@ -50,7 +50,7 @@ test('walls leave every existing site\'s spots as they were', async () => {
     sites.push([`hall ${k}`, h], [`hall ${k} built`, { ...h, shapes: [...h.shapes, ...parts] }]);
     for (const [w, way] of Object.entries(h.ways ?? {})) sites.push([`hall ${k} ${w}`, { ...h, ...way, shapes: [...h.shapes, ...parts] }]);
   }
-  for (const kind of ['lockup', 'parlour', 'stairwell', 'alley', 'shop', 'warehouse']) for (let i = 0; i < 12; i++) sites.push([`${kind} ${i}`, placeSite(kind, `k${i}`, 'oldTown')]);
+  for (const kind of ['lockup', 'parlour', 'stairwell', 'alley', 'shop', 'warehouse', 'canteen', 'freightOffice', 'receivingBay', 'lighter']) for (let i = 0; i < 12; i++) sites.push([`${kind} ${i}`, placeSite(kind, `k${i}`, 'oldTown')]);
   let walled = 0;
   for (const [name, site] of sites) {
     const bare = { ...site, shapes: (site.shapes ?? []).filter((s) => !(s.t === 'line' && WALLS.has(s.cls))) };

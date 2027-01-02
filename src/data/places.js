@@ -10,6 +10,12 @@ const PLACES = {
   alley: { name: 'a back alley', label: 'BACK DOOR' },
   shop: { name: 'a flat above a shop', label: 'UPSTAIRS FLAT', entry: 'workshop', rooms: ['store', 'hall', 'bathroom'], target: 'bedroom', depth: 2, minW: 66, minH: 53 },
   warehouse: { name: "a wholesaler's yard", label: 'DISPATCH BAY', entry: 'garage', rooms: ['store', 'store', 'workshop'], target: 'store', depth: 2, minW: 100, minH: 65, doorW: 34, yard: true },
+  // For Salt in the Seals and Signed for the Shift (2027-01-02). `hull`: a boat beside a pier, its rooms inside this box with water round it; `names`: what its rooms are called on the map.
+  canteen: { name: "a workers' canteen", label: 'DINING HALL', entry: 'dining', rooms: ['kitchen', 'store'], target: 'dining', depth: 2, minW: 80, minH: 60, names: { dining: 'FRONT ROOM' } },
+  freightOffice: { name: 'a freight-yard office', label: 'YARD OFFICE', entry: 'garage', rooms: ['store', 'store', 'hall'], target: 'office', depth: 2, minW: 84, minH: 62, doorW: 30 },
+  receivingBay: { name: 'a warehouse receiving bay', label: 'RECEIVING DESK', entry: 'garage', rooms: ['store'], target: 'office', depth: 2, minW: 92, minH: 65, doorW: 34, names: { garage: 'LOADING BAY' } },
+  lighter: { name: 'a cargo boat at a pier', label: 'WHEELHOUSE', entry: 'store', rooms: ['store', 'store', 'bedroom'], target: 'office', depth: 2, minW: 92, minH: 60, doorW: 20,
+    hull: { x: 30, y: 46, w: 268, h: 152 }, names: { store: 'HOLD', bedroom: 'BUNKS' } },
 };
 export const isPlaceKind = (kind) => typeof kind === 'string' && Object.hasOwn(PLACES, kind);
 
@@ -67,10 +73,10 @@ function partition(join) {
     : rect('sp-indoor', a[0], a[1] - 1, 14, 2, '#6a7389')];
 }
 
-function streetShapes([x, y], width, light) {
+function streetShapes([x, y], width, light, box = B) {
   const half = width / 2;
   return [
-    wall([B.x, y], [x - half, y]), wall([x + half, y], [B.x + B.w, y]),
+    wall([box.x, y], [x - half, y]), wall([x + half, y], [box.x + box.w, y]),
     rect('sp-door', x - half, y - 2, width, 4),
     rect('sp-sign', x - half, y + 5, width, 3, light),
   ];
@@ -81,10 +87,10 @@ function addLeg(route, ...points) {
 }
 
 function floorPlan(r, spec, light) {
-  const joins = [];
-  const rooms = splitRooms(r, B, spec, spec.depth, joins);
-  const entry = pick(r, rooms.filter((q) => q.y + q.h === B.y + B.h));
-  const door = [between(r, entry.x + 24, entry.x + entry.w - 24), B.y + B.h];
+  const joins = [], box = spec.hull ?? B;
+  const rooms = splitRooms(r, box, spec, spec.depth, joins);
+  const entry = pick(r, rooms.filter((q) => q.y + q.h === box.y + box.h));
+  const door = [between(r, entry.x + 24, entry.x + entry.w - 24), box.y + box.h];
   const walk = [{ room: entry, path: [] }];
   for (const { room, path } of walk) for (const join of joins) {
     const other = room === join.a ? join.b : room === join.b ? join.a : null;
@@ -104,7 +110,7 @@ function floorPlan(r, spec, light) {
   }
   const p = centre(target);
   addLeg(route, path.at(-1).join.v ? [route.at(-1)[0], p[1]] : [p[0], route.at(-1)[1]], p);
-  const shapes = [...joins.flatMap(partition), ...streetShapes(door, spec.doorW ?? 14, light)];
+  const shapes = [...joins.flatMap(partition), ...streetShapes(door, spec.doorW ?? 14, light, box)];
   return { rooms, entry, target, route, split, door, shapes, doors: joins.map((j) => j.door) };
 }
 
@@ -149,6 +155,16 @@ function clearOf(route, doors, pad = 9) {
   return [...route.slice(1).map((p, i) => lane(route[i], p, pad)), ...doors.map((p) => boxAround(p, 12))];
 }
 
+/** Water round a hull (never under it: nobody can stand on water), and its bow pointing right. */
+function afloat({ x, y, w, h }) {
+  const right = x + w, tip = Math.min(W - 6, right + 46);
+  return [
+    rect('sp-water', 0, 0, W, y), rect('sp-water', 0, y, x, 212 - y), rect('sp-water', right, y, W - right, 212 - y),
+    { t: 'poly', closed: true, cls: 'sp-building', points: [[right, y], [tip, y + h / 2], [right, y + h]] },
+    rect('sp-building', x, y, w, h),
+  ];
+}
+
 function interior(r, spec, plan, light) {
   const { rooms, entry, target, route, door, doors, core } = plan;
   const post = [door[0], Math.max(entry.y + 10, door[1] - 62)];
@@ -158,11 +174,11 @@ function interior(r, spec, plan, light) {
   const labels = [];
   for (const q of rooms) {
     const kind = q === target ? spec.target : q === entry ? spec.entry : pick(r, spec.rooms);
-    const text = q === target ? spec.label : kind.toUpperCase();
+    const text = q === target ? spec.label : spec.names?.[kind] ?? kind.toUpperCase();
     const label = { x: q.x + 5, y: q.y + 4, w: text.length * 4 + 2, h: 9 };
     furniture.push(...furnishRoom(r, q, kind, [...blocked, label]));
     floors.push(rect('sp-floor', q.x + 1, q.y + 1, q.w - 2, q.h - 2, q === target ? '#2a1820' : (FLOORS[kind] ?? '#1b1d22')));
-    if (q === target || !core) labels.push(roomLabel(q, text, q === target));
+    if (q === target || !core) labels.push({ ...roomLabel(q, text, q === target), ...(spec.hull && { minX: spec.hull.x + 4 }) });
   }
   if (core) {
     floors.push(rect('sp-floor', core.x + 1, core.y + 1, core.w - 2, core.h - 2, '#16181d'));
@@ -171,7 +187,7 @@ function interior(r, spec, plan, light) {
   return {
     furniture, labels, post,
     shapes: [
-      rect(spec.yard ? 'sp-yard' : 'sp-building', B.x, B.y, B.w, B.h), ...floors,
+      ...(spec.hull ? afloat(spec.hull) : [rect(spec.yard ? 'sp-yard' : 'sp-building', B.x, B.y, B.w, B.h)]), ...floors,
       rect('sp-room-outline', target.x + 3, target.y + 3, target.w - 6, target.h - 6),
       ...plan.shapes,
       rect('sp-sign', target.x + 8, target.y + target.h - 5, Math.min(28, target.w - 16), 3, light),
@@ -219,7 +235,7 @@ function alleyPlan(r, light) {
 function finish(spec, plan, art, look, light) {
   const { route, split, door } = plan;
   const van = [door[0], 226];
-  const perch = [door[0] < W / 2 ? W - 20 : 20, 205];
+  const perch = [door[0] < W / 2 ? W - 20 : 20, spec.hull ? 220 : 205];
   const target = route.at(-1);
   const paths = {
     in: [van, door, route[0]], inside: route.slice(0, split + 1), target: route.slice(split),
