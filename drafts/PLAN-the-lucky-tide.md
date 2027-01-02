@@ -61,9 +61,11 @@
 - The journey's report says what was found, and how much of the ship is left.
 - No room pays steady cash: uncapped cash trips lifted the tong's margin far too much before.
 
+**As built (2027-01-02, on `claude/lucky-tide-rooms`, waiting for the owner to see it):** the purser's safe, the gold dealer, the songbird room, the hidden arcade and the captain's cabin. About 24 rooms could never be reached, so each of the first three wins over the boss now opens a deck of the bow to walk home through, and after the first the boat can land a crew on the cabin deck. Every room seen earns the Lifeboat Coat. More special rooms could go in the bow later; each needs a picture and a reward of its own.
+
 ## For the owner
 
 1. ~~The reason for the neon, the wreckers and who pays them.~~ Settled 2027-01-01, in `WORLD.md` "The Silt": the wreckers are the Hullcutters, and Aether-Harbour paying them is only a rumour aboard.
-2. Whether finding the whole ship should give something at the end.
+2. ~~Whether finding the whole ship should give something at the end.~~ Yes (2027-01-02): a named coat.
 3. A Chinese name for the ship, with a Cantonese reader's check. The mockup's only Chinese is 學 on the schoolroom's board.
 4. The room names and lines in the mockup are Claude's, through the `writer-reviewer` and `copy-judge`. New lines take the same route.

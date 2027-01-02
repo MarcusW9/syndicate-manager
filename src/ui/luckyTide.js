@@ -3,11 +3,13 @@
 // The runners, the fights and the camera are ui/cutaway.js, whose `set` this is.
 //
 // The ship leans; people, lamps and the sea don't, so those are turned back (PLUMB). A room nobody has seen is behind the ship's side: its wall comes off
-// as they reach it, and stays off (`state.luckyTide.found`). At low water the water rises behind them. After the big fight a dock crane lifts them off.
+// as they reach it, and stays off (`state.luckyTide.found`). At low water the water rises behind them. After the big fight they walk home through a deck of the
+// bow that has just opened (`way.bow`), or, once all of it is open, a dock crane lifts them off. The captain's plan puts a star on every special room still to be found.
 // ui/luckyTidePics.js brings the pictures in the first time.
 
 import { SHIP_PLACES, SHIP_ROOMS, SHIP_TALK } from '../data/luckyTide.js';
 import { FAVOURS, SHIP_LINES } from '../data/shipPeople.js';
+import { BOW_TALK, SPECIAL_ROOMS } from '../data/shipRooms.js';
 import { riseOf } from '../core/shipPeople.js';
 import { COLS, END, LEAN, MUD, SUPER, foundOf, heightAt, inShip, shipOf, waterAt, wayOf } from '../core/luckyTide.js';
 import { hashRng } from '../core/rng.js';
@@ -27,9 +29,9 @@ export const playShip = (e, opts) => playCutaway(e, opts, ship);
 
 function ship({ e, show, home, today, still, world, plane: paint, flash }) {
   const { seed } = state, found = foundOf(state), S = shipOf(seed), way = wayOf(seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), found, { out: home });
-  const { stairs, stops, tide } = way, roll = (...k) => hashRng('tide-look', seed, ...k)();
+  const { stairs, stops, tide, bow } = way, onStairs = (c) => bow == null && stairs[c], roll = (...k) => hashRng('tide-look', seed, ...k)();
   const units = [], slabs = [], cells = {}, plane = (pic, w, h) => paint(pic[0] === '#' || pic.includes('(') ? pic : pic.startsWith('who') ? `nz-${pic}` : `lt-${pic}`, w, h);
-  let level = null, off = 0, clock = 0, along = 0, seenTo = -1e9, rise = riseOf(e), halt = null, shut = null; // the water, how long the crane has been lifting, how far the ship has been seen, how the water stands, and a stuck door they stop at
+  let level = null, off = 0, clock = 0, along = 0, seenTo = -1e9, rise = riseOf(e), halts = [], shut = null; // the water, how long the crane has been lifting, how far the ship has been seen, how the water stands, what they stop for, in order, and a stuck door
 
   // ---- the ship
   const flight = (c, s) => stairs[c]?.lo === s; // stairs in use from this deck to the next: no floor over it
@@ -84,12 +86,17 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
       front(x, W, y, 'rail', ST + 80, down ? at(W, -ST - 80, -D + 10, 'scaleX(-1)') : at(0, -ST - 80, -D + 10), 140001).with = u;
       front(x, W, y, 'stairfront', ST, down ? at(W, -ST, 0, 'scaleX(-1)') : at(0, -ST, 0), 200001).with = u;
     }
+    if (found[S.special.captain]) for (const q of Object.values(S.special)) { // the captain's plan
+      if (found[q]) continue;
+      const [c, s] = q.split(',').map(Number), m = front(c * W + 130, 180, -s * ST, '#0a0c0fe6', 180, at(0, -235, 3), 199700);
+      m.el.textContent = '★'; m.el.style.cssText += ';border:5px solid #ffcf6a;box-sizing:border-box;color:#ffcf6a;font:normal 700 130px/164px system-ui,sans-serif;text-align:center'; m.over = cells[q];
+    }
     // the bank it sits on
     const m = document.createElement('i'), g = (x) => 800 + MUD + x * LEAN, bank = (o) => `M0 ${g(-3000) - 20 + o}L2940 ${g(-60) + o}Q3300 ${930 + o} 3700 ${935 + o}L13800 ${945 + o}Q14500 ${1010 + o} 15300 ${g(12300) - 60 + o}L18000 ${g(15000) - 60 + o}V7000H0Z`;
     m.className = 'pl'; m.style.zIndex = 149; m.innerHTML = `<svg width="18000" height="7000" style="display:block"><path d="${bank(0)}" fill="#2b2a42"/><path d="${bank(36)}" fill="#171730"/></svg>`; world.append(m);
     slabs.push({ el: m, x: -3000, w: 18000, y: -800, tf: '', all: true });
     const flats = plane('linear-gradient(#2a2350,#3c3560 45%,#4a4468)', 4300, 1000); flats.style.zIndex = 150; slabs.push({ el: flats, x: -3500, w: 4300, y: MUD - 3500 * LEAN - 10, tf: `translateZ(-900px) ${PLUMB} ${FLAT}`, all: true });
-    if (!run) seenTo = 1e9; else if (met?.kind === 'door') stuck(stop);
+    if (!run) seenTo = 1e9; else { if (met?.kind === 'door') stuck(stop); if (!home) worth(stop); halts.sort((a, b) => a.at - b.at); }
   }
 
   /** Today's stuck door: shut between the last two rooms they come to, until they have seen to it. */
@@ -99,9 +106,14 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
       if (stairs[c] || stairs[c - 1] || !u || !next || u === next || deckAt(c * W + 1) !== s) continue;
       const el = plane('shutdoor', D, H), blown = met.id === 'blow'; u.p.push({ el, tf: at(c * W - u.x - 3, -H, -D, SIDE) }); shut = { el, x: c * W };
       if (met.wet && !blown) rise = Math.max(-1, rise - 1); // it gains on them while they work at it
-      halt = { at: c * W - 200, s: blown ? 1.1 : 2.2, pose: blown ? null : { armN: 84, armNe: 8, armF: 80, armFe: 12, rr: 22, legN: 40, legNk: 40, legF: -42, legFk: 8, gx: 20 }, word: blown ? 'Blown open' : 'Forced open', colour: blown ? '#ff9a7a' : '#ffcf6a', go: () => { open(); if (blown) flash(); } };
+      halts.push({ at: c * W - 200, s: blown ? 1.1 : 2.2, pose: blown ? null : { armN: 84, armNe: 8, armF: 80, armFe: 12, rr: 22, legN: 40, legNk: 40, legF: -42, legFk: 8, gx: 20 }, word: blown ? 'Blown open' : 'Forced open', colour: blown ? '#ff9a7a' : '#ffcf6a', go() { this.done = true; open(); if (blown) flash(); } });
       return;
     }
+  }
+  /** A special room found today: they stop in it for a moment, and its name comes up. */
+  function worth({ day, from, to }) {
+    const id = Object.keys(S.special).find((k) => found[S.special[k]] === `${e.id}|${day}`);
+    if (id) halts.push({ at: clamp(parseInt(S.special[id], 10) * W + 220, from + 20, to - 10), s: 1.2, pose: { armN: 128, armNe: 18, rr: -3, head: -14 }, word: SPECIAL_ROOMS[id].name, colour: '#ffcf6a', go() { this.done = true; } });
   }
   function open() { if (shut) shut.el.style.visibility = 'hidden'; shut = null; rise = riseOf(e); }
 
@@ -111,7 +123,7 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
     .map(([css, h, z]) => { const el = plane(css, 1000, h); el.style.zIndex = z; return el; });
   const wl = (x) => (level ?? waterAt(tide, stops.at(-1).to, rise)) + x * LEAN;
   const boat = plane('boat', 580, 180), sling = plane('sling', 420, 1100), raft = plane('deck', 420, 170); boat.style.zIndex = 200500; sling.style.zIndex = 148998; raft.style.zIndex = 148999; boat.hidden = tide !== 'high';
-  const lifted = () => (home && along >= CRANE - 1 ? Math.max(0, off - 0.7) ** 1.6 * 95 : 0);
+  const lifted = () => (home && bow == null && along >= CRANE - 1 ? Math.max(0, off - 0.7) ** 1.6 * 95 : 0);
   const afloat = (x) => tide === 'high' && x < -30;
   /** How high the ground is along the way: the boat, the ship, or the crane's platform. */
   const ground = (x) => (afloat(x) ? wl(x) - 26 : heightAt(way.points, x) - lifted());
@@ -170,7 +182,7 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
     if (travel >= stops.at(-1).to - 1) seenTo = 1e9;
     for (const u of Object.values(cells)) { const to = u.seen && (u.k === 1 || u.x < seenTo) ? 1 : 0; if (u.k !== to) u.k = still ? to : Math.min(1, u.k + dt * 2.6); }
     const aim = waterAt(tide, travel, rise); level = level == null || still ? aim : level + (aim - level) * (1 - Math.exp(-dt * 1.6));
-    if (home && !still && travel >= CRANE - 1) off = Math.min(UP_S, off + dt);
+    if (home && bow == null && !still && travel >= CRANE - 1) off = Math.min(UP_S, off + dt);
   }
   const deckAt = (x) => Math.round(-heightAt(way.points, x) / ST);
   /** Where they are: the room by its name, else what part of the ship it is. */
@@ -178,21 +190,22 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
     if (x < 0) return tide === 'high' ? SHIP_PLACES.boat : SHIP_PLACES.mud;
     if (home && off > 2) return SHIP_PLACES.off;
     const c = Math.floor(x / W);
-    if (stairs[c]) return SHIP_PLACES.stairs;
+    if (onStairs(c)) return SHIP_PLACES.stairs;
     const u = cells[S.cell(c, deckAt(x))];
     return u ? u.room?.name ?? SHIP_PLACES.stairs : c < 1 ? SHIP_PLACES.hull : SHIP_PLACES.deck;
   }
-  const roomAt = (c) => c >= 0 && !stairs[c] && cells[S.cell(c, deckAt(c * W + 220))];
+  const roomAt = (c) => c >= 0 && !onStairs(c) && cells[S.cell(c, deckAt(c * W + 220))];
   /** Whoever speaks up: one room a day, and no line twice until all of them have been said on this journey. */
   const now = show ? stops[Math.min(show.day, stops.length - 1)] : stops.at(-1);
   const met = home || show ? null : e.met?.[today], paid = !show && e.fights.find((f) => f.day === today && f.past === 'pay'); // what today met (core/shipPeople.js)
   let talker; // once the rooms are there
   const speaks = () => { const bays = []; for (let c = Math.max(0, Math.floor(now.from / W)); c <= Math.floor(now.to / W); c++) if (roomAt(c)?.room?.who.length) bays.push(roomAt(c).id); return bays[Math.floor(roll('says', e.id, now.day) * bays.length)]; };
   const line = SHIP_TALK.map((t, i) => [roll('what', e.id, i), t]).sort((a, b) => a[0] - b[0])[Math.max(0, now.day - 1) % SHIP_TALK.length][1];
+  const says = bow == null ? line : BOW_TALK[bow];
   function near({ x }) {
     const c = Math.floor(x / W), u = roomAt(c);
     if (!u?.room?.who.length) return null;
-    return { id: u.id, line: () => (u.id === (talker ??= speaks()) ? { x: u.x + u.room.who[0][0], y: -u.s * ST - 232, z: -D + 50, t: line } : null) };
+    return { id: u.id, line: () => (u.id === (talker ??= speaks()) ? { x: u.x + u.room.who[0][0], y: -u.s * ST - 232, z: -D + 50, t: says } : null) };
   }
   /** Rings and splashes round whoever is standing in the water. */
   function fx(seenAt, bodies, { K, P }, t) {
@@ -206,8 +219,8 @@ function ship({ e, show, home, today, still, world, plane: paint, flash }) {
     return s;
   }
   return {
-    get halt() { return halt; }, arrive: open, thanks: met?.kind === 'favour' && met.id === 'help' ? FAVOURS.thanks[met.wet ? 'wet' : 'dry'] : null, by: paid ? { kinds: paid.waves[0].slice(0, 3), line: SHIP_LINES.letBy } : null,
-    stops, feels: 'stranger', sky: 'lt-sky', lean: TILT, load, build, draw, step, ground, where, near, fx, high: (p) => ground(p.x), spot: (x) => ({ x, face: 1 }), edge: END * W + 60, talkS: 4,
+    get halt() { return halts.find((h) => !h.done); }, arrive: open, thanks: met?.kind === 'favour' && met.id === 'help' ? FAVOURS.thanks[met.wet ? 'wet' : 'dry'] : null, by: paid ? { kinds: paid.waves[0].slice(0, 3), line: SHIP_LINES.letBy } : null,
+    stops, goodbye: bow != null, feels: 'stranger', sky: 'lt-sky', lean: TILT, load, build, draw, step, ground, where, near, fx, high: (p) => ground(p.x), spot: (x) => ({ x, face: 1 }), edge: END * W + 60, talkS: 4,
     eye: (p) => ground(p.x) + Math.max(0, lifted() - 260), slow: (x) => 1 - Math.min(0.4, depth(x) / 260), carried: afloat, dry: (x) => depth(x) < 4 && !lifted(),
     far: (w, h, cx) => ({ K: h / 2300, ex: clamp(cx, 700, 11600), ey: -2.25 * ST, P: 3420, a: 0.6 }), // from the mud to the funnels, and as much of its length as fits
   };
