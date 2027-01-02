@@ -7,7 +7,7 @@ import { MOODS } from '../src/ui/sitemood.js';
 
 const out = process.argv[2] ?? 'places-preview';
 const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
-const districts = { lockup: 'docks', parlour: 'nightMarket', stairwell: 'oldTown', alley: 'oldTown', shop: 'nightMarket', warehouse: 'docks' };
+const districts = { lockup: 'docks', parlour: 'nightMarket', stairwell: 'oldTown', alley: 'oldTown', shop: 'nightMarket', warehouse: 'docks', canteen: 'docks', freightOffice: 'docks', receivingBay: 'docks', lighter: 'docks' };
 const sections = Object.entries(districts).map(([kind, district]) => {
   const examples = ['job-2', 'job-18', 'job-47'].map((id) => {
     const site = placeSite(kind, `${id}:${kind}`, district);

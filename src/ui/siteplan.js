@@ -135,6 +135,7 @@ export const labelBox = (l) => [l.x, l.y - 6.5, labelWidth(l.text), 8.5];
  * a label half or more in it slides fully in, and a label in it stays in it as it steps aside; null for the whole map.
  * home (a tilted floor, 2026-12-22): a label with any part in view slides fully in, so none is left cut, and it steps up or down off
  * someone before it steps along, so a room's name stays in its room.
+ * A label with its own `minX` never goes left of it (a room on a boat, data/places.js: its name stays off the water).
  * low: the highest a label may sit (a tilted street's roofs rise past the site's top edge, 2026-12-22).
  */
 export function placeLabels(labels, marks, H = 240, view = null, home = false, low = 8) {
@@ -143,7 +144,7 @@ export function placeLabels(labels, marks, H = 240, view = null, home = false, l
     return dx * dx + dy * dy < (r + 1.5) ** 2;
   };
   const over = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-  const clampX = (x, text) => Math.max(3, Math.min(W - 3 - labelWidth(text), x));
+  const clampX = (x, { text, minX = 3 }) => Math.max(minX, Math.min(W - 3 - labelWidth(text), x));
   const clampY = (y) => Math.max(low, Math.min(H - 2, y));
   const placed = [];
   const inView = (b) => !view || (b[0] >= view[0] && b[1] >= view[1] && b[0] + b[2] <= view[0] + view[2] && b[1] + b[3] <= view[1] + view[3]);
@@ -168,12 +169,12 @@ export function placeLabels(labels, marks, H = 240, view = null, home = false, l
       : [[0, 0], [side, 0], [0, 10], [-side, 0], [side, 10], [0, 18], [-side, 10], [0, -10], [side, -10], [-side, -10], [0, -18]];
     let best = null;
     for (const [dx, dy] of tries) {
-      const c = { ...l, x: clampX(l.x + dx, l.text), y: clampY(l.y + dy) };
+      const c = { ...l, x: clampX(l.x + dx, l), y: clampY(l.y + dy) };
       const b = labelBox(c);
       if (marks.some((m) => hits(b, m)) || placed.some((p) => over(b, p)) || (keep && !inView(b))) continue;
       best = c; break;
     }
-    best ??= { ...l, x: clampX(l.x, l.text), y: clampY(l.y) };
+    best ??= { ...l, x: clampX(l.x, l), y: clampY(l.y) };
     placed.push(labelBox(best));
     return best;
   });

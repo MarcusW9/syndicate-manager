@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeSite } from '../src/data/places.js';
 import { KIDNAP } from '../src/data/missions/kidnap.js';
+import { SALT_IN_THE_SEALS } from '../src/data/missions/saltintheseals.js';
+import { SIGNED_FOR_THE_SHIFT } from '../src/data/missions/signedfortheshift.js';
 import { pickSite } from '../src/data/sites.js';
 import { fightSpots, spotsForRun } from '../src/core/fightspots.js';
 import { stageNeed, stageSpots } from '../src/core/fightmap.js';
@@ -16,7 +18,7 @@ import { gridSite } from '../src/ui/route.js';
 import { MOODS } from '../src/ui/sitemood.js';
 
 const KINDS = {
-  lockup: 'docks', parlour: 'nightMarket', stairwell: 'oldTown', alley: 'oldTown', shop: 'nightMarket', warehouse: 'docks',
+  lockup: 'docks', parlour: 'nightMarket', stairwell: 'oldTown', alley: 'oldTown', shop: 'nightMarket', warehouse: 'docks', canteen: 'docks', freightOffice: 'docks', receivingBay: 'docks', lighter: 'docks',
 };
 const onMap = ([x, y]) => x >= 0 && x <= 360 && y >= 0 && y <= 240;
 const inRect = ([x, y], q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h;
@@ -113,6 +115,25 @@ test('Kidnap Rescue opts into five places; the watch and both fight engines use 
     const am = { jobId: 'job-17', templateId: KIDNAP.id, maps: { at: stop } };
     const district = KIDNAP.maps.stops[stop]?.district ?? KIDNAP.district;
     assert.deepEqual(runSite(am, KIDNAP), pickSite(district, key, KIDNAP.id));
+  }
+});
+
+test('Salt in the Seals and Signed for the Shift play their stops in their own rooms', () => {
+  for (const [job, kinds] of [
+    [SALT_IN_THE_SEALS, { lighter: 'lighter', warehouse: 'receivingBay' }],
+    [SIGNED_FOR_THE_SHIFT, { workers: 'canteen', steward: 'freightOffice' }],
+  ]) {
+    assert.deepEqual(validateMaps(job), []);
+    assert.deepEqual(Object.keys(job.maps.stops), Object.keys(kinds), 'every stop has a room');
+    for (const [stop, kind] of Object.entries(kinds)) {
+      const am = { jobId: 'job-17', templateId: job.id, maps: { at: stop } };
+      const site = placeSite(kind, `job-17:${stop}`, job.maps.stops[stop].district);
+      assert.deepEqual(runSite(am, job), site);
+      assert.equal(typeof stopOf(job, stop, am).place, 'string', 'the travel card still says where in words');
+      assert.ok(renderWatch({ esc: String }, { activeMission: am }).includes(`aria-label="${site.aria.replaceAll("'", '&#39;')}"`));
+      assert.deepEqual(spotsForRun(am, job, 'target', 3).anchors, fightSpots(site, 'target').anchors);
+    }
+    assert.deepEqual(runSite({ jobId: 'job-17', templateId: job.id, maps: { at: 'finale' } }, job), pickSite(job.district, 'job-17', job.id));
   }
 });
 
