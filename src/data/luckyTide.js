@@ -51,6 +51,6 @@ export const SHIP_TALK = [
 /** The one message that says the ship is there, the day after the Silt's own story is done (core/luckyTide.js shipAsks). */
 export const SHIP_MAIL = {
   subject: 'The people on the Lucky Tide need your help',
-  body: '“Hundreds of us live on the Lucky Tide, an old ferry stuck in the Silt’s mud. Wreckers have taken over the open deck and want to cut the ship up for scrap while we’re still living in it. The pump people say your runners helped them, so please send some to drive the wreckers off.” You can now choose the Lucky Tide when you plan a journey.',
+  body: '“Hundreds of us live on the Lucky Tide, an old ferry stuck in the Silt’s mud. Wreckers have taken over the open deck and want to cut the ship up for scrap. The pump people say your runners helped them, so please send some to drive the wreckers off.” You can now choose the Lucky Tide when you plan a journey.',
   button: 'Plan a journey there',
 };
