@@ -12,7 +12,7 @@ export default {
       'Someone at a noisy food counter said the crew should recruit {lead}. Half the details were lost in the din, so the crew went to {place} to find out more.',
       'The crew put the word out that they wanted to recruit {lead}. {contact}, {contactWhat}, sent a note with some advice: \'Ask properly. Don\'t just turn up.\'',
       'The crew followed word of {lead} to {place}. Somebody there had offered to make an introduction.',
-      'An enquiry about {lead} reached {contact}, {contactWhat}. {who} brought a number to pass on and didn\'t expect an address in return.',
+      '{who} wanted to recruit {lead} and gave the crew\'s number to {contact}, {contactWhat}, who agreed to pass it on.',
     ],
     social: [
       '{who} stayed behind to clear the empty bowls with {contact}, {contactWhat}. With nobody else listening, {who} asked how the crew could recruit {lead}.',
