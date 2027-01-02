@@ -37,8 +37,12 @@ for (; seed < 80 && !made; seed++) made = saves(seed);
 if (!made) throw new Error(`no seed fits: ${JSON.stringify(whys)}`);
 console.log('seed', seed - 1, Object.entries(made).map(([k, s]) => `${k}: day ${s.day}`).join(', '));
 fs.mkdirSync(`${here}public`, { recursive: true }); fs.writeFileSync(`${here}public/saves.json`, JSON.stringify(made));
-const swap = (code, a, b) => { if (code.split(a).length !== 2) throw new Error(`not once in dispatch.js: ${a}`); return code.replace(a, () => b); };
+const swap = (code, a, b) => { if (code.split(a).length !== 2) throw new Error(`not once: ${a}`); return code.replace(a, () => b); };
 const window_ = { name: 'window-on-today', enforce: 'pre', transform(code, id) {
+  if (/src\/ui\/(cutaway|streetStage)\.js$/.test(id)) { // the scene's frames go by saver.js
+    code = code.replaceAll('requestAnimationFrame(', 'window.mockFrame(box, ');
+    return code.replace('still = calm(),', 'still = calm() || window.mockStill(),');
+  }
   if (!id.endsWith('src/ui/dispatch.js')) return null;
   code = swap(code, '<div class="dispatch__grid ${news', '${window.mockTop()}\n      <div class="dispatch__grid ${news');
 code = swap(code, '${needsPanel(answers, reports, notes, list, line, opener, mood)}', '${mockNeeds}');

@@ -11,15 +11,23 @@
 .wt__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
 .wt__who { display: flex; align-items: center; gap: 10px; min-width: 0; } .wt__faces { display: flex; flex: none; } .wt__faces { gap: 4px; }
 .wt__foot p { margin: 0; min-width: 0; } .wt__foot p b, .wt__foot p span { display: block; } .wt__foot p b { font: 700 1.0625rem/1.15 var(--display, Rajdhani, sans-serif); } .wt__foot p span { font-size: 0.875rem; color: var(--muted); }
-.wt__foot .btn { flex: none; } .wt__grew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 10px 12px 12px; border-top: 1px solid #2a2830; }
+.wt__foot .btn { flex: none; } .wt__grew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 10px 12px 12px; }
+.wt .wt__near { margin: 0; padding: 10px 12px 0; border-top: 1px solid #2a2830; font: 400 0.875rem/1.3 var(--body, inherit); letter-spacing: 0; text-transform: none; color: var(--text); }
+.wt__near::before, .wt__near::after { display: none !important; }
 .wt__grew b, .wt__grew span { display: block; overflow-wrap: anywhere; } .wt__grew b { font: 700 1rem/1.1 var(--display, Rajdhani, sans-serif); } .wt__grew span { font-size: 0.8125rem; color: var(--muted); }
 .wt__grew i { display: block; height: 6px; margin-top: 6px; background: #2c3038; } .wt__grew u { display: block; height: 100%; background: var(--accent-2); }
 .wt.is-empty .wt__foot { display: grid; } .wt.is-empty h1 { margin: 0 0 4px; } .wt.is-empty .btn { justify-self: start; }
 .wt__bar { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; margin: 0; padding: 0 14px; border: 1px solid var(--dsp-red); background: #2b1719; color: #fff; font: 700 1.0625rem/1 var(--display, Rajdhani, sans-serif); cursor: pointer; }
 .wt__bar span { color: var(--muted); }
+@media (max-width: 380px) { .wt__faces { display: none; } } .wt__faces[hidden] { display: none; }
+.wt__tabs button { padding: 0 11px; }
+/* the feed's timer line, drawn without laying the page out again at every frame */
+.dfeed__timer { width: 100%; transform: scaleX(0); transform-origin: 0 50%; } .dfeed__timer.is-run { animation-name: wt-timer; } @keyframes wt-timer { to { transform: scaleX(1); } }
 /* B: the runners are the screen */
 [data-wt="b"] .wt__stage :is(.jny__stage, .nz) { height: clamp(300px, calc(100svh - 460px), 560px); } [data-wt="b"] .wt__still { height: clamp(260px, calc(100svh - 440px), 480px); }
 [data-wt="b"] .wt { margin: 0 -12px; border-inline: 0; }
 @media (min-width: 900px) { .wt__stage :is(.jny__stage, .nz) { height: 340px; } [data-wt="b"] .wt { margin: 0; } }
 @media (min-width: 640px) and (max-height: 520px) { .wt__stage :is(.jny__stage, .nz), [data-wt="b"] .wt__stage :is(.jny__stage, .nz) { height: 180px; } }
+.wt__rest { position: absolute; left: 8px; bottom: 8px; z-index: 8; padding: 8px 12px; background: #0a0c0fe6; border-left: 2px solid var(--accent-2); color: #fff; font: 700 1rem/1.1 var(--display, Rajdhani, sans-serif); pointer-events: none; } .wt__rest[hidden] { display: none; }
+.is-resting, .is-resting * { animation-play-state: paused !important; }
 .dispatch.has-open .wt { display: none; }
