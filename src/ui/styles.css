@@ -6561,6 +6561,10 @@ button.rband__h:disabled { cursor: default; }
 .chc.is-picked .chc__row:not(.is-on) { opacity: 0.55; }
 .chc__row.is-off .chc__line { color: var(--dsp-amber); }
 .chc__foot { margin: 4px 0 0; }
+.duelpick { margin: 14px 0 0; } .duelpick__head { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; } .duelpick__head span { color: var(--muted); } .duelpick > p:last-child { margin: 6px 0 0; } /* who goes to a duel between tongs */
+.duelpick__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+.duelpick__one { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 4px; text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); cursor: pointer; } .duelpick__one svg { flex: none; width: 44px; height: 44px; } .duelpick__one span { min-width: 0; overflow: hidden; } .duelpick__one strong, .duelpick__one small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .duelpick__one small { color: var(--muted); text-transform: capitalize; }
+.duelpick__one.is-on { border-color: #3de8d8; background: color-mix(in srgb, #3de8d8 12%, var(--panel)); } .duelpick__one:disabled { opacity: 0.5; cursor: default; }
 .roofknow { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
 .chc__foot + .citydetails { margin-top: 12px; }
 /* With room (the card's own width, not the screen's: the reader can be narrow on a wide screen): the picture on the left, the rows
@@ -6894,6 +6898,9 @@ button.tx-hero__table { cursor: pointer; }
 .rd-line { margin: 0; min-height: 72px; padding: 13px 14px; background: var(--panel); line-height: 1.45; }
 .rd-row { display: flex; gap: 8px; } .rd-row .btn { flex: 1 1 0; min-height: var(--tap); margin: 0; } .rd-ctl { padding: 8px; }
 .rd.is-over .rd-ctl { visibility: hidden; }
+.rd-team { display: flex; gap: 6px; } .rd-team.is-theirs { justify-content: flex-end; } /* three against three: a small portrait each, over its own bar */
+.rd-chip { width: 50px; } .rd-chip .rd-face { display: block; width: 50px; height: 50px; } .rd-chip .rd-bar { height: 9px; } .rd-nick { display: block; margin-top: 3px; text-align: left; font: 700 0.88rem/1 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.rd-chip.is-low .rd-bar i { background: #f2d541; } .rd-chip.is-out .rd-face { filter: grayscale(1) brightness(0.5); } .rd-chip.is-out .rd-nick { color: var(--muted); text-decoration: line-through; } .rd.is-team .rd-shout { top: 96px; } .rd.is-team .rd-end { top: 104px; }
 @media (max-height: 520px) { .rd-shout { top: 52px; font-size: 30px; } /* a phone on its side: the picture takes the screen, the words and buttons stand on its foot */
   .rd-stage { flex: 1 1 auto; } .rd-line { position: absolute; z-index: 6; left: env(safe-area-inset-left); bottom: env(safe-area-inset-bottom); right: 330px; min-height: 0; padding: 18px 14px; background: linear-gradient(#05060a00, #05060ad9); text-shadow: 0 1px 3px #000; }
   .rd-ctl { position: absolute; z-index: 6; right: env(safe-area-inset-right); bottom: env(safe-area-inset-bottom); width: 322px; } .rd-end { top: 62px; padding: 8px 14px 10px; } .rd-end h2 { font-size: 1.35rem; } .rd-end p { margin: 2px 0 6px; } .rd-end table { margin-bottom: 6px; font-size: 1.05rem; } .rd-end tr { display: inline-block; margin: 0 12px; } .rd-end th { padding: 0 8px; }
@@ -6936,6 +6943,7 @@ button.tx-hero__table { cursor: pointer; }
 .nz__talk::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top-color: var(--muted); }
 .nz__talk.is-side { border-color: var(--accent-2); } .nz__talk.is-side::after { border-top-color: var(--accent-2); }
 .nz__talk.is-against { border-color: var(--danger); } .nz__talk.is-against::after { border-top-color: var(--danger); }
+.nz.is-bang::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #ffe2b0; opacity: 0; pointer-events: none; animation: nz-bang 0.45s ease-out; } @keyframes nz-bang { from { opacity: 0.85; } to { opacity: 0; } }
 .nz__talk.is-got { border-color: var(--accent-2); color: #fff; font-weight: 600; box-shadow: 0 0 0 1px var(--accent-2); } .nz__talk.is-got::after { border-top-color: var(--accent-2); }
 .nz__talk.is-hurt { border-color: var(--danger); } .nz__talk.is-hurt::after { border-top-color: var(--danger); }
 .ninesview { margin: 8px 0 12px; }

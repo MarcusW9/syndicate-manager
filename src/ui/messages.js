@@ -6,6 +6,7 @@ import { edgeOf, expeditionById, feelsAt, fightRead, nextFight } from '../core/e
 import { inMaze } from '../core/ninesMaze.js';
 import { aboard } from '../core/luckyTide.js';
 import { SHIP_MAIL } from '../data/luckyTide.js';
+import { GOALS } from '../data/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
 import { raidChoices, raidPrice, canBuyOff, isGangRaid, raidWho } from '../core/raids.js';
@@ -27,6 +28,7 @@ import { choiceCard, splitLabel, faceArt } from './choicecard.js';
 import { peopleOf, readyFor, roofChance, roofRead, oddsInTen, duelFor, GO } from '../core/feuds.js';
 import { weaponItemOf } from '../core/battle.js';
 import { playRoofDuel } from './roofduel.js';
+import { listed, offText, readyOnes, teamChance, teamDuelFor, teamRead, theirsOf, tongOf } from '../core/tongduel.js';
 import { FEUD, FEUD_TEXT, fill as feudFill } from '../data/feuds.js';
 import { dossierOf, findCard, tongLink } from '../core/dossier.js';
 import { needsAnswer } from './nav.js';
@@ -122,6 +124,7 @@ export function renderMessage(m) {
       ${m.kind === 'journey-fight' && expeditionById(state, m.payload?.expeditionId) ? keyBtn('See them on the road', `data-action="journey-open" data-id="${esc(m.payload.expeditionId)}"`) : ''}
       ${m.kind === 'poach' ? renderPoach(m) : ''}
       ${m.kind === 'rooftop' ? renderRooftop(m) : ''}
+      ${m.kind === 'tong-duel' ? renderTongDuel(m) : ''}
       ${m.kind === 'hall-offer' ? renderHallOffer(m) : ''}
       ${m.kind === 'callin' && !m.resolved ? renderCallIn(m) : ''}
       ${m.kind === 'raid' ? renderRaidCall(m) : ''}
@@ -522,7 +525,9 @@ function renderPoach(m) {
 
 /** Watch it (ui/roofduel.js): right after the answer, or again from the message. Everything about it is already settled and saved. */
 export function watchDuel(id) {
-  const m = state.inbox.find((x) => x.id === id), d = duelFor(state, m); if (!d) return;
+  const m = state.inbox.find((x) => x.id === id), six = teamDuelFor(state, m), result = { won: m?.payload?.duel?.won, text: m?.payload?.outcome };
+  if (six) { playRoofDuel({ duel: six.duel, ops: six.ops, names: six.names, items: [...six.mine.map(weaponItemOf), null, null, null], crowd: six.crowd, result }).catch((e) => console.error(e)); return; }
+  const d = duelFor(state, m); if (!d) return;
   playRoofDuel({ duel: d.duel, ops: [d.op, d.rival], names: [d.op.handle, d.card.name], items: [weaponItemOf(d.op), null], crowd: [d.ours, d.theirs], result: { won: d.duel.won, text: m.payload.outcome } })
     .catch((e) => console.error(e));
 }
@@ -558,6 +563,32 @@ function renderRooftop(m) {
   ];
   return choiceCard({ key: m.id, art: `${portrait(op, { size: 124 })}${portrait(dossierOf(state, card), { size: 124 })}`, faces: true, cap: `${op.handle} and ${card.name}`, sub: tong?.name ?? '',
     when: `Answer by day ${m.payload.expiresDay}`, rows, foot: feudFill(FEUD_TEXT.foot, vars) }) + roofAbilityNote(op, card);
+}
+
+/** Who goes to a duel between tongs: the player's picks, or our three best fighters until they touch it. Only runners who can go today. */
+const teamPicks = (m, fit) => (V.teamPick?.key === m.id ? V.teamPick.ids : fit.slice(0, FEUD.team.size).map((o) => o.id)).filter((id) => fit.some((o) => o.id === id));
+/** A tap on one of ours: in or out, never more than three. */
+export function pickForDuel(arg) {
+  const [key, opId] = arg.split('|'), m = state.inbox.find((x) => x.id === key); if (!m) return;
+  const ids = teamPicks(m, readyOnes(state)); V.teamPick = { key, ids: ids.includes(opId) ? ids.filter((x) => x !== opId) : ids.length < FEUD.team.size ? [...ids, opId] : ids };
+}
+/** Another tong asks for three against three (core/tongduel.js): their three, which of ours go, the odds each way, and what we know of all six. */
+function renderTongDuel(m) {
+  const X = FEUD_TEXT.team, R = FEUD_TEXT.roof, size = FEUD.team.size;
+  if (m.resolved) return `${m.payload.outcome ? `<p><strong>${crewLinks(m.payload.outcome)}</strong></p>` : ''}${teamDuelFor(state, m) ? `<p><button class="btn" data-action="duel-watch" data-id="${esc(m.id)}">${esc(FEUD_TEXT.watch.again)}</button></p>` : ''}`;
+  const cards = theirsOf(state, m); if (!cards) return `<p><strong>${esc(offText(state, m))}</strong></p>`;
+  const fit = readyOnes(state), ids = teamPicks(m, fit), ops = ids.map((id) => fit.find((o) => o.id === id)), set = ops.length === size;
+  const vars = { tong: tongOf(state, m).name, day: m.payload.expiresDay, dinner: money(FEUD.team.dinner) };
+  const why = fit.length < size ? X.few : X.pickFirst, go = (id) => `data-action="decide" data-id="${esc(m.id)}" data-option="${esc(id)}"`;
+  const rows = [...FEUD.team.calls.map((id) => ({ id, title: X[id], cost: set ? feudFill(FEUD_TEXT.odds, { n: oddsInTen(teamChance(state, m, ops, id)) }) : '', tone: '', line: X[`${id}Line`], go: go(`${id}@${ids.join(',')}`), disabled: !set, reason: why })),
+    { id: 'no', title: X.no, cost: X.noCost, tone: 'in', line: feudFill(X.noLine, vars), go: go('no') }];
+  const who = `<div class="duelpick"><p class="duelpick__head"><strong>${esc(X.pick)}</strong><span>${esc(feudFill(X.picked, { n: ops.length }))}</span></p><div class="duelpick__list">${fit.map((o) => { const on = ids.includes(o.id);
+    return `<button class="duelpick__one ${on ? 'is-on' : ''}" data-action="duel-pick" data-id="${esc(m.id)}|${esc(o.id)}" aria-pressed="${on}" ${!on && set ? 'disabled' : ''}>${portrait(o, { size: 44 })}<span><strong>${esc(o.handle)}</strong><small>${esc(o.role)}</small></span></button>`; }).join('')}</div>${set && fit.length > size ? `<p class="muted small">${esc(X.full)}</p>` : ''}</div>`;
+  const { ours, theirs } = teamRead(state, m, ops), row = (id, name) => `<li><strong>${esc(name)} · ${esc(pieceById(id).name)}</strong>${id === 'iceRounds' ? '' : `<br><span class="small">${esc(feudFill(R.rules[id], { name }))}</span>`}</li>`; // Ice Rounds' rule differs with six, and its line waits for the owner (HANDOFF.md 4c)
+  const dark = theirs.filter((t) => !t.known).map((t) => t.name), known = [...ours.flatMap((o) => o.ids.map((id) => row(id, o.name))), ...theirs.filter((t) => t.id).map((t) => row(t.id, t.name)), ...(dark.length ? [`<li class="small muted">${esc(feudFill(X.unknown, { names: listed(dark) }))}</li>`] : [])];
+  return who + choiceCard({ key: m.id, art: cards.map((c) => portrait(dossierOf(state, c), { size: 104 })).join(''), faces: true, cap: vars.tong, sub: listed(cards.map((c) => c.name)), when: `Answer by day ${vars.day}`, rows, foot: feudFill(X.foot, vars) })
+    + `<details class="citydetails"><summary>${esc(X.rules)}</summary><ul class="roofknow">${X.rulesList.map((t) => `<li class="small">${esc(t)}</li>`).join('')}</ul></details>`
+    + (known.length ? `<details class="citydetails" ${known.length <= 3 ? 'open' : ''}><summary>${esc(R.title)}</summary><ul class="roofknow">${known.join('')}</ul></details>` : '');
 }
 
 /** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */
@@ -651,8 +682,8 @@ function renderExpeditionCall(m) {
   const how = [hurt.length ? `${andList(hurt.map((o) => o.handle))} ${hurt.length > 1 ? 'are' : 'is'} lightly hurt.` : '', out.length ? `${andList(out.map((o) => o.handle))} ${out.length > 1 ? 'are' : 'is'} too badly hurt to fight.` : ''].filter(Boolean).join(' ');
   return choiceCard({ key: m.id, art: faceArt(ours), faces: true, cap: andList(ours.map((o) => o.handle)), sub: `${ours.length}${feelsAt(state, e, fight) === 'side' ? ' of yours and 2 neighbours' : ''} against ${m.payload.enemies} · ${riskWord(risk)} risk`,
     when: 'Until you carry on',
-    rows: fightRows(m, { title: 'Come home', line: carry ? `They keep the ${carry} they are carrying.` : 'They are not carrying anything yet.', cost: 'You do without what they went for', label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) || aboard(e) ? 'They fight on steady orders, and you see it from the side.' : undefined),
-    foot: `${how ? `${how} ` : ''}What they came for is behind this fight.${carry ? ` If they are driven off, they go home without it and lose up to half of the ${carry} they are carrying.` : ' If they are driven off, they go home without it.'}` });
+    rows: fightRows(m, { title: 'Come home', line: carry ? `They bring you the ${carry} they have picked up so far.` : 'They have not picked up anything to bring you yet.', cost: GOALS[e.goal].without, label: 'Bring them home' }, { title: 'Go in and watch', line: 'You see it on the map, and can change orders or pull back.' }, inMaze(e) || aboard(e) ? 'They fight without you, so you can watch but not step in.' : undefined),
+    foot: `${how ? `${how} ` : ''}You only get the journey's reward if they win this fight.${carry ? ` If they are driven off, they also lose up to half of the ${carry} they are carrying.` : ''}` });
 }
 
 function renderRetirement(m) {

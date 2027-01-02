@@ -7,6 +7,8 @@
 // ui/luckyTidePics.js brings the pictures in the first time.
 
 import { SHIP_PLACES, SHIP_ROOMS, SHIP_TALK } from '../data/luckyTide.js';
+import { FAVOURS, SHIP_LINES } from '../data/shipPeople.js';
+import { riseOf } from '../core/shipPeople.js';
 import { COLS, END, LEAN, MUD, SUPER, foundOf, heightAt, inShip, shipOf, waterAt, wayOf } from '../core/luckyTide.js';
 import { hashRng } from '../core/rng.js';
 import { BAY as W, H, ST, SLOPE, LONG, FLAT, SIDE, at, playCutaway } from './cutaway.js';
@@ -23,11 +25,11 @@ const load = () => (pics ??= import('./luckyTidePics.js').catch(() => { pics = n
 /** A journey aboard: ui/cutaway.js's scene in the ship. */
 export const playShip = (e, opts) => playCutaway(e, opts, ship);
 
-function ship({ e, show, home, today, still, world, plane: paint }) {
+function ship({ e, show, home, today, still, world, plane: paint, flash }) {
   const { seed } = state, found = foundOf(state), S = shipOf(seed), way = wayOf(seed, e, home ? e.days : Math.min(today, e.fights.at(-1).day), found, { out: home });
   const { stairs, stops, tide } = way, roll = (...k) => hashRng('tide-look', seed, ...k)();
   const units = [], slabs = [], cells = {}, plane = (pic, w, h) => paint(pic[0] === '#' || pic.includes('(') ? pic : pic.startsWith('who') ? `nz-${pic}` : `lt-${pic}`, w, h);
-  let level = null, off = 0, clock = 0, along = 0, seenTo = -1e9; // the water, how long the crane has been lifting, how far the ship has been seen
+  let level = null, off = 0, clock = 0, along = 0, seenTo = -1e9, rise = riseOf(e), halt = null, shut = null; // the water, how long the crane has been lifting, how far the ship has been seen, how the water stands, and a stuck door they stop at
 
   // ---- the ship
   const flight = (c, s) => stairs[c]?.lo === s; // stairs in use from this deck to the next: no floor over it
@@ -87,14 +89,27 @@ function ship({ e, show, home, today, still, world, plane: paint }) {
     m.className = 'pl'; m.style.zIndex = 149; m.innerHTML = `<svg width="18000" height="7000" style="display:block"><path d="${bank(0)}" fill="#2b2a42"/><path d="${bank(36)}" fill="#171730"/></svg>`; world.append(m);
     slabs.push({ el: m, x: -3000, w: 18000, y: -800, tf: '', all: true });
     const flats = plane('linear-gradient(#2a2350,#3c3560 45%,#4a4468)', 4300, 1000); flats.style.zIndex = 150; slabs.push({ el: flats, x: -3500, w: 4300, y: MUD - 3500 * LEAN - 10, tf: `translateZ(-900px) ${PLUMB} ${FLAT}`, all: true });
-    if (!run) seenTo = 1e9;
+    if (!run) seenTo = 1e9; else if (met?.kind === 'door') stuck(stop);
   }
+
+  /** Today's stuck door: shut between the last two rooms they come to, until they have seen to it. */
+  function stuck({ from, to }) {
+    for (let c = Math.floor(to / W); c * W - 200 > from; c--) {
+      const s = deckAt(c * W - 1), u = cells[S.cell(c - 1, s)], next = cells[S.cell(c, s)];
+      if (stairs[c] || stairs[c - 1] || !u || !next || u === next || deckAt(c * W + 1) !== s) continue;
+      const el = plane('shutdoor', D, H), blown = met.id === 'blow'; u.p.push({ el, tf: at(c * W - u.x - 3, -H, -D, SIDE) }); shut = { el, x: c * W };
+      if (met.wet && !blown) rise = Math.max(-1, rise - 1); // it gains on them while they work at it
+      halt = { at: c * W - 200, s: blown ? 1.1 : 2.2, pose: blown ? null : { armN: 84, armNe: 8, armF: 80, armFe: 12, rr: 22, legN: 40, legNk: 40, legF: -42, legFk: 8, gx: 20 }, word: blown ? 'Blown open' : 'Forced open', colour: blown ? '#ff9a7a' : '#ffcf6a', go: () => { open(); if (blown) flash(); } };
+      return;
+    }
+  }
+  function open() { if (shut) shut.el.style.visibility = 'hidden'; shut = null; rise = riseOf(e); }
 
   // ---- the sea: level with the world, so it lies at a slant across a ship that leans
   const NEON = 'linear-gradient(#0000,#101a4a) 0 0/100% 520px no-repeat,linear-gradient(90deg,#0000 2%,#ff3fa466 5%,#0000 8% 15%,#2ff3ff50 17%,#0000 20% 29%,#ff8ad04d 31%,#0000 34% 43%,#ffb52e4d 45%,#0000 47% 56%,#a06bff66 59%,#0000 63% 70%,#2ff3ff55 73%,#0000 77% 85%,#ff3fa45c 88%,#0000 92%) 0 0/100% 519px no-repeat,linear-gradient(#1c4a8880,#141f55c8 170px,#0a0f2eee)';
   const sea = [['linear-gradient(#142a63b0,#2f8fb880)', D - 70, 148000], ['linear-gradient(#3fa0d060,#ff8ad060)', 70, 201000], [NEON, 4200, 201001], ['repeating-linear-gradient(90deg,#9ff6ff80 0 70px,#9ff6ff18 80px 130px,#9ff6ff80 140px 190px,#9ff6ff18 200px 260px)', 4, 201002]]
     .map(([css, h, z]) => { const el = plane(css, 1000, h); el.style.zIndex = z; return el; });
-  const wl = (x) => (level ?? waterAt(tide, stops.at(-1).to)) + x * LEAN;
+  const wl = (x) => (level ?? waterAt(tide, stops.at(-1).to, rise)) + x * LEAN;
   const boat = plane('boat', 580, 180), sling = plane('sling', 420, 1100), raft = plane('deck', 420, 170); boat.style.zIndex = 200500; sling.style.zIndex = 148998; raft.style.zIndex = 148999; boat.hidden = tide !== 'high';
   const lifted = () => (home && along >= CRANE - 1 ? Math.max(0, off - 0.7) ** 1.6 * 95 : 0);
   const afloat = (x) => tide === 'high' && x < -30;
@@ -151,10 +166,10 @@ function ship({ e, show, home, today, still, world, plane: paint }) {
   }
   /** A frame: the wall comes off a room as they reach it, the water comes up, and the crane lifts. */
   function step(dt, { travel }) {
-    clock += dt; along = travel; seenTo = Math.max(seenTo, travel + 400);
+    clock += dt; along = travel; seenTo = Math.max(seenTo, Math.min(travel + 400, shut ? shut.x - 1 : Infinity));
     if (travel >= stops.at(-1).to - 1) seenTo = 1e9;
     for (const u of Object.values(cells)) { const to = u.seen && (u.k === 1 || u.x < seenTo) ? 1 : 0; if (u.k !== to) u.k = still ? to : Math.min(1, u.k + dt * 2.6); }
-    const aim = waterAt(tide, travel); level = level == null || still ? aim : level + (aim - level) * (1 - Math.exp(-dt * 1.6));
+    const aim = waterAt(tide, travel, rise); level = level == null || still ? aim : level + (aim - level) * (1 - Math.exp(-dt * 1.6));
     if (home && !still && travel >= CRANE - 1) off = Math.min(UP_S, off + dt);
   }
   const deckAt = (x) => Math.round(-heightAt(way.points, x) / ST);
@@ -170,6 +185,7 @@ function ship({ e, show, home, today, still, world, plane: paint }) {
   const roomAt = (c) => c >= 0 && !stairs[c] && cells[S.cell(c, deckAt(c * W + 220))];
   /** Whoever speaks up: one room a day, and no line twice until all of them have been said on this journey. */
   const now = show ? stops[Math.min(show.day, stops.length - 1)] : stops.at(-1);
+  const met = home || show ? null : e.met?.[today], paid = !show && e.fights.find((f) => f.day === today && f.past === 'pay'); // what today met (core/shipPeople.js)
   let talker; // once the rooms are there
   const speaks = () => { const bays = []; for (let c = Math.max(0, Math.floor(now.from / W)); c <= Math.floor(now.to / W); c++) if (roomAt(c)?.room?.who.length) bays.push(roomAt(c).id); return bays[Math.floor(roll('says', e.id, now.day) * bays.length)]; };
   const line = SHIP_TALK.map((t, i) => [roll('what', e.id, i), t]).sort((a, b) => a[0] - b[0])[Math.max(0, now.day - 1) % SHIP_TALK.length][1];
@@ -190,6 +206,7 @@ function ship({ e, show, home, today, still, world, plane: paint }) {
     return s;
   }
   return {
+    get halt() { return halt; }, arrive: open, thanks: met?.kind === 'favour' && met.id === 'help' ? FAVOURS.thanks[met.wet ? 'wet' : 'dry'] : null, by: paid ? { kinds: paid.waves[0].slice(0, 3), line: SHIP_LINES.letBy } : null,
     stops, feels: 'stranger', sky: 'lt-sky', lean: TILT, load, build, draw, step, ground, where, near, fx, high: (p) => ground(p.x), spot: (x) => ({ x, face: 1 }), edge: END * W + 60, talkS: 4,
     eye: (p) => ground(p.x) + Math.max(0, lifted() - 260), slow: (x) => 1 - Math.min(0.4, depth(x) / 260), carried: afloat, dry: (x) => depth(x) < 4 && !lifted(),
     far: (w, h, cx) => ({ K: h / 2300, ex: clamp(cx, 700, 11600), ey: -2.25 * ST, P: 3420, a: 0.6 }), // from the mud to the funnels, and as much of its length as fits

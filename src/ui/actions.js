@@ -9,6 +9,7 @@ import { contractsOf, takeContract, pullOff, toggleHelp } from '../core/contract
 import { sendExpedition, pullOutExpedition, expeditionById } from '../core/expeditions.js';
 import { chooseTurn } from '../core/ninesMaze.js';
 import { aboard, chooseWay } from '../core/luckyTide.js';
+import { answerShip } from '../core/shipPeople.js';
 import { TIDES } from '../data/luckyTide.js';
 import { answerMeeting } from '../core/ninesMood.js';
 import { lookNow, pickLook } from './lookpreviews.js';
@@ -54,7 +55,7 @@ import { FOUNDING_TABS, dayCueFor, wakeContinue, setState, render } from './app.
 import { wideHall, newBuildView } from './hallscreens.js';
 import { cityName } from './shared.js';
 import { inboxView } from './today.js';
-import { watchDuel } from './messages.js';
+import { pickForDuel, watchDuel } from './messages.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
 import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
@@ -249,6 +250,7 @@ export function onClick(e) {
     }
     case 'journey-report': return setState(journeyHome({ ...state })); // beaten in the Nines, and seen: what came of it
     case 'duel-watch': return watchDuel(id);
+    case 'duel-pick': pickForDuel(id); break; // who goes to a duel between tongs
     case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
@@ -601,7 +603,7 @@ export function onClick(e) {
     // A long job's days on the street (ui/jobroad.js, 2026-12-26), from its row; a stop's day plays it again.
     case 'road-open': remember(action, id); leaveRoad(); goHome('road'); V.plan = null; V.sidePlan = null; V.clientPage = null; V.journey = null; V.road = id; break;
     case 'road-again': seeStopAgain(...id.split('|')); V.scrollDue = 0; break;
-    case 'journey-meet': { const [trip, choice] = id.split('|'); return setState(answerMeeting(state, trip, choice)); } // a gang or a neighbour in the Nines (core/ninesMood.js)
+    case 'journey-meet': { const [trip, choice] = id.split('|'); return setState((aboard(state.expeditions?.active.find((e) => e.id === trip)) ? answerShip : answerMeeting)(state, trip, choice)); } // a gang or a neighbour in the Nines (core/ninesMood.js), or whoever they meet aboard the Lucky Tide (core/shipPeople.js)
     case 'journey-turn': { const [trip, turn] = id.split('|'); return setState((aboard(state.expeditions?.active.find((e) => e.id === trip)) ? chooseWay : chooseTurn)(state, trip, turn)); } // which way at a crossing in the Nines or aboard the ship (core/ninesMaze.js, core/luckyTide.js)
     case 'journey-again': { const [trip, d] = id.split('|'); seeAgain(trip, d); V.scrollDue = 0; break; }
     case 'post-help': { const [msgId, opId] = id.split('|'); return setState(toggleHelp(state, msgId, opId)); }

@@ -1766,6 +1766,16 @@ function migrate(state) {
     if (state.feuds) state.feuds.shown ??= {};
     state.version = 162;
   }
+  if (state.version === 162) {
+    // v163 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
+    // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
+    state.version = 163;
+  }
+  if (state.version === 163) {
+    // v164 (2027-01-02; DESIGN.md "Rooftops, three against three"): `state.feuds.teamAsked`, the day of the last duel between tongs. Nobody has asked for one yet.
+    if (state.feuds) state.feuds.teamAsked ??= 0;
+    state.version = 164;
+  }
   repairCrewsOut(state);
   return state;
 }

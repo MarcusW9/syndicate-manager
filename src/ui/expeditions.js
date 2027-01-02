@@ -42,7 +42,7 @@ export function renderExpeditions() {
 /** Aboard the Lucky Tide: low or high water, and how much of the ship is known. */
 function tidePick(p) {
   const { found, of } = shipSeen(state);
-  return `<p class="muted small">The ship is laid out the same way on every journey, so you can always look inside a room your runners have already seen. ${found ? `Your tong has seen ${found} of the ship’s ${of} rooms so far.` : 'Nobody in your tong has been aboard yet.'}</p>
+  return `<p class="muted small">The ship’s rooms are the same every time, so any room your runners have seen stays visible on later journeys. ${found ? `Your tong has seen ${found} of the ship’s ${of} rooms so far.` : 'Nobody in your tong has been aboard yet.'}</p>
       <h2>The tide</h2>
       <div class="expwhere" role="group" aria-label="The tide">${Object.entries(TIDES).map(([id, t]) => `<button class="seg ${p.tide === id ? 'is-on' : ''}" data-action="exp-tide" data-id="${id}" aria-pressed="${p.tide === id}">${esc(t.name)}</button>`).join('')}</div>
       <p class="muted small">${esc(TIDES[p.tide]?.what ?? 'If you don’t pick a tide, your crew will choose for you.')}</p>`;
@@ -81,7 +81,7 @@ export function renderExpeditionPlan() {
       <ol class="road" style="--days:${g.days}" aria-label="${g.days} days, with fights on days ${odds.fights.map((f) => f.day).join(', ')}">
         ${Array.from({ length: g.days }, (_, i) => { const f = odds.fights.find((x) => x.day === i + 1); return `<li class="${f ? `is-fight ${f.last ? 'is-last' : ''}` : ''}">${f ? odds.counts[odds.fights.indexOf(f)] : ''}</li>`; }).join('')}
       </ol>
-      <p class="muted small">Each marked day is a fight, with how many enemies come. The last is the big one.${p.place === 'nines' ? ' One of the small fights is with a gang that wants a toll. The evening before, you can choose on the journey’s page whether to fight, pay or find a way round.' : ''}</p>
+      <p class="muted small">Each number marks a fight and how many enemies come. The last is the big one.${p.place === 'nines' ? ' One of the small fights is with a gang that wants a toll. The evening before, you can choose on the journey’s page whether to fight, pay or find a way round.' : ''}</p>${p.place === 'luckyTide' ? `<p class="muted small">One small fight is with wreckers who want money to let your crew through. Between fights, your crew may find a stuck door or a neighbour needing help. Any choices will appear on the journey’s page the evening before.</p>` : ''}
       <p class="road__read"><span>The big fight, if nobody is hurt by then ${riskBadge(odds.last.risk)}</span></p>` : ''}
       <h2>Who goes</h2>
       ${picked.length ? `<div class="slotchips postslots">${picked.map((op) => `<button class="slotchip slotchip--on" data-action="exp-remove" data-id="${esc(op.id)}" aria-label="${esc(op.handle)} is going. Tap to take them off.">${face(op, 'sm')}<b>${esc(op.handle)}</b><small>${shown.map((st) => `${statName(st)} ${op.stats[st]}`).join(' · ')}</small></button>`).join('')}</div>` : ''}
