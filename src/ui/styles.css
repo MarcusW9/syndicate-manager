@@ -7098,3 +7098,10 @@ button.ophd__lv { cursor: pointer; } button.ophd__lv::after { content: ''; posit
 .reclist li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--dsp-hair, var(--line)); font-size: 0.95rem; color: #c9d2dc; } .reclist li:last-child { border-bottom: 0; }
 .reclist b { font: 700 1.1rem var(--display); color: #f1f4f6; white-space: nowrap; }
 @media (max-width: 639px) { .ophd__who h1.is-long { font-size: min(8.2vw, 2.1rem); } } /* a nine-letter handle ("Cartridge") on one line at 360px */
+
+/* Home from the Lucky Tide (2027-01-02): the special rooms found, and how much of the ship has been seen (ui/messages.js renderShip). */
+.shiprep { margin: 16px 0; } .shiprep h3 { margin: 0 0 4px; font: 700 1.125rem/1.15 var(--display, inherit); } .shiprep p { margin: 0; }
+.shiprep__room { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr); margin: 0 0 12px; background: var(--panel-2); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - var(--cut, 10px)) 0, 100% var(--cut, 10px), 100% 100%, 0 100%); }
+.shiprep__room > div { padding: 10px 12px; } .shiprep__room h3 { color: var(--accent-2); }
+.shiprep__pic { position: relative; min-height: 104px; } .shiprep__pic i { position: absolute; inset: 0; background-size: cover; background-position: center bottom; }
+.shiprep__bar { height: 10px; margin-top: 8px; background: var(--line); } .shiprep__bar i { display: block; height: 100%; background: var(--accent-2); }

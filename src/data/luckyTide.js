@@ -17,10 +17,10 @@ export const SHIP_ROOMS = {
     room('printer', 'Print shop', [322, -1, 4]), room('chrome', 'Implant fitter', [330, -1, 8], [186, 1, 10]), room('shrine', 'Storm memorial shrine', [72, 1, 16]),
   ],
   cabins: [
-    room('captain', 'Captain’s cabin', [152, 1, 5]), room('wheel', 'Old wheelhouse', [120, 1, 22]), room('tea', 'Promenade tea house', [112, 1, 5], [334, -1, 13]), room('laundry', 'Laundry', [340, -1, 6]),
+    room('captain', 'The captain’s cabin', [152, 1, 5]), room('wheel', 'Old wheelhouse', [120, 1, 22]), room('tea', 'Promenade tea house', [112, 1, 5], [334, -1, 13]), room('laundry', 'Laundry', [340, -1, 6]),
     room('song', 'Karaoke cabin', [226, 1, 2], [330, -1, 11]), room('clinic', 'Sick bay', [330, -1, 13]), room('cinema', 'The ship’s cinema', [176, 1, 8], [288, 1, 15]), room('pool', 'The old pool', [36, 1, 21]),
   ],
-  rare: [room('arcade', 'A hidden arcade', [118, 1, 11], [234, 1, 3]), room('birds', 'A room of songbirds', [214, -1, 6]), room('gold', 'A gold dealer', [220, -1, 13]), room('purser', 'The purser’s safe', [72, 1, 23])],
+  rare: [room('arcade', 'The hidden arcade', [118, 1, 11], [234, 1, 3]), room('birds', 'The songbird room', [214, -1, 6]), room('gold', 'The gold dealer', [220, -1, 13]), room('purser', 'The purser’s safe', [72, 1, 23])],
   wide: [room('engine', 'The engine room', [80, 1, 12]), room('ball', 'The ballroom', [520, 1, 13], [210, -1, 8], [470, -1, 20])],
 };
 

@@ -276,8 +276,8 @@ export function makeApex(state, pieceId) {
   if (!found.includes(pieceId)) found.push(pieceId);
   return { uid: `g${state.gearSeq}`, type: piece.type, tier: 'apex', apex: pieceId, name: piece.name, look: structuredClone(piece.look) };
 }
-/** The named pieces not yet found in this save, in the data's order. */
-export const apexLeft = (state) => Object.keys(APEX_GEAR).filter((id) => !(state?.apexFound ?? []).includes(id));
+/** The named pieces a job can leave that this save hasn't found, in the data's order. One with `only` is given in one place and never drops. */
+export const apexLeft = (state) => Object.keys(APEX_GEAR).filter((id) => !APEX_GEAR[id].only && !(state?.apexFound ?? []).includes(id));
 /** The Apex pieces a runner wears or carries. */
 export const apexOn = (op) => carried(op).filter((i) => i.apex);
 /**
