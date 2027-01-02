@@ -197,7 +197,7 @@ test('the day tick carries it, and an older save loads with nobody holding anyth
   const S = await import('../src/save/save.js');
   const old = game(6); old.version = 142; delete old.feuds;
   const loaded = await S.importSave({ text: async () => JSON.stringify(old) });
-  assert.equal(loaded.version, SAVE_VERSION); assert.deepEqual(loaded.feuds, { pairs: [], asked: 0, done: [], shown: {} });
+  assert.equal(loaded.version, SAVE_VERSION); assert.deepEqual(loaded.feuds, { pairs: [], asked: 0, done: [], shown: {}, teamAsked: 0 });
 });
 
 test('the message is a card with both faces, the odds and the cost; the runner\'s Career says what stands and offers a word', async () => {
