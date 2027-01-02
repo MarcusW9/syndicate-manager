@@ -65,14 +65,14 @@
 013af00bc996 before
 013e7415bf82 before
 0140d4cbc299 before
-014218b2f5f1 before
+014218b2f5f1 judge
 0145479ae98b before
 014c25f917bf before
 01509465de87 before
 0150f45fe27f before
 0151fc866452 before
 0154a8a42507 before
-0156bb13abc7 before
+0156bb13abc7 judge
 015b67bf4ddb before
 015d0d1617d4 before
 015e10ece722 before
@@ -121,7 +121,7 @@
 0228b4d265dc before
 022d5eb60f14 before
 023236f22dc2 before
-023f02ac8a9e before
+023f02ac8a9e judge
 02504fa36068 before
 0258c4a5837d before
 02591dd35c5c before
@@ -468,6 +468,7 @@
 07b42882bafa before
 07b8c931df25 before
 07b98749110a before
+07c37f869f46 judge
 07c576d47ce6 before
 07c97cd22fdc before
 07ca2d725cb9 before
@@ -547,6 +548,7 @@
 08d309e8500f before
 08dfedd95649 before
 08ed477502bd before
+08f0974c5452 judge
 08f406bf18cc before
 08fbff96036f before
 08fe2f4a2e31 before
@@ -638,7 +640,7 @@
 0a4c6f924b06 before
 0a55c92f6bd5 before
 0a572696d5a1 before
-0a5f7765b3aa before
+0a5f7765b3aa judge
 0a5fba226963 before
 0a60cced53e2 before
 0a612ebe3b29 before
@@ -677,7 +679,7 @@
 0ab8f4507f71 before
 0aba638588ab before
 0abad742bc79 before
-0abd6dbfba44 before
+0abd6dbfba44 judge
 0ac01adec567 before
 0ac0465352ce before
 0ac19b8e8345 before
@@ -824,6 +826,7 @@
 0d1a0fecdfb1 before
 0d223b6c573a before
 0d24351587f2 before
+0d26b90dd439 judge
 0d2d3e76b4f7 before
 0d343d77e09c before
 0d3abc1e143a before
@@ -939,7 +942,7 @@
 0ee56e04af8d before
 0ee6b73de9e0 before
 0eea57e57393 before
-0ef86a583bc3 before
+0ef86a583bc3 judge
 0efa2e3abb4a before
 0efd4fa9d249 before
 0effc5c9642f before
@@ -967,6 +970,7 @@
 0f54e6849d29 before
 0f5527afa529 before
 0f5b3653397f before
+0f5c9f01ae9c judge
 0f5cc49f9b3a before
 0f6375fb4a8e before
 0f690d8db2e6 before
@@ -1289,6 +1293,7 @@
 1490f4d2c22c before
 1491752ebab6 before
 14948f6069c9 before
+149c3d9c2625 judge
 149f593800a5 before
 14b27ed533df before
 14b39d2d906d before
@@ -1311,6 +1316,7 @@
 14f51f25db53 before
 14f7db0dc9ac before
 14f86b3a8613 before
+14f8c9c6209d judge
 14fb62b14272 before
 15063387813e before
 15081783c4d4 before
@@ -1471,6 +1477,7 @@
 17ad71f47900 before
 17af4cd9d1b9 before
 17b0fa62e4e0 before
+17b6394e0234 judge
 17b6e8b425a5 before
 17bf707a1b63 before
 17c0057b2e70 before
@@ -1559,6 +1566,7 @@
 1909e982634e before
 19100216b0f0 before
 1913abbb88c8 before
+19201425a76a judge
 1921952d6e7c before
 192a86238c2b before
 192d58a21cfd before
@@ -1648,6 +1656,7 @@
 1a68f39ad2f9 before
 1a73fa4fd4bf before
 1a76614ec93b before
+1a7815ea5013 judge
 1a8b3262df23 before
 1a8b5bec0271 before
 1a8c510b5d74 before
@@ -1666,6 +1675,7 @@
 1abf0551134e before
 1ac276514af9 before
 1ac279db97b9 before
+1ac42223389d judge
 1ac9b08ac8ef before
 1ad218aa7ff4 before
 1ad8bbfea378 before
@@ -1808,6 +1818,7 @@
 1d19f092d1fa before
 1d1a48f3687b before
 1d1ca2ad77a7 before
+1d20706c6bd2 judge
 1d21bc894fad before
 1d21fceca48f before
 1d28e4552db7 before
@@ -1917,6 +1928,7 @@
 1ec9902f11f7 before
 1eca6311e12a before
 1ed0ceb6499d before
+1ed58142d2d1 judge
 1ed879e0281a before
 1edcb173d7f0 before
 1ee302cb4566 before
@@ -2247,8 +2259,10 @@
 23d38f5c77dc before
 23d3d3e1fca7 before
 23e364ba346a before
+23e5762737ff judge
 23eab0d7ceac before
 23eec1fca884 before
+23fe59e1006d judge
 24046f79a46f before
 240b8907b0b9 before
 2418aa4b63d4 before
@@ -2338,7 +2352,7 @@
 258a17e60768 before
 259192e2043a before
 2594d55a96ea before
-25995549183f before
+25995549183f judge
 259e720fd88f judge
 25a09a5a7929 before
 25a81c712a89 judge
@@ -2451,6 +2465,7 @@
 273fc1cbefd9 before
 2740afb74edd before
 274133678a4e before
+2741c1e5931a judge
 2743c1545477 before
 274cb955ccd4 before
 27503516b657 before
@@ -2468,7 +2483,7 @@
 277305044d51 before
 277cced398d6 before
 277fff07b3f3 before
-2782c01fe0c5 before
+2782c01fe0c5 judge
 2785afa359f1 before
 2785c822fc48 before
 27869abd3a10 before
@@ -2626,6 +2641,7 @@
 2a2668984c69 before
 2a29ed2a409f before
 2a313d6418c8 before
+2a34023edd3c judge
 2a3473d097ab before
 2a3782547523 before
 2a396c926e4f before
@@ -2678,7 +2694,7 @@
 2b15540f7672 before
 2b164dacbe0f before
 2b167c8352bd before
-2b186ac4e97b before
+2b186ac4e97b judge
 2b1a4ed7a1a8 before
 2b24128a0a6d before
 2b2419a8b956 before
@@ -2732,6 +2748,7 @@
 2bec1c2ce846 before
 2bedbb34079a before
 2befba423fc8 before
+2befc6ddc9f6 judge
 2bf4dba722eb before
 2bf54f079298 before
 2bfb0ca589a4 before
@@ -2924,6 +2941,7 @@
 2eab05b93a8e before
 2eb41da89a9d before
 2eb442eeaa03 before
+2eb56d6c9dad judge
 2ebe88d991b6 before
 2ec52dfbea2f before
 2ec5a0b348cc before
@@ -3042,6 +3060,7 @@
 30b4d88b30d8 before
 30b639a86c8e before
 30b86d29131b before
+30be1f1ab61e judge
 30c4d5a06fba before
 30c687f23f43 before
 30c81f3cb262 before
@@ -3109,6 +3128,7 @@
 3205df58396c before
 320a3d35bac1 before
 320a700d422f before
+320ee3c3f4b2 judge
 3210c15dfe30 before
 321142056a9b before
 3211a4a5069b before
@@ -3118,6 +3138,7 @@
 3220f819d35b before
 32293064f6fa before
 322954771fb1 before
+322de0c277a2 judge
 322f57f47f39 before
 3235fdb2e879 before
 323610dc274f before
@@ -3195,6 +3216,7 @@
 339d9d3c65d8 before
 339e5326a7ea before
 33a55c2b7569 before
+33aef998bb50 judge
 33b073978b73 before
 33b5cde8c1b1 before
 33b8768e1e98 before
@@ -3432,6 +3454,7 @@
 37510113ba91 before
 375431aec78f before
 375494061f55 before
+376135043968 judge
 37617c858761 before
 3769fd8b86ba before
 376b689ca02e before
@@ -3506,6 +3529,7 @@
 3898580cad9a before
 389b700153c9 before
 389c1e0d7a63 before
+38a7fd8ef8ec judge
 38ac2562c8f8 before
 38accba342c7 before
 38b0ae9556a7 before
@@ -3551,6 +3575,7 @@
 39605feb4920 before
 396324ec19a2 before
 3966b4bd60c7 before
+39732d783cbf judge
 3975ada6c5f0 before
 39785360b7db before
 39891bc4ce83 before
@@ -3565,7 +3590,7 @@
 39b7174d64d4 before
 39b85cca99b6 before
 39bd0c14250d before
-39c1fc1b0333 before
+39c1fc1b0333 judge
 39c545faffa7 before
 39c54f83db81 before
 39c74ce45a98 before
@@ -3627,6 +3652,7 @@
 3a98d51b4875 before
 3aa0fce2e1f6 before
 3aa7ce8d080c before
+3ab5fcf437c0 judge
 3abc7b2cfc26 before
 3ac34200414b before
 3ac39d98ec4d before
@@ -3791,15 +3817,18 @@
 3d4e17b1b23f before
 3d523e5c2c36 judge
 3d5265eee159 before
+3d57627cafb2 judge
 3d5897d011da before
 3d5cd5f79c0b before
 3d5f2d9876e3 before
 3d612d9264cd before
 3d624269a510 before
 3d65955cc74b before
+3d6ba1baaee7 judge
 3d6ccda47d48 before
 3d6e3ae97dd7 before
 3d70b78988a0 before
+3d716e511e38 judge
 3d7686d8290d before
 3d7abcb82caf before
 3d827065ade3 before
@@ -3857,6 +3886,7 @@
 3e45b24d4db7 before
 3e4b5509b321 before
 3e4bcdebc981 before
+3e57c24d662d judge
 3e6407aad835 before
 3e726473dbed before
 3e734ec491b9 before
@@ -3880,6 +3910,7 @@
 3eb04d051b7f before
 3eb10be0c858 before
 3eb1cdaa0f32 before
+3eb219f255c0 judge
 3eb4f3528a73 before
 3ec1813f382f before
 3ec4b44e113d before
@@ -3900,7 +3931,7 @@
 3f0969edb178 before
 3f0f53ed3a5c before
 3f125ea57d2e before
-3f1312f6711b before
+3f1312f6711b judge
 3f14aec5ce20 before
 3f1e6d1befdd before
 3f1f447a9de9 before
@@ -4028,7 +4059,7 @@
 4109222319d2 before
 41093069769d before
 410f514f54d7 before
-41105337a290 before
+41105337a290 judge
 4110e688982d before
 41119041d598 before
 4116e8eb5f4e before
@@ -4055,6 +4086,7 @@
 4161b934a590 before
 41650db0b9d7 before
 41720150854d before
+4174f4bfdd25 judge
 41776a6b7ee0 judge
 41780be39243 before
 417ad2ac6925 before
@@ -4120,6 +4152,7 @@
 42aeef7d55f6 before
 42b2a6ca71be before
 42b92c38845f before
+42bd6c731eb6 judge
 42bfe06cd6e5 before
 42c27d677170 before
 42c6556b22b7 before
@@ -4180,6 +4213,7 @@
 438b6e24d266 before
 438e78817d56 before
 43994cf5ce32 before
+439dfc670e4d judge
 43aa7aebf485 before
 43b08bf31c09 before
 43b617417986 before
@@ -4430,7 +4464,8 @@
 4732809c571c before
 473680ddeec6 before
 4738267c511b before
-4741899f7b89 before
+473cafca3a62 judge
+4741899f7b89 judge
 4741cc7d173b before
 4751ba637836 before
 4755f768eb5a before
@@ -4443,13 +4478,14 @@
 4766ef5bc7e1 before
 4767646af223 before
 476849d8089b before
-476bbdd93176 before
+476bbdd93176 judge
 477843dd61cf before
 477acf83609e before
 477b0548a54c before
 477f1b92e92e before
 477fc701b546 before
 4783eab1e828 before
+4784b19958f2 judge
 478558e9c1b3 before
 4785ab5f62c2 before
 478920fd2d95 before
@@ -4783,6 +4819,7 @@
 4ce7581772e3 before
 4ce810fb9872 before
 4cf0412eebec before
+4cf074d3a7c7 judge
 4cfe7bb34f1f before
 4cff4b57a91b before
 4d03619b6995 before
@@ -4912,6 +4949,7 @@
 4f09f5fef3e8 before
 4f0fb14841de before
 4f10d83eca0b before
+4f125e06eb51 judge
 4f148700553c before
 4f1644ee8636 before
 4f16b37333f9 before
@@ -4955,7 +4993,7 @@
 4faca4a970e1 before
 4fb126ae8752 before
 4fb2ad9d96ea before
-4fb668d2fc4e before
+4fb668d2fc4e judge
 4fb8d12b0900 before
 4fbc41f42a93 before
 4fbd92f1ebe8 before
@@ -4973,9 +5011,10 @@
 4fe9f7e2633f before
 4fed94bd6825 before
 500319cfa76b before
+5003a73211ce judge
 5014b039bbe2 before
 501ccf781148 before
-501dce40830e before
+501dce40830e judge
 50221d47a41e before
 5023170555df before
 50259b182373 before
@@ -5139,7 +5178,7 @@
 527a155aecc8 before
 527c17265297 before
 528299ab11bc before
-5283595f4306 before
+5283595f4306 judge
 5284b3fc8ab6 before
 528ab12a2ac0 before
 528ac0c09033 before
@@ -5181,6 +5220,7 @@
 531ef973944c before
 531fe2ee9484 before
 532221bc9e25 before
+5325da09733a judge
 53294dda717c before
 532b589fbfa8 before
 532bff93eeda before
@@ -5211,6 +5251,7 @@
 538a3f9be632 before
 538ca5f98126 before
 5390fbe8be59 before
+5393c759b8db judge
 5393d5594a55 before
 5395c57c4660 before
 5398aa9565e8 before
@@ -5267,7 +5308,7 @@
 54a65bf00985 before
 54a698c61ad9 judge
 54a9da38495b before
-54afaf1fada2 before
+54afaf1fada2 judge
 54b1d2be436d before
 54b1f422aa68 before
 54b470c918c2 before
@@ -5285,6 +5326,7 @@
 54e88678e8df before
 54e8ccd88f10 before
 54ea3288fe7e before
+54ea5d36161b judge
 54ede52e8618 judge
 54ee5a7f0c70 before
 54f016f4a084 before
@@ -5665,6 +5707,7 @@
 5a9812d9c649 before
 5a9a44bb3c9a before
 5a9aeb83d404 before
+5aada7608a74 judge
 5ab0a95a37bd before
 5ab2bf220a58 before
 5ab8d8904f68 before
@@ -5672,6 +5715,7 @@
 5abcc1ed6d7e before
 5ac3cedcd9af before
 5ac3ef00dd35 before
+5aca6d41885e judge
 5acc585a145a before
 5acc6c5ebea2 before
 5acd40d21c07 before
@@ -5842,6 +5886,7 @@
 5d6e27d3d0ba before
 5d6f9b6b34b1 before
 5d71c4ff0334 before
+5d80b2f27790 judge
 5d8314dc900f judge
 5d8561f1932a before
 5d867256873c before
@@ -5855,7 +5900,7 @@
 5da3f7913c81 before
 5da6c7ef00f9 before
 5da712348768 before
-5daa46eb0e5b before
+5daa46eb0e5b judge
 5dae83bb5e17 before
 5db16a527093 before
 5db80b25a0b0 before
@@ -5964,6 +6009,7 @@
 5f32dc609f58 before
 5f39aa661a69 before
 5f3a8d08c6d6 before
+5f45be3a49e5 judge
 5f4e04c009cf before
 5f52d3d643b3 before
 5f5c159052bc before
@@ -5971,7 +6017,7 @@
 5f630cfc3b2b before
 5f692b32fdbf before
 5f6e426a539c before
-5f6f6c67747a before
+5f6f6c67747a judge
 5f710c391d65 before
 5f73779f6d48 before
 5f794b2efc50 before
@@ -6061,7 +6107,7 @@
 60fb2a4158c2 before
 60fbee3172f1 before
 61002c2206e3 before
-6104ad14d4b0 before
+6104ad14d4b0 judge
 6104d73e8d56 before
 61064435425f before
 61083b3e6262 before
@@ -6098,6 +6144,7 @@
 619030524c55 before
 6190e08491ba before
 6194ce7143e6 before
+6196db6513bf judge
 619cc3ced4cb before
 619dc3915311 before
 61a4c4e90bbf before
@@ -6286,6 +6333,7 @@
 645a8566223e before
 64658eb8dfb0 before
 646dcae8ae3f before
+647048b498d7 judge
 64704c0bb627 before
 6473370a634d before
 6477fcb8bf41 before
@@ -6300,12 +6348,13 @@
 64a57f0c238b before
 64a5ff7e9b32 before
 64b27883bf5e before
+64b567ee9594 judge
 64be827abcef before
 64bf930a2523 before
 64bfa369ab52 before
 64c8a9938456 before
 64d7fdc31fa0 before
-64dc27e6c42e before
+64dc27e6c42e judge
 64dc9c228174 before
 64e2d360e159 before
 64eef1273ce6 before
@@ -6314,6 +6363,7 @@
 64f3eb1e2f84 before
 64f47c7ab993 before
 64f4811a3bc3 before
+64f4ab50fbad judge
 6502c9fdd2d9 before
 650f487db526 before
 6511f7c1268b before
@@ -6325,6 +6375,7 @@
 6527a9a15a18 before
 65410e97e09c before
 654dcf39114a before
+655a92b6cf1a judge
 655d388ac731 before
 655de8664d74 before
 656689cadf9f before
@@ -6415,6 +6466,7 @@
 6679ccdb7200 before
 667ae65b866f before
 6683b2f2b755 before
+66876713939b judge
 66881ea8a5d9 before
 668c6af4f32d before
 6690eda6c187 before
@@ -6477,6 +6529,7 @@
 677c08350f73 before
 677f7e38195e before
 677f921d4a9a before
+6781e781b7d3 judge
 67860b9d644d before
 678629cbf228 before
 678f200e01d0 before
@@ -6505,6 +6558,7 @@
 6801b0ea701f before
 6802e4ff405b before
 68175e1ff8da before
+6818103736b3 judge
 6822a10557a1 before
 682bfe32743d before
 682d2dcd0dd5 before
@@ -6543,6 +6597,7 @@
 689e6aa6cd6a before
 68a26b095116 before
 68aadab0c053 before
+68abdd864c3b judge
 68b839cfdf13 before
 68bba0eda7f9 before
 68c6b5b21117 before
@@ -6659,7 +6714,7 @@
 6a301cf8cb26 before
 6a34bfde65c2 before
 6a3f83fe43e4 before
-6a415ee5f091 before
+6a415ee5f091 judge
 6a418954766c before
 6a4d8d8a6d4a before
 6a504ba8522f before
@@ -6793,6 +6848,7 @@
 6c30e4deefc6 before
 6c382c42e1f5 before
 6c5619e0c80a before
+6c5de57a3944 judge
 6c631f17a565 before
 6c655ffea2d9 before
 6c6e057c96b5 before
@@ -7043,7 +7099,7 @@
 70264b9df450 before
 702a758221c9 before
 7031a7d25296 before
-7031e07e7b5b before
+7031e07e7b5b judge
 70323c0d7f7f before
 7034107cc310 before
 7039df46075c before
@@ -7159,6 +7215,7 @@
 71eda3621c33 before
 71f03ec85d28 before
 71f0433fe318 before
+71f2e132b189 judge
 71f6a47ef9ca before
 71f890b6ab6b before
 71f89ccaeeec before
@@ -7173,6 +7230,7 @@
 7228726fb2fe before
 72295d611bfa judge
 722ad4a3e3f1 before
+723f50e961ba judge
 724acafc8108 before
 724b7bdd5d6e before
 7259e8c2c8cb before
@@ -7299,7 +7357,7 @@
 742bcfbcd75e before
 742c3830eda7 before
 742e047ec0e4 before
-743017e8f43d before
+743017e8f43d judge
 7432995588e0 before
 743391a9de1d before
 743410a151c1 before
@@ -7324,6 +7382,7 @@
 7467d75ff6bf before
 7470d38bd739 before
 7472202c29f0 before
+7473bc5af43f judge
 7474d327c0e5 before
 74777cff8e3d before
 74792b4371f0 before
@@ -7349,6 +7408,7 @@
 74bfabe5f514 before
 74c39e87f585 before
 74d441cb5a18 before
+74d6d16bd0a6 judge
 74d78a800c2b before
 74dbb9f14362 before
 74de9466c80a before
@@ -7558,7 +7618,7 @@
 781c04d566ff before
 7825eb36158a before
 7826ad3a2b9f before
-7828f8e6dd34 before
+7828f8e6dd34 judge
 78290d564ace before
 782967fb7dec before
 782e42bf9082 before
@@ -7570,6 +7630,7 @@
 783670481d35 before
 78370b5cc2fb before
 783a96df8ba7 before
+783b090149b6 owner: approved 2027-01-02, Pier 12 Escort
 783fe9621bf3 before
 7844b332d539 before
 78481eecd55c before
@@ -7662,6 +7723,7 @@
 79e2fcb8873b before
 79e41f909d8b judge
 79e6be8ac969 before
+79e9ed34ee9b judge
 79f10b5f1641 before
 79f2f74b3ad0 before
 79f47ac31b7a before
@@ -7768,6 +7830,7 @@
 7be1f49c1b92 before
 7be2f7983928 judge
 7be3e3aae38b before
+7bf302883246 judge
 7bf758f32778 before
 7bfffc0e7c7d before
 7c005941f6e2 before
@@ -7792,7 +7855,7 @@
 7c3130137c8e before
 7c32b976406a before
 7c36c9f0506b before
-7c379dcd9eb8 before
+7c379dcd9eb8 judge
 7c3a1b9c03ce before
 7c47850a3b80 before
 7c47bb0ebfc6 before
@@ -7891,6 +7954,7 @@
 7de5dabc720c before
 7de970521f92 before
 7df11a141a02 before
+7df218033a76 judge
 7df21e4b3463 before
 7df2d0de055e before
 7df34c04a6be before
@@ -8176,6 +8240,7 @@
 82bcc6eed207 before
 82bdc7d1585e before
 82c077d89315 before
+82c3d32bccd7 judge
 82c40aff32d0 judge
 82c980d89390 before
 82c9fc6f2781 before
@@ -8566,7 +8631,7 @@
 88abf614069a before
 88ac35bbdf52 before
 88ad2aca6f44 before
-88ae650dbdbc before
+88ae650dbdbc judge
 88b2c490ce27 before
 88c84166400d before
 88cd89e34b57 before
@@ -8607,6 +8672,7 @@
 894358529243 before
 8945579fc78b before
 894cd2e91c54 before
+894d4e32c052 judge
 89541902955b before
 8957ffe74f7b before
 895bcb31c1c4 before
@@ -8652,7 +8718,7 @@
 89f52f6d92f2 before
 89f637848601 before
 89f8dd08e57a before
-89f97d5d369d before
+89f97d5d369d judge
 8a00fc7d4d32 before
 8a0afca0298f before
 8a0d3a957dd1 before
@@ -8660,6 +8726,7 @@
 8a11a59468e7 before
 8a1c48e5874b before
 8a1e256fc9b2 before
+8a253cdd5e02 judge
 8a2bfb6c2cfb before
 8a31cbb35a86 before
 8a3470c4a647 before
@@ -8895,6 +8962,7 @@
 8de5f4ef1fd4 judge
 8de81ceae7f5 before
 8de82dd51080 before
+8decbe9be517 judge
 8df34092bea0 before
 8dfd6ab3d9d3 before
 8e015ef139fb judge
@@ -8916,6 +8984,8 @@
 8e5d5c30e481 before
 8e623b41406a before
 8e63ec1925e6 before
+8e660d3a2633 judge
+8e696900c4eb judge
 8e7b0191bf2f before
 8e7b135fcf7b before
 8e82aa98dc22 before
@@ -8965,6 +9035,7 @@
 8f25b5061659 before
 8f275ddf0524 before
 8f2ad0bbd0b5 before
+8f32067ea82a judge
 8f38404abb7c before
 8f3eb38e41d0 before
 8f4769c8f792 before
@@ -8999,6 +9070,7 @@
 8fd19c1a6a6d before
 8fd2eee04cc3 before
 8fd51fc47574 before
+8fd537dba37f judge
 8fd7e6de9613 before
 8fd81f608d21 before
 8fd8b116d68d before
@@ -9022,6 +9094,7 @@
 90051b9522fc before
 9005735a3e48 before
 900cc8128f14 before
+900d70221643 judge
 900f5c3d5df1 before
 900f5e0d5434 before
 9011dba300ae before
@@ -9103,6 +9176,7 @@
 913f5ce28c7e before
 9140d4ee55b0 before
 9140efb51e46 before
+9145fc216b38 judge
 9146956eb689 before
 9148b03251a6 before
 914aca9b360d before
@@ -9120,6 +9194,7 @@
 9195ec293694 before
 919b46d0fa6d before
 919f7e1a6103 before
+91a305c112dd judge
 91a4500ae744 before
 91a7db7b94e3 before
 91b00d56af9b before
@@ -9139,6 +9214,7 @@
 91e1522175de before
 91ea9240682d before
 91ec3447b810 before
+91fd7a1adf91 judge
 91fd8cccf7fc before
 91ff20515e06 before
 92093cdc0db8 before
@@ -9239,6 +9315,7 @@
 938ae945e925 before
 938f3d238d94 before
 939938e09bb0 before
+939d09218b50 judge
 93b63c1f35b0 before
 93bd16ef7b2d before
 93bf85f0b1d3 before
@@ -9283,7 +9360,7 @@
 9479004b8bbc before
 947e3e4637cc before
 948113e12cd3 judge
-9482aaee5b9b before
+9482aaee5b9b judge
 948457974ecc before
 94894eb54734 before
 948a56f02bf9 before
@@ -9315,6 +9392,7 @@
 94e53dabf666 before
 94edaabb4bc5 before
 94f0225d479d before
+94f069e727ce judge
 94f2a4ddb1cf before
 94f63929ea2b before
 94f90a8045dc before
@@ -9337,6 +9415,7 @@
 953b04b13ee1 before
 95408129e92c before
 9545aba82685 before
+9549c116673e judge
 954c60b58676 before
 95540083fe5b before
 955e4f59d61f before
@@ -9854,12 +9933,14 @@
 9d7c06c25bf2 before
 9d84697c4bc1 before
 9d85ddeea4ef before
+9d89b653f9c7 judge
 9d8a087952b0 before
 9d8b64986463 before
 9d8ea6d013c7 before
 9d9abc250afc before
 9d9cbe6770e5 before
 9da53af99698 before
+9db26f44c4d1 judge
 9dc398acad90 before
 9dc50109de02 before
 9dc5df6ab7f3 before
@@ -9872,6 +9953,7 @@
 9dda54201710 before
 9ddaad17792d before
 9de1c30a7cfd before
+9defe4931709 judge
 9df0d8811e98 before
 9df283f23ea6 before
 9df6badabc99 before
@@ -9995,6 +10077,7 @@
 9fd861287d97 before
 9fdb047f6dd2 before
 9fe16b69c4c6 before
+9fe2d7a8db87 judge
 9fe66cad87c8 before
 9fe8fddf287e before
 9fea0a63242e before
@@ -10006,6 +10089,7 @@
 9ff6d816c853 before
 9ff7e986921e before
 9ffe3f04e81c before
+9fff79468448 judge
 a004a3c2eb96 before
 a00ad3d00d4b before
 a00b0ea9790a before
@@ -10039,7 +10123,7 @@ a0940a786fbd before
 a0a18d944836 before
 a0a9ee79f633 before
 a0b1d56701ac before
-a0b216b8d3d4 before
+a0b216b8d3d4 judge
 a0b33d4c536b before
 a0bfef4a2a4b before
 a0c0aabb85f4 before
@@ -10163,7 +10247,7 @@ a25d51570d0f before
 a27058b4899d before
 a272d2b5e899 before
 a287ba6f0731 before
-a28c348d88c3 before
+a28c348d88c3 judge
 a2926bb33c0a before
 a2937439984f before
 a2947a877ffd before
@@ -10241,6 +10325,7 @@ a35ab89e2005 before
 a35f9b9dec30 before
 a360a57c2e61 before
 a3625fc7b5d8 before
+a3626b7b6c4b judge
 a363bb81016c before
 a36417e0d9e8 before
 a3648dc295e2 before
@@ -10448,6 +10533,7 @@ a721cec98b95 before
 a7279abf83c7 before
 a72a0edbc1bd before
 a72c738ecc91 before
+a72f7686ef90 judge
 a733a40c9fa8 before
 a73587acf667 before
 a735dc7c6a88 before
@@ -10521,7 +10607,7 @@ a84905a1bb91 before
 a8491f18e6b7 before
 a84d9c95da25 before
 a8514396c989 judge
-a853f2d974a8 before
+a853f2d974a8 judge
 a85730077b72 before
 a86c1d0413e2 before
 a86d34fb129c before
@@ -10627,7 +10713,7 @@ a9f44992bed9 before
 a9f4a92dcbce before
 a9f6d14ce55e before
 a9fcfbd4651d before
-aa0188816c18 before
+aa0188816c18 judge
 aa023e8443ba before
 aa043f644786 before
 aa06aff024ae judge
@@ -10636,6 +10722,7 @@ aa1044d2c096 before
 aa11c0c556a8 before
 aa121a74912d before
 aa15b0594624 before
+aa16f03ba3f1 judge
 aa18d9cac7d8 before
 aa23601824bd before
 aa27bad2b9df before
@@ -10677,6 +10764,7 @@ aaa6313492ee before
 aab0d3172190 before
 aab21328e8cc before
 aab2847a7be1 before
+aab35950bcba judge
 aab3de862646 before
 aab47155ccc9 before
 aab903e5b147 before
@@ -10767,6 +10855,7 @@ ac2619ef988c before
 ac2818ae183e before
 ac2a714148ef before
 ac2ed222cc7d before
+ac34120538f9 judge
 ac35919e624c before
 ac380040f952 before
 ac40878cdac0 before
@@ -10818,6 +10907,7 @@ ace9aa83bbf3 before
 aceadcb77a40 before
 acef35588653 before
 acefb129ab99 before
+acf47a067b3c judge
 acf574453148 before
 acf872eee6f8 before
 acfcbae320e5 before
@@ -10830,7 +10920,7 @@ ad14f52011af before
 ad17073fdcd3 before
 ad17e900d4be before
 ad18603e5091 before
-ad1a83a3c70b before
+ad1a83a3c70b judge
 ad1cd7f881e5 before
 ad24abb670dd before
 ad272c815cdb before
@@ -10858,7 +10948,7 @@ ad8e933fcbd8 before
 ad90f6697d10 before
 ad9d7ae45661 before
 ad9ff9dde754 before
-adac0c9aac76 before
+adac0c9aac76 judge
 adad7bf69525 before
 adaf087df3cb before
 adbb5676bfeb before
@@ -11009,7 +11099,7 @@ b0187dfa4153 before
 b022c8b01afb before
 b02d901c5275 before
 b0316b2c5bfe before
-b037e351b8d8 before
+b037e351b8d8 judge
 b038c9e31eba before
 b04767d5df69 before
 b0479fcf29d2 before
@@ -11110,6 +11200,7 @@ b1d2330790c2 before
 b1d30b5f0013 before
 b1d51e0c6b04 before
 b1d53a6572b6 before
+b1dd79e9fdbb judge
 b1e509b00e94 before
 b1e54f16f124 judge
 b1f14aec6da2 before
@@ -11494,6 +11585,7 @@ b86f60c4d319 before
 b870583822ef judge
 b8720aef3f78 before
 b87c3f0164c7 before
+b87ccc69fb70 judge
 b87d909f794e before
 b88ad220e19b before
 b89985782ded before
@@ -11512,6 +11604,7 @@ b8be17f0a901 before
 b8be8d14d23c before
 b8c1a713c9a3 before
 b8c9e3b08efc before
+b8ceebbd7537 judge
 b8d0e389fb3b before
 b8d468841344 before
 b8d5b89b3ad7 before
@@ -11542,6 +11635,7 @@ b93921524460 before
 b93e9a71d664 before
 b941ee1bf02e before
 b942460d9d6a before
+b9425c6c5b46 judge
 b952aa9b8a65 before
 b95a9bec069f before
 b95d6a3e14fe before
@@ -11705,6 +11799,7 @@ bbbb5afd1a78 before
 bbc9c5f5d4e4 before
 bbcbbc7fbc48 before
 bbcff3a9c524 before
+bbd9b3a19953 judge
 bbda8f7dd91e before
 bbde6c0df15b before
 bbe5c68ecaf5 before
@@ -11717,7 +11812,7 @@ bc057e4d619b before
 bc0ae8cc40a4 before
 bc0c5dd08bda before
 bc11de9852fc before
-bc15607f9cb5 before
+bc15607f9cb5 judge
 bc1967e1fe44 before
 bc1e32e7d74f before
 bc2fac7e2f14 before
@@ -11734,6 +11829,7 @@ bc591807fb6c judge
 bc5b68a30235 before
 bc6877cc42a5 before
 bc6947b51433 before
+bc75c91bb235 judge
 bc76b79c5cad before
 bc774009935a before
 bc78c276f9e5 before
@@ -11761,6 +11857,7 @@ bcc9fb132f55 before
 bcd4dc568f1d before
 bcd62a974eaa before
 bcdf9669e387 before
+bce3342c6fa3 judge
 bce38f3d97c6 before
 bceba675e8f5 before
 bcede07b0c95 before
@@ -11783,6 +11880,7 @@ bd28d6275d78 before
 bd2a713972db before
 bd342ae52bb2 before
 bd3678b9dcc5 before
+bd369048fd97 judge
 bd377d3b02fa before
 bd3b3fb3db25 before
 bd3b646d41b5 before
@@ -11795,6 +11893,7 @@ bd493922e35e before
 bd4a6a74143c before
 bd4cd30e86d0 before
 bd4dcd94157e before
+bd4e0127687c judge
 bd507dd8502a before
 bd52a797f237 before
 bd5437b62f18 before
@@ -11834,6 +11933,7 @@ bdd0601d407f before
 bdd10c4ef1da before
 bdd166445cd9 before
 bdd3446f7074 before
+bdd6c0e2240b judge
 bddb83589660 before
 bddf0d71cfad before
 bde0b0128a0a before
@@ -12092,6 +12192,7 @@ c19c82b7b2c8 before
 c19d91005db9 before
 c19df4a26e56 before
 c19e215f82e0 before
+c1a12f1cf0b2 judge
 c1a205869b68 before
 c1a50765ad63 before
 c1a93e5c0507 before
@@ -12107,7 +12208,7 @@ c1b67943d465 before
 c1bb6443a713 before
 c1be5dd8bd8a before
 c1c5fc4b3cfc before
-c1c83c51db7e before
+c1c83c51db7e judge
 c1c8f993b755 before
 c1ca8e452e8a before
 c1cda792d176 before
@@ -12181,6 +12282,7 @@ c2ef9c3102cc before
 c2f1e21af7ab before
 c2f38fa75e91 before
 c2f53266aa3b before
+c2fc30e081bc judge
 c2fe87bc95d4 before
 c301faf02ca1 before
 c3035103013b before
@@ -12197,6 +12299,7 @@ c31df0be4715 before
 c31e669644a2 before
 c3224dd9bffb before
 c322d43bd353 before
+c32485d17308 judge
 c3256d996c22 before
 c32fd30c2e35 before
 c330d03a9447 before
@@ -12382,6 +12485,7 @@ c6152e17b9ba before
 c61714a58c39 before
 c61b1e7b265d before
 c61b20e8ddc6 judge
+c61ca901fcd9 judge
 c61e63f4f6aa before
 c6216845eaed before
 c6251bfb9add before
@@ -12534,7 +12638,7 @@ c89076a13857 before
 c8914a532230 before
 c897b9eeb3c5 before
 c8ab4f177cd9 before
-c8aed4f48089 before
+c8aed4f48089 judge
 c8b12cf0ae68 before
 c8b801a6cc46 before
 c8b9e22c60ac before
@@ -12739,6 +12843,7 @@ cb7e26c7e967 before
 cb7ead74cd29 before
 cb80015d2ca2 before
 cb81271ec644 before
+cb82d36c4e20 judge
 cb867a3c4a31 before
 cb86e6e78be6 before
 cb879eca569d before
@@ -12767,7 +12872,7 @@ cbe5535c56b9 judge
 cbeb0ebe5af0 before
 cbee35bc764b before
 cbf4976614b5 before
-cbf5996a078d before
+cbf5996a078d judge
 cbf7486afb8c before
 cbf7ad55d45a judge
 cc0533b4eed9 before
@@ -12836,6 +12941,7 @@ cd0747758b0b before
 cd0e5c1e94bc before
 cd14c8201fad before
 cd19d8b21864 before
+cd24df56500d judge
 cd2b68c8ccaf before
 cd342b189198 before
 cd3523efaf5f before
@@ -12909,6 +13015,7 @@ ce73d3c6bb3e before
 ce74d079cb7a before
 ce763d30cf21 before
 ce77c25c0834 before
+ce7a435b99fc judge
 ce884f1824b6 before
 ce8adab877da before
 ce8ce5e2be74 before
@@ -12920,6 +13027,7 @@ ceac0c4f7b53 before
 ceadf82b9ee0 before
 ceaf113add73 before
 ceafb5b8448b before
+ceb2acfa8ba6 judge
 ceb49fd26ce6 before
 cec09cf02a24 before
 cec0af5eb162 before
@@ -13114,6 +13222,7 @@ d1b11ab2a03f before
 d1b2dc7e5b26 before
 d1bac9a21394 before
 d1be3cf65bed judge
+d1be8be5cbe4 judge
 d1c178a47ab1 before
 d1cca2fa3fc6 before
 d1d3cfa18e0a before
@@ -13205,6 +13314,7 @@ d37f9919dc00 before
 d382a3f1c8b9 before
 d3880809f1e0 before
 d38fb621ec5a before
+d39ad84a382b judge
 d3a0b384f6a2 before
 d3a27ec2c755 before
 d3a2e4f5fd21 before
@@ -13220,6 +13330,7 @@ d3cc6231342e before
 d3ce90aa0bb0 before
 d3cffc72b6cc before
 d3d1d0a883ed before
+d3d2311ceab5 judge
 d3d454dfa6b1 before
 d3da6f5effe8 before
 d3db0e6f1875 before
@@ -13311,6 +13422,7 @@ d5054589bb1b before
 d50e2064bbb8 before
 d50f11320f28 before
 d5116259727c before
+d52044fcfa32 judge
 d52176d8747a before
 d521ab25a2d7 before
 d5252bfdd42e before
@@ -13402,6 +13514,7 @@ d64d3ec07127 before
 d66dd698f34c before
 d671d288b5e2 before
 d67401e10782 before
+d67a12e9e930 judge
 d67cc5d43a8c before
 d684db7a1203 before
 d685dad7d3d6 before
@@ -13432,11 +13545,12 @@ d701b52f0ecb before
 d703aae4435e before
 d7044d2119e6 before
 d704e51d8bc0 before
+d706cc4cd8a7 judge
 d70b1f8d4904 before
 d71043d82263 before
 d710fb47c0fd before
 d716fe6c9977 before
-d718d7de115e before
+d718d7de115e judge
 d719b7d84981 before
 d71d0939a5b0 before
 d720d6981cbd before
@@ -13631,7 +13745,7 @@ d9eabf307ffb before
 d9eb95ce3e85 before
 d9ecda107665 before
 d9f28afa5381 before
-d9f2a3d0aa28 before
+d9f2a3d0aa28 judge
 d9f4d7e1d6b0 before
 d9f65247c096 before
 d9fa4648ba96 before
@@ -13813,7 +13927,7 @@ dc94b2a41535 before
 dc94ba442a85 before
 dc9675480464 before
 dc9b5a025073 before
-dc9d5ff35aad before
+dc9d5ff35aad judge
 dc9f3c3c8dd0 before
 dcaf53b71749 before
 dcafde71833a before
@@ -13883,6 +13997,7 @@ ddceab858b04 before
 ddcf87a011f7 before
 ddd091262c73 before
 ddd116ef159f before
+ddd393c4ade5 judge
 ddd9ab322081 before
 ddda5835534e before
 dddb5c8423bd before
@@ -13911,6 +14026,7 @@ de38381772e9 judge
 de3d7fc790ed before
 de46df07b5c6 before
 de47b859eee3 before
+de47e7872cc5 judge
 de494c08a06f before
 de498b02675d before
 de4a853068ec before
@@ -13973,7 +14089,7 @@ df10d5dd4973 before
 df12cc977c46 before
 df1b085bbb94 before
 df1b5c9aff92 before
-df1c2c7e513c before
+df1c2c7e513c judge
 df1c6aaeb574 before
 df1c7e152102 before
 df1f25179724 before
@@ -14010,6 +14126,7 @@ df91ee5750ba before
 df9312ee5bc2 before
 df9410bce8b9 before
 df9455703e72 before
+df952cd2208c judge
 df9ecd59262c before
 dfa091701410 before
 dfa62cf381ab before
@@ -14085,6 +14202,7 @@ e0db25769b79 before
 e0ddc31cd4ba before
 e0e45fce105d before
 e0ebdf934101 before
+e0ecd0751c7d judge
 e0ecf50a1b73 before
 e0edefabd52d before
 e0eff705f7f7 before
@@ -14107,6 +14225,7 @@ e1521295cd70 before
 e1526d151d1e before
 e154a86d5a74 before
 e15cad1985f7 before
+e15d7551cc7f judge
 e15ec251880c before
 e16550b7d642 before
 e16553809859 before
@@ -14183,7 +14302,7 @@ e2444dce5987 before
 e244e5dba3df before
 e246c20cdd71 before
 e2483eca05d7 before
-e2521f8345d6 before
+e2521f8345d6 judge
 e257274f3fd0 before
 e257cd599d59 before
 e2591772d1ed before
@@ -14369,6 +14488,7 @@ e50e9fff4012 before
 e50fbd82736b before
 e5137b11cb19 before
 e513d8d2be80 before
+e51430470582 judge
 e51710f367bf before
 e517c67fbb32 before
 e51d353d1068 before
@@ -14438,6 +14558,7 @@ e608c8cca7a2 before
 e60970d846ea before
 e6116f355073 before
 e616a9de3265 before
+e619bb29379e judge
 e62621a3d228 before
 e62bf28c9d9e before
 e62d48149138 before
@@ -14778,6 +14899,7 @@ ebe6efcd9865 before
 ebebd31bbdee before
 ebeca3c9886d before
 ebed9d9952ec before
+ebedd1ec8fe0 judge
 ebf181e3f963 before
 ebf42fe0fcf9 before
 ebf495984376 before
@@ -14912,7 +15034,7 @@ ee087803a96b before
 ee0e45fe3c6c before
 ee10cbf29679 before
 ee145575da52 before
-ee1a6c443b85 before
+ee1a6c443b85 judge
 ee1cf582dece before
 ee28287bebdc before
 ee2bd42355b5 before
@@ -15170,7 +15292,7 @@ f1ce26336dd1 before
 f1cfa8d89231 before
 f1d28635bfab before
 f1dc9ec9cae9 before
-f1df6d4f0f97 before
+f1df6d4f0f97 judge
 f1e21739adb6 before
 f1e51e1e6baa before
 f1e66ed34f79 before
@@ -15183,6 +15305,7 @@ f1f588c7e37e before
 f1f96866ef24 before
 f1fcf4ed953b before
 f1fe3e87248c before
+f207035eac32 judge
 f20a57dbfc52 before
 f20b2a88340c before
 f20bf02ad32c before
@@ -15224,6 +15347,7 @@ f283b25502a9 before
 f285f1851eb2 before
 f289a1d6dd4e before
 f28d25dab311 before
+f29428d0f99c judge
 f29670b24f89 before
 f296aa4d3002 judge
 f2971ddf393b before
@@ -15335,6 +15459,7 @@ f3f67763c114 before
 f3f6a35b5ac3 before
 f401828a9a84 before
 f402239b5cfe before
+f4052bf84c01 judge
 f405947b3d2e before
 f406668045da before
 f406af8b0778 before
@@ -15361,10 +15486,11 @@ f45f0a6fa46c before
 f462b904ceb6 before
 f46309f5c193 before
 f4640b8d43bf before
+f46476686c22 judge
 f465ee6bfdfa before
 f467402e733d before
 f47293f3af3a before
-f47507adf9cb before
+f47507adf9cb judge
 f47810702446 before
 f47a4402b72c before
 f47bd836ba6d before
@@ -15382,15 +15508,19 @@ f4ce6d67e0fb before
 f4d7601eab5b before
 f4e15ac67da3 before
 f4e2f7c3481c before
+f4e9d27112dd judge
 f4ee748996a9 before
 f4eff186be2a before
 f4f1e461d5ea before
+f4f241b51a5a judge
 f4f3873c2d7f before
 f4f7955c590c before
 f4fec94a185a before
 f4ff1dae2ef9 before
 f507f3116912 before
 f510261e5b9e before
+f5106f2db3d1 judge
+f51a314287c5 owner: approved 2027-01-02, Pier 12 Escort
 f5203ddf02e8 before
 f52043d0f3ca before
 f521af5af8a0 before
@@ -15473,6 +15603,7 @@ f697f0676368 before
 f69bc9529c43 before
 f6a087c9fd31 before
 f6ab445fff3a before
+f6b1d9e62d68 judge
 f6b1fba25ca5 before
 f6b37647f3ba before
 f6b76875d18c before
@@ -15500,6 +15631,7 @@ f70b9dd18edc before
 f70c23006367 before
 f7178a733cf0 before
 f71950384da5 before
+f71b7e0d3306 judge
 f71e7df61a9e before
 f724f00a34d1 before
 f729955e6283 before
@@ -15564,7 +15696,7 @@ f8419afdc057 before
 f8474ef6a6fa before
 f858757dff1b judge
 f85a4466ee2a before
-f85b21469387 before
+f85b21469387 judge
 f85be42bcff8 before
 f8625ad75a1c before
 f865050e640d before
@@ -15589,6 +15721,7 @@ f8a543e92e6a before
 f8a63614a9c3 before
 f8a84c55c792 before
 f8a8fb210442 before
+f8ac4f21a5fd judge
 f8b4fff07b04 before
 f8bb80276d5c before
 f8bba35c8205 before
@@ -15619,6 +15752,7 @@ f902a7bc9845 before
 f906652b82cc before
 f90706bc5ce4 before
 f907f6bd42d5 before
+f9082de5057b judge
 f90aa38f9988 before
 f90ab1ac5414 before
 f90b6d3374e2 before
@@ -15692,6 +15826,7 @@ fa0c71704d18 before
 fa10105ce798 before
 fa10a4908b26 before
 fa12e55ecee6 before
+fa14d031609a judge
 fa17b606f3bc before
 fa197a77204c before
 fa27bfe54b30 before
@@ -15714,6 +15849,7 @@ fa585241d9b2 before
 fa5cd4eee3e5 before
 fa5ef63c361c before
 fa619e4a7632 before
+fa6e0f5d3863 judge
 fa6f28925feb before
 fa713061094e before
 fa77fc5ea816 before
@@ -15739,10 +15875,12 @@ face6309c9c6 before
 facfb0f34e9f before
 fad663789a05 before
 fad71f586371 before
+fadcfa9ff1e3 judge
 fae4f201426a before
 fae61f6d3aed before
 fae832f2be91 before
 faef695c328d before
+faf1cd73bf96 judge
 faf2589f1e4b before
 fafa9a1b6668 before
 fafb0a9dddc8 before

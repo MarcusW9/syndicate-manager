@@ -1,4 +1,5 @@
 // A job in progress: the watch screen's frame, call-ins, the finale, the direct buzz.
+import { LEVEL_TEXT } from '../data/runnerLevel.js';
 import { RANK_TEXT } from '../data/rank.js';
 import { expeditionById } from '../core/expeditions.js';
 import { keyBtn } from './keybtn.js';
@@ -229,6 +230,7 @@ function renderFinale(s) {
     const hurt = events.filter((e) => e.injury?.id === id).map((e) => e.injury.severity).sort((a, b) => SEV.indexOf(b) - SEV.indexOf(a))[0];
     const left = !lost && !!op.condition?.missing && op.condition.missing.until > s.day;
     const grew = (r.growth ?? []).filter((g) => g.opId === id);
+    const levelTo = (r.levels ?? []).find((g) => g.id === id)?.to;
     const rank = (r.ranks ?? []).find((g) => g.id === id);
     const won = events.filter((e) => e.actor?.id === id && e.die != null && e.success === true).length;
     const tags = [
@@ -236,8 +238,9 @@ function renderFinale(s) {
       !lost && left ? '<span class="finale__tag is-bad">Left behind</span>' : '',
       !lost && hurt ? `<span class="finale__tag is-warn">${esc(hurt)} wound</span>` : '',
       rank ? `<span class="finale__tag is-star">★ ${esc(RANK_TEXT.tag.replace('{rank}', rank.to))}</span>` : '',
+      levelTo ? `<span class="finale__tag is-good">▲ ${esc(LEVEL_TEXT.is.replace('{n}', levelTo))}</span>` : '',
       ...grew.slice(0, 2).map((g) => `<span class="finale__tag is-good">▲ ${esc(statName(g.stat))} ${g.to}</span>`),
-      !lost && !left && !hurt && !rank && !grew.length ? `<span class="finale__tag">${won ? `${won} success${won === 1 ? '' : 'es'}` : 'Home safe'}</span>` : '',
+      !lost && !left && !hurt && !rank && !levelTo && !grew.length ? `<span class="finale__tag">${won ? `${won} success${won === 1 ? '' : 'es'}` : 'Home safe'}</span>` : '',
     ].join('');
     return `<li class="finale__op ${lost ? 'is-lost' : ''}" style="--i:${i}">${face(op)}<b>${esc(op.handle)}</b>${tags}</li>`;
   }).join('');

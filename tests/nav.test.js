@@ -210,7 +210,7 @@ test('the badge rule: attention counts once on Today; Ops and Tong show nothing;
   crew[0].levelUp = { day: 1 }; crew[1].levelUp = { day: 1 };
   crew[2].levelUp = { day: 1 }; crew[2].build = { move: 'ricochet', payload: 'cytotoxic' }; crew[2].spec = { id: 'marksman', day: 1 };
   assert.equal(tabBadges({ ...state, crew }).crew.count, 2);
-  assert.equal(tabBadges({ ...state, crew }).crew.word, 'with a level-up waiting');
+  assert.equal(tabBadges({ ...state, crew }).crew.word, 'with a new skill to learn');
   const app = await boot();
   assert.ok(!/data-id="city"[^>]*>City <span class="pill/.test(app.html()));
   assert.ok(!/data-id="tong"[^>]*>Tong <span class="pill/.test(app.html()));

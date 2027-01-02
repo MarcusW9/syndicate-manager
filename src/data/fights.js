@@ -296,7 +296,7 @@ export const FIGHT_JOBS = {
   relay_cover: 'holdHack', a_steady_hand: 'holdHack',
   courier: 'holdExtract', penthouse: 'holdExtract', herbal_run: 'holdExtract', delivery: 'holdExtract', paid_in_full: 'holdExtract',
   second_hand_heart: 'holdExtract', borrowed_glory: 'holdExtract', exit_interview: 'holdExtract', cold_chain: 'holdExtract',
-  paper_collection: 'holdExtract', clean_sheets: 'holdExtract', crate_return: 'holdExtract', kit_return: 'holdExtract', landing_hands: 'holdExtract',
+  paper_collection: 'holdExtract', pier_12_escort: 'holdExtract', clean_sheets: 'holdExtract', crate_return: 'holdExtract', kit_return: 'holdExtract', landing_hands: 'holdExtract',
   after_hours: 'holdExtract', rent_round: 'holdExtract', back_rent: 'holdExtract', an_old_account: 'holdExtract', the_current_copy: 'holdExtract',
   last_sitting: 'holdExtract', last_tether: 'holdExtract', as_shipped: 'holdHack', still_afloat: 'holdExtract',
   first_across_the_line: 'holdExtract', double_entry: 'holdExtract', paid_at_the_gate: 'holdExtract',

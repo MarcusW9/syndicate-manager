@@ -16,6 +16,8 @@
 // state.raids (save v40): [{ id, district, by, warnedDay, day, answer, outcome, done }]. answer:
 // null, 'paid' (before the day), 'hold', 'withdraw', 'pay'. hall.shutUntil: the day it opens again.
 
+import { addWork } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 import { fixerPrice } from './seats.js';
 import { takenFor } from './loot.js';
 import { RAID, RAID_POLICE, RAID_FORCE, RAID_WAVES, raidTemplate } from '../data/raids.js';
@@ -537,6 +539,7 @@ export function finishRaid(state) {
   for (const op of state.crew) if (deaths.length) op.condition.morale = Math.max(0, op.condition.morale - 15);
   const survivors = crew.filter((o) => !deaths.includes(o));
   for (const op of survivors) {
+    addWork(op, WORK_XP.fight);
     op.condition.fatigue = Math.min(100, op.condition.fatigue + 10);
     op.history.push(`Day ${state.day}: ${am.aborted ? 'walked out of' : 'held'} ${hallName(raid?.district)} in a raid`);
   }

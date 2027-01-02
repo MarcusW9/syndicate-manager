@@ -41,7 +41,23 @@ export const FEUD = {
     pro: 30, veteran: 55, // from these ratings a rival brings a real weapon, and then a heavy one
     // Abilities on a roof (slice 3, 2026-12-31), for both sides, each once a fight. No fire or poison up here, and nothing that needs a second runner or enemy.
     abilities: ['counter', 'pinningShot', 'knockedBack', 'iceRounds'],
+    // Three against three, set up between two tongs: FEUD.team below.
     someKnow: 0.5, // from `pro` up to `veteran`, how many rivals have one; from `veteran` everyone with the stats for it
+  },
+  // Three against three (2027-01-02; core/roofteam.js the fight, core/tongduel.js the challenge). Everything not here is `duel`'s.
+  team: {
+    size: 3,
+    calls: ['each', 'gang'], // one rival each, or two on one and the third holding off the rest
+    open: 0.2, // added to the chance of a runner nobody is fighting: what two on one costs
+    crowd: 0.14, // off the chance of each of two on the same one: they get in each other's way
+    togetherHit: 1.25, // two on the same one, both at once: this much of the harder of their blows, and it always lands. Once a side
+    rounds: 40, // a backstop, as above
+    odds: 200,
+    from: 42, everyDays: 56, chance: 0.1, // the first day a tong may ask, the least days between two, and a day's chance after that
+    apart: 7, // days from a one against one, either way
+    fair: [0.35, 0.7], // what our three best fighters' chance has to be for a tong to ask: nobody sets up a duel that is no contest
+    look: 12, fights: 60, // how many threes around an even fight are tried for that, over this many fights each
+    dinner: 500,
   },
 };
 
@@ -119,6 +135,24 @@ export const FEUD_TEXT = {
       iceRounds: 'A hit chills the other runner, so they go second in the next round. Another hit before that round ends freezes them, which costs them their next turn and can happen once a fight.',
     },
     page: '{name} can use {ability} in a rooftop fight.', keeps: '{name} used {ability} in a rooftop fight, and will still have it if they sign with us.',
+  },
+  // Three against three, set up between two tongs (core/tongduel.js). {them} and {us} are three names, {down} whoever of ours was knocked out.
+  team: {
+    subject: '{tong} wants a rooftop duel', body: '{tong} has asked our tong for a rooftop duel, three runners against three. They are sending {them}. Pick three of our runners to meet them, or turn it down.',
+    pick: 'Who goes', picked: '{n} of 3 picked', pickFirst: 'Pick three runners first.', full: 'You already have three. Tap a picked runner to leave them out.', few: 'You need three runners for this, but fewer than three can go today.',
+    each: 'Take one rival each', eachLine: 'Each of our runners fights one of theirs, and whoever wins first helps a teammate.',
+    gang: 'Two on one first', gangLine: "Two of our runners start on the same rival to finish that fight sooner, but they get in each other's way and each hits less often. That also leaves one rival with nobody to fight them, so that rival hits more often.",
+    no: 'Turn it down', noCost: 'free', noLine: 'Nobody goes, and {tong} thinks no less of us.',
+    foot: "Nobody can die, but a runner of ours who's knocked out takes a light wound, even if we win. All three come back tired and can't take a job today. Winning raises their standing, but losing costs {dinner} for dinner.",
+    rules: 'How three against three works', together: 'Together', step: 'Steps in',
+    rulesList: ['Together: two runners fighting the same opponent hit at the same moment, and it always lands. Each side can do this once a fight.', 'Steps in: when a hit would knock a runner out, a teammate healthy enough to stay standing takes it instead. Each side can do this once a fight. Nobody can step in against Together or Counter.'],
+    unknown: "We haven't scouted {names}, so we don't know which abilities they have, if any. The odds already take this into account.",
+    gone: 'The duel is off, because one of their runners has left {tong}.', lapsed: 'You never answered {tong}, so the duel is off.', refused: 'You turned {tong} down, and nobody took it badly.',
+    won: '{us} beat {tong} on the roof, and {tong} bought dinner.', lost: '{tong} beat {us} on the roof, and dinner cost us {dinner}.',
+    hurtOne: '{down} was knocked out and has a light wound.', hurtMany: '{down} were knocked out and have light wounds.',
+    history: { won: 'won a rooftop duel against {tong}', lost: 'lost a rooftop duel against {tong}' },
+    label: 'Three of our runners against three of theirs, on a roof', standing: 'Still standing',
+    watch: { together: ['{a} and {g} hit {b} from both sides at once.'], step: ['{b} steps in front of {g} and takes the hit.'] },
   },
   history: { won: 'beat {rival} on a roof', lost: 'lost to {rival} on a roof', dropped: 'was told to drop it with {rival}' },
   word: 'Have a word with {runner}', wordLine: '{runner} drops it, and loses {n} loyalty.',

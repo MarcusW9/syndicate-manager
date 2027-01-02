@@ -121,7 +121,7 @@ export function tabBadges(state, { desk = false } = {}) {
   return {
     inbox: { count: desk ? decisionCount(state) : attentionCount(state), word: 'waiting on you' },
     mail: { count: desk ? decisionCount(state) : attentionCount(state), word: 'waiting on you' }, // the Inbox tab (wide screens); CSS shows one of the two pills
-    crew: { count: levelUpsWaiting(state).length, word: 'with a level-up waiting' },
+    crew: { count: levelUpsWaiting(state).length, word: 'with a new skill to learn' },
     jobs: { count: state.jobs.length, word: 'open' },
   };
 }

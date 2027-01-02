@@ -21,6 +21,8 @@ import { hashRng, d20, pick } from './rng.js';
 import { availability, crewRoll, wound } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { growAway, risesText } from './development.js';
+import { addWorkAway } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 import { trainerRate } from './seats.js';
 import { capLog } from './advlog.js';
 import { noteInjury } from './earned.js';
@@ -119,6 +121,7 @@ function playDay(state, n, crew) {
   const roll = rollOn(crew, stat), die = d20(rng);
   hold(state);
   for (const op of crew) {
+    addWorkAway(op, WORK_XP.day, n.grew);
     growAway(state, op, crew, stat, RUN.xpPerDay, trainerRate(state), n.grew, 'exploring the Nines');
     op.condition.fatigue = Math.min(100, op.condition.fatigue + RUN.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // it is work: no rest for Burned Out

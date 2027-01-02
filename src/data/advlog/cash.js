@@ -160,7 +160,7 @@ export default {
     ],
     snag: [
       'A collector at {place} began asking why the tong was enquiring about payments nearby. The crew attracted unwanted attention.',
-      '{who} slipped on wet paving at {place}. A bruised knee made the nearest stool worth considering.',
+      '{who} slipped in a puddle at {place} and had to sit down with a bruised knee.',
     ],
   },
   turn: {

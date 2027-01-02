@@ -55,7 +55,7 @@ import { FOUNDING_TABS, dayCueFor, wakeContinue, setState, render } from './app.
 import { wideHall, newBuildView } from './hallscreens.js';
 import { cityName } from './shared.js';
 import { inboxView } from './today.js';
-import { watchDuel } from './messages.js';
+import { pickForDuel, watchDuel } from './messages.js';
 import { state, nav, CONTINUE_REST_MS, remember, goHome, restoreView, toRoot, viewNow, setSub, briefSeen, buzzLater, openInfo, V, WIDE_QUERY } from './view.js';
 import { freshSeed } from './seed.js';
 import { toggleFocus } from '../core/development.js';
@@ -250,6 +250,7 @@ export function onClick(e) {
     }
     case 'journey-report': return setState(journeyHome({ ...state })); // beaten in the Nines, and seen: what came of it
     case 'duel-watch': return watchDuel(id);
+    case 'duel-pick': pickForDuel(id); break; // who goes to a duel between tongs
     case 'feud-word': return setState(haveWord(state, id)); // Career: our runner drops it with another tong's (core/feuds.js)
     case 'swear-in': return setState(swearIn(state, id));
     // A crew member's name in a message: open their page, remembering the message to come back to.
@@ -282,6 +283,8 @@ export function onClick(e) {
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'rank-why': V.rankOpen = id; break;
     case 'rank-close': V.rankOpen = null; break;
+    case 'level-why': V.levelOpen = id; break;
+    case 'level-close': V.levelOpen = null; break;
     case 'fame-why': V.fameOpen = id; break;
     case 'fame-close': V.fameOpen = null; break;
     case 'op-record': V.recordOpen = V.recordOpen === id ? null : id; break;
