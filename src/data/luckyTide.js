@@ -30,11 +30,12 @@ export const DECK_NAMES = ['the holds', 'the homes deck', 'the cabin deck', 'the
 export const SHIP_PLACES = { mud: 'The mudflats', boat: 'On the boat', hull: 'The split in the hull', stairs: 'The stairs', deck: 'The open deck', off: 'Off the ship' };
 /** The two ways to go: what each is called and what it means. */
 export const TIDES = {
-  low: { name: 'Low water', what: 'Your crew walks across the mud and climbs into the holds through a split in the hull, with the water rising behind them.' },
+  low: { name: 'Low water', what: 'Your crew walks across the mud and climbs into the holds through a split in the hull, with the water rising behind them. Every day they spend wading through the holds tires them more than usual.' },
   high: { name: 'High water', what: 'Most of the holds are flooded, so a boat takes your crew to the homes deck, one deck higher.' },
 };
 
-/** What somebody aboard says as the crew comes by, one from the list. Colour only: nothing here is a rule or a clue. */
+/** What somebody aboard says as the crew comes by, one from the list. Nothing here is a rule.
+ *  The last three hint at who pays the Hullcutters: a rumour only (WORLD.md "Who answers"), never stated or proved (owner, 2027-01-01). */
 export const SHIP_TALK = [
   'Mind your step. The whole ship leans, so if I drop an orange, next door gets it.',
   'This ferry’s been stuck in the mud since the big storm, and it’s our home now.',
@@ -42,6 +43,9 @@ export const SHIP_TALK = [
   'The wreckers are up on the open deck at the bow. Be careful up there.',
   'Come back and eat with us when the wreckers are gone. There’s always a pot on.',
   'The wreckers want to cut up our ship for scrap. Where would we all go?',
+  'Aether-Harbour’s drones circled our ship just before the Hullcutters turned up.',
+  'Scrap doesn’t pay much, so who bought the Hullcutters their new cutting torches?',
+  'I can’t say who sent the Hullcutters, but Aether-Harbour wants this mud for its port.',
 ];
 
 /** The one message that says the ship is there, the day after the Silt's own story is done (core/luckyTide.js shipAsks). */
