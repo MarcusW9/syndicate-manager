@@ -1,6 +1,6 @@
 // Draws the Lucky Tide's pictures into src/ui/art/tide/ (2026-12-30, ui/luckyTide.js): every room (b- its back wall, s- what stands in it, l- its lamp), floors,
 // stairs, the ship's side, decks, sky and water's edge. The drawings are the owner's mockup's (docs/mockups/2026-12-30-lucky-tide/source/art.mjs).
-// The flying cars (car-*.webp) come from the car mockup and are not drawn here. Run: node scripts/bake-lucky-tide.mjs
+// The flying cars (car-*.webp) come from the car mockup and are not drawn here. Run: node scripts/bake-lucky-tide.mjs [id …] (only those pictures)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import * as A from '../docs/mockups/2026-12-30-lucky-tide/source/art.mjs';
@@ -24,8 +24,9 @@ one('stairwall', W, ST, A.stairWall('#465250')); one('tread', long, D, A.tread(l
 one('deck', W, 400, A.deck()); A.DECK.forEach((f, i) => one(`d${i}`, W, H, f())); A.ROOF.forEach((f, i) => one(`r${i}`, W, H, f()));
 one('funnel', 420, 500, A.funnel()); one('mast', 400, 760, A.mast()); one('derrick', 460, 1000, A.derrick()); one('sling', 420, 1100, A.sling()); jobs.push(['boat', 580, 180, svg(580, 100, A.boat(), 80)]);
 one('bow', 1300, 1510, A.bow()); for (const s of [0, 1, 3]) for (const n of [0, 1, 2, 3, 4]) one(`p${s}${n}`, W, 294, A.plate(s, n));
-one('stern', W, ST, A.stern()); one('sky', 1600, 800, A.sky());
+one('shutdoor', D, H, A.shutDoor()); one('stern', W, ST, A.stern()); one('sky', 1600, 800, A.sky());
 
+const ids = process.argv.slice(2); if (ids.length) jobs.splice(0, jobs.length, ...jobs.filter(([id]) => ids.includes(id)));
 const all = jobs.length, b = await chromium.launch(); let bytes = 0;
 await Promise.all([0, 1, 2, 3].map(async () => {
   const p = await b.newPage({ viewport: { width: 1600, height: 1520 }, deviceScaleFactor: 1.4 });

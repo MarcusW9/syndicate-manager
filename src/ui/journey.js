@@ -18,6 +18,8 @@ import { money } from '../core/money.js';
 import { inMaze, crossingAhead } from '../core/ninesMaze.js';
 import { aboard, shipCrossing, shipSeen, tideOf } from '../core/luckyTide.js';
 import { TIDES } from '../data/luckyTide.js';
+import { riseOf, shipMeeting, wadeAhead } from '../core/shipPeople.js';
+import { TOLL } from '../data/shipPeople.js';
 import { meetingAhead, moodWord } from '../core/ninesMood.js';
 import { MOOD_WORDS } from '../data/ninesMood.js';
 import { riskLabel } from '../core/risk.js';
@@ -69,14 +71,43 @@ function tomorrow(e) {
 }
 /** Does this journey run through a place cut open from the side, and not down a street? */
 export const cutOpen = (e) => inMaze(e) || aboard(e);
-/** Tomorrow aboard the ship: which deck they go on by. */
+/** What the crew can do about whoever they meet aboard the ship tomorrow, in words: [the button, what it means]. */
+const ABOARD = {
+  fight: () => ['Fight them', 'A runner could get hurt, but if your crew wins, they’ll pick up some cash and sometimes gear.'],
+  pay: (c) => [`Pay them ${money(c.toll)}`, c.short ? 'You don’t have the cash.' : 'There’s no fight, so nobody gets hurt, but your crew won’t pick up any cash or gear either.'],
+  help: (c) => ['Stop and help', c.wet ? `It takes all day, but the neighbour will thank your crew by holding back the tide, so wading ${c.to ? `will cost each runner ${c.to} fatigue a day instead of ${c.from}` : 'won’t cost them any extra fatigue'}.` : 'It takes all day, but the neighbour will thank your crew by keeping one of the wreckers busy, so the next fight will have one enemy fewer.'],
+  on: () => ['Keep going', 'It’s an ordinary day, which can make the next fight easier or harder.'],
+  force: (c) => ['Force it open', `It takes most of the day and the water keeps rising, so wading will cost each runner ${c.to} fatigue a day instead of ${c.from || 'none'}.`],
+  blow: () => ['Blow it open', 'It’s quick, so your crew still has an ordinary day, which can make the next fight easier or harder. But the wreckers will hear the bang, so one extra enemy will join that fight.'],
+};
+const IN_THE_WAY = {
+  toll: () => ['Wreckers will be blocking the way tomorrow.', `They want ${money(TOLL)} to let your crew through.`],
+  favour: (m) => ['A neighbour will ask your crew for help tomorrow.', m.favour.ask],
+  door: (m) => ['Your crew will come to a stuck door tomorrow.', m.wet ? 'They can force it open slowly or blow it open quickly, but the water is rising behind them.' : 'They’ll force it open, which will take most of the day.'],
+};
+/** Tomorrow aboard the ship: which deck they go on by, and whoever or whatever is in the way. */
 function decks(e) {
+  const meet = shipMeeting(state, e);
+  if (!meet) return stairs(e);
+  const [who, what] = IN_THE_WAY[meet.kind](meet);
+  return `${stairs(e)}<div class="jny__meet"><p><b>${esc(who)}</b> ${esc(what)}</p>${meet.choices.length < 2 ? '' : meet.choices.map((c, i) => { const [label, line] = ABOARD[c.id](c); return `<button class="btn" data-action="journey-meet" data-id="${esc(e.id)}|${c.id}" aria-pressed="${c.id === meet.chosen}" ${c.short ? 'disabled' : ''}><b>${esc(label)}</b><small>${esc(line)}${i ? '' : ' Your crew does this if you don’t pick.'}</small></button>`; }).join('')}</div>`;
+}
+function stairs(e) {
   const turn = shipCrossing(state, e);
   if (!turn) return '';
-  return `<div class="jny__turn"><p>Your crew has reached some stairs. <b>Which way should they go tomorrow?</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}</button>`).join('')}</div><small>${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
+  const met = ['favour', 'door'].includes(shipMeeting(state, e)?.kind); // what they do about it moves the water first, so the cost isn't known yet: its own choices say it
+  const tag = (o) => { const wade = wadeAhead(state, e, o.id); return `<small>${o.fresh ? `${o.fresh} new ${o.fresh === 1 ? 'room' : 'rooms'} ahead` : 'No new rooms'}</small>${met && wade != null ? '<small>Wading through the holds</small>' : wade ? `<small>${wade} fatigue from wading</small>` : ''}`; };
+  const wet = turn.options.some((o) => (met ? wadeAhead(state, e, o.id) != null : wadeAhead(state, e, o.id))) ? `Wading through the holds ${met ? 'can cost' : 'costs'} every runner extra fatigue. ` : '';
+  return `<div class="jny__turn"><p>Your crew has reached some stairs. <b>Which way should they go tomorrow?</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${wet}${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
 }
 /** Which water they went in by, and how much of the ship has been seen. */
-const shipLine = (e) => { const { found, of } = shipSeen(state); return `<p class="nzfeels">Your crew ${state.day > e.startDay ? 'went' : 'is going'} in at <b>${esc(TIDES[tideOf(state.seed, e)].name.toLowerCase())}</b>. Your tong has seen <b>${found} of the ship’s ${of} rooms</b> so far.</p>`; };
+const shipLine = (e) => { const { found, of } = shipSeen(state); return `<p class="nzfeels">Your crew ${state.day > e.startDay ? 'went' : 'is going'} in at <b>${esc(TIDES[tideOf(state.seed, e)].name.toLowerCase())}</b>. Your tong has seen <b>${found} of the ship’s ${of} rooms</b> so far.${water(e)}</p>`; };
+/** What the water will cost them tomorrow, where nothing under it says so already. */
+function water(e) {
+  const wade = wadeAhead(state, e);
+  if (wade == null || shipCrossing(state, e) || ['favour', 'door'].includes(shipMeeting(state, e)?.kind)) return '';
+  return riseOf(e) < 0 ? ' A neighbour is holding back the tide, so wading through the holds won’t cost your crew any extra fatigue tomorrow.' : ` Wading through the holds will cost each runner <b>${wade} fatigue</b> tomorrow.`;
+}
 /** How the Nines feels about the player, and what that is worth. */
 export const feelsLine = () => { const w = MOOD_WORDS[moodWord(state)]; return `<p class="nzfeels"><b>The neighbours: ${esc(w.name.toLowerCase())}.</b> ${esc(w.what)}</p>`; };
 // Let them fight the big one in the Nines, and it plays in the yard (2026-12-29). Won, the fight keeps its replay and they are still out. Beaten,
@@ -109,7 +140,8 @@ export function renderJourney(e, call = '') {
     const n = f ? stripCount(state, e, f) : '';
     return f?.replay ? `<li class="${cls}"><button data-action="journey-again" data-id="${esc(e.id)}|${d}" aria-label="Day ${d}: see the fight">${n}</button></li>` : `<li class="${cls}">${n}</li>`;
   }).join('');
-  const crossing = show ? '' : inMaze(e) ? tomorrow(e) : aboard(e) ? decks(e) : '';
+  const ahead = e.said ? '' : inMaze(e) ? tomorrow(e) : aboard(e) ? decks(e) : '';
+  const crossing = show && ahead ? `<div class="jny__later">${ahead}</div>` : ahead; // there as soon as today's fight has been seen: nothing draws the page again then
   return `
     <section class="jny${cutOpen(e) ? ' is-maze' : ''} ${show ? 'is-playing' : ''} ${e.waiting ? 'is-calling' : ''}" data-journey="${esc(e.id)}">
       <button class="btn btn--ghost jny__back" data-action="back">← ${esc(backLabel())}</button>

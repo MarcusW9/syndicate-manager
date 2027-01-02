@@ -88,7 +88,10 @@ DISTRICTS (always use these English names):
 - Opens with the tong's third hall: the Silt (sinking shanty shelf on the 1994 wreckage,
   floods twice a day and runs on the tide; no police and no boss: unwritten rules, the
   pump people, the boat elders and Uncle Po's batteries; too poor for a big tong, not
-  yet worth taking; AHL surveys it every week).
+  yet worth taking; AHL surveys it every week). Hundreds live aboard the Lucky Tide, a ferry
+  the 1994 storm stranded there, lit by mended neon. The Hullcutters, separate crews of
+  wreckers from around the Docks, want to cut it up for scrap; people aboard suspect AHL
+  pays them, never proved.
 - Still locked: the Amber Reach (transit and money hub where the
   maglev meets trams and ferries) · Iron Peak (the summit where the corp boards live in
   walled estates on the old foundry hill; funicular, gate checkpoint, private security;
