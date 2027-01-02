@@ -27,6 +27,8 @@ import { availability, crewRoll, wound, setInjury } from './crew.js';
 import { successChance, riskLabel } from './risk.js';
 import { d20, hashRng, pick } from './rng.js';
 import { growAway, risesText } from './development.js';
+import { addWorkAway } from './runnerLevel.js';
+import { WORK_XP } from '../data/runnerLevel.js';
 import { adjustTrust } from './clients.js';
 import { addHeat } from './heat.js';
 import { moveCash, money } from './money.js';
@@ -204,6 +206,7 @@ function playDay(state, c) {
   const aside = asideFor(state.seed, c.id, state.day, roll.op); // the adventure log's personality (core/advlog.js), its own hash
 
   for (const op of crew) {
+    addWorkAway(op, WORK_XP.day, (c.grew ??= []));
     growAway(state, op, crew, stat, CONTRACT.xpPerDay, trainerRate(state), (c.grew ??= []), `the ${k.name.toLowerCase()} post for ${clientName(c.clientId)}`);
     op.condition.fatigue = Math.min(100, op.condition.fatigue + CONTRACT.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // a post is work: no rest for Burned Out
@@ -405,6 +408,7 @@ export function finishPost(state) {
   const survivors = crew.filter((o) => !deaths.includes(o));
   const injuries = survivors.filter((o) => o.condition.injury !== 'healthy').map((o) => `${o.handle} (${o.condition.injury}, ${o.condition.injuryDays}d)`);
   for (const op of survivors) {
+    addWorkAway(op, WORK_XP.fight, c ? (c.grew ??= []) : []);
     op.condition.fatigue = Math.min(100, op.condition.fatigue + 10);
     op.history.push(`Day ${state.day}: ${am.aborted ? 'pulled back from' : 'held'} a post for ${clientName(c?.clientId)}`);
     if ((am.help ?? []).includes(op.id)) op.condition.awayUntil = Math.max(op.condition.awayUntil ?? 0, state.day + 1); // help goes home; no job today

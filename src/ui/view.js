@@ -83,6 +83,7 @@ export const V = {
   armouryTab: 'stash', // Tong › Armoury's sub-tab (2026-11-21): 'stash' | 'carried' | 'shop'
   opTab: 'overview', // a runner's page tab (2026-11-21): 'overview' | 'skills' | 'gear' | 'career'; kept across runners
   recordOpen: null, // a runner's id: their full record is open on Career (ui/crew.js recordParts)
+  levelOpen: null, // whose level is being explained (an id), opened by a tap on it in their header (2027-01-01)
   fameOpen: null, // whose reputation is being explained (an id), opened by a tap on it on Career
   historyAll: null, // a runner's id: their Career tab shows all their history, not just the newest ten (ui/crew.js careerCols)
   skillTerm: null, // 'chilled' | 'frozen': the status word tapped in an opened skill's text, whose box is open

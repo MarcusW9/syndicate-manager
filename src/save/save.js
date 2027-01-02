@@ -18,6 +18,7 @@ import { roomsFromFloor } from '../core/hallrooms.js';
 import { hallMap, partAt } from '../core/hallbuild.js';
 import { refreshSideBoard } from '../core/sidetasks.js';
 import { SAVE_VERSION } from '../core/state.js';
+import { startXp } from '../core/runnerLevel.js';
 import { towerFloor } from '../core/towerfloor.js';
 import { NAMES } from '../config/names.js';
 import { pickHabit } from '../core/houses.js';
@@ -1777,12 +1778,19 @@ function migrate(state) {
     state.version = 164;
   }
   if (state.version === 164) {
-    // v165 (2027-01-02; DESIGN.md "Rooms worth finding"): the Lucky Tide counts how often its boss has been beaten (`wins`) and when the tong was thanked for
+    // v165 (2027-01-01; DESIGN.md "Runner levels"): `op.xp`, all the work a runner has done (core/runnerLevel.js). Counted from their jobs with
+    // us, a pro from level 4 and a veteran from 12 at least; no messages. Hired help has none. A waiting "levelled up" message takes the new words.
+    for (const op of state.crew ?? []) if (!op.freelance) op.xp = Math.max(op.xp ?? 0, startXp(op));
+    for (const m of state.inbox ?? []) if (m?.kind === 'levelup') m.subject = (m.subject ?? '').replace(/ levelled up$/, ' can learn a new skill');
+    state.version = 165;
+  }
+  if (state.version === 165) {
+    // v166 (2027-01-02; DESIGN.md "Rooms worth finding"): the Lucky Tide counts how often its boss has been beaten (`wins`) and when the tong was thanked for
     // seeing it all (`coat`). Its five special rooms give something the day they are found, so one a crew has already been past is there to find again. A
     // journey there may hold `ladder`, `bow` and `rooms`; one already aboard goes on without.
     state.luckyTide = { ...newShip(), ...state.luckyTide, found: { ...(state.luckyTide?.found ?? {}) } };
     for (const q of Object.values(shipOf(state.seed).special)) delete state.luckyTide.found[q];
-    state.version = 165;
+    state.version = 166;
   }
   repairCrewsOut(state);
   return state;

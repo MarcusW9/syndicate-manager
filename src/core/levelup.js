@@ -1,3 +1,4 @@
+// On screen this is a "New skill" since 2027-01-01: a runner's LEVEL is another thing, core/runnerLevel.js.
 // Level-ups (save v83, 2026-11-20; drafts/PROPOSAL-runner-shaping.md step 4; DESIGN.md 2026-11-20). They replace Joss's offers for
 // moves, payloads and specialisations: a runner levels up when a skill is ready for them (core/abilities.js skillMenu: stat gates
 // met, place open, a specialisation's jobs on overwatch done) and they have the jobs behind them (data/builds.js LEVEL_UP). The
@@ -43,7 +44,7 @@ export function checkLevelUps(state) {
     const ready = readySkills(op);
     state.inbox.unshift({
       id: `levelup-${op.id}-${state.day}`, type: 'crew', kind: 'levelup', day: state.day,
-      subject: `${op.handle} levelled up`,
+      subject: `${op.handle} can learn a new skill`,
       body: `${op.handle} is ready to learn something new: ${ready.map((i) => i.name).join(', ')}. Pick one on their page, under Skills. Once learned, it is theirs for good.`,
       payload: { opId: op.id },
       blocking: false, read: false,

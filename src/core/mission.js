@@ -11,6 +11,8 @@
 // can put someone at death's door, never dead: only "keep fighting" (the push on of a fight)
 // leaves them dying, and any exit after that still brings them home.
 
+import { addWork } from './runnerLevel.js';
+import { WORK_XP, LEVEL_TEXT } from '../data/runnerLevel.js';
 import { insideFloorFor } from './towerfloor.js';
 import { noteRanks } from './rank.js';
 import { RANK_TEXT } from '../data/rank.js';
@@ -1458,6 +1460,11 @@ function finish(state) {
 
   // Growth: crisis lessons already landed during the job; finishing it also teaches its key stats.
   const survivors = onJob(state, am).filter((o) => !deaths.includes(o));
+  const levelUps = []; // levels (core/runnerLevel.js), read before the job itself is counted
+  for (const op of survivors) {
+    const up = addWork(op, am.aborted ? WORK_XP.out : WORK_XP.job);
+    if (up) levelUps.push({ id: op.id, ...up });
+  }
   for (const op of survivors) if (!isFreelancer(op)) op.jobsWithCrew = (op.jobsWithCrew ?? 0) + 1;
   if (am.xp) { // a job saved mid-way before growth went live still has banked points
     const legacy = applyGrowth(survivors, am.xp, state.day);
@@ -1499,6 +1506,8 @@ function finish(state) {
   // and the wound they took are theirs, and the report says why they were there.
   const uncalled = (am.uncalled ?? []).map((u) => ({ ...u, op: opById(state, u.id) })).filter((u) => u.op && !survivors.includes(u.op) && !deaths.includes(u.op));
   for (const { op } of uncalled) {
+    const up = addWork(op, WORK_XP.fight);
+    if (up) levelUps.push({ id: op.id, ...up });
     op.condition.fatigue = Math.min(100, op.condition.fatigue + UNCALLED.fatigue);
     op.history.push(`Day ${state.day}: turned up to help at the ${tpl.name}`);
   }
@@ -1600,7 +1609,7 @@ function finish(state) {
   const loot2 = loot ? secondLootFor(state, am.jobId, loot, { threat: am.threat }) : null; // a lucky haul (2026-12-10)
   const found = outcome === 'completed' ? curiousFindFor(state, am.jobId, survivors.filter((o) => !isFreelancer(o)), { threat: am.threat }) : null; // Curious (2026-12-11)
   const client = clientById(am.clientId);
-  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), ...(rankUps.length ? { ranks: rankUps } : {}), client: client?.name ?? null, trustChange };
+  am.result = { report: am.report ?? [], outcome, pay, heatGain, injuries, deaths: deaths.map((d) => d.handle), freelance, growth: growthEvents, graduated: graduatedOps.map((o) => ({ id: o.id, handle: o.handle, name: o.name, role: o.role, color: o.color })), ...(rankUps.length ? { levels: levelUps, ranks: rankUps } : {}), client: client?.name ?? null, trustChange };
   am.done = true;
   finishSiltLead(state, tpl.id, outcome);
 
@@ -1647,6 +1656,7 @@ function finish(state) {
     if (hit && (missing || op.condition.injury !== 'healthy')) hurtHere[op.id] = { severity: op.condition.injury, days: op.condition.injuryDays, missing };
   }
   const grew = {};
+  for (const u of levelUps) (grew[u.id] ??= []).push({ text: LEVEL_TEXT.is.replace('{n}', u.to) });
   const statWord = (st) => statLabel(st);
   for (const g of growthEvents) (grew[g.opId] ??= []).push({ text: `${statWord(g.stat)} ${g.from}→${g.to}` });
   for (const op of graduatedOps) (grew[op.id] ??= []).push({ text: 'Not a rookie any more' });
