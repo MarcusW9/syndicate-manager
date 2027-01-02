@@ -32,6 +32,7 @@ import { weeklyLoyalty } from './loyalty.js';
 import { weeklyFame } from './fame.js';
 import { checkRetirement } from './retirement.js';
 import { weeklyFeuds, tickFeuds } from './feuds.js';
+import { tickTongDuels } from './tongduel.js';
 import { weeklyPoach } from './mobility.js';
 import { weeklyOath } from './oath.js';
 import { weeklyRivals } from './rivals.js';
@@ -150,6 +151,7 @@ export function advanceDay(prev) {
   shipAsks(state, placeOpen(state, 'luckyTide')); // once: somebody aboard the Lucky Tide asks for help (core/luckyTide.js)
   tickExpeditions(state); // crews on an expedition play their day; a deal gone wrong calls in (core/expeditions.js)
   tickFeuds(state); // someone may ask for a roof; an unanswered ask is dropped (core/feuds.js)
+  tickTongDuels(state); // another tong may ask for three against three (core/tongduel.js)
   const after = advanceAway(state); // crews out take today's share; one that needs a call waits (core/away.js)
   dailyRanks(after); // whoever grew into a higher rank away from a main job (core/rank.js)
   checkRaids(after); // a raid due today knocks (after the crews due back are home); a hot district with a hall may draw a warning (core/raids.js)

@@ -724,7 +724,7 @@ export function renderFallen() {
   const high = m.highlights?.[0] ?? op?.record?.highlights?.[0]?.text ?? '';
   const head = posterHead(m, {
     rank: op && !op.freelance ? rankOf(op) : null,
-    level: op?.xp == null ? null : ownLevel(op), // kept since v164
+    level: op?.xp == null ? null : ownLevel(op), // kept since v165
     cls: dead ? 'fallenhead--dead' : 'fallenhead--retired',
     under: `<p>${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span> ' : ''}<span class="fallenhead__went">${esc(went)}</span></p>${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
   });

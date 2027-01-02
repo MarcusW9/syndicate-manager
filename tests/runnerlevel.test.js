@@ -1,4 +1,4 @@
-// Runner levels (core/runnerLevel.js, save v164): every kind of work counts, nothing else changes, and old saves start from the jobs done.
+// Runner levels (core/runnerLevel.js, save v165): every kind of work counts, nothing else changes, and old saves start from the jobs done.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
@@ -71,7 +71,7 @@ test('someone who leaves and comes back keeps their level', () => {
 });
 
 test('an old save: levels from the jobs done, with no new messages', async () => {
-  const { state: s } = playWeeks(6, 5); s.version = 162;
+  const { state: s } = playWeeks(6, 5); s.version = 164;
   for (const op of s.crew) delete op.xp;
   s.crew[0].jobsWithCrew = 94; s.crew[0].tier = 'pro'; s.crew[1].jobsWithCrew = 0; s.crew[1].tier = 'veteran';
   const before = s.inbox.length;

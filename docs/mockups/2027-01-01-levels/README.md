@@ -1,6 +1,6 @@
 # A level beside the rank (2027-01-01)
 
-**Picked: the recommended sheet** (owner, 2027-01-01: "Yes"), built the same day, save v164. Step 3 of `drafts/PROPOSAL-ranks-levels-power.md`. Drawn on the real game after 40 played weeks:
+**Picked: the recommended sheet** (owner, 2027-01-01: "Yes"), built the same day, save v165. Step 3 of `drafts/PROPOSAL-ranks-levels-power.md`. Drawn on the real game after 40 played weeks:
 `node docs/mockups/2027-01-01-levels/build.mjs` (about 30 seconds). Levels come from each runner's real jobs; which two levelled up in the report is a sample.
 
 - **`sheet-pick.png`**, recommended: the level on its own line on a roster card; the level and a thin bar on the runner's page, with a sheet behind a tap;

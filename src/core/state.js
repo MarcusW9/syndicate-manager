@@ -26,7 +26,7 @@ import { copyState } from './copy.js';
 import { newFeuds } from './feuds.js';
 import { foundersOath } from './oath.js';
 
-export const SAVE_VERSION = 164;
+export const SAVE_VERSION = 165;
 
 // A rookie crew's first board: small work only.
 export const FRESH_OPENING_BOARD = ['clinic', 'ledger', 'container409'];

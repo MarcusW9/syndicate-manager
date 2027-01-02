@@ -1773,11 +1773,16 @@ function migrate(state) {
     state.version = 163;
   }
   if (state.version === 163) {
-    // v164 (2027-01-01; DESIGN.md "Runner levels"): `op.xp`, all the work a runner has done (core/runnerLevel.js). Counted from their jobs with
+    // v164 (2027-01-02; DESIGN.md "Rooftops, three against three"): `state.feuds.teamAsked`, the day of the last duel between tongs. Nobody has asked for one yet.
+    if (state.feuds) state.feuds.teamAsked ??= 0;
+    state.version = 164;
+  }
+  if (state.version === 164) {
+    // v165 (2027-01-01; DESIGN.md "Runner levels"): `op.xp`, all the work a runner has done (core/runnerLevel.js). Counted from their jobs with
     // us, a pro from level 4 and a veteran from 12 at least; no messages. Hired help has none. A waiting "levelled up" message takes the new words.
     for (const op of state.crew ?? []) if (!op.freelance) op.xp = Math.max(op.xp ?? 0, startXp(op));
     for (const m of state.inbox ?? []) if (m?.kind === 'levelup') m.subject = (m.subject ?? '').replace(/ levelled up$/, ' can learn a new skill');
-    state.version = 164;
+    state.version = 165;
   }
   repairCrewsOut(state);
   return state;

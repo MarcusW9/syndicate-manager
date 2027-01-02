@@ -134,7 +134,7 @@ export function prepareOperative(op) {
   op.focus = Array.isArray(op.focus) ? op.focus : []; // training focus (v82)
   op.pickAt = op.pickAt ?? null; // level-ups (v83, core/levelup.js)
   op.levelUp = op.levelUp ?? null;
-  if (!op.freelance) op.xp = op.xp ?? startXp(op); // their level (v164, core/runnerLevel.js)
+  if (!op.freelance) op.xp = op.xp ?? startXp(op); // their level (v165, core/runnerLevel.js)
   return op;
 }
 
