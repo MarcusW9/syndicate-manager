@@ -134,7 +134,7 @@ export function renderSkills(op) {
         <ul class="skilllist">${list.map(row).join('') || '<li class="muted small">Nothing here.</li>'}</ul>
       </div>`;
   }).join('');
-  return `${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>Level up</strong><span>${esc(op.handle)} can learn one skill. Open a Ready one and tap Learn.</span></div>` : ''}
+  return `${levelUpOpen(op) ? `<div class="levelup" role="status"><strong>New skill</strong><span>${esc(op.handle)} can learn a new skill. Tap a skill marked Ready, then tap Learn.</span></div>` : ''}
       ${strip}
       <div class="opcols skillcols">${cols}</div>`;
 }

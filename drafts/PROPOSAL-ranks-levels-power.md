@@ -144,7 +144,7 @@ Each step ships alone, with the full tests, a save migration where the state cha
 
 1. **Ranks.** The new letter, the sheet behind it, rank-up lines, fame moved to Career, the S moment without a number, the city cut to about ten. No fight changes.
 2. **The even climb** (section 2). Until it ships, a loud shooter can reach S too soon.
-3. **Levels, counting only.** Experience, the bar, levels in reports. Old saves start from the jobs each runner has done.
+3. **Levels, counting only.** *(Built 2027-01-01, save v165.)* Experience, the bar, levels in reports. Old saves start from the jobs each runner has done.
 4. **What levels give.** Abilities at 2 to 6, upgrades, veteran at 10, "Pick for me". The upgrades are the biggest writing and balance job here.
 5. **Strength, and the enemies to match,** together, never one without the other.
 6. **Combat power:** the number, the count-up in the S moment, the face-off before a rooftop fight.

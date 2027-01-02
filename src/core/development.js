@@ -10,6 +10,7 @@
 //   scoutError how far off the crew's read of their ceiling is (fuzzy potential)
 //   growthLog  [{ stat, from, to, day }] for this season's rises and declines
 
+import { startXp } from './runnerLevel.js';
 import { rankFor } from './rank.js';
 import { ROLE_PROFILES } from '../data/recruitPools.js';
 import { NAMES } from '../config/names.js';
@@ -133,6 +134,7 @@ export function prepareOperative(op) {
   op.focus = Array.isArray(op.focus) ? op.focus : []; // training focus (v82)
   op.pickAt = op.pickAt ?? null; // level-ups (v83, core/levelup.js)
   op.levelUp = op.levelUp ?? null;
+  if (!op.freelance) op.xp = op.xp ?? startXp(op); // their level (v165, core/runnerLevel.js)
   return op;
 }
 
@@ -373,7 +375,7 @@ export function noteGraduation(state, op, after) {
 }
 
 /** Rises as one line's list: "Mei stealth 11→12, Tam cool 9→10" (the side-task and job reports' wording). */
-export const risesText = (rises) => rises.map((e) => `${e.handle} ${statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`).join(', ');
+export const risesText = (rises) => rises.map((e) => `${e.handle} ${e.stat === 'level' ? 'level' : statLabel(e.stat).toLowerCase()} ${e.from}→${e.to}`).join(', ');
 
 /**
  * A pro with the stat and the miles becomes a veteran. Call after a job (core/mission.js finish),

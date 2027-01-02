@@ -283,6 +283,8 @@ export function onClick(e) {
     case 'stash-give': { const [uid, opId] = id.split('|'); V.stashOpen = null; return setState(equip(state, uid, opId, null)); }
     case 'rank-why': V.rankOpen = id; break;
     case 'rank-close': V.rankOpen = null; break;
+    case 'level-why': V.levelOpen = id; break;
+    case 'level-close': V.levelOpen = null; break;
     case 'fame-why': V.fameOpen = id; break;
     case 'fame-close': V.fameOpen = null; break;
     case 'op-record': V.recordOpen = V.recordOpen === id ? null : id; break;

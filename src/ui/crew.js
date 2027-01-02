@@ -8,6 +8,8 @@ import { seasonStartDay, calendar } from '../core/time.js';
 import { marksText } from '../core/marks.js';
 import { recordOf, TIER_LEVEL, BIG_SCORE_THREAT } from '../core/record.js';
 import { bookRank } from '../core/book.js';
+import { ownLevel } from '../core/runnerLevel.js';
+import { LEVEL_TEXT } from '../data/runnerLevel.js';
 import { ownRank, rankOf, rankFor, callingOf, rankParts, related, waysUp } from '../core/rank.js';
 import { RANKS, RANK_NEAR, RANK_TEXT } from '../data/rank.js';
 import { portrait } from './art.js';
@@ -112,7 +114,7 @@ function leadStrip(r) {
 /** The level-up tab on a crew-list portrait (2026-11-23, owner; replaced the "Level up" pill). The Crew tab's badge counts them in words. */
 const LEVELUP_CHEVRON = '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 9.5 7 4.5l5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>';
 const rowFace = (op) => (levelUpOpen(op)
-  ? `<span class="rx-face">${face(op)}<span class="lvltab" role="img" aria-label="Level up waiting">${LEVELUP_CHEVRON}</span></span>`
+  ? `<span class="rx-face">${face(op)}<span class="lvltab" role="img" aria-label="New skill to learn">${LEVELUP_CHEVRON}</span></span>`
   : face(op));
 
 /**
@@ -185,15 +187,17 @@ function personPage({ cls = '', light = '', pre, title, head, tabs = '', body })
   </section></div>`;
 }
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+const levelName = (l) => esc(LEVEL_TEXT.is.replace('{n}', l.level));
+const levelBar = (l) => `<i class="lvbar" style="--w:${Math.floor(l.share * 100)}%" aria-hidden="true"></i>`;
 /**
  * The header as a poster (2026-12-31, the owner's pick, docs/mockups/2026-12-29-s-rank/): the rank large on the left over the handle and
  * the name, the portrait on the right. Gold for an S. `warn` is the strip under it, only when something is wrong; `under`, what sits below
- * (a recruit's terms, how the fallen went). The letter opens the sheet on how it is worked out (`rankId`), or the key.
+ * (a recruit's terms, how the fallen went). `level` (core/runnerLevel.js ownLevel) goes under the handle; `levelId` makes it a bar to tap. The letter opens the sheet on how it is worked out (`rankId`), or the key.
  */
-const posterHead = (who, { rank = null, rankId = null, age = who.age, warn = '', under = '', cls = '' }) => `<div class="ophd${rank === 'S' ? ' is-s' : ''}${cls ? ` ${cls}` : ''}">
+const posterHead = (who, { rank = null, rankId = null, age = who.age, warn = '', under = '', cls = '', level = null, levelId = null }) => `<div class="ophd${rank === 'S' ? ' is-s' : ''}${cls ? ` ${cls}` : ''}">
       <div class="ophd__pic" aria-hidden="true">${portrait(who, { size: 238 })}</div>
       ${rank ? `<button class="ophd__rank" data-action="${rankId ? 'rank-why' : 'scout-key'}"${rankId ? ` data-id="${esc(rankId)}"` : ''} aria-label="${rank}-rank. ${rankId ? 'How it is worked out' : 'What the letter means'}">${gradeMark(rank)}<span aria-hidden="true">›</span></button>` : ''}
-      <div class="ophd__who"><h1${Math.max(...who.handle.split(' ').map((w) => w.length)) > 8 ? ' class="is-long"' : ''}>${esc(who.handle)}</h1><p class="ophd__line">${esc(who.name)}${age ? ` · ${age}` : ''}</p></div>
+      <div class="ophd__who"><h1${Math.max(...who.handle.split(' ').map((w) => w.length)) > 8 ? ' class="is-long"' : ''}>${esc(who.handle)}</h1>${!level ? '' : levelId ? `<button class="ophd__lv" data-action="level-why" data-id="${esc(levelId)}" aria-haspopup="dialog">${levelName(level)}${levelBar(level)}</button>` : `<p class="ophd__lv">${levelName(level)}</p>`}<p class="ophd__line">${esc(who.name)}${age ? ` · ${age}` : ''}</p></div>
     </div>${warn}${under ? `<div class="ophd__under">${under}</div>` : ''}`;
 const opCol = (label, inner, cls = '') => `<div class="opcol${cls ? ` ${cls}` : ''}"><div class="opcol__h"><h2>${esc(label)}</h2></div>${inner}</div>`;
 /** A small heading inside a column, ruled to its end; `more` (a button) sits after the rule. */
@@ -325,17 +329,17 @@ export function renderCrew() {
     roster: () => `
       <section class="jx-panel rx-list" aria-label="The crew">
         <div class="jx-ph"><h2 class="jx-ph__t"><span class="jx-ph__pre" aria-hidden="true">Crew // </span>${state.crew.length} on the roster</h2>
-          <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'Level up')}${cell('ready', 'Ready')}${cell('out', "Can't go")}${cell('renowned', fameName('elite'))}</nav></div>
+          <nav class="tx-filter rx-filter" aria-label="Show on the roster">${cell('all', 'All')}${cell('levelup', 'New skill')}${cell('ready', 'Ready')}${cell('out', "Can't go")}${cell('renowned', fameName('elite'))}</nav></div>
         <div class="rx-th" aria-hidden="true"><span></span><span>Runner</span><span>Status</span><span>Condition</span><span class="rx-th__three">Stats</span><span class="rx-th__all">${RX_STAT_HEADS}</span><span>Wage</span></div>
         <div class="rx-body">
           ${shown.length ? '' : '<p class="tx-intro">Nobody matches.</p>'}
           <ul class="rx-rows">${shown.map((op) => {
-    const s = rosterStatus(op); const g = ownRank(op); const what = callingOf(op); const bad = troubles(op)[0];
+    const s = rosterStatus(op); const g = ownRank(op); const what = callingOf(op); const lv = ownLevel(op); const bad = troubles(op)[0];
     // One button, two shapes (styles.css "The roster as cards"): a card on a phone, the squad list's row where the panel is wide enough to compare.
-    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}${g === 'S' ? ' is-s' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${what}: ${s[1]}${bad && bad[2] !== s[1] ? `, ${bad[2]}` : ''}${g ? `, ${g}-rank` : ''}`)}">
+    return `<li><button class="rx-row ${rxOut(s) ? 'is-out' : ''}${g === 'S' ? ' is-s' : ''}" data-action="crew-pick" data-id="${esc(op.id)}"${filter === 'levelup' ? ' data-tab="skills"' : ''} aria-label="${esc(`${op.name} "${op.handle}", ${what}: ${s[1]}${bad && bad[2] !== s[1] ? `, ${bad[2]}` : ''}${g ? `, ${g}-rank` : ''}${lv ? `, level ${lv.level}` : ''}`)}">
             ${rowFace(op)}
             ${bad ? `<span class="rx-bad rx-bad--${bad[0]}">${esc(bad[1])}</span>` : ''}
-            <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name${op.handle.length > 10 ? ' is-long' : ''}">${esc(op.handle)}</span><span class="rx-sub"><span class="rx-real">${esc(op.name)} · </span>${esc(what)}</span></span>
+            <span class="rx-who${g ? ' rx-who--graded' : ''}">${gradeMark(g)}<span class="rx-name${op.handle.length > 10 ? ' is-long' : ''}">${esc(op.handle)}</span><span class="rx-sub"><span class="rx-real">${esc(op.name)} · </span>${esc(what)}</span>${lv ? `<span class="rx-lv">${levelName(lv)}</span>` : ''}</span>
             <span class="rx-stcell">${rxLight(s)}</span>
             <span class="rx-gs">${rxGauges(op)}</span>
             ${rxStats(op)}${rxAllStats(op)}
@@ -408,7 +412,7 @@ function rosterSide(order, cap, free) {
     if (lvl) bits.push('Pick a skill');
     if (rxOut(s)) bits.push(s[1]);
     if (op.condition.morale < 45) bits.push(`Morale ${op.condition.morale}`);
-    return bits.length ? [op, bits.join(' · '), lvl ? 'is-lvl' : rxOut(s) ? 'is-out' : 'is-low', lvl ? 'Level up' : rxOut(s) ? (s[0] === 'hurt' ? 'Hurt' : 'Out') : 'Low', lvl ? 'skills' : ''] : null;
+    return bits.length ? [op, bits.join(' · '), lvl ? 'is-lvl' : rxOut(s) ? 'is-out' : 'is-low', lvl ? 'New skill' : rxOut(s) ? (s[0] === 'hurt' ? 'Hurt' : 'Out') : 'Low', lvl ? 'skills' : ''] : null;
   }).filter(Boolean);
   const pages = Math.max(1, Math.ceil(needs.length / NEEDS_PAGE));
   const page = Math.min(Math.max(0, V.needsPage ?? 0), pages - 1);
@@ -612,6 +616,20 @@ export function rankSheet(id) {
     </div>`;
 }
 
+/** What a level is and how far the next one is, opened by a tap on it (`id`: our runner). '' when shut. */
+export function levelSheet(id) {
+  const op = id && state.crew.find((o) => o.id === id); const l = ownLevel(op);
+  if (!l) return '';
+  const say = (text) => esc(text.replace(/\{(\w+)\}/g, (_, k) => ({ name: op.handle, n: l.level, next: l.level + 1, jobs: l.jobs })[k] ?? ''));
+  return `<div class="scrim" data-action="level-close"></div>
+    <div class="sheet ranksheet" role="dialog" aria-modal="true" aria-label="${say(LEVEL_TEXT.is)}">
+      <div class="sheet__head"><h2 class="sheet__title">${say(LEVEL_TEXT.is)}</h2><button class="btn btn--ghost sheet__x" data-action="level-close" aria-label="Close">✕</button></div>
+      ${levelBar(l)}
+      <p class="ranksheet__next"><strong>${say(l.jobs === 1 ? LEVEL_TEXT.leftOne : LEVEL_TEXT.left)}</strong></p>
+      <p class="small">${say(LEVEL_TEXT.what)}</p><p class="small">${say(LEVEL_TEXT.rank)}</p>
+    </div>`;
+}
+
 /** The full-screen moment a runner reaches S-rank (core/rank.js sMoment): once, when no job is on. `still` once it has played. */
 export function sMomentScreen(op, still = false) {
   const p = rankParts(op.stats); const T = RANK_TEXT;
@@ -681,7 +699,7 @@ export function renderOperative() {
   if (!op) return wallEntry(V.openOperativeId) ? renderFallen() : renderCrew();
   const nameOf = (id) => state.crew.find((x) => x.id === id)?.handle ?? state.memorial.find((x) => x.id === id)?.handle ?? id;
   const status = rosterStatus(op);
-  const head = posterHead(op, { rank: ownRank(op), rankId: op.id, warn: warnStrip(op) });
+  const head = posterHead(op, { rank: ownRank(op), rankId: op.id, level: ownLevel(op), levelId: op.id, warn: warnStrip(op) });
   return `${personPage({ cls: '', light: `<i class="rx-light rx-light--${status[0]}" aria-hidden="true"></i>`, pre: 'Runner', title: callingOf(op), head, tabs: opTabs(op), body: renderOpTab(op, nameOf) })}
     ${V.gearSlot ? renderGearSheet(gearUi, state, op, V.gearSlot) : ''}`;
 }
@@ -706,6 +724,7 @@ export function renderFallen() {
   const high = m.highlights?.[0] ?? op?.record?.highlights?.[0]?.text ?? '';
   const head = posterHead(m, {
     rank: op && !op.freelance ? rankOf(op) : null,
+    level: op?.xp == null ? null : ownLevel(op), // kept since v165
     cls: dead ? 'fallenhead--dead' : 'fallenhead--retired',
     under: `<p>${m.legend ? '<span class="plaque__tag fallenhead__tag">Legend</span> ' : ''}<span class="fallenhead__went">${esc(went)}</span></p>${m.epitaph ? `<p class="fallenhead__epitaph">${esc(m.epitaph)}</p>` : ''}${opNote(high)}${marksText(m) ? opNote(`Marked: ${marksText(m)}`) : ''}`,
   });
