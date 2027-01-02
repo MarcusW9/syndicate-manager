@@ -20,7 +20,7 @@ export default {
     ],
     tech: [
       '{who} found an old work notice from {lead} on a local message board. Its replies pointed towards {place}.',
-      'A public repair discussion mentioned {lead} and {contact}, {contactWhat}. The crew asked for a message to be forwarded.',
+      'The crew wanted to recruit {lead}, so {who} posted on a repair forum to ask how to reach them. {contact}, {contactWhat}, wrote back and offered to pass on a message.',
     ],
     stealth: [
       '{who} checked {place} after hearing about {lead}. There was somewhere to ask questions without the next table listening.',
