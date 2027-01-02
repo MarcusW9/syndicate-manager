@@ -5,3 +5,5 @@ workshops, day 8 up to the flats, day 13 down two flights to the cellars, past t
 
 It is the game's own page and code on this branch (`hall` in `ui/ninesMaze.js`), on a made-up run; the phone page is the one from `2027-01-01-watch-them-explore/`.
 Build the page: `node docs/mockups/2027-01-02-nines-stairs/build.mjs <out dir>`.
+
+Later the same day it took in the rewritten text (the page is now "Exploring the Nines"): it opens on the card with the last squad home, and the page that picks the next one works too.

@@ -104,7 +104,7 @@ export function renderMessage(m) {
   const key = (attrs, label) => keyBtn(label, attrs, { cls: 'reader__key' });
   const jobLink = waits ? '' : isScouting(m) ? scoutLink(m, key)
     : m.kind === 'ship' ? key('data-action="exp-ship"', SHIP_MAIL.button)
-    : m.kind === 'nines' ? key(`data-action="goto" data-id="jobs:${esc(m.payload.tab)}"`, 'Pick who goes')
+    : m.kind === 'nines' ? key(`data-action="goto" data-id="jobs:${esc(m.payload.tab)}"`, 'Deploy squad')
     : (m.type === 'job' || m.id === 'welcome') && m.kind !== 'contract' && state.jobs.length ? key('data-action="nav" data-id="jobs"', 'Open the job board')
     : m.type === 'scout' && (state.recruits ?? []).length ? key('data-action="leads-open"', 'See the leads') : '';
   return `

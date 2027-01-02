@@ -33,7 +33,7 @@ for (const crew of ['young', 'with a veteran', 'grown', 'one alone']) for (const
       const mail = s.inbox.find((m) => m.id === `nines-home-${s.day}`)?.body ?? '';
       if (/driven out/.test(mail)) t.out += 1;
       if (/came out with them/.test(mail)) t.leads += 1;
-      if (/something useful/.test(mail)) t.words += 1;
+      if (/picked up a rumour/.test(mail)) t.words += 1;
       t.hurt += ids.filter((id) => at(id)?.condition.injury === 'light').length;
     }
     t.gear += (s.stash ?? []).filter((x) => x.from === 'the Nines').reduce((n, x) => n + sellPrice(x), 0);

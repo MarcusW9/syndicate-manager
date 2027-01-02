@@ -3701,6 +3701,10 @@ g.fs-tag { pointer-events: none; animation: fs-tag-life 2.4s steps(1, end) forwa
 .ninesbag li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .ninesbag b { font-weight: 600; text-align: right; white-space: nowrap; }
 .ninescard { margin-bottom: 20px; } .ninescard > .ctpost { border-left: 2px solid var(--accent-2); background: var(--panel-2, var(--panel)); padding: 8px 12px; display: grid; gap: 4px; }
+/* "Your last squad" in a sentence: a tap shows who was in it. The ::after makes it 44px tall without moving the line. */
+.whowas { position: relative; display: inline; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; letter-spacing: inherit; text-transform: none; text-decoration: underline dotted; text-underline-offset: 4px; clip-path: none; cursor: pointer; }
+.whowas::after { content: ""; position: absolute; inset: 50% -6px auto; height: 44px; transform: translateY(-50%); }
+.whowas__names { display: flex; flex-wrap: wrap; gap: 6px 14px; } .whowas__names span { display: inline-flex; align-items: center; gap: 6px; }
 .ctpost__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ctpost__faces { display: flex; gap: 4px; }
 .ctpost__log--good { color: #5fe0a5; }

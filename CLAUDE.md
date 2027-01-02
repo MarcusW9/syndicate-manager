@@ -54,7 +54,8 @@ Read the smallest thing that answers the question: grep for a file name or topic
 ## Every new line is checked (owner, 2026-12-31: "I shouldn't need to prompt")
 Any new or changed text a player reads goes through both line reviewers before it is pushed or shown to the owner as done, without being asked, however small the change: the `writer-reviewer` agent writes or edits it, then a fresh `copy-judge` run scores it (at most two rounds, then the owner; `WRITING_GUIDE.md` "Written, then judged, then shipped"). Never shorten or patch a line yourself and send only that to the judge.
 - `src/data/`: `node scripts/copy-check.mjs --sheet <file>` lists the lines nobody has judged, `--record <sheet> <scores>` keeps the ones that Ship. `tests/copycheck.test.js` fails while any is left. A line the owner wrote or approved: `--owner "<why>"`; never use it for anything else.
-- `src/ui/` and `src/core/`: the same two agents, but no test catches it, so list the changed lines yourself from the diff.
+- `src/ui/` and `src/core/`: the same two agents, but no test catches it, so list the changed lines yourself from the diff, and a message the code builds from pieces goes to them put together, in every version a player can get.
+- Lines read one after another (a log, a list, a screen) go to the judge together, in the order they are read: it also scores the set for one sentence shape coming back (the rubric's "The set", 2027-01-02).
 
 ## Before any UI work or mockup
 - Read `docs/UI-SKIN.md` and look at the newest set in `docs/screenshots/` (its README lists them, newest first). That is the current look: sharp panels with a cut corner, Rajdhani for structure, no rounded cards.

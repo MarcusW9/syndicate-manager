@@ -5,6 +5,7 @@
 //   node scripts/copy-check.mjs                        list the lines nobody has judged
 //   node scripts/copy-check.mjs --sheet out.csv        the same lines as a sheet for the copy-judge agent (id, where, text)
 //   node scripts/copy-check.mjs --record out.csv scores.csv     keep the ones the judge's scores Ship (docs/copy-judge/RUBRIC.md)
+//   node scripts/copy-check.mjs --shapes ninesRun.js   lists whose lines open alike, and texts that go "They did. They did." (a hint for both agents)
 //   node scripts/copy-check.mjs --owner "why" out.csv L03 L07   keep lines the owner wrote or approved
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -59,6 +60,20 @@ export function parseCsv(text) {
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim(), r[i] ?? ''])));
 }
 
+const WHO = /^(\{\w+\}|they|you|we|he|she|it|your \w+)\b|^\{\w+\}/i;
+/** How a line opens: on somebody ("who"), or its first word (and the next, after "a" or "the"). */
+export const opening = (t) => (WHO.test(t) ? 'who' : /^((?:an?|the)\s+)?[^\s,.]+/i.exec(t)?.[0].toLowerCase() ?? '');
+/** Lists of four lines or more where more than half open the same way: [{ where, opens, n, of }]. */
+export function sameShape(lists) {
+  return [...lists].filter(([, ls]) => ls.length >= 4).flatMap(([where, ls]) => {
+    const by = new Map(); for (const t of ls) by.set(opening(t), (by.get(opening(t)) ?? 0) + 1);
+    const [opens, n] = [...by].sort((a, b) => b[1] - a[1])[0];
+    return n * 2 > ls.length ? [{ where, opens, n, of: ls.length }] : [];
+  });
+}
+/** A text with three sentences or more in a row that open on somebody: "You called them home. They brought… They heard…" */
+export const stubby = (t) => { let run = 0; for (const s of t.split(/(?<=[.!?])\s+/)) { run = WHO.test(s) ? run + 1 : 0; if (run >= 3) return true; } return false; };
+
 function keep(texts, how) {
   const head = '# Lines of src/data/ that have passed (scripts/copy-check.mjs): a hash of the text, then who passed it ("before": in the game when the check began, 2026-12-31). Never add a line by hand.';
   const rows = new Map(passedRows().map((l) => [l.split(' ')[0], l]));
@@ -73,6 +88,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const ok = sheet.filter((r) => scores.has(r.id) && ships(scores.get(r.id))), no = sheet.filter((r) => !ok.includes(r));
     keep(ok.map((r) => r.text), 'judge');
     console.log(`${ok.length} passed.`); for (const r of no) console.log(`not passed: ${r.id} ${r.where}\n   ${r.text}\n   ${scores.get(r.id)?.why ?? 'no score'}`);
+  } else if (mode === '--shapes') {
+    const lists = new Map(); for (const [t, where] of await copyLines()) if (where.startsWith(rest[0]) && /[.!?”]$/.test(t)) { const k = where.replace(/\.\d+$/, ''); lists.set(k, [...(lists.get(k) ?? []), t]); }
+    const alike = sameShape(lists); for (const x of alike) console.log(`${x.where}: ${x.n} of ${x.of} open on ${x.opens === 'who' ? 'somebody and a verb' : `"${x.opens}"`}`);
+    const stub = [...lists.values()].flat().filter(stubby); for (const t of stub) console.log(`stubby: ${t}`);
+    console.log(`${alike.length} lists open alike, ${stub.length} stubby texts.`);
   } else if (mode === '--owner') {
     const [why, file, ...ids] = rest, picked = read(file).filter((r) => ids.includes(r.id));
     keep(picked.map((r) => r.text), `owner: ${why}`); console.log(`${picked.length} kept on the owner's word.`);

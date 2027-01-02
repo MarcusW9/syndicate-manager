@@ -115,6 +115,12 @@ function ask(state) {
   state.inbox.unshift({ id: `nines-ask-${state.day}`, type: 'job', kind: 'nines', day: state.day, subject: RUN_MAIL.subject, body: RUN_MAIL.body, payload: { tab: 'side' }, blocking: false, read: false });
 }
 
+/** The lines this run hasn't told yet; once all are told, those told longest ago (never the one told last). A save's log is enough to know. */
+function unsaid(log, lines) {
+  const told = lines.map((l) => log.findLastIndex((x) => l.split(/\{\w+\}/).every((part) => x.text.includes(part)))), first = Math.min(...told);
+  return lines.filter((_, i) => told[i] === first);
+}
+
 function playDay(state, n, crew) {
   const stat = RUN.stats[state.day % RUN.stats.length], zone = zoneOn(dayIn(state));
   const rng = hashRng(state.seed, 'nines', state.day);
@@ -125,7 +131,7 @@ function playDay(state, n, crew) {
     op.condition.fatigue = Math.min(100, op.condition.fatigue + RUN.fatiguePerDay);
     (op.track ??= {}).lastWorked = state.day; // it is work: no rest for Burned Out
   }
-  const write = (tone, lines, who = roll.op, vars = {}, after = '', got = []) => { n.log.push({ day: state.day, tone, who: who.id, ...(got.length ? { got: list(got) } : {}), text: fill(pick(rng, lines), { who: who.handle, ...vars }) + after }); capLog(n.log); };
+  const write = (tone, lines, who = roll.op, vars = {}, after = '', got = []) => { n.log.push({ day: state.day, tone, who: who.id, ...(got.length ? { got: list(got) } : {}), text: fill(pick(rng, unsaid(n.log, lines)), { who: who.handle, ...vars }) + after }); capLog(n.log); };
   if (die <= zone.hurt) {
     const who = pick(rng, crew);
     if (who.condition.injury !== 'healthy') { // hurt already: never worse, but the run is over
@@ -135,7 +141,7 @@ function playDay(state, n, crew) {
     }
     wound(who, 'light');
     noteInjury(state, who, 'light');
-    write('warn', RUN_LINES.hurt, who, {}, ` ${who.handle}: light injury.`);
+    write('warn', RUN_LINES.hurt, who, {}, ' Light injury.');
     if (n.back === 'hurt') comeHome(state, n, 'hurt', who);
     return;
   }
@@ -159,52 +165,53 @@ function goodDay(state, n, crew, zone, rng, write) {
     got.push(name);
   }
   bag.cash += cash;
-  const all = [...(cash ? [money(cash)] : []), ...got], finds = list(all), found = ` They found ${finds}.`;
+  const all = [...(cash ? [money(cash)] : []), ...got], finds = list(all), found = ` Loot: ${finds}.`;
   const r = rng();
   if (r < RUN.gear && room()) {
     const tier = zone === ZONES.at(-1) && rng() < RUN.custom ? 'custom' : 'standard', item = makeItem(state, typeAt(tier, rng()), tier);
     bag.items.push(item);
-    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, ` They also found ${finds}.`, [thing(item), ...all]);
+    write('good', RUN_LINES.gear, undefined, { item: thing(item) }, ` Other loot: ${finds}.`, [thing(item), ...all]);
   } else if (r >= RUN.gear && r < RUN.gear + RUN.word && !bag.word) {
     bag.word = pick(rng, EXPEDITION_DISTRICTS);
-    write('good', RUN_LINES.word, undefined, {}, ` It will help on jobs in ${placeText(bag.word)} once they are home.${found}`, all);
+    write('good', RUN_LINES.word, undefined, {}, ` Good for jobs in ${placeText(bag.word)} once the squad is home.${found}`, all);
   } else if (r >= 0.9 && r < 0.9 + RUN.lead && !bag.lead && zone !== ZONES[0]) {
     bag.lead = true;
     write('good', RUN_LINES.lead, undefined, {}, found, all);
   } else write('good', zone.good, undefined, {}, found, all);
 }
 
-const WHY = {
-  called: () => 'You called them home.',
-  hurt: (who) => `${who.handle} was hurt, so they turned back as you asked.`,
-  full: () => 'Their bags were full, so they turned back as you asked.',
-  out: (who, lost) => (lost ? 'They were driven out, and half of what they carried is still in there.' : 'They were driven out.'),
-};
+/** How it ended and what it paid, as one thought (owner, 2027-01-02). It opens on "Your squad", which the card turns into "Your last squad" with the names behind a tap. */
+function ending(how, { who, early, lost, cash, sold, empty }) {
+  const extra = lost ? 'items' : 'loot', haul = list([...(cash ? [money(cash)] : []), ...(sold ? [`${extra} worth ${cash ? 'an extra ' : ''}${money(sold)}`] : [])]), none = empty ? ' and came back empty-handed.' : '.';
+  if (how === 'called') return `Your squad were called home${early ? ' early' : ''}${haul ? `. They brought home ${haul}.` : none}`;
+  if (how === 'hurt') return haul || !empty ? `Your squad turned back after ${who.handle} was hurt${haul ? `, but still brought home ${haul}` : ''}.` : `Your squad turned back empty-handed after ${who.handle} was hurt.`;
+  if (how === 'full') return `Your squad came home once their bags were full${haul ? `, with ${haul}` : ''}.`;
+  if (lost) return `Your squad were driven out and lost half their loot.${haul ? ` They still got home with ${haul}.` : ''}`;
+  return `Your squad were driven out${haul ? ` but lost nothing, and brought home ${haul}.` : none}`;
+}
 /** The run is over: everything they carry is ours from today, or half of it if they were driven out. Mutates. */
 function comeHome(state, n, how, who) {
   const crew = crewOf(state, n.crewIds), days = state.day - n.since, { bag } = n, out = how === 'out';
   for (const op of crew) op.condition.awayUntil = state.day;
   const half = (xs) => (out ? xs.slice(0, Math.ceil(xs.length * RUN.keeps)) : xs);
   const cash = out ? Math.round((bag.cash * RUN.keeps) / 10) * 10 : bag.cash, things = half(bag.things), items = half(bag.items);
-  const sold = things.reduce((sum, x) => sum + x.value, 0), lost = cash < bag.cash || things.length < bag.things.length || items.length < bag.items.length, lines = [WHY[how](who, lost)];
+  const sold = things.reduce((sum, x) => sum + x.value, 0), lost = cash < bag.cash || things.length < bag.things.length || items.length < bag.items.length;
+  const lines = [ending(how, { who, early: n.back !== 'call', lost, cash, sold, empty: !items.length && !bag.word && !bag.lead })];
   moveCash(state, cash + sold, 'Brought home from the Nines');
   for (const item of items) (state.stash ??= []).push({ ...item, unseen: true, from: 'the Nines' });
-  if (cash) lines.push(`They brought ${money(cash)} in cash.`);
-  if (things.length) lines.push(`${things.length === 1 ? `One find sold for ${money(sold)}: ${things[0].name}.` : `${things.length} finds sold for ${money(sold)}, among them ${[...things].sort((a, b) => b.value - a.value)[0].name}.`}`);
-  if (items.length) lines.push(`In the stash: ${list(items.map(thing))}.`);
+  if (items.length) lines.push(`There’s ${list(items.map(thing))} in the stash too.`);
   if (bag.word) {
     const until = state.day + INTEL_DAYS;
     state.intel = { ...(state.intel ?? {}), [bag.word]: { until, source: 'a rumour from the Nines' } };
-    lines.push(`They heard something useful: every roll on jobs in ${placeText(bag.word)} gets +${INTEL_BONUS} until day ${until}.`);
+    lines.push(`Along the way they picked up a rumour, so every roll on jobs in ${placeText(bag.word)} gets +${INTEL_BONUS} until day ${until}.`);
   }
   if (bag.lead) {
     const r = generateRecruit(state, { quality: 'rookie' });
     (state.recruits ??= []).push({ ...r, expiresDay: state.day + LEAD_DAYS });
-    lines.push(`${r.name} "${r.handle}", ${r.role}, came out with them and wants to join. See Roster › Leads within ${LEAD_DAYS} days.`);
+    lines.push(`${r.handle}, a rookie who wants to join, came out with them and is in Roster › Leads for ${LEAD_DAYS} days.`);
   }
-  if (lines.length === 1) lines.push('They brought nothing back.');
   const grew = n.grew.filter((x) => state.crew.some((o) => o.id === x.opId));
   if (grew.length) lines.push(`Improved: ${risesText(grew)}.`);
-  state.inbox.unshift({ id: `nines-home-${state.day}`, type: 'job', day: state.day, subject: `${list(crew.map((o) => o.handle))} ${crew.length > 1 ? 'are' : 'is'} back from the Nines${days > 0 ? ` after ${days} day${days > 1 ? 's' : ''}` : ''}`, body: lines.join(' '), blocking: false, read: false });
+  state.inbox.unshift({ id: `nines-home-${state.day}`, type: 'job', day: state.day, subject: `${days > 0 ? `Back after ${days} day${days > 1 ? 's' : ''} in the Nines` : 'Back from the Nines'}: ${list(crew.map((o) => o.handle))}`, body: lines.join(' '), blocking: false, read: false });
   Object.assign(n, { last: { crewIds: n.crewIds, back: n.back, text: lines.join(' ') }, crewIds: [], since: 0, bag: emptyBag(), grew: [] });
 }

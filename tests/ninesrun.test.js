@@ -7,6 +7,7 @@ import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { availability, busyIds, isAway } from '../src/core/crew.js';
 import { ninesOf, newNines, sendRun, setBack, callHome, runOdds, dayIn, zoneOn, cameFrom, newsOf, bagRoom, bagWorth } from '../src/core/nines.js';
+import { stubby } from '../scripts/copy-check.mjs';
 import { RUN, ZONES, BACKS, RUN_LINES, LINE_ROOMS, RUN_MAIL } from '../src/data/ninesRun.js';
 import { BAYS } from '../src/data/ninesMaze.js';
 import { canSend, sendExpedition } from '../src/core/expeditions.js';
@@ -89,7 +90,7 @@ test('over many weeks: light injuries at most, no fame, no money until they are 
           assert.ok(cashIn(s) <= was.bag.cash / 2 + 10 + was.bag.things.slice(0, Math.ceil(was.bag.things.length / 2)).reduce((x, y) => x + y.value, 0));
         } else { assert.ok(cashIn(s) >= bagWorth(was.bag), 'all of it'); assert.match(mail, back === 'hurt' ? /was hurt/ : /bags were full/); seen[back] += 1; }
         if (/came out with them/.test(mail)) { seen.lead += 1; assert.ok(s.recruits.length > 0 && s.recruits.length >= leads - 5); }
-        if (/something useful/.test(mail)) { seen.word += 1; assert.ok(Object.values(s.intel).some((x) => x.source === 'a rumour from the Nines' && x.until > s.day)); assert.match(mail, /gets \+1 until day/); }
+        if (/picked up a rumour/.test(mail)) { seen.word += 1; assert.ok(Object.values(s.intel).some((x) => x.source === 'a rumour from the Nines' && x.until > s.day)); assert.match(mail, /gets \+1 until day/); }
       }
       for (const id of ids) if (op(s, id)) assert.ok(['healthy', 'light'].includes(op(s, id).condition.injury), `seed ${seed} day ${s.day}`);
       assert.ok(!n.log.some((l) => /[{}]|undefined|NaN/.test(l.text)) && !/[{}]|undefined|NaN/.test(mail), mail);
@@ -99,6 +100,35 @@ test('over many weeks: light injuries at most, no fame, no money until they are 
     assert.equal(s.memorial.length, 0);
   }
   for (const [k, v] of Object.entries(seen)) assert.ok(v > 0, `${k} never happened`);
+});
+
+test('a run never tells the same story twice until it has told them all (owner, 2027-01-02)', () => {
+  const lists = [RUN_LINES.bad, RUN_LINES.hurt, ...ZONES.map((z) => z.good)], is = (l, text) => l.split(/\{\w+\}/).every((part) => text.includes(part));
+  let told = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    let s = at(seed, 3); s = sendRun(s, free(s).slice(0, 2), 'call');
+    for (let i = 0; i < 16 && ninesOf(s).crewIds.length; i++) s = advanceDay(s);
+    for (const list of lists) {
+      const said = ninesOf(s).log.map((x) => list.findIndex((l) => is(l, x.text))).filter((i) => i >= 0);
+      said.forEach((x, i) => { const since = said.slice(0, i).lastIndexOf(x); if (since >= 0) assert.equal(new Set(said.slice(since, i)).size, list.length, `seed ${seed}: ${list[x]}`); });
+      told += said.length;
+    }
+  }
+  assert.ok(told > 100, `${told} lines`);
+});
+
+test('the report reads as one thought, in every way a run can end (owner, 2027-01-02)', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 30; seed++) for (const back of Object.keys(BACKS)) {
+    let s = at(seed, 3); s = sendRun(s, free(s).slice(0, 1 + (seed % 3)), back);
+    for (let i = 0; i < (back === 'call' && seed % 2 ? 40 : seed % 15) && ninesOf(s).crewIds.length; i++) s = advanceDay(s);
+    const called = ninesOf(s).crewIds.length > 0; if (called) s = callHome(s);
+    const { text } = ninesOf(s).last;
+    assert.match(text, /^Your squad /, 'the card turns it into "Your last squad"'); assert.ok(!stubby(text), text);
+    assert.equal(/ early/.test(text), called && back !== 'call', text);
+    seen.add(called ? 'called' : /driven out/.test(text) ? 'out' : back);
+  }
+  assert.equal(seen.size, 4, [...seen].join());
 });
 
 test('when they turn back can be changed while they are in', () => {

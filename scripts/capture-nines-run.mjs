@@ -34,10 +34,13 @@ try {
     await load(start); await side(); await shot('60-nobody');
     await tap('[data-action="nines-open"]'); for (let i = 0; i < 3; i++) await tap('[data-action="nines-add"]:not([disabled])'); await top(); await shot('61-pick'); await low(); await shot('61b-pick-low');
     await tap('[data-action="nines-back"][data-id="full"]'); if (!(await p.locator('[data-action="nines-back"][data-id="full"].is-on').count())) say('the order was not picked');
-    await tap('[data-action="nines-send"]'); if (!(await p.locator('text=See the run').count())) say('sending did not put them there');
+    await tap('[data-action="nines-send"]'); if (!(await p.locator('text=View squad').count())) say('sending did not put them there');
     await load(on); await side(); await shot('62-there');
     await tap('[data-action="nines-open"]'); await shot('63-run'); await p.evaluate(() => document.querySelector('.ninesrun details')?.setAttribute('open', '')); await low(); await shot('63b-run-low');
-    await tap('[data-action="nines-home"]'); if (!(await p.locator('text=went last').count())) say('calling them home did not bring them back'); await shot('66-home');
+    await tap('[data-action="nines-home"]'); const was = p.locator('.whowas'); if (!(await was.count())) say('calling them home did not bring them back'); await shot('66-home');
+    if (await p.locator('.whowas__names').count()) say('the names show before a tap');
+    const hit = await was.evaluate((e) => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), at = (y) => document.elementFromPoint(r.left + 20, r.top + r.height / 2 + y) === e; return at(-20) && at(20); }); if (!hit) say('"Your last squad" is less than 44px to tap');
+    await was.click(); await p.waitForTimeout(250); if ((await p.locator('.whowas__names > span').count()) !== 3) say('a tap does not show the three who went'); await shot('66b-home-names');
     await tap('[data-action="nines-open"]'); if ((await p.locator('.slotchip--on').count()) < 2) say('the last crew was not picked again');
     await tap('[data-action="back"]'); await tap('[data-action="jobs-tab"][data-id="expeditions"]'); await tap('[data-action="exp-open"]'); await tap('[data-action="exp-district"][data-id="nines"]'); await p.evaluate(() => document.querySelector('.expwhere').scrollIntoView({ block: 'center' })); await shot('64-journey');
     await load(on); await shot('67-today');

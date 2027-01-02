@@ -2,7 +2,7 @@
 // docs/copy-judge/passed.txt, which only scripts/copy-check.mjs writes. Run with: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyLines, parseCsv, ships, unjudged } from '../scripts/copy-check.mjs';
+import { copyLines, parseCsv, sameShape, ships, stubby, unjudged } from '../scripts/copy-check.mjs';
 
 test('every line in the game data has passed the judge or the owner', async () => {
   const left = await unjudged();
@@ -17,4 +17,12 @@ test('the check reads the jobs, and only a Ship passes', async () => {
   assert.ok(ships(row('2,2,-,2,2,2')) && ships(row('2,1,2,2,2,2')));
   for (const s of ['1,2,2,2,2,2', '2,1,2,1,2,2', '2,0,2,2,2,2', '2,2,2,2,2,1', '-,-,-,-,-,-']) assert.ok(!ships(row(s)), s);
   assert.equal(row('2,2,2,2,2,2').why, 'a, "b"');
+});
+
+test('the shape check sees what the owner saw: a list that always opens on the runner, and a report of "They did. They did."', () => {
+  const same = ['{who} held the lamp while the metal shop worked.', '{who} got a stuck lift moving again.', '{who} settled a row over a pipe.', 'Behind a false wall, {who} found shelves.'];
+  assert.deepEqual(sameShape([['log', same], ['short', same.slice(0, 3)]]), [{ where: 'log', opens: 'who', n: 3, of: 4 }]);
+  assert.deepEqual(sameShape([['log', ['{who} got in.', 'No luck today.', 'The lights went out.', '“Wrong floor,” said a voice.']]]), []);
+  assert.ok(stubby('You called them home. They brought ¥490 in cash. They heard something useful.'));
+  assert.ok(!stubby('Your last squad were called home early. They brought home ¥490 and loot worth an extra ¥380.'));
 });

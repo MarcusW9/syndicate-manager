@@ -4,7 +4,9 @@ The one source for scoring player-facing text, used by the `copy-judge` agent (`
 
 Extended 2026-12-24 (owner): story text is scored on all six criteria, with the story rules below, and a text the player reads in one go is scored whole.
 
-Score each text on its own: imagine it on its screen, read by someone on their first hour with the game.
+Extended 2027-01-02 (owner, on a screen whose every line had passed: "the text is very claudified. Like X verb Y. Subject did verb etc."): labels are scored on F, a report is scored as it is put together, and lines read one after another are also scored as a set ("The set" below). Scored one by one, a page where every line has the same shape passes line by line.
+
+Score each text on its own first: imagine it on its screen, read by someone on their first hour with the game. Then score the set.
 
 ## Registers
 
@@ -14,7 +16,7 @@ Every line comes with its register, and the register decides which criteria appl
 | --- | --- | --- |
 | **teaching** | Explains something or tells the player what to do: tutorials, tips, help, screen intros, keys, reports | All six |
 | **card** | What a trait, piece of gear, room, upgrade or defence does, read to compare and choose (2026-12-22) | All six, with the card rules below |
-| **label** | A heading, chip, button or short status line | U, J, C, L |
+| **label** | A heading, chip, button or short status line | U, J, C, L, F (F by the label rule below) |
 | **story** | Someone in the city or Joss talking for the story's sake (a message, a brief, a beat, a crisis scene, a log line) | All six, with the story rules below. Personality is expected here; F drops for flavour only if it hides what the player must understand. |
 
 A criterion that doesn't apply is left blank (`-`).
@@ -43,6 +45,10 @@ A criterion that doesn't apply is left blank (`-`).
 
 **Rhythm, in every register but card and label (owner, 2026-12-23: "this is very stop start").** Three or more short sentences in a row that chop up one thought score F = 1. Short sentences that are each a step or a separate fact are fine: the owner's own "This is where you pick jobs…" scores F = 2. L's "one idea a sentence" is no reason to chop: two facts joined by "and", "so" or "because" are one idea.
 
+**Stubby reports (owner, 2027-01-02), in teaching and story text.** A report or message made of three or more sentences that each run "who did what" and stop ("You called them home. They brought ¥490 in cash. 6 finds sold for ¥380, among them a carton of cigarettes.") scores F = 1, even when each holds a separate fact. So does a trailing detail nobody asked for ("among them a carton of cigarettes"): P = 1. The owner's own version: "Your last squad were called home early. They brought home ¥490 and loot worth an extra ¥380." Two sentences, one thought each, and the facts joined.
+
+**A label is a name, not a little clause (owner, 2027-01-02).** A heading written as a clause where a plain noun or the game's usual word would do ("What they carry" for Loot, "What they sent back" for Updates, "They turn back" for Return) scores F = 1. So does a button that describes the next screen in place of naming the action ("Pick who goes" for Deploy). A question or clause is fine where no noun says it. This is for new and changed labels; it is no reason to reopen old ones.
+
 **Slogans, in teaching text.** A contrast with no verb ("Talk, not truth"), a figure of speech in place of the plain word, or a closing punchline that explains nothing scores F = 1. A sentence that rules out something nobody would assume ("It ranks people, never tongs") scores P = 1.
 
 **The house voice (owner, 2026-12-18).** Teaching text should sound like a friendly tip in a modern mobile or indie game: "you" and "your crew", the exact button to tap, flowing sentences, casual words when the meaning stays exact. A plain, flat line can still score 2 on every criterion; the voice raises F only in that **casual words that keep the meaning exact score F = 2**, and street slang a new player must decode scores F = 0.
@@ -66,6 +72,27 @@ Three house rules, scored where they fall:
 **Score what is there, not what you'd write.** A line can be plain and still score 2 everywhere, as long as it reads smoothly. A joke that lands and costs nothing scores F = 2.
 
 **Every score below 2 quotes the words at fault and says why in one line.**
+
+## The set (2027-01-02)
+
+Lines a player meets one after another (a log's daily lines, a list of reports, everything on one screen) are also scored together, after the single lines and without changing their scores. One score, **S**:
+
+| S | When |
+| --- | --- |
+| **2** | Read aloud in a row, they sound like different moments: openings, lengths and shapes vary, and labels are names |
+| **1** | One shape keeps coming back: about half the lines or more open the same way (a name or "they" and then a verb: "{who} found…", "{who} got…") or share one frame ("X did A, and Y gave B") |
+| **0** | Nearly every line is the same frame with the nouns changed |
+
+- **Name the frame and quote three lines that share it** in `why`, and list the ids in it.
+- **Names count as one opening.** "Nettle held…", "Thistle found…" and "Dim Light strapped…" all open the same way.
+- **Look past the first word.** "A stallholder let {who} take…" and "The locksmith thanked {who} with…" are the same frame as each other.
+- **Cards are the exception:** a set of cards should share one pattern (the card rules above), so cards get no S.
+- **Four lines or fewer** get an S only if they are on screen together.
+- `node scripts/copy-check.mjs --shapes <file in src/data>` counts the openings. It is a hint, not the score.
+
+**S = 2 ships the set.** At 1 or 0 the named lines go back to the writer, though each may have passed alone.
+
+Anchor, S = 0: "{who} held the lamp while the metal shop finished a rush order, then went through the scrap." / "{who} got a stuck lift moving again, and was welcome in every workshop it stops at." / "{who} settled a row over a leaking pipe, and was given the run of a storeroom." Each is a good line alone. Together they are one sentence three times: a runner does a favour, and a reward follows.
 
 ## The verdict (worked out from the scores, never averaged)
 
@@ -105,3 +132,5 @@ L01,2,2,1,2,2,-,"C1: ""goes down a little each week"" leaves out that Loud jobs 
 ```
 
 `why` holds the reasons for every score under 2, separated by " | ". It is empty when every score is 2.
+
+The set's score goes in the answer, not in the CSV: `S: <0, 1 or 2>`, the frame, three lines that share it, and the ids to send back.

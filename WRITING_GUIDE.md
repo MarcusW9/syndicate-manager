@@ -136,13 +136,13 @@ The [December 2026 readability pass](docs/audits/2026-12-09-plain-reading.md) li
 The writer doesn't pass its own work. Every new or changed line goes through two agents before it ships, run by the main session:
 
 1. **`writer-reviewer` writes** the line, following the method above, and hands back the whole text as the player will read it, with its register and screen.
-2. **`copy-judge` scores it** in a fresh run that sees only the text, its register, its screen and what it points at: not the writer's reasons, and not the old version. For story text it is the "new player" who has to be able to say what is going on.
+2. **`copy-judge` scores it**, each line alone and then all of them in a row (the rubric's "The set", 2027-01-02: one sentence shape coming back again and again is a fault no single line shows), in a fresh run that sees only the text, its register, its screen and what it points at: not the writer's reasons, and not the old version. For story text it is the "new player" who has to be able to say what is going on.
 3. **Ship** goes in. **Fix** or **Rewrite** goes back to the writer with the judge's quoted words, and the writer changes what was quoted and nothing else that already worked.
 4. **Two rounds at most.** If it still fails, it goes to the owner with both versions and the judge's reason. Don't keep rewriting to please the judge, and never change the rubric to pass a line.
 
 The owner's word beats the judge's. A line the owner wrote or approved isn't sent round the loop, except to flag a fact that is wrong.
 
-**The tests hold this for `src/data/` (2026-12-31).** `scripts/copy-check.mjs` keeps a hash of every line that has passed in `docs/copy-judge/passed.txt`, and `tests/copycheck.test.js` fails on a line that isn't there. Lines of fewer than four words and text written in `src/ui/` or `src/core/` aren't caught, so check those by hand.
+**The tests hold this for `src/data/` (2026-12-31).** `scripts/copy-check.mjs` keeps a hash of every line that has passed in `docs/copy-judge/passed.txt`, and `tests/copycheck.test.js` fails on a line that isn't there. Lines of fewer than four words and text written in `src/ui/` or `src/core/` aren't caught, so check those by hand. A message built from pieces there goes to the judge put together, in every version the player can get, never as its pieces (owner, 2027-01-02: the Nines' report passed in parts and read as "They did this. They did that.").
 
 **Before shipping copy:** Read the final screen, not just each string on its own. Check for repeated information, vague buttons, missing consequences and text that gets awkward with one or several people, long names, or an unknown value. Check that the copy describes the actual rule, including exceptions. See the [November 2026 copy audit](docs/audits/2026-11-29-player-copy.md) for examples.
 
