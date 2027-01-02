@@ -23,23 +23,34 @@ export const playMaze = (e, opts) => playCutaway(e, opts, block);
 
 /**
  * Runners exploring the Nines (core/nines.js), in the same block: one floor of it, which they stroll along and back for as long as somebody looks.
- * run: { id, since, crewIds, day, zone, where (what the corner says), pairs, news: { who, t, tone, room } or null }.
+ * run: { id, since, crewIds, day, zone, came (the zone they were in yesterday, on the day they reach a new one: they take the stairs from there first; else null),
+ * where (what the corner says), pairs, news: { who, t, tone, room } or null }.
  */
 export function playRoam(run, opts) {
   const e = { id: run.id, startDay: run.since, crewIds: run.crewIds, fights: [], log: [] };
   return playCutaway(e, { show: null, again: false, over: () => {}, ...opts }, (o) => block({ ...o, roam: run }));
 }
 const FLOOR = { market: 0, cellars: 0, works: 1, flats: 2 }, DECK = { market: 'market', cellars: 'cellar', works: 'works', flats: 'flats' };
-/** The stretch a day is spent on, as core/ninesMaze.js mazeOf gives a journey's: a flat hall of their zone's rooms, there and back. */
-function hall(run, seed) {
-  const roll = (...k) => hashRng('nines-hall', seed, run.id, run.day, ...k)(), cols = 13, s = FLOOR[run.zone], from = 2 * W + 190, to = 9 * W + 190;
+/** The way in from yesterday's floor, a bay at a time: some of that floor, then a flight for each storey, with a landing between two. [{ s, t, to }], as in `way`. */
+function wayIn(was, s) {
+  const t = s > was ? 'up' : 'down', by = Math.sign(s - was), out = [{ s: was, t: 'flat', to: was }];
+  for (let f = was; f !== s; f += by) { if (f !== was) out.push({ s: f, t: 'flat', to: f }); out.push({ s: f, t, to: f + by }); }
+  return out;
+}
+/**
+ * The stretch a day is spent on, as core/ninesMaze.js mazeOf gives a journey's: a flat hall of their zone's rooms, there and back. On the day they reach
+ * the zone the way in stands before it, past the two bays of the lane, and everything else moves along by as much. It is walked once: along it is less than 0.
+ */
+export function hall(run, seed) {
+  const roll = (...k) => hashRng('nines-hall', seed, run.id, run.day, ...k)(), s = FLOOR[run.zone], first = run.came ? wayIn(FLOOR[run.came], s) : [], n = first.length;
+  const cols = 13 + n, from = (2 + n) * W + 190, to = from + 7 * W, lead = n && n * W - 20;
   const deal = (deck) => { const out = []; while (out.length < cols) out.push(...DECKS[deck].map((id, i) => [roll(deck, out.length, i), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1])); return out; };
   const rooms = [0, 1, 2].map((f) => deal(f === 0 ? (run.zone === 'cellars' ? 'cellar' : 'market') : f === 1 ? 'works' : 'flats'));
-  if (run.news?.room) rooms[s][4] = run.news.room;
-  const way = Object.fromEntries(Array.from({ length: cols }, (_, c) => [c, { s, t: 'flat', to: s }])), length = 2 * (to - from), mid = (c) => c * W + 190 - from;
-  return { cols, rooms, way, path: [], stops: [{ day: run.day, from: 0, to: 0 }], crossings: [], dead: [], lift: null, yard: -9, start: from,
+  if (run.news?.room) rooms[s][4 + n] = run.news.room;
+  const way = Object.fromEntries(Array.from({ length: cols }, (_, c) => [c, first[Math.max(0, c - 2)] ?? { s, t: 'flat', to: s }])), length = 2 * (to - from), mid = (c) => (c - 2) * W;
+  return { cols, rooms, way, path: [], stops: [{ day: run.day, from: -lead, to: 0 }], crossings: [], dead: [], lift: null, yard: -9, start: from,
     roam: { stops: [mid(4), mid(6), mid(9), length - mid(7), length - mid(3)], length, news: run.news && { ...run.news, at: 0 }, pairs: run.pairs },
-    spot: (q) => { const d = ((q % length) + length) % length, back = d > length / 2; return { x: from + (back ? length - d : d), face: back ? -1 : 1 }; } };
+    spot: (q) => { if (n && q < 0) return { x: from + q, face: 1 }; const d = ((q % length) + length) % length, back = d > length / 2; return { x: from + (back ? length - d : d), face: back ? -1 : 1 }; } };
 }
 
 function block({ e, home, today, plane: paint, roam = null }) {

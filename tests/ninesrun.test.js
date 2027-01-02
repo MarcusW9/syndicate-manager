@@ -6,11 +6,13 @@ import assert from 'node:assert/strict';
 import { createNewGame, SAVE_VERSION } from '../src/core/state.js';
 import { advanceDay } from '../src/core/time.js';
 import { availability, busyIds, isAway } from '../src/core/crew.js';
-import { ninesOf, newNines, sendRun, setBack, callHome, runOdds, dayIn, zoneOn, newsOf, bagRoom, bagWorth } from '../src/core/nines.js';
+import { ninesOf, newNines, sendRun, setBack, callHome, runOdds, dayIn, zoneOn, cameFrom, newsOf, bagRoom, bagWorth } from '../src/core/nines.js';
 import { RUN, ZONES, BACKS, RUN_LINES, LINE_ROOMS, RUN_MAIL } from '../src/data/ninesRun.js';
 import { BAYS } from '../src/data/ninesMaze.js';
 import { canSend, sendExpedition } from '../src/core/expeditions.js';
 import { upcoming } from '../src/core/upcoming.js';
+import { hall } from '../src/ui/ninesMaze.js';
+import { BAY } from '../src/core/ninesMaze.js';
 import * as S from '../src/save/save.js';
 
 const at = (seed, day = RUN.asks) => { let s = createNewGame({ seed, startCrew: 'fresh' }); while (s.day < day) s = advanceDay(s); return s; };
@@ -173,4 +175,18 @@ test('a day can be watched: every day says who it happened to and what it brough
   assert.ok(seen.won > 5 && seen.lost > 2, JSON.stringify(seen));
   const old = at(3); old.nines = { ...newNines(), crewIds: free(old).slice(0, 1), since: old.day - 1, log: [{ day: old.day, tone: 'good', text: 'From before.' }] };
   assert.equal(newsOf(old), null, 'a log from an older save has nothing to show');
+});
+
+test('the day they reach a new part, the picture starts on the floor they were on and takes the stairs once; no other day has any', () => {
+  const floor = { market: 0, works: 1, flats: 2, cellars: 0 }, flights = {};
+  for (let day = 1; day <= 20; day++) {
+    const zone = zoneOn(day).id, came = cameFrom(day), M = hall({ id: 'run-1', day, zone, came, news: null, pairs: [] }, 7), on = (q) => M.way[Math.floor(M.spot(q).x / BAY)], start = M.stops[0].from;
+    const stairs = Object.values(M.way).filter((w) => w.t !== 'flat');
+    if (stairs.length) flights[day] = stairs.map((w) => w.t).join(' ');
+    assert.equal(start < 0, !!came);
+    assert.equal(on(start).s, floor[came ?? zone], `day ${day} starts on the wrong floor`);
+    for (let q = start, at = on(start).s; q < 0; q += 10) { assert.ok(on(q).s === at || on(q).s === on(q - 10).to, 'no jump between floors'); at = on(q).s; }
+    for (let q = 0; q < M.roam.length * 2; q += 20) assert.deepEqual(on(q), { s: floor[zone], t: 'flat', to: floor[zone] });
+  }
+  assert.deepEqual(flights, { 4: 'up', 8: 'up', 13: 'down down' });
 });

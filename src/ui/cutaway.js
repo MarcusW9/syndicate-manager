@@ -13,7 +13,7 @@
 //   and if it wants: lean (degrees the place leans; people stand upright), ride { at, go(dt) → true when over } (something that carries them part of the way), arrive(),
 //   halt { at, s, pose, word, colour, go() } (something in the way: they stop at `at` for `s` seconds, then go() clears it), thanks (what a day's visitor says), by { kinds, line } (people who let them past),
 //   roam { stops: [along, ...], length, news: { at, who, t, tone, fight: 'won', 'lost' or null } or null, pairs: [[mentor, rookie]] } (nobody is going anywhere: they stroll round a closed
-//   way for as long as somebody looks, stop here and there, and show once what the day brought; ui/ninesRun.js),
+//   way for as long as somebody looks, stop here and there, and show once what the day brought; less than 0 along is a way in, walked once; ui/ninesRun.js),
 //   step(dt, { travel, mode, moving }), eye(p) (where the camera looks, if not the ground), slow(along) (how fast they can go, 1 or less), carried(x), dry(x), fx(at, bodies, view), helpers(), talkS.
 
 import { nextFight } from '../core/expeditions.js';
@@ -272,8 +272,8 @@ export function playCutaway(e, { show, again, key, over, gone }, make) {
     if (R) {
       if (mode === 'look' && clock > lookTill && !still) walkOn();
       if (mode === 'go') {
-        moving = true; const to = R.stops[nextLook], gap = (to - travel + R.length) % R.length, by = STROLL * (1 - 0.25 * Math.max(0, ...crew.map((f) => f.limp))) * dt;
-        travel = (travel + Math.min(by, gap)) % R.length;
+        moving = true; const to = R.stops[nextLook], gap = (((to - travel) % R.length) + R.length) % R.length, by = STROLL * (1 - 0.25 * Math.max(0, ...crew.map((f) => f.limp))) * dt;
+        travel += Math.min(by, gap); // never back to 0: a way in is not walked again
         if (gap <= by) { const n = nextLook; nextLook = (nextLook + 1) % R.stops.length; look(n); } else passing();
       }
       if (!still && !scuff && clock > nextStroller) stroller();

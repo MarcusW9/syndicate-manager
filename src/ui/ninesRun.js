@@ -2,7 +2,7 @@
 // the page picks who goes and when they turn back; with a crew inside it shows the run, the bags and the log, and calls them home.
 // The page is on the side plan's home (V.sidePlan.nines).
 import { keyBtn } from './keybtn.js';
-import { ninesOf, runOdds, canExplore, dayIn, zoneOn, newsOf, bagRoom, bagWorth } from '../core/nines.js';
+import { ninesOf, runOdds, canExplore, dayIn, zoneOn, cameFrom, newsOf, bagRoom, bagWorth } from '../core/nines.js';
 import { RUN, BACKS, ZONES } from '../data/ninesRun.js';
 import { availability } from '../core/crew.js';
 import { mentoring } from '../core/development.js';
@@ -69,7 +69,7 @@ export function mountNines(root) {
   const crew = ops(n.crewIds), key = JSON.stringify([n.since, state.day, crew.map((o) => [o.id, o.condition.injury])]);
   if (scene?.key !== key) {
     scene?.stop();
-    scene = playRoam({ id: `run-${n.since}`, since: n.since, crewIds: n.crewIds, day: dayIn(state), zone: zoneNow(), where: up(whereNow()), news: todays(), pairs: mentoring(crew).map(({ op, mentors }) => [mentors[0].id, op.id]) }, { key, gone: (it) => { if (scene === it) scene = null; } });
+    scene = playRoam({ id: `run-${n.since}`, since: n.since, crewIds: n.crewIds, day: dayIn(state), zone: zoneNow(), came: cameFrom(dayIn(state)), where: up(whereNow()), news: todays(), pairs: mentoring(crew).map(({ op, mentors }) => [mentors[0].id, op.id]) }, { key, gone: (it) => { if (scene === it) scene = null; } });
   }
   box.replaceChildren(scene.box);
 }

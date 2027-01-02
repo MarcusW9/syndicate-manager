@@ -45,6 +45,7 @@
 - **A veteran beside rookies** is the crew it is made for: mentoring works there as on jobs.
 - Numbers: `docs/sims/nines-run-2026-12-31.md`.
 - **Watched (2027-01-01):** the run's page shows them strolling through their part of the block (`ui/ninesMaze.js playRoam`, `roam` in `ui/cutaway.js`). A day whose line has collectors in it is acted out as a scuffle; the day's roll decides it all. Mockup: `docs/mockups/2027-01-01-watch-them-explore/`.
+- **Stairs (2027-01-02):** on the day they reach a new part they are seen taking the stairs there first: up on days 4 and 8, two flights down past the workshops on day 13. Picture only. Mockup: `docs/mockups/2027-01-02-nines-stairs/`.
 - **Later, for big tongs:** a second crew.
 
 ### Step 2, the run

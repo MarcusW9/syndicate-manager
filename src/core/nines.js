@@ -47,6 +47,8 @@ export const canExplore = (state, op) => !!op && !op.freelance && availability(s
 export const dayIn = (state) => { const n = ninesOf(state); return n.crewIds.length ? state.day - n.since : 0; };
 /** Where that day is spent. */
 export const zoneOn = (day) => ZONES.findLast((z) => z.from <= day) ?? ZONES[0];
+/** The zone (its id) of the day before, on the day they reach a new one; any other day null. */
+export const cameFrom = (day) => { const was = zoneOn(day - 1); return was === zoneOn(day) ? null : was.id; };
 /**
  * What today brought, for the picture of it (ui/ninesRun.js): { who: an id, tone, got: 'a sidearm and ¥110' or null, room: one of data/ninesMaze.js or null,
  * fight: 'won', 'lost' or null }, or null where the log has nothing from today. A day whose line has collectors in it is a scuffle; its result is the day's.
