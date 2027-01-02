@@ -19,9 +19,9 @@ function start() {
   $('#panel').innerHTML = `<h1>${UI.title}</h1><p>${UI.intro}</p>
     <h2>${UI.start}</h2><div class="uh-pick">${[1, 2, 3, 4].map((n) => `<button data-l="${n}" aria-pressed="${n === layer}"><b>${LAYERS[n].name}</b><span>${LAYERS[n].what}</span></button>`).join('')}</div>
     <h2>${UI.back}</h2><div class="uh-rules">${UI.rules.map(([id, t]) => `<button data-r="${id}" aria-pressed="${id === rule}">${t}</button>`).join('')}</div>
-    <button class="btn btn--primary uh-go" data-go>${UI.send}</button><p class="uh-note">${UI.note}</p>`;
+    <button class="btn btn--primary uh-go" data-go>${UI.send}</button><h2>${UI.meet}</h2><div class="uh-rules uh-meet">${UI.meets.map(([id, t]) => `<button data-m="${id}">${t}</button>`).join('')}</div><p class="uh-note">${UI.note}</p>`;
 }
-function send() {
+function send(first = null) {
   document.body.dataset.at = 'run'; const box = $('#stage'); run?.S.destroy(); box.className = 'jny__stage nz uh'; $('#hud').hidden = false; for (const id of ['#check', '#foe']) $(id).hidden = true;
   $('#panel').innerHTML = `<div class="uh-top"><b id="carry"></b><button class="btn" data-fast aria-pressed="${fast}">${fast ? UI.slow : UI.fast}</button></div><ul class="uh-crew" id="crew"></ul><div id="ask"></div><button class="btn uh-home" data-home>${UI.home}</button><ol class="uh-log" id="log" aria-live="polite"></ol>`;
   $('#far').textContent = UI.out;
@@ -38,11 +38,11 @@ function send() {
       document.body.classList.remove('is-asking');
     },
   };
-  run = dive({ box, ops: crewOf(), seed, layer, rule, ui }); run.S.speed = fast ? 3 : 1; window.run = run; seed += 1;
+  run = dive({ box, ops: crewOf(), seed, layer, rule, ui, first }); run.S.speed = fast ? 3 : 1; window.run = run; seed += 1;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.l) { layer = Number(d.l); start(); } else if (d.r) { rule = d.r; start(); } else if ('go' in d) { send(); scrollTo(0, 0); } else if ('start' in d) start(); else if ('home' in d) { run.home(); b.disabled = true; } else if (d.c) run.choose(d.c);
+  if (d.l) { layer = Number(d.l); start(); } else if (d.r) { rule = d.r; start(); } else if (d.m) { send(d.m); scrollTo(0, 0); } else if ('go' in d) { send(); scrollTo(0, 0); } else if ('start' in d) start(); else if ('home' in d) { run.home(); b.disabled = true; } else if (d.c) run.choose(d.c);
   else if ('fast' in d) { fast = !fast; run.S.speed = fast ? 3 : 1; b.textContent = fast ? UI.slow : UI.fast; b.setAttribute('aria-pressed', fast); } else if (b.id === 'far') b.textContent = run.S.zoom() ? UI.in : UI.out;
 });
-if (q.get('go')) { fast = q.get('go') === 'fast'; send(); } else start();
+if (q.get('go')) { fast = q.get('go') === 'fast'; send(q.get('m')); } else start();

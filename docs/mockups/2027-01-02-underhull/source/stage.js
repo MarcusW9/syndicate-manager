@@ -1,19 +1,26 @@
 // The picture of a dive (2027-01-02): a cut through what lies under the Lucky Tide, in the way ui/cutaway.js draws the ship: flat pictures set in depth, moved by a
 // camera and never repainted. The runners' bodies, guns and the people are the game's own. dive.js says what happens; this shows it.
 import { RoofFighter } from '../../../../src/ui/roofrig.js';
-import { armed, calm, foeParts, rigged, CASUAL } from '../../../../src/ui/streetStage.js';
+import { armed, calm, foeParts, person, rigged, CASUAL } from '../../../../src/ui/streetStage.js';
 import { LYING, PUNCH } from '../../../../src/ui/journeyFight.js';
 import { hashRng } from '../../../../src/core/rng.js';
 import { SHIP_ROOMS } from '../../../../src/data/luckyTide.js';
 import { ROOMS as OURS } from './rooms.js';
 import { layerOf } from './world.js';
 import { Machine } from './machines.js';
+import { PUPPET } from './puppet.js';
 
 export const BAY = 440, H = 290, ST = 350, D = 270, HOLE = 222;
 const at = (x, y, z, r = '') => `translate3d(${x}px,${y}px,${z}px) ${r}`, FLAT = 'rotateX(90deg)', SIDE = 'rotateY(-90deg)', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TIDE = Object.fromEntries(Object.values(SHIP_ROOMS).flat().map((r) => [r.id, r]));
 const DARK = { 1: 0, 2: 0.3, 3: 0.3, 4: 0.86 }, PACE = 235, KNEEL = { legN: 90, legNk: 92, legF: 8, legFk: 100, ftF: 40, rr: 16, armN: 62, armNe: 18, armF: 44, armFe: 30, head: 14 }, WORK = { ...CASUAL, armN: 74, armNe: 30, armF: 66, armFe: 36, rr: 8, head: 8 };
 class Body extends RoofFighter { get s() { return this.big ?? 1; } place() { this.el.style.transform = `translate(120px,215px) scale(${this.face * this.s},${this.s})`; } }
+
+/** A suit with nobody in it: it hangs from its own shoulders, and now and then it jerks. */
+class Suit extends Body {
+  stance(t) { const j = Math.sin(t * 3.1 + this.n) > 0.86 ? Math.sin(t * 46) * 9 : 0, b = Math.sin(t * 1.4 + this.n); return { ...super.stance(t), legN: 10, legNk: 12, legF: -12, legFk: 8, rr: 9 + 2 * b, armN: 58 + 5 * b + j, armNe: 14 - j, armF: 40 - 4 * b, armFe: 10 + j, head: 22 + 4 * b + j }; }
+  gait(o) { const p = this.phase * 0.62, s = Math.sin(p); return Object.assign(o, { legN: 6 + 24 * s, legNk: 8 + 14 * Math.max(0, Math.cos(p)), legF: 6 - 24 * s, legFk: 8 + 14 * Math.max(0, -Math.cos(p)) }); }
+}
 
 export function makeStage(box, row, ops) {
   box.innerHTML = '<div class="nz__world" aria-hidden="true"></div><div class="uh-dark" aria-hidden="true"></div><svg class="jny__fx" aria-hidden="true"></svg><div class="jny__say" aria-hidden="true"></div><span class="nz__talk" hidden></span>';
@@ -53,11 +60,13 @@ export function makeStage(box, row, ops) {
     return Object.assign(f, { box: el, sh, deep, limp: 0, dash: 0, dashTo: 0, wx: 0, wy: 0, face: dir, pace: 1, n: raised });
   }
   const figure = (op, held, art, deep, dir) => { const el = document.createElement('div'), body = document.createElement('div'); body.className = 'rd-fig'; const f = new Body(body, rigged(op), held, art); f.reset(0, 0, dir); f.phase = raised * 1.9; return raise(f, el, body, deep, dir); };
+  const suit = (id, deep, dir) => { const el = document.createElement('div'), body = document.createElement('div'); body.className = 'rd-fig'; const f = new Suit(body, rigged(person(id, 'Suit', PUPPET)), 'fists', ''); f.n = raised; f.reset(0, 0, dir); return raise(f, el, body, deep, dir); };
   const crew = ops.map((op, i) => Object.assign(figure(op, ...armed(op), [-72, -104, -40][i], 1), { op, i }));
   const OFF = [64, 0, -64];
   function foe(kind, n, x, dir, seed) {
     const deep = [-62, -112, -34, -88][n % 4]; let f;
-    if (['stray', 'ripper', 'patchwork'].includes(kind)) { const el = document.createElement('div'), body = document.createElement('div'); body.className = 'uh-machine'; f = raise(new Machine(body, kind), el, body, kind === 'stray' ? deep : -60, -dir); f.machine = true; }
+    if (['stray', 'ripper', 'patchwork', 'hound', 'eel'].includes(kind)) { const el = document.createElement('div'), body = document.createElement('div'); body.className = 'uh-machine'; f = raise(new Machine(body, kind), el, body, ['ripper', 'patchwork'].includes(kind) ? -60 : deep, -dir); f.machine = true; }
+    else if (kind === 'puppet') { f = suit(`suit-${seed}-${n}`, deep, -dir); f.slow = 0.62; }
     else { const q = foeParts(kind, seed, n); f = figure(q.who, q.held, q.art, deep, -dir); }
     Object.assign(f, { foe: true, kind, wy: crew[0].wy, wx: x }); folk.push(f); return f;
   }
@@ -90,14 +99,15 @@ export function makeStage(box, row, ops) {
     hurt(f) { f.act([[0, { rr: -18, head: -14 }, 1100]], 0.22); flashAt(f); }, flash() { box.classList.remove('is-bang'); void box.offsetWidth; box.classList.add('is-bang'); },
     drop(f) { f.out = true; f.clip = null; f.pose(LYING, 120); f.el.classList.add('is-shut'); }, up(f) { f.out = false; f.base = null; f.el.classList.remove('is-shut'); },
     strike(a, b, how) {
-      const land = () => { if (how) { if (b.machine) b.act(); else b.act([[0, { rr: -14, head: -12 }, 1200]], 0.12); flashAt(b); if (how === 2) S.drop(b); } };
-      if (a.machine) { a.dashTo = (b.wx - a.wx) - Math.sign(b.wx - a.wx) * 120; waits.push({ at: clock + 0.18, ok: () => a.act({ jab: 1 }) }, { at: clock + 0.34, ok: land }, { at: clock + 0.6, ok: () => { a.dashTo = 0; } }); return; }
+      const land = () => { if (how) { if (a.kind === 'eel') shock(b); if (b.machine) b.act(); else b.act([[0, { rr: -14, head: -12 }, 1200]], 0.12); flashAt(b); if (how === 2) S.drop(b); } };
+      if (a.machine) { a.dashTo = (b.wx - a.wx) - Math.sign(b.wx - a.wx) * (a.kind === 'eel' ? 96 : a.kind === 'hound' ? 84 : 120); waits.push({ at: clock + 0.18, ok: () => a.act({ jab: 1 }) }, { at: clock + 0.34, ok: land }, { at: clock + 0.6, ok: () => { a.dashTo = 0; } }); return; }
       if (a.close) { a.dashTo = b.wx - a.wx - a.face * 74; waits.push({ at: clock + 0.16, ok: () => { a.act(PUNCH, 0.14); land(); } }, { at: clock + 0.36, ok: () => { a.dashTo = 0; } }); return; }
       const q = chest(b); shots.push({ p: muzzle(a), q: how ? q : [q[0] + a.face * 60, q[1] - 46, q[2]], t: clock }); a.act([[0, { gx: a.hold.aim[0] - 8, ga: a.hold.aim[2] - 12, rr: 0 }, 1400]], 0.08); land();
     },
     zoom() { wideTo = wideTo ? 0 : 1; if (still) wide = wideTo; return !!wideTo; }, tighten(v) { tight = v; },
     get frames() { return drawn; }, destroy() { live = false; },
   };
+  const shock = (b) => { const q = chest(b); for (let i = 0; i < 4; i++) shots.push({ p: [q[0] - 34 + Math.random() * 24, q[1] - 50 + i * 34, q[2]], q: [q[0] + 10 + Math.random() * 30, q[1] - 40 + i * 34, q[2]], t: clock + 0.1 + i * 0.03, zap: true }); };
   const flashAt = (f) => { const q = chest(f); shots.push({ p: q, q, t: clock }); };
 
   // ---- a frame
@@ -140,7 +150,7 @@ export function makeStage(box, row, ops) {
     const lead = crew.reduce((s, f) => s + f.wx, 0) / crew.length, [lx, ly] = seenAt([lead + crew[0].face * 60, crew[0].wy - 90, -70]); dark.style.transform = `translate(${lx}px,${ly}px) translate(-50%,-50%) scale(${(near * (1 + 1.4 * k)).toFixed(3)})`;
     if (said && clock > said.until) S.hush();
     if (said) { const q = said.who, [x, y] = seenAt(q.op || q.foe ? [q.wx, q.wy - 176, q.deep] : [q.x, q.y, q.z]).map(Number), bw = bubble.offsetWidth / 2 + 8, bh = bubble.offsetHeight + 46; bubble.style.visibility = k > 0.15 ? 'hidden' : 'visible'; bubble.style.transform = `translate(${clamp(x, bw, w - bw).toFixed(1)}px,${Math.max(bh, y).toFixed(1)}px) translate(-50%,-100%)`; }
-    shots = shots.filter((b) => clock - b.t < 0.13); let out = shots.map((b) => { const p = seenAt(b.p), q = seenAt(b.q); return `<path d="M${p.join(' ')}L${q.join(' ')}" stroke="#ffe9a8" stroke-width="2.5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#ffcf5a"/><circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#fff"/>`; }).join('');
+    shots = shots.filter((b) => clock - b.t < 0.13); let out = shots.map((b) => { const p = seenAt(b.p), q = seenAt(b.q); if (b.zap) { const m = [(+p[0] + +q[0]) / 2, (+p[1] + +q[1]) / 2]; return `<path d="M${p.join(' ')}L${m[0] - 5} ${m[1] + 9}L${m[0] + 6} ${m[1] - 8}L${q.join(' ')}" stroke="#9ff6ff" stroke-width="3.5" fill="none"/>`; } return `<path d="M${p.join(' ')}L${q.join(' ')}" stroke="#ffe9a8" stroke-width="2.5"/><circle cx="${q[0]}" cy="${q[1]}" r="8" fill="#ffcf5a"/><circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#fff"/>`; }).join('');
     for (const f of crew) { const wet = row(Math.max(0, Math.round(f.wy / ST))).water; if (!wet || f.climb || k > 0.3) continue; const [x, y] = seenAt([f.wx, f.wy - wet, f.deep]).map(Number), r = (26 + (f.run ? 8 * Math.sin(clock * 14 + f.deep) : 0)) * K; out += `<ellipse cx="${x}" cy="${y}" rx="${(r * 1.5).toFixed(1)}" ry="${(r * 0.32).toFixed(1)}" fill="none" stroke="#d8fff0" stroke-width="2" opacity=".45"/>`; }
     if (out !== fx.last) { fx.last = out; fx.innerHTML = out; }
   }

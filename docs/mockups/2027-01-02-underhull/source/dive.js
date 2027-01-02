@@ -1,13 +1,13 @@
 // One dive, told step by step: where they go, what they meet, and when they turn back. world.js has the rules, stage.js the picture, `ui` the page around it.
 import { hashRng } from '../../../../src/core/rng.js';
 import { statName } from '../../../../src/ui/shared.js';
-import { CHECKS, HP, TOP, cashAt, chance, fight, foesFor, makeWay } from './world.js';
+import { CHECKS, HP, MEET, TOP, cashAt, chance, fight, foesFor, makeWay } from './world.js';
 import { CHECKS as SAY, DOOR, FIGHTS, FINDS, GEAR, STANDOFF, TALK, UI } from './copy.js';
 import { BAY, HOLE, makeStage } from './stage.js';
 
 const fill = (t, o) => t.replace(/\{(\w)\}/g, (_, k) => o[k] ?? ''), yen = (n) => `¥${n.toLocaleString('en')}`;
-export function dive({ box, ops, seed, layer, rule, ui }) {
-  const top = TOP[layer], row = makeWay(seed, top), roll = hashRng('dive', seed), S = makeStage(box, row, ops), crew = S.crew; let called = false, choose = null;
+export function dive({ box, ops, seed, layer, rule, ui, first }) {
+  const top = TOP[first ? MEET[first] : layer], row = makeWay(seed, top, first), roll = hashRng('dive', seed), S = makeStage(box, row, ops), crew = S.crew; let called = false, choose = null;
   const D = { s: top, cash: 0, gear: [], trained: {}, end: null, seed, top }; for (const f of crew) f.hp = HP;
   const name = (f) => f.op.handle, pick = (a) => a[Math.floor(roll() * a.length)], up = () => crew.filter((f) => f.hp > 0), tell = (t, tone) => ui.log(t, tone), show = () => { for (const f of crew) f.limp = f.hp === HP ? 0 : f.hp ? 0.4 : 0.9; ui.state(D, crew); };
   const best = (stat) => [...up()].sort((a, b) => chance(b.op, stat, D.s) - chance(a.op, stat, D.s))[0];
@@ -20,11 +20,16 @@ export function dive({ box, ops, seed, layer, rule, ui }) {
     ui.check({ see: label, stat: fill(UI.check, { s: statName(stat) }), who: name(f), p }); S.work(f, ['stealth', 'demolitions'].includes(stat) ? 'kneel' : ''); await S.sleep(2); S.rest(f);
     ui.check({ see: label, stat: fill(UI.check, { s: statName(stat) }), who: name(f), p, ok }); S.say(ok ? UI.passed : UI.failed, ok ? '#3de8d8' : '#ff5c6c'); await S.sleep(0.5); return ok;
   }
+  /** They come out of the next room, or (`there`) are standing about in it already. */
+  function come(who, dir, there) {
+    const phone = box.clientWidth < 600, lead = phone ? 205 : 250, from = crew.reduce((a, f) => a + f.wx, 0) / 3, list = foesFor(who, D.s), far = there ? 70 : 0; S.open(D.at + dir, D.s);
+    return { from, list, foes: list.map((q, n) => { const big = ['ripper', 'patchwork'].includes(q.kind), slot = from + dir * (lead + far + (big ? 40 : 0) + n * (q.kind === 'hound' ? (phone ? 44 : 64) : phone ? 52 : 74)), f = S.foe(q.kind, n, there ? slot : from + dir * (lead + 420 + n * 60), dir, D.s * 10 + n); f.pace = q.kind === 'hound' ? 2.3 : 1.5 * (f.slow ?? 1); if (!there) f.to = slot; else if (q.kind === 'hound') { f.deep = -165; f.box.style.zIndex = 150000; } return f; }) };
+  }
   /** who: whoever it is against (copy.js FIGHTS). Returns false if they are driven out. */
-  async function brawl(who, dir, quiet) {
-    S.open(D.at + dir, D.s); if (!quiet) tell(FIGHTS[who].see); ui.foe(FIGHTS[who].name); S.tighten(1);
-    const list = foesFor(who, D.s), from = crew.reduce((a, f) => a + f.wx, 0) / 3, phone = box.clientWidth < 600, lead = phone ? 205 : 250;
-    S.lean(from + dir * (phone ? 92 : 120)); const foes = list.map((q, n) => { const f = S.foe(q.kind, n, from + dir * (lead + 420 + n * 60), dir, D.s * 10 + n); f.to = from + dir * (lead + (f.machine && q.kind !== 'stray' ? 40 : 0) + n * (phone ? 52 : 74)); f.pace = 1.5; return f; });
+  async function brawl(who, dir, quiet, met = null) {
+    if (!quiet) tell(FIGHTS[who].see); ui.foe(FIGHTS[who].name); S.tighten(1);
+    const { list, from, foes } = met ?? come(who, dir);
+    S.lean(from + dir * (box.clientWidth < 600 ? 92 : 120));
     for (const f of up()) S.aim(f); await S.until(() => foes.every((f) => f.to == null)); for (const f of foes) { f.face = -dir; S.aim(f); }
     const r = fight(crew, list, roll); let t = 0; for (const f of crew) f.was = f.hp; // fight() has settled the health: shown blow by blow
     for (const [when, side, i, j, how] of r.blows) { await S.sleep(when - t); t = when; if (side === 'us') S.strike(crew[i], foes[j], how); else S.strike(foes[i], crew[j], how); if (how) show(); }
@@ -45,6 +50,8 @@ export function dive({ box, ops, seed, layer, rule, ui }) {
     if (!helped) { S.clear(); if (!await brawl('cutters', dir, 'quiet')) return false; tell(STANDOFF.fought, 'good'); }
     S.tighten(0); S.lean(null); mend(); const host = S.resident(cell.c, cell.s); if (host) S.speak(host, STANDOFF.thanks, 4); await S.sleep(4); return true;
   }
+  /** A Puppet on its old round: a few steps one way, a few back. */
+  async function wander(f, n) { const x = f.wx; f.busy = true; f.pace = 0.5; for (let i = n; f.busy; i++) { f.to = x + (i % 2 ? 46 : -12); await S.until(() => f.to == null); await S.sleep(0.35); } f.pace = 1.5 * (f.slow ?? 1); }
   async function meet(cell, dir) {
     const [kind, id] = cell.event, l = cell.layer; D.at = cell.c;
     if (kind === 'talk') { const host = S.resident(cell.c, cell.s); if (host) S.speak(host, pick(TALK[l])); await S.sleep(3.2); return; }
@@ -52,9 +59,11 @@ export function dive({ box, ops, seed, layer, rule, ui }) {
     if (kind === 'door') { const f = best('awareness'), x0 = cell.c * BAY; S.lean(x0 + 215); crew.forEach((x) => { x.to = x0 + (x === f ? 92 : 340 + 62 * crew.filter((y) => y !== f).indexOf(x)); }); await S.until(() => crew.every((x) => x.to == null)); for (const x of crew) x.face = x === f ? 1 : -1; S.work(f, ''); S.speak(f, DOOR.says, 5); tell(fill(DOOR.log, { n: name(f) })); await S.sleep(5.4); S.rest(f); S.lean(null); return; }
     if (kind === 'standoff') return void await standoff(cell, dir);
     if (kind === 'fight') return void await brawl(id, dir);
-    const [stat, bad] = CHECKS[id], c = SAY[id], f = best(stat), ok = await check(stat, c.see, f, dir), pays = c.pass.includes('{c}');
-    tell(fill(ok ? c.pass : c.fail, { n: name(f), c: ok && pays ? earn(1.4) : '' }), ok ? 'good' : bad === 'none' ? '' : 'bad'); if (ok && id === 'sick') mend(); show(); await S.sleep(1.1); ui.check(null);
-    if (!ok && bad === 'hurt') { if (id === 'gas') S.flash(); harm(f); await S.sleep(1); } else if (!ok && bad !== 'none') await brawl(bad, dir, 'loot');
+    const [stat, bad] = CHECKS[id], c = SAY[id], f = best(stat), met = ['hounds', 'puppets'].includes(id) ? come(id, dir, true) : null; if (met) { S.lean(met.from + dir * (box.clientWidth < 600 ? 92 : 120)); S.tighten(1); if (id === 'puppets') met.foes.forEach(wander); await S.sleep(1.2); }
+    const ok = await check(stat, c.see, f, dir), pays = c.pass.includes('{c}');
+    tell(fill(ok ? c.pass : c.fail, { n: name(f), c: ok && pays ? earn(1.4) : '' }), ok ? 'good' : bad === 'none' ? '' : 'bad'); if (ok && id === 'sick') mend(); show(); if (met) for (const x of met.foes) { x.busy = false; x.to = null; if (ok && id === 'puppets') S.drop(x); } // the hounds stay where they are, and the crew goes by in front of them
+    await S.sleep(1.1); ui.check(null); if (met && ok) { S.tighten(0); S.lean(null); }
+    if (!ok && bad === 'hurt') { if (id === 'gas') S.flash(); harm(f); await S.sleep(1); } else if (!ok && bad !== 'none') await brawl(bad, dir, met ? '' : 'loot', met); // what they are is said once the fight starts
   }
   const enough = () => { if (!D.end) D.end = called ? 'called' : !up().length ? 'hurt' : rule !== 'call' && crew.some((f) => f.hp < (rule === 'any' ? HP : 1)) ? 'hurt' : null; return D.end; };
   async function run() {
