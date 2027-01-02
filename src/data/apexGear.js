@@ -1,7 +1,7 @@
 // Apex gear (2026-11-14, owner: "a named piece with a history"). Content only: the rules live in
 // core/gear.js (makeApex, perksOf, equip) and core/loot.js (which piece drops).
 //
-// Eight hand-written pieces, each in a save at most once: a piece that has been found never drops
+// Nine hand-written pieces (one of them, with `only`, is given and never drops), each in a save at most once: a piece that has been found never drops
 // again, whether it was sold or lost with a runner (state.apexFound). A runner wears or carries at
 // most one. Each has one fixed unique perk, worth about two ordinary perks (data/gearPerks.js), made
 // of the same effect keys the rules already read (bonus, serious, patch, armour, pierce, damage,
@@ -61,5 +61,12 @@ export const APEX_GEAR = {
     history: 'Lifted from a Veridian-Apex clinic\'s reject bin and flashed on a bench at Amina\'s Glitch-Fix, on Floor 7 of Pearl Haven House. The corporate lock was never fully cut, so it still behaves as if it is on the ridge.',
     look: { frame: 'chip' },
     perk: { name: 'Still on the ridge', desc: 'Still set to the old corporate calibration. +3 HP damage on the runner\'s own hits in a fight, but not on overwatch shots. +1 Stealth.', effect: { damage: 1, bonus: { stealth: 1 } } },
+  },
+  // `only`: given in one place (core/shipRooms.js), and never dropped by a job.
+  tidecoat: {
+    type: 'vest', name: 'Lifeboat Coat', only: 'luckyTide',
+    history: 'The tailor on the Lucky Tide made this armoured coat from the ferry\'s old lifeboat covers. Every family aboard sewed a stitch into the lining, to thank the runners who fought off the wreckers.',
+    look: { frame: 'jacket' },
+    perk: { name: 'The ship looks after you', desc: 'Warm, waterproof and quiet to move in. +1 Stealth. +1 Nerve.', effect: { bonus: { stealth: 1, cool: 1 } } },
   },
 };

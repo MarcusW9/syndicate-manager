@@ -46,7 +46,7 @@ import { chooseStars } from '../core/stars.js';
 import { rankFor } from '../core/rank.js';
 import { hashRng } from '../core/rng.js';
 import { newNines } from '../core/nines.js';
-import { newShip } from '../core/luckyTide.js';
+import { newShip, shipOf } from '../core/luckyTide.js';
 import { fillStatLine } from '../core/statline.js';
 import { fightStage } from '../core/runfight.js';
 import { hitOf, maxHp } from '../core/fight.js';
@@ -1770,6 +1770,14 @@ function migrate(state) {
     // v163 (2026-12-31; DESIGN.md "The people aboard the Lucky Tide"): a journey there may hold `meets` (who or what is in its way, by day), `met` (what was
     // done about it) and `rise` (how the water stands). One already aboard goes on without any, as it was sent, so there is nothing to fill in.
     state.version = 163;
+  }
+  if (state.version === 163) {
+    // v164 (2027-01-02; DESIGN.md "Rooms worth finding"): the Lucky Tide counts how often its boss has been beaten (`wins`) and when the tong was thanked for
+    // seeing it all (`coat`). Its five special rooms give something the day they are found, so one a crew has already been past is there to find again. A
+    // journey there may hold `ladder`, `bow` and `rooms`; one already aboard goes on without.
+    state.luckyTide = { ...newShip(), ...state.luckyTide, found: { ...(state.luckyTide?.found ?? {}) } };
+    for (const q of Object.values(shipOf(state.seed).special)) delete state.luckyTide.found[q];
+    state.version = 164;
   }
   repairCrewsOut(state);
   return state;

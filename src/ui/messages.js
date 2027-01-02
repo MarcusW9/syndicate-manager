@@ -6,6 +6,7 @@ import { edgeOf, expeditionById, feelsAt, fightRead, nextFight } from '../core/e
 import { inMaze } from '../core/ninesMaze.js';
 import { aboard } from '../core/luckyTide.js';
 import { SHIP_MAIL } from '../data/luckyTide.js';
+import { SPECIAL_ROOMS } from '../data/shipRooms.js';
 import { GOALS } from '../data/expeditions.js';
 import { heatChoices, heatIn, WATCHED_PENALTY } from '../core/heat.js';
 import { hallIn, canOpenHall } from '../core/halls.js';
@@ -189,6 +190,7 @@ function renderReportTimeline(m) {
       ${reportWall(m)}
       ${m.timeline?.people ? reportPages(m.timeline.people) : reportCrew(m)}
       ${renderReportSummary(m.timeline)}
+      ${renderShip(m.timeline?.expedition?.ship)}
       ${renderDaysOut(m.timeline?.days, steps)}
       <ol class="timeline">
         ${steps.map((text, i) => `<li class="timeline__item" style="--i:${i}"><span class="timeline__node" aria-hidden="true">${i + 1}</span><p class="timeline__text">${crewLinks(text)}</p></li>`).join('')}
@@ -385,6 +387,19 @@ export function renderDebrief(m) {
 function alertLine(n) {
   if (!n) return `0 of ${ALERT_MAX}. Nobody noticed them.`;
   return `${n} of ${ALERT_MAX}. Every mistake that drew attention made the rest of the job harder${n >= ALERT_FIGHT ? `, and from ${ALERT_FIGHT} any enemy they met meant a fight` : ''}${n >= ALERT_MAX ? '. At the top of the scale the crew had to choose: go loud or get out' : ''}.`;
+}
+
+/** Home from the Lucky Tide: the special rooms they found, each with its picture, and how much of the ship is left (core/shipRooms.js shipHome). */
+function renderShip(ship) {
+  if (!ship) return '';
+  if (ship.rooms.length) import('./luckyTidePics.js').catch(() => {}); // the rooms' pictures are classes it makes
+  const left = ship.of - ship.found;
+  return `<section class="shiprep">
+      ${ship.rooms.map((r) => `<div class="shiprep__room"><span class="shiprep__pic" aria-hidden="true"><i class="lt-b-${esc(r.id)}"></i><i class="lt-s-${esc(r.id)}"></i></span><div><h3>${esc(SPECIAL_ROOMS[r.id].name)}</h3>${r.text ? `<p>${esc(r.text)}${r.tier ? ` ${tierTag({ tier: r.tier })}` : ''}</p>` : ''}${r.perks?.length ? perkList(r.perks, r.tier) : ''}</div></div>`).join('')}
+      <h3>The ship so far</h3>
+      <p>${left ? `Your tong has seen <b>${ship.found} of the ship’s ${ship.of} rooms</b> so far, and found <b>${ship.special.found} of its ${ship.special.of} special rooms</b>.` : `Your tong has now seen <b>all ${ship.of} of the ship’s rooms</b>, including its ${ship.special.of} special rooms.`}</p>
+      <div class="shiprep__bar" aria-hidden="true"><i style="width:${Math.round(100 * ship.found / ship.of)}%"></i></div>
+    </section>`;
 }
 
 function renderReportSummary(t) {

@@ -16,7 +16,7 @@ import { markDays } from '../core/advlog.js';
 import { hash } from '../core/rng.js';
 import { money } from '../core/money.js';
 import { inMaze, crossingAhead } from '../core/ninesMaze.js';
-import { aboard, shipCrossing, shipSeen, tideOf } from '../core/luckyTide.js';
+import { aboard, hasPlan, shipCrossing, shipSeen, tideOf } from '../core/luckyTide.js';
 import { TIDES } from '../data/luckyTide.js';
 import { riseOf, shipMeeting, wadeAhead } from '../core/shipPeople.js';
 import { TOLL } from '../data/shipPeople.js';
@@ -96,9 +96,9 @@ function stairs(e) {
   const turn = shipCrossing(state, e);
   if (!turn) return '';
   const met = ['favour', 'door'].includes(shipMeeting(state, e)?.kind); // what they do about it moves the water first, so the cost isn't known yet: its own choices say it
-  const tag = (o) => { const wade = wadeAhead(state, e, o.id); return `<small>${o.fresh ? `${o.fresh} new ${o.fresh === 1 ? 'room' : 'rooms'} ahead` : 'No new rooms'}</small>${met && wade != null ? '<small>Wading through the holds</small>' : wade ? `<small>${wade} fatigue from wading</small>` : ''}`; };
+  const tag = (o) => { const wade = wadeAhead(state, e, o.id); return `<small>${o.fresh ? `${o.fresh} new ${o.fresh === 1 ? 'room' : 'rooms'} ahead` : 'No new rooms'}</small>${o.special && hasPlan(state) ? `<small>★ ${o.special === 1 ? 'A special room' : `${o.special} special rooms`} ahead</small>` : ''}${met && wade != null ? '<small>Wading through the holds</small>' : wade ? `<small>${wade} fatigue from wading</small>` : ''}`; };
   const wet = turn.options.some((o) => (met ? wadeAhead(state, e, o.id) != null : wadeAhead(state, e, o.id))) ? `Wading through the holds ${met ? 'can cost' : 'costs'} every runner extra fatigue. ` : '';
-  return `<div class="jny__turn"><p>Your crew has reached some stairs. <b>Which way should they go tomorrow?</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${wet}${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
+  return `<div class="jny__turn"><p>${turn.day === 1 ? 'The boat can take your crew to either of these decks.' : 'Your crew has reached some stairs.'} <b>${turn.day === 1 ? 'Where should they start?' : 'Which way should they go tomorrow?'}</b></p><div>${turn.options.map((o) => `<button class="btn" data-action="journey-turn" data-id="${esc(e.id)}|${o.id}" aria-pressed="${o.id === turn.chosen}">${esc(o.label)}${tag(o)}</button>`).join('')}</div><small>${wet}${turn.chosen ? 'Tap your pick again if you’d rather let your crew decide.' : 'If you don’t pick, your crew will go whichever way has the most rooms your tong hasn’t seen yet.'}</small></div>`;
 }
 /** Which water they went in by, and how much of the ship has been seen. */
 const shipLine = (e) => { const { found, of } = shipSeen(state); return `<p class="nzfeels">Your crew ${state.day > e.startDay ? 'went' : 'is going'} in at <b>${esc(TIDES[tideOf(state.seed, e)].name.toLowerCase())}</b>. Your tong has seen <b>${found} of the ship’s ${of} rooms</b> so far.${water(e)}</p>`; };
