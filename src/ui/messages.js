@@ -551,13 +551,18 @@ export function watchDuel(id) {
  * Our runner and another tong's want to settle it on a roof (core/feuds.js): both faces, the odds and what each answer costs. Someone
  * out or hurt can't go yet: the row says why, and the message waits for them.
  */
+/** One ability and its rule (data/feuds.js roof.rules). "chills" is underlined, and a tap opens a box saying what chilled and frozen do. */
+export function roofRule(id, name) {
+  const text = esc(feudFill(FEUD_TEXT.roof.rules[id], { name })), key = `roof|${name}`, open = V.skillTerm === key;
+  const rule = id !== 'iceRounds' ? text : text.replace('chills', `<button class="term${open ? ' is-open' : ''}" data-action="skill-term" data-id="${esc(key)}" aria-expanded="${open}">chills</button>`);
+  return `<li><strong>${esc(name)} · ${esc(pieceById(id).name)}</strong><br><span class="small">${rule}</span>${id === 'iceRounds' && open ? `<div class="tipcard" role="note"><strong>${esc(FEUD_TEXT.watch.chilled)}</strong><p class="small">${esc(FEUD_TEXT.roof.chilled)}</p></div>` : ''}</li>`;
+}
 /** What each of them can do up there, before the answer: theirs only once we know it (core/feuds.js roofRead). Nothing when neither has an ability and we know it. */
 function roofAbilityNote(op, card) {
   const { ours, theirs } = roofRead(state, op, card), R = FEUD_TEXT.roof;
   if (!ours.length && theirs.known && !theirs.id) return '';
-  const row = (id, name) => `<li><strong>${esc(name)} · ${esc(pieceById(id).name)}</strong><br><span class="small">${esc(feudFill(R.rules[id], { name }))}</span></li>`;
   const plain = (text, name) => `<li class="small muted">${esc(feudFill(text, { name }))}</li>`;
-  const list = [...(ours.length ? ours.map((id) => row(id, op.handle)) : [plain(R.none, op.handle)]), !theirs.known ? plain(R.unknown, card.name) : theirs.id ? row(theirs.id, card.name) : plain(R.none, card.name)];
+  const list = [...(ours.length ? ours.map((id) => roofRule(id, op.handle)) : [plain(R.none, op.handle)]), !theirs.known ? plain(R.unknown, card.name) : theirs.id ? roofRule(theirs.id, card.name) : plain(R.none, card.name)];
   return `<details class="citydetails" open><summary>${esc(R.title)}</summary><ul class="roofknow">${list.join('')}</ul><p class="small muted">${esc(R.foot)}</p></details>`;
 }
 
@@ -599,11 +604,11 @@ function renderTongDuel(m) {
     { id: 'no', title: X.no, cost: X.noCost, tone: 'in', line: feudFill(X.noLine, vars), go: go('no') }];
   const who = `<div class="duelpick"><p class="duelpick__head"><strong>${esc(X.pick)}</strong><span>${esc(feudFill(X.picked, { n: ops.length }))}</span></p><div class="duelpick__list">${fit.map((o) => { const on = ids.includes(o.id);
     return `<button class="duelpick__one ${on ? 'is-on' : ''}" data-action="duel-pick" data-id="${esc(m.id)}|${esc(o.id)}" aria-pressed="${on}" ${!on && set ? 'disabled' : ''}>${portrait(o, { size: 44 })}<span><strong>${esc(o.handle)}</strong><small>${esc(o.role)}</small></span></button>`; }).join('')}</div>${set && fit.length > size ? `<p class="muted small">${esc(X.full)}</p>` : ''}</div>`;
-  const { ours, theirs } = teamRead(state, m, ops), row = (id, name) => `<li><strong>${esc(name)} · ${esc(pieceById(id).name)}</strong>${id === 'iceRounds' ? '' : `<br><span class="small">${esc(feudFill(R.rules[id], { name }))}</span>`}</li>`; // Ice Rounds' rule differs with six, and its line waits for the owner (HANDOFF.md 4c)
-  const dark = theirs.filter((t) => !t.known).map((t) => t.name), known = [...ours.flatMap((o) => o.ids.map((id) => row(id, o.name))), ...theirs.filter((t) => t.id).map((t) => row(t.id, t.name)), ...(dark.length ? [`<li class="small muted">${esc(feudFill(X.unknown, { names: listed(dark) }))}</li>`] : [])];
+  const { ours, theirs } = teamRead(state, m, ops);
+  const dark = theirs.filter((t) => !t.known).map((t) => t.name), known = [...ours.flatMap((o) => o.ids.map((id) => roofRule(id, o.name))), ...theirs.filter((t) => t.id).map((t) => roofRule(t.id, t.name)), ...(dark.length ? [`<li class="small muted">${esc(feudFill(X.unknown, { names: listed(dark) }))}</li>`] : [])];
   return who + choiceCard({ key: m.id, art: cards.map((c) => portrait(dossierOf(state, c), { size: 104 })).join(''), faces: true, cap: vars.tong, sub: listed(cards.map((c) => c.name)), when: `Answer by day ${vars.day}`, rows, foot: feudFill(X.foot, vars) })
     + `<details class="citydetails"><summary>${esc(X.rules)}</summary><ul class="roofknow">${X.rulesList.map((t) => `<li class="small">${esc(t)}</li>`).join('')}</ul></details>`
-    + (known.length ? `<details class="citydetails" ${known.length <= 3 ? 'open' : ''}><summary>${esc(R.title)}</summary><ul class="roofknow">${known.join('')}</ul></details>` : '');
+    + (known.length ? `<details class="citydetails" ${known.length <= 3 || V.skillTerm?.startsWith('roof|') ? 'open' : ''}><summary>${esc(R.title)}</summary><ul class="roofknow">${known.join('')}</ul></details>` : '');
 }
 
 /** A contact's place in a district (core/halls.js): the district's picture, and Open the hall (or why not yet). The offer stays on Tong › Halls. */

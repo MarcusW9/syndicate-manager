@@ -257,7 +257,7 @@ export function onClick(e) {
     case 'piece-tip': V.pieceTip = V.pieceTip === id ? null : id; break;
     case 'focus': return setState(toggleFocus(state, V.openOperativeId, id));
     case 'learn': { const [slot, skill] = id.split('|'); V.skillOpen = null; return setState(learnSkill(state, V.openOperativeId, slot, skill)); }
-    case 'skill-term': V.skillTerm = V.skillTerm === id ? null : id; break;
+    case 'skill-term': V.skillTerm = V.skillTerm !== id ? id : id.startsWith('roof|') ? 'roof|' : null; break; // 'roof|': closed, but the list it stands in stays unfolded (ui/messages.js roofRule)
     case 'skill-open': V.skillOpen = V.skillOpen === id ? null : id; V.skillTerm = null; break;
     case 'partners-all': V.partnersAll = V.partnersAll === id ? null : id; break;
     case 'trait-tip': V.traitTip = V.traitTip === id ? null : id; break;

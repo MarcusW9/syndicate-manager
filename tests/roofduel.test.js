@@ -14,6 +14,8 @@ import { FEUD, FEUD_TEXT, fill } from '../src/data/feuds.js';
 import { WORD_TEXT as RIVAL_WORD } from '../src/data/rivals.js';
 import { roofDuelHtml, heldArt, playRoofDuel } from '../src/ui/roofduel.js';
 import { HOLDS } from '../src/ui/roofrig.js';
+import { roofRule } from '../src/ui/messages.js';
+import { V } from '../src/ui/view.js';
 
 const game = (seed = 3) => { const s = createNewGame({ seed, startCrew: 'fresh', pyramid: true }); for (const o of s.crew) o.loyalty = 40; return s; };
 const rivalsOf = (s) => { const heads = new Set(s.rivals.tongs.map((t) => t.headId)); return s.rivals.cards.filter((c) => c.tongId && !heads.has(c.id)); };
@@ -228,6 +230,12 @@ test('Counter is drawn by who does it: techs and the wired blink, trained fighte
   const op = { role: 'driver', stats: { agility: 12, closeCombat: 8 }, gear: { armour: null, implants: [], bag: [] } };
   assert.equal(counterLook(op), 'under'); assert.equal(counterLook({ ...op, role: 'tech' }), 'blink'); assert.equal(counterLook({ ...op, stats: { agility: 10, closeCombat: 14 } }), 'spin');
   assert.equal(counterLook({ ...op, spec: { id: 'duelist' } }), 'spin'); assert.equal(counterLook({ ...op, gear: { ...op.gear, implants: [{ uid: 'i', type: 'reflex', tier: 'standard' }] } }), 'blink');
+});
+
+test('Ice Rounds: "chills" is underlined, and a tap opens a box saying what chilled and frozen do', () => {
+  const shut = roofRule('iceRounds', 'Ann'); assert.equal(shut.match(/data-action="skill-term"/g).length, 1); assert.match(shut, /aria-expanded="false">chills<\/button>/); assert.ok(!shut.includes('tipcard'));
+  V.skillTerm = 'roof|Ann'; const open = roofRule('iceRounds', 'Ann'); assert.match(open, /aria-expanded="true"/); assert.match(open, /slowed and always moves last[\s\S]*frozen/); assert.ok(!roofRule('iceRounds', 'Bo').includes('tipcard'), 'only under the one tapped');
+  V.skillTerm = null; assert.doesNotMatch(roofRule('counter', 'Ann') + open, /\{\w+\}|undefined/);
 });
 
 test('the words: "Counter" is only ever the ability, and every ability has its rule', () => {
